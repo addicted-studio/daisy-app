@@ -185,7 +185,7 @@ public nonisolated struct PseudonymSession: Sendable {
     private mutating func registerPersonAliases(original: String, token: String) {
         let pieces = original.split { !$0.isLetter && !$0.isNumber }
             .map { Self.normalize(String($0)) }
-            .filter { $0.count >= 3 }
+            .filter { Self.isLongEnoughForName($0) }
         guard pieces.count > 1 else { return }
         for alias in pieces {
             if let existing = personAliases[alias], existing != token {
@@ -205,16 +205,16 @@ public nonisolated struct PseudonymSession: Sendable {
     // MARK: - Known people
 
     private mutating func seed(_ people: [String]) {
-        var forms: [(form: String, token: String)] = []
+        var forms: [(form: String, token: String, isPiece: Bool)] = []
         for raw in people {
             let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             // An email is not a name; the email recognizer has it.
-            guard name.count >= 3, !name.contains("@") else { continue }
+            guard Self.isLongEnoughForName(name), !name.contains("@") else { continue }
             let token = token(for: .person, original: name)
-            forms.append((name, token))
-            let pieces = name.split { !$0.isLetter }.map(String.init).filter { $0.count >= 3 }
+            forms.append((name, token, false))
+            let pieces = name.split { !$0.isLetter }.map(String.init).filter { Self.isLongEnoughForName($0) }
             if pieces.count > 1 {
-                for piece in pieces { forms.append((piece, token)) }
+                for piece in pieces { forms.append((piece, token, true)) }
             }
         }
         // A piece shared by two people («Анна» in two full names) names
@@ -225,15 +225,90 @@ public nonisolated struct PseudonymSession: Sendable {
         for f in forms.sorted(by: { $0.form.count > $1.form.count }) {
             let key = Self.normalize(f.form)
             guard tokensByPiece[key]?.count == 1, seen.insert(key).inserted,
-                  let regex = Self.declinedNameRegex(f.form) else { continue }
+                  let regex = Self.declinedNameRegex(f.form, isPiece: f.isPiece) else { continue }
             knownPatterns.append((regex, f.token))
         }
     }
 
+    /// How a script marks where a word ends, which decides what may stand
+    /// next to a name in running text.
+    private enum NameScript: Equatable {
+        /// Latin, Cyrillic and the rest: words are separated, so no letter
+        /// may touch the name on either side («Влад» is not in «Владимир»).
+        case spaced
+        /// Chinese and Japanese: no spaces at all — 王伟负责, 田中さんが.
+        /// Nothing around the name can be required.
+        case unspaced
+        /// Korean: spaces between words, but particles and titles grow on
+        /// the end — 김민수씨가, 김민수는. Separated before, open after.
+        case hangul
+    }
+
+    /// `.unspaced` / `.hangul` only when every character is Han, kana or
+    /// Hangul (the middle dots of 约翰·史密斯 and マイケル・ジョーダン
+    /// count as neither); a mixed or Latin word stays `.spaced`.
+    private static func nameScript(of word: some StringProtocol) -> NameScript {
+        var sawHangul = false
+        var sawCJK = false
+        for scalar in word.unicodeScalars {
+            switch scalar.value {
+            case 0xAC00...0xD7AF, 0x1100...0x11FF, 0x3130...0x318F, 0xA960...0xA97F, 0xD7B0...0xD7FF:
+                sawHangul = true
+                sawCJK = true
+            case 0x4E00...0x9FFF, 0x3400...0x4DBF, 0x20000...0x323AF, 0xF900...0xFAFF,
+                 0x3005...0x3007,                // 々 〆 〇 — 佐々木
+                 0x3040...0x309F, 0x30A0...0x30FF, 0x31F0...0x31FF, 0xFF66...0xFF9F:
+                sawCJK = true
+            case 0x00B7, 0x2027, 0xFF65:         // · ‧ ･ (・ is in the katakana block)
+                continue
+            default:
+                return .spaced
+            }
+        }
+        guard sawCJK else { return .spaced }
+        return sawHangul ? .hangul : .unspaced
+    }
+
+    /// Hiragana and katakana only — a kana name is written in the same
+    /// letters as every particle and verb ending: まい is in 住まい.
+    private static func isKanaOnly(_ word: some StringProtocol) -> Bool {
+        !word.isEmpty && word.unicodeScalars.allSatisfy {
+            (0x3040...0x309F).contains($0.value) || (0x30A0...0x30FF).contains($0.value)
+                || (0x31F0...0x31FF).contains($0.value) || (0xFF65...0xFF9F).contains($0.value)
+        }
+    }
+
+    /// What follows a name said in part in Chinese or Japanese: 田中さん,
+    /// 美玲老师, 志明总. Without spaces this is the only sign that 未来 in a
+    /// list entry «田中 未来» is the person and not 未来の計画.
+    private static let cjkHonorifics = [
+        "さん", "さま", "様", "氏", "君", "くん", "ちゃん", "殿", "先生", "先輩", "部長", "課長", "係長",
+        "社長", "会長", "室長", "店長", "主任", "専務", "常務",
+        "女士", "小姐", "老师", "老師", "总", "總", "经理", "經理", "同学", "同學", "博士", "教授",
+    ]
+
+    /// Three letters is the floor for a Latin or Cyrillic name — two
+    /// match half the dictionary. A Han, kana or Hangul character carries
+    /// a syllable or more, and the commonest names are two of them
+    /// (王伟, 田中, 민수); one stays too little (王 is also «king»).
+    private static func isLongEnoughForName(_ name: some StringProtocol) -> Bool {
+        name.count >= (nameScript(of: name) == .spaced ? 3 : 2)
+    }
+
     /// The name and, for Cyrillic, the case forms Russian gives it.
-    private static func declinedNameRegex(_ name: String) -> NSRegularExpression? {
-        let words = name.split(separator: " ").map(String.init)
+    ///
+    /// Chinese and Japanese have no word boundary to require, so a form is
+    /// matched bare only when it can stand for nobody else: a whole list
+    /// entry. A piece of a longer name (田中 of «田中 太郎») would also be
+    /// restored as the whole name, turning 未来の計画 into «田中 未来の計画»,
+    /// and a short kana name hides in ordinary words — both need an
+    /// honorific after them.
+    private static func declinedNameRegex(_ name: String, isPiece: Bool = false) -> NSRegularExpression? {
+        let words = name.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !words.isEmpty else { return nil }
+        let scripts = words.map { nameScript(of: $0) }
         let parts = words.map { word -> String in
+            if nameScript(of: word) != .spaced { return NSRegularExpression.escapedPattern(for: word) }
             let isCyrillic = word.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
             guard isCyrillic, word.count >= 3 else {
                 return NSRegularExpression.escapedPattern(for: word) + "(?:'s)?"
@@ -255,8 +330,32 @@ public nonisolated struct PseudonymSession: Sendable {
             let alternatives = endings.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
             return NSRegularExpression.escapedPattern(for: stem) + "(?:\(alternatives))"
         }
-        let pattern = "(?<![\\p{L}\\d])" + parts.joined(separator: "\\s+") + "(?![\\p{L}\\d])"
-        return try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+        // 田中 太郎 in the list is 田中太郎 in a Japanese transcript.
+        var body = parts[0]
+        for i in 1..<parts.count {
+            let bothUnspaced = scripts[i - 1] != .spaced && scripts[i] != .spaced
+            body += (bothUnspaced ? "\\s*" : "\\s+") + parts[i]
+        }
+        // A Latin or Cyrillic word must not touch another letter of its
+        // kind — but «John说», «Annaさん», «John씨가» are how Whisper
+        // writes a foreign name in a CJK sentence, so Han, kana and
+        // Hangul do not count as a letter next to it.
+        let spacedNeighbour = "[\\p{L}\\d&&[^\\p{Han}\\p{Hiragana}\\p{Katakana}\\p{Hangul}]]"
+        let anyLetter = "[\\p{L}\\d]"
+        let before = switch scripts.first {
+        case .spaced: "(?<!\(spacedNeighbour))"
+        case .hangul: "(?<!\(anyLetter))"
+        default: ""
+        }
+        let needsHonorific = scripts.last == .unspaced
+            && (isPiece || (words.count == 1 && isKanaOnly(words[0]) && words[0].count < 3))
+        let after = switch scripts.last {
+        case .spaced: "(?!\(spacedNeighbour))"
+        case .unspaced where needsHonorific:
+            "(?=" + cjkHonorifics.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|") + ")"
+        default: ""
+        }
+        return try? NSRegularExpression(pattern: before + body + after, options: [.caseInsensitive])
     }
 
     private func knownPeopleCandidates(in text: String) -> [Candidate] {
