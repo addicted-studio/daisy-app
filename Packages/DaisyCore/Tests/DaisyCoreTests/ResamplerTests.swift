@@ -80,6 +80,16 @@ struct LanguageDetectorTests {
         #expect(LanguageDetector.detect("Let us talk about the quarterly numbers and the roadmap for next year.") == "en")
         #expect(LanguageDetector.detect("ok") == nil)
     }
+
+    /// The recognizer says "zh-Hans" / "zh-Hant"; the summary prompt and
+    /// `detected_locale` take "zh" (29.11: Chinese was never detected).
+    @Test func chineseInEitherScriptIsZh() {
+        #expect(LanguageDetector.detect("我们明天下午三点在会议室开会，请大家准时参加。") == "zh")
+        #expect(LanguageDetector.detect("我們明天下午三點在會議室開會，請大家準時參加。") == "zh")
+        #expect(LanguageDetector.detect("明日の午後三時に会議室で打ち合わせをしますので、よろしくお願いします。") == "ja")
+        #expect(LanguageDetector.twoLetterCode("zh-Hant") == "zh")
+        #expect(LanguageDetector.twoLetterCode("ja_JP") == "ja")
+    }
 }
 
 @Suite("ArchiveBlockReader")

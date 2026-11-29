@@ -191,6 +191,63 @@ struct DictationCleanupValidateTests {
                                           input: "встретимся завтра в одиннадцать тридцать у главного входа") != nil)
     }
 
+    // Japanese and Chinese put no spaces between words: before 29.11 a
+    // whole clause was one «word», so any fix made it new and was refused.
+    private let ja = "明日までに会議の資料を構成してください"
+    private let wantJA = "明日までに会議の資料を校正してください。"
+    private let zh = "我们明天在会义室开会然后一起讨论下个月的预算"
+    private let wantZH = "我们明天在会议室开会，然后一起讨论下个月的预算。"
+
+    @Test("a Japanese or Chinese homophone put right and punctuation added are the same text")
+    func cjkCorrections() {
+        // 構成 → 校正 and 会义室 → 会议室: new characters inside the text,
+        // within the share of new ones (how they sound isn't asked there).
+        #expect(DictationCleanup.validate(wantJA, input: ja) == wantJA)
+        #expect(DictationCleanup.validate(wantZH, input: zh) == wantZH)
+        // Punctuation only, in both scripts of Chinese.
+        #expect(DictationCleanup.validate("请把报告发给我，谢谢。", input: "请把报告发给我谢谢") != nil)
+        #expect(DictationCleanup.validate("請把報告發給我，謝謝。", input: "請把報告發給我謝謝") != nil)
+        // A misheard first character put right by one that sounds the same
+        // («回» and «会» are both «hui»), at the edge.
+        #expect(DictationCleanup.validate("会议室的空调坏了，请联系物业。", input: "回议室的空调坏了请联系物业") != nil)
+        // A product's name restored in Latin, a number in digits.
+        #expect(DictationCleanup.validate("明日の三時にFigmaで打ち合わせをしましょう。",
+                                          input: "明日の三時にフィグマで打ち合わせをしましょう") != nil)
+        #expect(DictationCleanup.validate("明日の3時に打ち合わせをしましょう。",
+                                          input: "明日の三時に打ち合わせをしましょう") != nil)
+        // At the edge in Japanese, Japanese readings: «橋» and «箸» are both
+        // «hashi» (in pinyin «qiao» and «zhu», which would refuse it).
+        #expect(DictationCleanup.validate("箸を三膳買ってきてください。", input: "橋を三膳買ってきてください") != nil)
+        // Japanese quotes around the whole answer come off.
+        #expect(DictationCleanup.validate("「\(wantJA)」", input: ja) == wantJA)
+    }
+
+    @Test("a Japanese or Chinese answer, translation or truncation is not the text")
+    func cjkRejections() {
+        let bad: [(String, String)] = [
+            // An answer to the question.
+            ("明日の会議は何時から始まりますか", "明日の会議は午前十時から始まります。会議室は三階です。"),
+            ("你觉得我们应该周五发布新版本吗", "我认为周五发布新版本是个好主意，因为测试已经完成了。"),
+            // A translation, and the same words romanized.
+            (ja, "Please proofread the meeting materials by tomorrow."),
+            (zh, "We will meet in the conference room tomorrow and then discuss next month's budget."),
+            (ja, "Ashita made ni kaigi no shiryou wo kousei shite kudasai."),
+            // Only the first part of what was said.
+            (zh, "我们明天在会议室开会。"),
+            (ja, "明日までに会議の資料を。"),
+            // A line added in front.
+            (ja, "修正しました：\(wantJA)"),
+            (zh, "好的，这是修改后的文本：\(wantZH)"),
+        ]
+        for (input, reply) in bad {
+            #expect(DictationCleanup.validate(reply, input: input) == nil, "\(reply)")
+        }
+        // Known limit: a product's name restored at the very start.
+        #expect(DictationCleanup.validate("Figmaで打ち合わせをしましょう。", input: "フィグマで打ち合わせをしましょう") == nil)
+        // An English dictation that comes back in Chinese was translated too.
+        #expect(DictationCleanup.validate("你能告诉我明天和客户的电话几点开始吗？", input: shortEN) == nil)
+    }
+
     @Test("names of products put back in their own spelling are the same text (Egor's dictation, 29.11)")
     func productNamesRestored() {
         #expect(DictationCleanup.validate("Если что, я авторизовался в Gemini Studio в Chrome.",

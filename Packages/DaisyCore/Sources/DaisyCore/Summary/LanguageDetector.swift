@@ -38,9 +38,17 @@ public nonisolated enum LanguageDetector {
         // Below 0.55 the recognizer is flipping a coin between two
         // similar languages — "no hint" beats "wrong hint".
         guard let top = ranked.first, top.value >= 0.55 else { return nil }
-        let code = top.key.rawValue
+        let code = twoLetterCode(top.key.rawValue)
         guard supportedSummaryCodes.contains(code) else { return nil }
         return code
+    }
+
+    /// "zh-Hans", "zh-Hant", "ja-JP" → "zh", "zh", "ja". The recognizer
+    /// names Chinese by its script (`simplifiedChinese` is "zh-Hans",
+    /// `traditionalChinese` "zh-Hant"), and every caller takes the
+    /// two-letter code: until 29.11 Chinese was never detected at all.
+    public static func twoLetterCode(_ raw: String) -> String {
+        String(raw.split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "").lowercased()
     }
 
     /// Mirrors the explicit branches in the Mac's

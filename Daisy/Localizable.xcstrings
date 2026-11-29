@@ -28424,6 +28424,16 @@
           }
         }
       }
+    },
+    "Downloading the speech model for Japanese, Chinese and Korean" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружаю модель речи для японского, китайского и корейского"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -1074,6 +1074,11 @@ final class RecordingSession {
     /// or handed to the Daisy key (backlog 34). Set by every dictation
     /// start before `start()`, read and reset by `finishDictation`.
     var dictationPurpose: DictationPurpose = .paste
+    /// This dictation's language as told at its start, and so whether
+    /// Parakeet may take it (`DictationLanguageRoute`). Set by
+    /// `dictationModelPlan`, read and reset by `finishDictation`: the
+    /// release must go to the engine the start got ready.
+    var dictationLanguageRoute: DictationLanguageRoute.Decision = .unknown
     /// A Daisy-key hold is what's capturing (the screenshot window's late
     /// hand-over takes only that, since K-3).
     var isDaisyKeyHold: Bool {
@@ -4251,6 +4256,36 @@ final class RecordingSession {
         }()
         let needsDiskCheck = engine == .parakeet && !parakeet.isReady && !isDownloading && !failedRecently
             && WhisperEngine.runsOnThisMac
+        // Parakeet only: Whisper detects the language itself, and Apple's
+        // engine is given the pinned one.
+        var route = DictationLanguageRoute.Decision.unknown
+        if engine == .parakeet {
+            let pinned = settings.dictationLocale.isEmpty
+                ? settings.defaultTranscriptionLocale
+                : settings.dictationLocale
+            route = DictationLanguageRoute.decide(DictationLanguageRoute.currentSignals(pinnedLocale: pinned))
+            if route.skipsParakeet {
+                let whisper = WhisperEngine.shared
+                let whisperOnDisk = whisper.isReady
+                    || WhisperEngine.cachedModelFolder(variant: whisper.modelID) != nil
+                if !WhisperEngine.runsOnThisMac {
+                    log.notice("Dictation language \(route.language ?? "", privacy: .public) (\(route.source?.rawValue ?? "", privacy: .public)) is not one of Parakeet's, but Whisper doesn't run on this Mac: Parakeet")
+                } else if route.skipsParakeet(whisperOnDisk: whisperOnDisk) {
+                    log.notice("Dictation language \(route.language ?? "", privacy: .public) (\(route.source?.rawValue ?? "", privacy: .public)) is not one of Parakeet's — Whisper takes it")
+                    // Waited for in the open from here on: a failed
+                    // background fetch no longer holds the next one back.
+                    if route.isStrong { DictationWhisperFetch.shared.reset() }
+                } else {
+                    // A guess (the last dictation, the system's language)
+                    // is not worth minutes of download with the key held.
+                    let started = DictationWhisperFetch.shared.startIfAllowed()
+                    log.notice("Dictation language \(route.language ?? "", privacy: .public) (\(route.source?.rawValue ?? "", privacy: .public)) is not one of Parakeet's, but Whisper isn't downloaded: Parakeet this time, \(started ? "Whisper downloading in the background" : "background download held (under way, or backing off after a failure)", privacy: .public)")
+                    route = .unknown
+                }
+            }
+        }
+        dictationLanguageRoute = route
+        let skipsParakeet = route.skipsParakeet && WhisperEngine.runsOnThisMac
         var appleSpeechReady = false
         if engine == .appleSpeech, #available(macOS 26, *) {
             let localeID = settings.dictationLocale.isEmpty
@@ -4263,10 +4298,11 @@ final class RecordingSession {
         return DictationModelGate.plan(
             engine: engine,
             parakeet: .init(isReady: parakeet.isReady, isDownloading: isDownloading,
-                            hasCompleteModel: needsDiskCheck && ParakeetEngine.hasCompleteModel(),
+                            hasCompleteModel: needsDiskCheck && !skipsParakeet && ParakeetEngine.hasCompleteModel(),
                             failedRecently: failedRecently),
             appleSpeechReady: appleSpeechReady,
-            whisperRunsHere: WhisperEngine.runsOnThisMac
+            whisperRunsHere: WhisperEngine.runsOnThisMac,
+            languageSkipsParakeet: skipsParakeet
         )
     }
 

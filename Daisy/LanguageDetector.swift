@@ -54,6 +54,10 @@ enum LanguageDetector {
         /// none. A strong runner-up is the cheapest code-switching
         /// signal we have (`VoiceCorpusBucket.codeSwitchSamples`).
         let runnerUpConfidence: Double
+        /// The script the text is written in, where the language has
+        /// more than one and `code` can't say which: "Hans" or "Hant" for
+        /// Chinese, nil otherwise.
+        var script: String? = nil
     }
 
     /// Same gates as `detect` — this is where they actually live — but
@@ -85,13 +89,42 @@ enum LanguageDetector {
             top.value >= 0.55
         else { return nil }
 
-        let code = top.key.rawValue
+        let code = twoLetterCode(top.key)
         guard supportedSummaryCodes.contains(code) else { return nil }
+        // Simplified and traditional Chinese are two hypotheses for one
+        // language: the runner-up that is the other script is not a
+        // second language.
+        let runnerUp = ranked.dropFirst().first { twoLetterCode($0.key) != code }?.value ?? 0
         return Verdict(
             code: code,
             confidence: top.value,
-            runnerUpConfidence: ranked.dropFirst().first?.value ?? 0
+            runnerUpConfidence: runnerUp,
+            script: script(of: top.key)
         )
+    }
+
+    /// The two-letter code every caller expects. `NLLanguageRecognizer`
+    /// names Chinese by its script — `simplifiedChinese` is "zh-Hans",
+    /// `traditionalChinese` "zh-Hant" — and no other language with a
+    /// subtag: before 29.11 a Chinese text was never detected at all,
+    /// since "zh-Hans" isn't "zh". Whisper's language token, the summary
+    /// prompt's languages and the export headings all take "zh"; the
+    /// script stays in `Verdict.script`.
+    nonisolated static func twoLetterCode(_ language: NLLanguage) -> String {
+        twoLetterCode(language.rawValue)
+    }
+
+    /// "zh-Hans", "zh_Hant", "ja-JP", "EN" → "zh", "zh", "ja", "en".
+    nonisolated static func twoLetterCode(_ raw: String) -> String {
+        String(raw.split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "").lowercased()
+    }
+
+    nonisolated private static func script(of language: NLLanguage) -> String? {
+        switch language {
+        case .simplifiedChinese: "Hans"
+        case .traditionalChinese: "Hant"
+        default: nil
+        }
     }
 
     /// Mirrors the explicit branches in

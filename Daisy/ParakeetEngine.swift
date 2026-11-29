@@ -11,7 +11,7 @@
 //  package: the library is linked, only the ~600 MB v3 model downloads on
 //  first use. Parakeet is a streaming transducer (much lower decode
 //  latency than Whisper's 30 s-window batch model) and covers 25 European
-//  languages incl. Russian/Ukrainian.
+//  languages incl. Russian/Ukrainian (`supportedLanguages`).
 //
 //  Chosen in Settings → Dictation (`AppSettings.dictationEngine`); loaded
 //  at launch when chosen and on disk
@@ -70,6 +70,23 @@ final class ParakeetEngine {
     private let log = Logger(subsystem: "app.essazanov.Daisy", category: "Parakeet")
 
     private init() {}
+
+    /// The languages Parakeet TDT 0.6B v3 transcribes, as two-letter
+    /// codes — the one place this list lives. Source: the model card,
+    /// huggingface.co/nvidia/parakeet-tdt-0.6b-v3 («25 European
+    /// languages»): Bulgarian, Croatian, Czech, Danish, Dutch, English,
+    /// Estonian, Finnish, French, German, Greek, Hungarian, Italian,
+    /// Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian,
+    /// Slovak, Slovenian, Spanish, Swedish, Russian, Ukrainian.
+    ///
+    /// Anything else — Japanese, Chinese, Korean among them — it doesn't
+    /// return as empty: it returns words of these languages that sound
+    /// alike, so a dictation in another language never reaches it
+    /// (`DictationLanguageRoute`).
+    nonisolated static let supportedLanguages: Set<String> = [
+        "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it",
+        "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",
+    ]
 
     var isReady: Bool {
         if case .ready = state {

@@ -335,6 +335,11 @@ final class DictationDictionary {
         for rule in ordered {
             let needle = rule.from.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !needle.isEmpty else { continue }
+            // One Chinese character or kana is not a word: matched as a
+            // substring (no spaces to bound it), «回 → 会» would rewrite
+            // every 回 in every text. Kept in the list, not applied.
+            if needle.count == 1, let only = needle.first, !Self.isSpaceDelimitedWordCharacter(only),
+               Self.isWordCharacter(only) { continue }
             let (replaced, made) = Self.replaceCounting(
                 in: result, from: needle, with: rule.to, caseSensitive: rule.caseSensitive
             )
@@ -422,10 +427,26 @@ final class DictationDictionary {
         caseSensitive: Bool
     ) -> (text: String, fixes: Int) {
         let escaped = NSRegularExpression.escapedPattern(for: from)
-        // Only assert a boundary on a side that ends in a word character;
-        // a `\b` adjacent to punctuation/symbol would never fire.
-        let leadingBoundary = (from.first.map(Self.isWordCharacter) ?? false) ? "\\b" : ""
-        let trailingBoundary = (from.last.map(Self.isWordCharacter) ?? false) ? "\\b" : ""
+        // Only assert a boundary on a side that ends in a letter of a
+        // script that puts spaces between words; a boundary next to
+        // punctuation/symbol would never fire. And the boundary is «no
+        // such letter or digit next to it», not `\b`: Chinese and
+        // Japanese have no spaces, so `\b` never fell inside them and a
+        // «会义室 → 会议室» entry couldn't match in «我们在会义室开会», nor
+        // «figma» in «我用figma做设计» (29.11). A CJK side is matched as
+        // a substring; a Latin or Cyrillic side is still whole-word.
+        // A katakana side ends where katakana does: «ジラ → Jira» must not
+        // turn «ゴジラ» into «ゴJira» (review 29.11). Katakana words are
+        // loanwords and names, written as a run; the hiragana particle or
+        // the kanji after one is where it ends.
+        let leadingBoundary = from.first.map { first in
+            Self.isSpaceDelimitedWordCharacter(first) ? "(?<!\(Self.spaceDelimitedWordClass))"
+                : Self.isKatakana(first) ? "(?<!\(Self.katakanaClass))" : ""
+        } ?? ""
+        let trailingBoundary = from.last.map { last in
+            Self.isSpaceDelimitedWordCharacter(last) ? "(?!\(Self.spaceDelimitedWordClass))"
+                : Self.isKatakana(last) ? "(?!\(Self.katakanaClass))" : ""
+        } ?? ""
         let pattern = leadingBoundary + escaped + trailingBoundary
 
         var options: NSRegularExpression.Options = []
@@ -470,6 +491,42 @@ final class DictationDictionary {
             }
         }
         return !c.unicodeScalars.isEmpty
+    }
+
+    /// Scripts written without spaces between words: Han (with the
+    /// iteration marks 々〆〇), hiragana, katakana (full and half width,
+    /// with «ー»), and the Southeast Asian ones. An ICU set body.
+    private nonisolated static let unspacedScripts =
+        "\\u3005-\\u3007\\u3040-\\u30FF\\u31F0-\\u31FF\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\uFF66-\\uFF9F"
+        + "\\U00020000-\\U0003FFFF\\p{Thai}\\p{Lao}\\p{Khmer}\\p{Myanmar}"
+
+    /// A word character of a script that puts spaces between words, as an
+    /// ICU class: what a whole-word entry must not touch.
+    private nonisolated static let spaceDelimitedWordClass = "[[\\p{L}\\p{M}\\p{N}_]--[\(unspacedScripts)]]"
+
+    /// Katakana (full and half width) and «ー»; not «・», which separates
+    /// two katakana words.
+    private nonisolated static let katakanaClass = "[\\u30A1-\\u30FA\\u30FC-\\u30FF\\u31F0-\\u31FF\\uFF66-\\uFF9F]"
+
+    nonisolated static func isKatakana(_ c: Character) -> Bool {
+        guard let scalar = c.unicodeScalars.first else { return false }
+        switch scalar.value {
+        case 0x30A1...0x30FA, 0x30FC...0x30FF, 0x31F0...0x31FF, 0xFF66...0xFF9F: return true
+        default: return false
+        }
+    }
+
+    /// `isWordCharacter`, and not of a script written without spaces.
+    nonisolated static func isSpaceDelimitedWordCharacter(_ c: Character) -> Bool {
+        guard isWordCharacter(c), let scalar = c.unicodeScalars.first else { return false }
+        switch scalar.value {
+        case 0x3005...0x3007, 0x3040...0x30FF, 0x31F0...0x31FF, 0x3400...0x4DBF, 0x4E00...0x9FFF,
+             0xF900...0xFAFF, 0xFF66...0xFF9F, 0x20000...0x3FFFF,
+             0x0E00...0x0EFF, 0x1780...0x17FF, 0x1000...0x109F:
+            return false
+        default:
+            return true
+        }
     }
 
     // MARK: - Persistence

@@ -306,6 +306,7 @@ nonisolated enum DictationCleanup {
     /// The pairs a model wraps an answer in.
     private static let wrappers: [(open: Character, close: Character)] = [
         ("\"", "\""), ("“", "”"), ("«", "»"), ("„", "“"), ("'", "'"), ("‘", "’"), ("`", "`"),
+        ("「", "」"), ("『", "』"),
     ]
 
     /// The text without ONE pair of quotes or a Markdown fence around the
@@ -379,19 +380,40 @@ nonisolated enum DictationCleanup {
     //  - two trailing fillers on a dictation under sixteen words, three
     //    or more on any, four or more leading ones
     //    (`maxUncoveredTail`, `maxUncoveredHead`);
-    //  - a clause moved to the very start or end of the text.
+    //  - a clause moved to the very start or end of the text;
+    //  - a product's name restored to Latin at the very start or end of
+    //    a Japanese or Chinese dictation («フィグマで…» → «Figmaで…»): its
+    //    four kana are four words gone from the edge, more than
+    //    `maxUncoveredHead`, and the Latin word in their place sounds
+    //    like none of them one by one (`similar`); inside the text it
+    //    passes.
 
     private nonisolated enum Script {
-        case cyrillic, latin, other
+        /// `han`: Chinese characters and Japanese kana — the scripts
+        /// written without spaces, compared a character at a time.
+        case cyrillic, latin, han, hangul, other
     }
 
     /// One word of a text, folded for comparing: lower case, no
     /// diacritics, Cyrillic in Latin letters («фигму» and “Figma” are one
     /// letter apart then), ASCII letters and digits only.
+    ///
+    /// In Chinese and Japanese, which put no spaces between words, the
+    /// «word» is one character (29.11: a whole clause used to be one
+    /// word, so a homophone put right made the entire clause new and
+    /// every real correction was refused). `folded` is then the
+    /// character itself, and `reading` how it sounds in Latin letters
+    /// («会» and «回» are both “hui”): a character that stands in for a
+    /// misheard one at the text's edge has to sound like it (`similar`).
+    /// One character rather than `NLTokenizer`'s words: its segmentation
+    /// of the misheard text and of the corrected one differ around the
+    /// very character that was fixed, so one fix would read as two or
+    /// three new words; characters line up exactly as they are.
     private nonisolated struct Word {
         var folded: [UInt8]
         let script: Script
         var isNumber: Bool
+        var reading: [UInt8] = []
     }
 
     /// The reply is the dictation's own words, corrected.
@@ -420,8 +442,11 @@ nonisolated enum DictationCleanup {
     /// is the net under it, and under the net the dictation history keeps
     /// the text as it was recognized (`DictationEntry.recognized`).
     static func sameText(_ reply: String, as source: String) -> Bool {
-        let r = words(reply)
-        let s = words(source)
+        // Kana on either side: the characters are read as Japanese, not as
+        // Mandarin (`reading(of:japanese:)`).
+        let japanese = containsKana(reply) || containsKana(source)
+        let r = words(reply, japanese: japanese)
+        let s = words(source, japanese: japanese)
         guard !r.isEmpty, !s.isEmpty else { return r.isEmpty && s.isEmpty }
         guard !scriptFlipped(from: s, to: r) else { return false }
 
@@ -527,17 +552,26 @@ nonisolated enum DictationCleanup {
         return true
     }
 
-    /// Most of the dictation's words were in one of Cyrillic and Latin,
-    /// and most of the reply's are in the other.
+    /// Most of the dictation's words were in one script — Cyrillic,
+    /// Latin, Chinese characters and kana, Hangul — and fewer than half
+    /// of the reply's are: a Japanese or Chinese dictation that comes
+    /// back in Latin letters was translated (or romanized), as a Russian
+    /// one was. With only Cyrillic and Latin in play this is the check
+    /// as it was before 29.11, share for share.
     private static func scriptFlipped(from source: [Word], to reply: [Word]) -> Bool {
-        func cyrillicShare(_ words: [Word]) -> Double? {
-            let cyrillic = words.lazy.filter { !$0.isNumber && $0.script == .cyrillic }.count
-            let latin = words.lazy.filter { !$0.isNumber && $0.script == .latin }.count
-            guard cyrillic + latin > 0 else { return nil }
-            return Double(cyrillic) / Double(cyrillic + latin)
+        let counted: [Script] = [.cyrillic, .latin, .han, .hangul]
+        func shares(_ words: [Word]) -> [Script: Double]? {
+            var counts: [Script: Int] = [:]
+            for word in words where !word.isNumber && counted.contains(word.script) {
+                counts[word.script, default: 0] += 1
+            }
+            let total = counts.values.reduce(0, +)
+            guard total > 0 else { return nil }
+            return counts.mapValues { Double($0) / Double(total) }
         }
-        guard let before = cyrillicShare(source), let after = cyrillicShare(reply) else { return false }
-        return (before > 0.5 && after < 0.5) || (before < 0.5 && after > 0.5)
+        guard let before = shares(source), let after = shares(reply),
+              let majority = before.first(where: { $0.value > 0.5 })?.key else { return false }
+        return after[majority, default: 0] < 0.5
     }
 
     /// The same word for the bag: equal; or, from four letters up, one
@@ -547,6 +581,10 @@ nonisolated enum DictationCleanup {
     private static func near(_ a: Word, _ b: Word) -> Bool {
         if a.folded == b.folded { return true }
         if a.isNumber || b.isNumber { return false }
+        // A Chinese character or a kana is only itself here: its `folded`
+        // is its UTF-8, and a four-byte character one byte from another
+        // is not one edit from it.
+        if a.script == .han || b.script == .han { return false }
         let shorter = min(a.folded.count, b.folded.count), longer = max(a.folded.count, b.folded.count)
         guard shorter > 3 else { return false }
         let allowed = shorter <= 6 ? 1 : 2
@@ -562,6 +600,12 @@ nonisolated enum DictationCleanup {
     private static func similar(_ a: Word, _ b: Word) -> Bool {
         if a.folded == b.folded { return true }
         if a.isNumber || b.isNumber { return false }
+        // A Chinese character or a kana for another: only one that
+        // sounds the same (a homophone put right), never a byte or two
+        // of the encoding in common.
+        if a.script == .han || b.script == .han {
+            return a.script == b.script && !a.reading.isEmpty && a.reading == b.reading
+        }
         let shorter = min(a.folded.count, b.folded.count), longer = max(a.folded.count, b.folded.count)
         guard shorter >= 2 else { return false }
         let allowed = longer / 2
@@ -591,9 +635,10 @@ nonisolated enum DictationCleanup {
     /// The text's words, folded. An apostrophe inside a word goes with it
     /// («don't» and «dont» are one word); digits that follow digits are
     /// one number («7,99», «25 000», «11:30»).
-    private static func words(_ text: String) -> [Word] {
+    private static func words(_ text: String, japanese: Bool = false) -> [Word] {
         var out: [Word] = []
         var folds: [String: [UInt8]] = [:]
+        var readings: [Character: [UInt8]] = [:]
         var current = ""
         func flush() {
             guard !current.isEmpty else { return }
@@ -615,7 +660,19 @@ nonisolated enum DictationCleanup {
         }
         let characters = Array(text)
         for (index, character) in characters.enumerated() {
-            if character.isLetter || character.isNumber {
+            if isUnspaced(character) {
+                // One character, one word (see `Word`).
+                flush()
+                let own = Array(String(character).utf8)
+                let reading: [UInt8]
+                if let cached = readings[character] {
+                    reading = cached
+                } else {
+                    reading = Self.reading(of: character, japanese: japanese)
+                    readings[character] = reading
+                }
+                out.append(Word(folded: own, script: .han, isNumber: false, reading: reading))
+            } else if character.isLetter || character.isNumber {
                 current.append(character)
             } else if character == "'" || character == "’", !current.isEmpty,
                       index + 1 < characters.count, characters[index + 1].isLetter {
@@ -632,7 +689,11 @@ nonisolated enum DictationCleanup {
         // «дж» and «кс» the way English spells them, before the standard
         // transliteration makes them «dž» and «ks»: «джире» is then one
         // letter from “Jira”, not three, and «фикс» is “fix”.
-        let lowered = word.lowercased()
+        // Full-width digits and letters («３時», «ＯＫ») as the ASCII ones.
+        let narrow = word.unicodeScalars.contains(where: { (0xFF01...0xFF5E).contains($0.value) })
+            ? word.applyingTransform(.fullwidthToHalfwidth, reverse: false) ?? word
+            : word
+        let lowered = narrow.lowercased()
             .replacingOccurrences(of: "дж", with: "j")
             .replacingOccurrences(of: "кс", with: "x")
         let latin = lowered.applyingTransform(.toLatin, reverse: false) ?? lowered
@@ -644,8 +705,54 @@ nonisolated enum DictationCleanup {
         guard let scalar = word.unicodeScalars.first(where: { CharacterSet.letters.contains($0) }) else { return .other }
         switch scalar.value {
         case 0x0400...0x052F: return .cyrillic
-        case 0x0041...0x024F: return .latin
+        case 0x0041...0x024F, 0xFF21...0xFF5A: return .latin
+        case 0x1100...0x11FF, 0x3130...0x318F, 0xAC00...0xD7AF: return .hangul
         default: return .other
+        }
+    }
+
+    /// How a Chinese character or a kana sounds, in Latin letters. In a
+    /// Japanese text, the Japanese reading (`CFStringTokenizer`, locale
+    /// ja: «橋» and «箸» are both “hashi”); otherwise Mandarin pinyin
+    /// (`.toLatin`: «会» and «回» are both “hui”). One reading per
+    /// character, out of context — «正» is “tadashi” alone, not the “sei”
+    /// of «校正» — so a homophone is recognised where the readings agree
+    /// and refused (failing safe) where they don't.
+    private static func reading(of character: Character, japanese: Bool) -> [UInt8] {
+        let text = String(character)
+        if japanese {
+            let cf = text as CFString
+            let tokenizer = CFStringTokenizerCreate(nil, cf, CFRange(location: 0, length: CFStringGetLength(cf)),
+                                                    kCFStringTokenizerUnitWordBoundary, Locale(identifier: "ja") as CFLocale)
+            var latin = ""
+            while CFStringTokenizerAdvanceToNextToken(tokenizer) != [] {
+                if let piece = CFStringTokenizerCopyCurrentTokenAttribute(tokenizer, kCFStringTokenizerAttributeLatinTranscription) as? String {
+                    latin += piece
+                }
+            }
+            let folded = fold(latin)
+            if !folded.isEmpty { return folded }
+        }
+        return fold(text)
+    }
+
+    private static func containsKana(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0x3041...0x3096).contains($0.value) || (0x30A1...0x30FA).contains($0.value) }
+    }
+
+    /// A character of a script written without spaces between words:
+    /// Chinese characters (with the iteration marks 々〆〇), hiragana and
+    /// katakana, «ー» among them, full and half width.
+    private static func isUnspaced(_ character: Character) -> Bool {
+        // Letters only: «・», «゠» and the like are punctuation.
+        guard character.isLetter, let scalar = character.unicodeScalars.first else { return false }
+        switch scalar.value {
+        case 0x3005...0x3007, 0x3040...0x309F, 0x30A0...0x30FF, 0x31F0...0x31FF,
+             0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF, 0xFF66...0xFF9F,
+             0x20000...0x3FFFF:
+            return true
+        default:
+            return false
         }
     }
 

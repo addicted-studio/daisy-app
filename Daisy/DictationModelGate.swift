@@ -38,12 +38,20 @@ enum DictationModelGate {
     /// waited for whatever it's doing — downloading, or failed a minute
     /// ago — rather than refused; the wait shows its progress and letting
     /// go cancels it.
+    ///
+    /// `languageSkipsParakeet`: the dictation is in a language Parakeet
+    /// doesn't know (`DictationLanguageRoute`). Whisper takes it, and is
+    /// waited for here like any Whisper dictation — loaded, or downloaded
+    /// with its progress on the widget — so the key's release finds it
+    /// ready instead of nothing to fall back to. Not on an Intel Mac,
+    /// where Parakeet is the only engine there is.
     static func plan(engine: DictationEngine, parakeet: Parakeet, appleSpeechReady: Bool,
-                     whisperRunsHere: Bool = true) -> Plan {
+                     whisperRunsHere: Bool = true, languageSkipsParakeet: Bool = false) -> Plan {
         switch engine {
         case .whisper:
             return .whisper
         case .parakeet:
+            if languageSkipsParakeet && whisperRunsHere { return .whisper }
             if parakeet.isReady { return .none }
             if !whisperRunsHere { return .loadParakeet }
             // A first-ever ~600 MB download isn't worth holding the key

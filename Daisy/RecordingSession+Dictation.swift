@@ -86,9 +86,20 @@ extension RecordingSession {
         // A clip too short to be speech: Parakeet throws on anything under
         // ~0.3 s (FluidAudio's floor), and a tap is not a failure to report.
         let longEnoughToBeSpeech = samples.count >= 4_800
+        // The language told at the start (`DictationLanguageRoute`): one
+        // Parakeet doesn't know goes to Whisper, which the start waited
+        // for (`DictationModelGate.plan`). Read once and reset.
+        let route = dictationLanguageRoute
+        dictationLanguageRoute = .unknown
+        // Whisper is this dictation's engine, not its fallback: a Whisper
+        // that can't take it is a failure to say, not silence.
+        var routedPastParakeet = false
         switch settings.dictationEngine {
         case .whisper:
             break
+        case .parakeet where route.skipsParakeet && WhisperEngine.runsOnThisMac:
+            routedPastParakeet = true
+            log.notice("Parakeet skipped — dictation language \(route.language ?? "", privacy: .public) (\(route.source?.rawValue ?? "", privacy: .public)) is not one of its 25: Whisper")
         case .parakeet:
             // `transcribe` awaits `ensureLoaded` internally, so on a
             // first-ever use it would hold this RELEASE for the whole
@@ -251,14 +262,21 @@ extension RecordingSession {
                     transcriptText = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 }
             } else {
-                log.info("Dictation fallback skipped: Whisper isn't loaded (fast engine \(fastEngineFailed ? "failed" : "heard nothing", privacy: .public))")
-                if fastEngineFailed {
+                log.info("Dictation fallback skipped: Whisper isn't loaded (\(routedPastParakeet ? "the dictation's language isn't Parakeet's" : fastEngineFailed ? "fast engine failed" : "fast engine heard nothing", privacy: .public))")
+                if fastEngineFailed || (routedPastParakeet && longEnoughToBeSpeech) {
                     couldNotTranscribe = true
                     presentSpeechModelNotReadyPill()
                 }
                 transcriptText = ""
             }
         }
+
+        // What language this was, for the next dictation's route — from
+        // the engines that can write any language only. Off the paste's
+        // way: the detector is a few milliseconds of nobody's business.
+        let memory = DictationLanguageMemory.standard
+        let heard = transcriptText
+        Task.detached(priority: .utility) { memory.record(text: heard, engine: engineUsed) }
 
         // Local usage stats (powers the Home words/min · total words ·
         // activity widgets). Dictation is otherwise ephemeral, so this is

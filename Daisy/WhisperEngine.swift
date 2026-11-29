@@ -1579,7 +1579,8 @@ final class WhisperEngine {
         // rescue re-delete the very text it exists to recover.
         func runDecodePass(
             _ options: DecodingOptions,
-            echoTerms: [[String]]
+            echoTerms: [[String]],
+            isRescue: Bool = false
         ) async throws -> (kept: [WhisperSegment], rawCount: Int) {
         var allRaw: [(spanOffsetSec: Double, segs: [TranscriptionSegment])] = []
         /// Where each decoded VAD span sat, for the lost-span rescue below.
@@ -1634,7 +1635,12 @@ final class WhisperEngine {
         // counts + one logprob number, never transcript text.
         var dEmpty = 0, dHalluc = 0, dLogprob = 0, dShort = 0, dDup = 0, dBiasEcho = 0
         var worstLogprob = 0.0
-        func postFilter(_ raw: [(spanOffsetSec: Double, segs: [TranscriptionSegment])]) -> [WhisperSegment] {
+        // The Japanese stock phrases (`japaneseSpokenPhrases`), kept and
+        // dropped, by log-prob: what the exemption's threshold is to be
+        // calibrated on. Numbers only, never the text.
+        var spokenKept: [Double] = [], spokenDropped: [Double] = []
+        func postFilter(_ raw: [(spanOffsetSec: Double, segs: [TranscriptionSegment])],
+                        mayKeepSpokenPhrases: Bool) -> [WhisperSegment] {
         var previousText: String?
         var kept: [WhisperSegment] = []
         for (offsetSec, segs) in raw {
@@ -1643,7 +1649,17 @@ final class WhisperEngine {
                 guard !text.isEmpty else { dEmpty += 1; continue }
 
                 // (1) Known YouTube-training artefacts (full phrases).
-                if Self.isKnownHallucination(text) { dHalluc += 1; continue }
+                let isHallucination = Self.isKnownHallucination(
+                    text, sessionLanguage: language,
+                    noSpeechProb: Double(seg.noSpeechProb),
+                    avgLogprob: Double(seg.avgLogprob),
+                    temperature: Double(seg.temperature),
+                    mayKeepSpokenPhrases: mayKeepSpokenPhrases)
+                if Self.japaneseSpokenPhrases.contains(text) {
+                    if isHallucination { spokenDropped.append(Double(seg.avgLogprob)) }
+                    else { spokenKept.append(Double(seg.avgLogprob)) }
+                }
+                if isHallucination { dHalluc += 1; continue }
                 // Инцидент 23.09: the blocklist above knows PHRASES. A
                 // dying stream makes the model loop instead — «я знаю,
                 // что я знаю, что я знаю…» — which is a shape no list
@@ -1700,7 +1716,7 @@ final class WhisperEngine {
         return kept
         }  // postFilter
 
-        var kept = postFilter(allRaw)
+        var kept = postFilter(allRaw, mayKeepSpokenPhrases: Self.mayKeepSpokenPhrases(profile: profile, isRescue: isRescue))
 
         // Lost-speech rescue (24.09, Egor's test recording). A VAD span
         // that mixes speech with something loop-shaped — a rap chorus,
@@ -1776,7 +1792,7 @@ final class WhisperEngine {
                     rescueRaw += pieces.reduce(0) { total, piece in
                         total + piece.segs.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
                     }
-                    rescued += postFilter(pieces)
+                    rescued += postFilter(pieces, mayKeepSpokenPhrases: false)
                 }
             }
             if gapsTried > 0 {
@@ -1784,6 +1800,10 @@ final class WhisperEngine {
                 let dropped = max(0, rescueRaw - rescued.count)
                 log.notice("Whisper lost-speech rescue: \(gapsTried, privacy: .public) audible stretch(es) with no text re-decoded, \(rescued.count, privacy: .public) segment(s) recovered, \(dropped, privacy: .public) of \(rescueRaw, privacy: .public) dropped by the post-filter (halluc=\(dHalluc - before.halluc, privacy: .public) logprob=\(dLogprob - before.logprob, privacy: .public) short=\(dShort - before.short, privacy: .public) dup=\(dDup - before.dup, privacy: .public) biasEcho=\(dBiasEcho - before.echo, privacy: .public))")
             }
+        }
+        if !spokenKept.isEmpty || !spokenDropped.isEmpty {
+            func list(_ values: [Double]) -> String { values.map { String(format: "%.2f", $0) }.joined(separator: ",") }
+            log.info("Whisper post-filter [\(String(describing: profile), privacy: .public)\(isRescue ? ", rescue" : "", privacy: .public)]: Japanese stock phrases kept \(spokenKept.count, privacy: .public) (logprob \(list(spokenKept), privacy: .public)), dropped \(spokenDropped.count, privacy: .public) (logprob \(list(spokenDropped), privacy: .public)), session \(language ?? "auto", privacy: .public)")
         }
         if (dEmpty + dHalluc + dLogprob + dShort + dDup + dBiasEcho) > 0 {
             log.info("Whisper post-filter [\(String(describing: profile), privacy: .public)]: kept \(kept.count, privacy: .public)/\(rawSegmentCount, privacy: .public) — dropped empty=\(dEmpty, privacy: .public) halluc=\(dHalluc, privacy: .public) logprob=\(dLogprob, privacy: .public) short=\(dShort, privacy: .public) dup=\(dDup, privacy: .public) biasEcho=\(dBiasEcho, privacy: .public), worstLogprob=\(String(format: "%.2f", worstLogprob), privacy: .public)")
@@ -1867,7 +1887,7 @@ final class WhisperEngine {
                 chunkingStrategy: .vad
             )
             // No prompt was sent, so nothing can be a prompt echo.
-            let rescue = try await runDecodePass(rescueOptions, echoTerms: [])
+            let rescue = try await runDecodePass(rescueOptions, echoTerms: [], isRescue: true)
             return rescue.kept
         }
         return first.kept
@@ -2017,10 +2037,70 @@ final class WhisperEngine {
     /// Curated from upstream issues and from QA observations
     /// (2026-05-18: tape-and-fan noise produced 8 consecutive
     /// "チョコレートを作る" lines on a quiet desk recording).
-    nonisolated static func isKnownHallucination(_ text: String) -> Bool {
-        return Self.hallucinationBlocklist.contains(text)
+    ///
+    /// The Japanese exemption (29.11). A Japanese meeting lost every
+    /// «ありがとうございました» said as its own segment — but a pinned or
+    /// locked language is exactly when Whisper invents its own language's
+    /// stock phrase on noise (the note at the decoding options), so the
+    /// session being Japanese is not enough on its own: the segment must
+    /// also be heard as speech, and heard surely. English and Russian have
+    /// no such exemption: «Thank you.» on a breath is what a dictation's
+    /// low floor and the rescue pass without its no-speech gate let
+    /// through, and a real one on its own is rarely worth that.
+    ///
+    /// `sessionLanguage`: the language the pass is pinned or locked to
+    /// (`Transcriber.languageHint`), nil while it is still detected.
+    /// `noSpeechProb` / `avgLogprob` / `temperature`: the segment's own,
+    /// from WhisperKit; the defaults are «no evidence», and the phrase is
+    /// dropped. WhisperKit 1.1 reports `noSpeechProb` as 0 for every
+    /// segment (`TextDecoder`: «TODO: implement no speech prob»), so today
+    /// the log-prob and a decode that needed no temperature fallback are
+    /// what carry it; the no-speech gate starts to count the day it is
+    /// filled in.
+    nonisolated static func isKnownHallucination(_ text: String, sessionLanguage: String?,
+                                                 noSpeechProb: Double = 1,
+                                                 avgLogprob: Double = -.infinity,
+                                                 temperature: Double = 1,
+                                                 mayKeepSpokenPhrases: Bool = true) -> Bool {
+        if hallucinationBlocklist.contains(text) { return true }
+        guard japaneseSpokenPhrases.contains(text) else { return false }
+        guard mayKeepSpokenPhrases else { return true }
+        let heardSurely = noSpeechProb < spokenPhraseMaxNoSpeechProb
+            && avgLogprob > spokenPhraseMinLogprob
+            && temperature == 0
+        return !(sessionLanguage.map(LanguageDetector.twoLetterCode) == "ja" && heardSurely)
     }
 
+    /// Whether a pass may keep a Japanese stock phrase at all: only the
+    /// main decode of `.full` and `.dictationFinal`. `.lite` runs with no
+    /// temperature fallback (every segment is at temperature 0, so that
+    /// gate says nothing) and, with archiving off, its text is the final
+    /// transcript; the rescues turn the decoder's own gates off. Review
+    /// 29.11.
+    nonisolated static func mayKeepSpokenPhrases(profile: DecodeProfile, isRescue: Bool) -> Bool {
+        if isRescue { return false }
+        if case .lite = profile { return false }
+        return true
+    }
+
+    /// Stricter than the decode's own gates (`noSpeechThreshold` 0.4, the
+    /// profile's log-prob floor): what a segment needs to be believed as a
+    /// stock phrase actually said.
+    nonisolated static let spokenPhraseMaxNoSpeechProb = 0.2
+    nonisolated static let spokenPhraseMinLogprob = -0.5
+
+    /// What Whisper invents on noise that a Japanese speaker also says:
+    /// kept only on a Japanese session, heard surely (`isKnownHallucination`).
+    nonisolated static let japaneseSpokenPhrases: Set<String> = [
+        "ありがとうございました",
+        "ありがとうございました。",
+        "ありがとうございます",
+        "ありがとうございます。",
+        "バイバイ",
+        "バイバイ。",
+    ]
+
+    /// Dropped whatever the session's language.
     nonisolated static let hallucinationBlocklist: Set<String> = [
         // Japanese — YouTube outro phrases
         "チョコレートを作る",
@@ -2029,12 +2109,6 @@ final class WhisperEngine {
         "ご視聴ありがとうございました。",
         "ご視聴ありがとうございます",
         "ご視聴ありがとうございます。",
-        "ありがとうございました",
-        "ありがとうございました。",
-        "ありがとうございます",
-        "ありがとうございます。",
-        "バイバイ",
-        "バイバイ。",
         "次回もお楽しみに",
         "次回もお楽しみに。",
         "見てくださってありがとうございました",
@@ -2060,10 +2134,11 @@ final class WhisperEngine {
         "Bye!",
         "Bye-bye.",
         "Bye-bye!",
-        "you",
-        "You",
         "Thank you.",
         "Thank you!",
+        // A lone "you" is never a segment of its own in speech.
+        "you",
+        "You",
 
         // Russian — known fansub/subtitler artefacts
         "Спасибо за внимание.",
