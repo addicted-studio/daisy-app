@@ -320,7 +320,7 @@ final class DictationPaste {
         switch mode {
         case .dictation:
             terms = Array(DictationDictionary.shared.biasTerms().prefix(SummaryPrompt.dictationCleanupTermLimit))
-            deadline = DictationCleanup.deadline
+            deadline = DictationCleanup.deadline(forCharacters: text.utf16.count)
             permission = .stored(.standard)
         case .bench(_, let limit, let benchTerms, let benchProvider):
             terms = benchTerms

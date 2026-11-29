@@ -191,6 +191,23 @@ struct DictationCleanupValidateTests {
                                           input: "встретимся завтра в одиннадцать тридцать у главного входа") != nil)
     }
 
+    @Test("names of products put back in their own spelling are the same text (Egor's dictation, 29.11)")
+    func productNamesRestored() {
+        #expect(DictationCleanup.validate("Если что, я авторизовался в Gemini Studio в Chrome.",
+                                          input: "Если что, я авторизовался в Джимини студии в Хроме") != nil)
+        #expect(DictationCleanup.validate("И в Supabase тоже.", input: "и в супабейсе тоже") != nil)
+    }
+
+    @Test("a longer dictation waits longer, a second per 100 characters, never past the cap")
+    func theDeadlineGrowsWithTheText() {
+        #expect(DictationCleanup.deadline(forCharacters: 20) == DictationCleanup.deadline)
+        #expect(DictationCleanup.deadline(forCharacters: DictationCleanup.deadlineFlatChars) == DictationCleanup.deadline)
+        #expect(DictationCleanup.deadline(forCharacters: 171) == .milliseconds(3210))
+        #expect(DictationCleanup.deadline(forCharacters: 200) == .milliseconds(3500))
+        #expect(DictationCleanup.deadline(forCharacters: 1200) == DictationCleanup.deadlineMax)
+        #expect(DictationCleanup.deadlineMax == .milliseconds(5000))
+    }
+
     @Test("an answer to what was said is not the text")
     func answers() {
         let bad: [(String, String)] = [

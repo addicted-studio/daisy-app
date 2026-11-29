@@ -239,7 +239,7 @@ nonisolated struct DaisySubscriptionSummarizer: SummaryProvider {
 
         let bytes: URLSession.AsyncBytes
         do {
-            // The cleanup has 2.5 s in all (`DictationCleanup.deadline`):
+            // The cleanup has 2.5–5 s in all (`DictationCleanup.deadline(forCharacters:)`):
             // a retry's wait alone is longer.
             bytes = try await openRetrying(request, attempts: cleanup ? 1 : Self.maxAttempts)
         } catch SummaryProviderError.httpError(_, let status, let body) {

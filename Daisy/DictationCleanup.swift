@@ -34,8 +34,22 @@ import os
 nonisolated enum DictationCleanup {
     /// How long the answer may take. Past it the text goes in as
     /// recognized: a person who has finished speaking is looking at an
-    /// empty field.
+    /// empty field. The floor, for a dictation up to `deadlineFlatChars`.
     static let deadline: Duration = .milliseconds(2500)
+    /// A longer dictation gets a second more per 100 characters, up to
+    /// `deadlineMax`: its answer is longer to write, and it is the one a
+    /// fix is most worth waiting for. The first answers on the Daisy
+    /// Subscription (29.11.2026, beta 1.0.8.61) took 0.9–1.7 s for 43–51
+    /// characters, and 171 characters ran out at 2.5 s. To be tuned by
+    /// the bench (`DictationCleanupBench`).
+    static let deadlineFlatChars = 100
+    static let deadlineMax: Duration = .milliseconds(5000)
+
+    /// The deadline for a dictation of `characters` UTF-16 units.
+    static func deadline(forCharacters characters: Int) -> Duration {
+        let extra = max(0, characters - deadlineFlatChars)
+        return min(deadlineMax, deadline + .milliseconds(extra * 10))
+    }
     /// Shorter than this there is no context to correct by («да», «ок,
     /// спасибо»), and the round trip costs more than it can fix.
     static let minChars = 20

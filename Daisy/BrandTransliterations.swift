@@ -81,7 +81,7 @@ nonisolated enum BrandCorrections {
         Entry(latin: "Claude",     stems: ["клод"]),
         Entry(latin: "OpenAI",     stems: ["опенай", "опенэйай", "оупенай"]),
         Entry(latin: "ChatGPT",    stems: ["чатгпт", "чатжпт", "чатджипити"]),
-        Entry(latin: "Gemini",     stems: ["джемини", "гемини"]),
+        Entry(latin: "Gemini",     stems: ["джемини", "гемини", "джимини"]),
         Entry(latin: "Copilot",    stems: ["копайлот", "копилот"]),
         Entry(latin: "Xcode",      stems: ["икскод", "экскод"]),
         Entry(latin: "TestFlight", stems: ["тестфлайт"]),

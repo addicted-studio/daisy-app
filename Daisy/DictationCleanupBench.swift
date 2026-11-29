@@ -162,7 +162,8 @@ nonisolated enum DictationCleanupBench {
             return 66
         }
         let runs = max(1, value(after: "--runs", in: arguments).flatMap(Int.init) ?? 1)
-        let deadline: Duration? = arguments.contains("--no-deadline") ? nil : DictationCleanup.deadline
+        // Each phrase gets the deadline a dictation of its length gets.
+        let timed = !arguments.contains("--no-deadline")
 
         let summarizer = await MainActor.run { Summarizer.shared }
         // Read once: the flag below is a yes to this provider at this
@@ -206,7 +207,7 @@ nonisolated enum DictationCleanupBench {
                 Array(DictationDictionary.shared.biasTerms().prefix(SummaryPrompt.dictationCleanupTermLimit))
             }
         }
-        say("\(phrases.count) phrases × \(runs) on \(kind.rawValue), terms: \(mode.label) (\(terms.count) sent), deadline \(deadline.map { "\(DictationCleanup.milliseconds($0)) ms" } ?? "none")")
+        say("\(phrases.count) phrases × \(runs) on \(kind.rawValue), terms: \(mode.label) (\(terms.count) sent), deadline \(timed ? "by length, \(DictationCleanup.milliseconds(DictationCleanup.deadline))–\(DictationCleanup.milliseconds(DictationCleanup.deadlineMax)) ms" : "none")")
 
         var times: [Int] = []
         var outcomes: [String: Int] = [:]
@@ -214,6 +215,7 @@ nonisolated enum DictationCleanupBench {
         for _ in 0..<runs {
             for phrase in phrases {
                 let started = clock.now
+                let deadline = timed ? DictationCleanup.deadline(forCharacters: phrase.raw.utf16.count) : nil
                 let (text, outcome) = await process(phrase.raw, route: route, deadline: deadline, terms: terms, provider: provider)
                 let ms = DictationCleanup.milliseconds(started.duration(to: clock.now))
                 times.append(ms)
