@@ -450,7 +450,8 @@ public final class WhisperEngine: Transcribing {
             for result in results {
                 if language == nil, !result.language.isEmpty { language = result.language }
                 for s in result.segments {
-                    segments.append(RawSegment(start: Double(s.start), end: Double(s.end), text: s.text))
+                    segments.append(RawSegment(start: Double(s.start), end: Double(s.end), text: s.text,
+                                               language: result.language.isEmpty ? nil : result.language))
                     // Words as heard. They are asked for on rehearsal
                     // takes only — speech read aloud, where the loop
                     // shapes that guard meetings from silence don't arise.
@@ -480,10 +481,14 @@ public final class WhisperEngine: Transcribing {
         public var start: TimeInterval
         public var end: TimeInterval
         public var text: String
-        public init(start: TimeInterval, end: TimeInterval, text: String) {
+        /// The language of the window this segment came from — pinned or
+        /// detected. Decides the Chinese punctuation fix.
+        public var language: String?
+        public init(start: TimeInterval, end: TimeInterval, text: String, language: String? = nil) {
             self.start = start
             self.end = end
             self.text = text
+            self.language = language
         }
     }
 
@@ -499,11 +504,13 @@ public final class WhisperEngine: Transcribing {
     /// one phrase repeating (`RepetitionLoop.isLoop`) are dropped — the
     /// post-filter rules from the Mac that one pass can judge. Loops
     /// spread over several lines are the caller's, where blocks join.
+    /// Chinese lines get full-width punctuation (`ChinesePunctuation`).
     public nonisolated static func segments(from raw: [RawSegment], origin: Date) -> [TranscriptSegment] {
         var out: [TranscriptSegment] = []
         var previous: String?
         for s in raw.sorted(by: { $0.start < $1.start }) {
-            let text = s.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            let text = ChinesePunctuation.fullWidth(
+                s.text.trimmingCharacters(in: .whitespacesAndNewlines), language: s.language)
             guard !text.isEmpty else { continue }
             if let previous, previous == text { continue }
             // One phrase going round («я знаю, что я знаю…»): the shape

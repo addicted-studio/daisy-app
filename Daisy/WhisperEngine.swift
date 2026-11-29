@@ -1582,7 +1582,7 @@ final class WhisperEngine {
             echoTerms: [[String]],
             isRescue: Bool = false
         ) async throws -> (kept: [WhisperSegment], rawCount: Int) {
-        var allRaw: [(spanOffsetSec: Double, segs: [TranscriptionSegment])] = []
+        var allRaw: [(spanOffsetSec: Double, segs: [TranscriptionSegment], language: String)] = []
         /// Where each decoded VAD span sat, for the lost-span rescue below.
         var spanRanges: [(start: Double, end: Double)] = []
         /// What the pass heard, for pinning the rescue's language.
@@ -1615,7 +1615,7 @@ final class WhisperEngine {
             // Off the main actor — see `WhisperDecoder`.
             let results = try await box.decoder.transcribe(chunk, options: options)
             for result in results {
-                allRaw.append((offsetSec, result.segments))
+                allRaw.append((offsetSec, result.segments, result.language))
                 if !result.language.isEmpty { heardLanguages.append(result.language) }
             }
             if !samples.isEmpty {
@@ -1639,11 +1639,11 @@ final class WhisperEngine {
         // dropped, by log-prob: what the exemption's threshold is to be
         // calibrated on. Numbers only, never the text.
         var spokenKept: [Double] = [], spokenDropped: [Double] = []
-        func postFilter(_ raw: [(spanOffsetSec: Double, segs: [TranscriptionSegment])],
+        func postFilter(_ raw: [(spanOffsetSec: Double, segs: [TranscriptionSegment], language: String)],
                         mayKeepSpokenPhrases: Bool) -> [WhisperSegment] {
         var previousText: String?
         var kept: [WhisperSegment] = []
-        for (offsetSec, segs) in raw {
+        for (offsetSec, segs, heard) in raw {
             for seg in segs {
                 let text = seg.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !text.isEmpty else { dEmpty += 1; continue }
@@ -1706,10 +1706,13 @@ final class WhisperEngine {
                 // Translate per-span timings back into the original
                 // buffer's coordinate space (`offsetSec` is 0 when
                 // VAD wasn't used or returned a full-buffer span).
+                // Chinese takes full-width ，？！ — Whisper writes ASCII
+                // ones between Han characters (30.11). After the filters,
+                // which compare the text as Whisper wrote it.
                 kept.append(WhisperSegment(
                     start: offsetSec + Double(seg.start),
                     end: offsetSec + Double(seg.end),
-                    text: text
+                    text: ChinesePunctuation.fullWidth(text, language: heard.isEmpty ? language : heard)
                 ))
             }
         }
@@ -1773,7 +1776,7 @@ final class WhisperEngine {
                 where Self.rmsDB(samples, from: gap.start, to: gap.end) > -45 {
                     try Task.checkCancellation()
                     gapsTried += 1
-                    var pieces: [(spanOffsetSec: Double, segs: [TranscriptionSegment])] = []
+                    var pieces: [(spanOffsetSec: Double, segs: [TranscriptionSegment], language: String)] = []
                     var t = gap.start
                     while gap.end - t >= 0.5 {
                         // A remainder under 2 s rides with this piece: on
@@ -1785,7 +1788,7 @@ final class WhisperEngine {
                         if hi > lo {
                             await slot.yieldToPriority()
                             let results = try await box.decoder.transcribe(Array(samples[lo..<hi]), options: rescueOptions)
-                            for result in results { pieces.append((t, result.segments)) }
+                            for result in results { pieces.append((t, result.segments, result.language)) }
                         }
                         t = e
                     }
