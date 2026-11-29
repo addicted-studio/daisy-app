@@ -129,6 +129,7 @@ struct ContentView: View {
         }
         .background(Color.daisyBgPrimary)
         .background(PopoverWindowAccessor { popoverWindow = $0 })
+        .liveTranslationDownloads(session.liveTranslation)
         .onAppear {
             if session.localeIdentifier.isEmpty {
                 session.localeIdentifier = "auto"
@@ -921,7 +922,13 @@ struct ContentView: View {
         // changes). Keying on text alone would miss a new segment whose text
         // duplicates the previous last line. \u{1F} (unit separator) keeps
         // count and text from colliding.
-        let autoscrollKey = "\(display.count)\u{1F}\(display.last?.text ?? "")"
+        // The last line's translation too: it lands a few seconds after the
+        // line, and the row grows under the fold — in a pause nothing else
+        // would bring it into view.
+        let lastTranslation = showsLiveTranslation
+            ? display.last.flatMap { session.liveTranslation.translation(for: $0) } ?? ""
+            : ""
+        let autoscrollKey = "\(display.count)\u{1F}\(display.last?.text ?? "")\u{1F}\(lastTranslation)"
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -929,11 +936,18 @@ struct ContentView: View {
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 catchUpButton
+                if showsLiveTranslation {
+                    LiveTranslationMenu(translation: session.liveTranslation)
+                }
                 if !display.isEmpty {
                     Text(String(localized: "\(display.count) lines"))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
+            }
+
+            if showsLiveTranslation {
+                LiveTranslationNoteView(translation: session.liveTranslation)
             }
 
             catchUpCard
@@ -947,7 +961,8 @@ struct ContentView: View {
                             SegmentRow(
                                 segment: segment,
                                 origin: session.startedAt ?? Date(),
-                                displayName: session.settings.userDisplayName
+                                displayName: session.settings.userDisplayName,
+                                translation: showsLiveTranslation ? session.liveTranslation.translation(for: segment) : nil
                             )
                             .id(segment.id)
                         }
@@ -968,6 +983,16 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    /// The live translation (Egor 29.11, the iPhone's F-4): a meeting
+    /// being recorded with a live transcript, on macOS 26+ — before that
+    /// Apple's translation has no session without a window, and the menu
+    /// isn't there. Display-only: nothing it shows is saved.
+    private var showsLiveTranslation: Bool {
+        LiveTranscriptTranslation.isSupported
+            && session.liveTranslationIsLive
+            && settings.liveTranscriptionTier != .off
     }
 
     private var emptyState: some View {
@@ -1287,7 +1312,7 @@ struct ContentView: View {
 
 // MARK: - Subviews
 
-private struct SegmentRow: View {
+struct SegmentRow: View {
     let segment: TranscriptSegment
     let origin: Date
     /// User's configured display name (Settings → Profile → Your
@@ -1296,6 +1321,8 @@ private struct SegmentRow: View {
     /// "me" fallback. Empty string preserves the legacy "Me" label —
     /// matches behaviour for users who haven't set a name yet.
     let displayName: String
+    /// The live translation of this line, shown under it; nil for none.
+    var translation: String? = nil
 
     var body: some View {
         let offset = max(0, segment.startedAt.timeIntervalSince(origin))
@@ -1325,6 +1352,9 @@ private struct SegmentRow: View {
                     Text("…")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
+                }
+                if let translation {
+                    LiveTranslationLine(text: translation)
                 }
             }
         }

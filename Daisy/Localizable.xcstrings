@@ -28425,6 +28425,126 @@
         }
       }
     },
+    "Translate into" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переводить на"
+          }
+        }
+      }
+    },
+    "Translate the transcript as it’s spoken — on this Mac, never saved" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переводить расшифровку по ходу встречи — на этом Mac, без сохранения"
+          }
+        }
+      }
+    },
+    "Translation: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод: %@"
+          }
+        }
+      }
+    },
+    "Translate" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевести"
+          }
+        }
+      }
+    },
+    "Translation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод"
+          }
+        }
+      }
+    },
+    "Download" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить"
+          }
+        }
+      }
+    },
+    "Translation starts once Daisy recognizes the meeting’s language" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод начнётся, когда Daisy распознает язык встречи"
+          }
+        }
+      }
+    },
+    "The speech is already in %@ — pick another language to translate into" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Речь уже на языке «%@» — выбери другой язык перевода"
+          }
+        }
+      }
+    },
+    "To translate, download these languages to this Mac: %@, %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы переводить, загрузи на этот Mac языки: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "The languages couldn’t be downloaded. Check your connection and try again. Recording and transcription continue" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить языки. Проверь подключение и попробуй ещё раз. Запись и расшифровка продолжаются"
+          }
+        }
+      }
+    },
+    "Translation between these two languages isn’t available on this Mac" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод между этими двумя языками недоступен на этом Mac"
+          }
+        }
+      }
+    },
+    "This passage couldn’t be translated. Recording and transcription continue; pick another language or turn translation off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось перевести этот фрагмент. Запись и расшифровка продолжаются. Выбери другой язык или выключи перевод"
+          }
+        }
+      }
+    },
     "Downloading the speech model for Japanese, Chinese and Korean" : {
       "localizations" : {
         "ru" : {

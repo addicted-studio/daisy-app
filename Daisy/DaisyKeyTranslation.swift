@@ -694,6 +694,15 @@ nonisolated struct AppleOnDeviceTranslator: OnDeviceTranslating {
     func availability(of text: String, to target: Locale.Language) async -> OnDeviceTranslationAvailability {
         guard #available(macOS 26.0, *) else { return .unavailable }
         guard let source = Self.sourceLanguage(of: text) else { return .unsupported }
+        return await Self.availability(from: source, to: target)
+    }
+
+    /// The pair's state on this Mac, the source already known — the Daisy
+    /// key names it from the text, the live translation from the meeting's
+    /// language (`LiveTranscriptTranslation`).
+    @concurrent
+    static func availability(from source: Locale.Language, to target: Locale.Language) async -> OnDeviceTranslationAvailability {
+        guard #available(macOS 26.0, *) else { return .unavailable }
         if source.languageCode == target.languageCode, source.script == target.script || target.script == nil {
             return .sameLanguage
         }
@@ -719,10 +728,13 @@ nonisolated struct AppleOnDeviceTranslator: OnDeviceTranslating {
         }
     }
 
-    /// The session, for the cancel handler: `cancel()` is the one call made
-    /// from there, and the session is made for this translation alone.
+    /// A session that can cross into a cancel handler (`TranslationSession`
+    /// isn't Sendable). Here it is made for one translation and only
+    /// `cancel()` is called through the box; the live translation keeps one
+    /// per language pair across batches (`AppleLiveTranscriptTranslator`)
+    /// and uses each from one task at a time.
     @available(macOS 26.0, *)
-    private final class SessionBox: @unchecked Sendable {
+    final class SessionBox: @unchecked Sendable {
         let session: TranslationSession
         init(_ session: TranslationSession) { self.session = session }
     }

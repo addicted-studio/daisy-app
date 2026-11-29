@@ -481,6 +481,11 @@ final class RecordingSession {
     let screenshots: ScreenshotCapture
     let micTranscriber: Transcriber
     let systemTranscriber: Transcriber
+    /// The live transcript's translation (on this Mac, display-only, never
+    /// saved) — `LiveTranscriptTranslation`. Made on first use: the
+    /// dictation sidecar session never shows a transcript.
+    @ObservationIgnored
+    private(set) lazy var liveTranslation = LiveTranscriptTranslation(feed: self)
     /// Watches recorder.levelDB during recording and flips
     /// `questionVisible` after ~3 min of continuous quiet so the
     /// floating widget can pop an "Are we done?" callout. The
