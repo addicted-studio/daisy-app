@@ -10,12 +10,14 @@
 //  One text for the phone and the Mac.
 //
 //  29.11: every language the summary is written in, not only Russian
-//  and English. The decisions and steps come from the model already in
-//  the meeting's language (`SummaryPrompt.meetingSystemInstructions`), so
-//  a Japanese meeting used to get Japanese bullets under English
-//  headings. The words this file adds — the headings, «by», the closing
-//  line — now follow the same twelve languages; anything else stays
-//  English.
+//  and English. The decisions and steps are the summary's text, in the
+//  meeting's language unless the person pinned a summary language
+//  (`SummaryPrompt.meetingSystemInstructions`), so a Japanese meeting
+//  used to get Japanese bullets under English headings. The words this
+//  file adds — the headings, «by», the closing line — now follow the
+//  same twelve languages, chosen from that text first
+//  (`Language(actions:detectedLocale:transcript:setting:)`); anything
+//  else stays English.
 //
 
 import Foundation
@@ -51,6 +53,32 @@ public nonisolated enum MeetingRecap {
                 let traditional = parts.dropFirst().contains { ["hant", "tw", "hk", "mo"].contains($0) }
                 self = traditional ? .chineseTraditional : .chineseSimplified
             default: self = .english
+            }
+        }
+
+        /// The language of the recap that carries `actions`. The decisions
+        /// and steps are the summary's text, written in the summary
+        /// language — the meeting's own unless the person pinned another
+        /// one — so the words added around them are taken from that text
+        /// first: a Russian meeting summarized in English gets English
+        /// headings over its English bullets. Too little text to tell →
+        /// what Whisper heard (`detected_locale`), else what the
+        /// transcript reads as (sessions from before the field, imports),
+        /// else the pinned transcription language. That last one is a
+        /// SETTING and reads `auto` for most people: on the Mac it alone
+        /// sent every recap in English, Russian meetings included, until
+        /// 29.11.
+        public init(actions: [ActionItem], detectedLocale: String?, transcript: String, setting: String?) {
+            let shown = actions.filter { $0.status?.state != .dismissed && ($0.kind == .decision || $0.kind.isActionable) }
+            let heard = detectedLocale?.trimmingCharacters(in: .whitespaces)
+            if let written = LanguageDetector.detect(shown.map(\.text).joined(separator: "\n")) {
+                self.init(locale: written)
+            } else if let heard, !heard.isEmpty {
+                self.init(locale: heard)
+            } else if let read = LanguageDetector.detect(transcript) {
+                self.init(locale: read)
+            } else {
+                self.init(locale: setting)
             }
         }
 

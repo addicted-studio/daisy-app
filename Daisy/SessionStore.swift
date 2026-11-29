@@ -1213,6 +1213,7 @@ final class SessionStore {
             ?? .distantPast
         var durationSec = 0
         var locale = "auto"
+        var detectedLocale: String?
         var transcriptBody = ""
         var transcriptPreview = ""
         // Evicted-by-iCloud files must not be read during a scan — each
@@ -1229,6 +1230,7 @@ final class SessionStore {
             }
             durationSec = parsed.durationSec ?? 0
             locale = parsed.locale ?? locale
+            detectedLocale = parsed.detectedLocale
             transcriptBody = parsed.body
             transcriptPreview = Self.preview(from: parsed.body)
         } else if let marker = ImportMarker.load(from: directory) {
@@ -1343,6 +1345,7 @@ final class SessionStore {
             startedAt: startedAt,
             durationSec: durationSec,
             locale: locale,
+            detectedLocale: detectedLocale,
             transcriptPreview: transcriptPreview,
             transcriptText: transcriptBody,
             hasMicAudio: !retainedAudio.microphone.isEmpty,
@@ -1471,6 +1474,10 @@ struct StoredSession: Identifiable, Sendable {
     let startedAt: Date
     let durationSec: Int
     let locale: String
+    /// `detected_locale:` — the language the transcriber heard. `locale`
+    /// above is the SETTING and reads "auto" for most people. Nil for
+    /// sessions from before the field and for in-memory snapshots.
+    var detectedLocale: String? = nil
     let transcriptPreview: String
     /// Full transcript body for search. Trimmed of frontmatter.
     let transcriptText: String
@@ -1683,6 +1690,7 @@ struct StoredSession: Identifiable, Sendable {
 nonisolated private struct ParsedFrontmatter {
     var title: String?
     var locale: String?
+    var detectedLocale: String?
     var started: String?
     var durationSec: Int?
     var folder: String?
@@ -1751,6 +1759,7 @@ nonisolated private func parseFrontmatter(in markdown: String) -> ParsedFrontmat
         switch key {
         case "title":         parsed.title = valueRaw
         case "locale":        parsed.locale = valueRaw
+        case "detected_locale": parsed.detectedLocale = valueRaw
         case "started":       parsed.started = valueRaw
         case "duration_sec":  parsed.durationSec = Int(valueRaw)
         case "daisy_folder":  parsed.folder = valueRaw.lowercased()

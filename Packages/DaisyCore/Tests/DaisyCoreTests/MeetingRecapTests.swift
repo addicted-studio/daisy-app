@@ -80,4 +80,29 @@ struct MeetingRecapTests {
         let russian = ActionItem(text: "Отправить", kind: .task, owner: "я")
         #expect(MeetingRecap.stepLine(russian, language: .english) == "Отправить")
     }
+
+    /// The Mac's `locale` is the transcription setting, `auto` for most
+    /// people. The recap follows the text it carries first, then the
+    /// language heard, then the transcript itself.
+    @Test func theRecapFollowsItsOwnTextThenTheLanguageHeard() {
+        let russian = "Добрый день, коллеги. Сегодня обсуждаем бюджет на следующий квартал и сроки по договору."
+        func language(_ actions: [ActionItem], _ detected: String?, _ transcript: String, _ setting: String) -> MeetingRecap.Language {
+            MeetingRecap.Language(actions: actions, detectedLocale: detected, transcript: transcript, setting: setting)
+        }
+        // A Russian meeting summarized in English: the bullets are English.
+        let english = [ActionItem(text: "We go with the Pro plan for the whole team", kind: .decision),
+                       ActionItem(text: "Send the signed contract to the client", kind: .email)]
+        #expect(language(english, "ru", russian, "auto") == .english)
+        // Too little text to tell: what was heard, then the transcript, then the setting.
+        let short = [ActionItem(text: "Pro", kind: .decision)]
+        #expect(language(short, "ja", russian, "auto") == .japanese)
+        #expect(language(short, nil, russian, "auto") == .russian)
+        #expect(language([], "", russian, "en") == .russian)
+        #expect(language([], nil, "", "de") == .german)
+        #expect(language([], nil, "", "auto") == .english)
+        // A dismissed step is not in the recap and does not vote.
+        let dismissed = [ActionItem(text: "We go with the Pro plan for the whole team", kind: .task,
+                                    status: .init(state: .dismissed))]
+        #expect(language(dismissed, "ru", russian, "auto") == .russian)
+    }
 }

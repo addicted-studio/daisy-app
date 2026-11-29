@@ -78,8 +78,8 @@ enum ActionRouting {
     /// Once Mail takes it, every step nothing else has claimed is marked
     /// as gone to the participants, as on the phone.
     static func composeRecap(for session: StoredSession) {
-        let language = MeetingRecap.Language(locale: session.locale)
         let actions = actions(of: session)
+        let language = recapLanguage(of: session, actions: actions)
         guard let service = NSSharingService(named: .composeEmail) else { return }
         service.recipients = MeetingRecap.recipients(eventEmails: session.meetingAttendeeEmails, ownEmails: [], leadEmails: [])
         service.subject = MeetingRecap.subject(title: session.title, date: session.startedAt, language: language)
@@ -113,14 +113,23 @@ enum ActionRouting {
         guard let project = FolderRegistryBridge.shared.project(for: session.folderSlug),
               let step = step(index, of: session) else { return }
         let body = TrackerLinks.issueBody(step: step.text, meetingTitle: session.title, date: session.startedAt,
-                                          excerpt: step.excerpt, russian: session.locale.lowercased().hasPrefix("ru"))
+                                          excerpt: step.excerpt, russian: recapLanguage(of: session, actions: actions(of: session)) == .russian)
         guard let url = TrackerLinks.issueURL(tracker, project: project, title: step.text, body: body) else { return }
         NSWorkspace.shared.open(url)
         ActionStatusWriter.set(.init(state: .sent, destination: tracker.rawValue), forStep: index, in: session.directoryURL)
     }
 
     static func stepsText(of session: StoredSession) -> String {
-        MeetingRecap.stepsText(actions: actions(of: session), language: MeetingRecap.Language(locale: session.locale))
+        let actions = actions(of: session)
+        return MeetingRecap.stepsText(actions: actions, language: recapLanguage(of: session, actions: actions))
+    }
+
+    /// The language for text that goes to the people who were there: the
+    /// summary's own, else what was heard — never the transcription
+    /// setting alone, which reads «auto» for most people.
+    private static func recapLanguage(of session: StoredSession, actions: [ActionItem]) -> MeetingRecap.Language {
+        MeetingRecap.Language(actions: actions, detectedLocale: session.detectedLocale,
+                              transcript: session.transcriptText, setting: session.locale)
     }
 
     /// The file's own typed record of the step, read without this app's
