@@ -26,4 +26,58 @@ struct MeetingRecapTests {
         #expect(MeetingRecap.recipients(eventEmails: ["me@x.io", "a@b.c"], ownEmails: ["ME@x.io"], leadEmails: []) == ["a@b.c"])
         #expect(MeetingRecap.stepsText(actions: actions, language: .english).hasPrefix("• Прислать договор — Мария, by"))
     }
+
+    /// 29.11: the summary is written in the meeting's language, so the
+    /// bullets were Japanese under English headings. The words the recap
+    /// adds follow the meeting now.
+    @Test func japaneseKoreanAndChineseMeetingsGetTheirOwnWords() {
+        func actions(_ decision: String, _ step: String, owner: String) -> [ActionItem] {
+            [ActionItem(text: decision, kind: .decision),
+             ActionItem(text: step, kind: .email, owner: owner, due: "2026-10-03")]
+        }
+
+        let ja = MeetingRecap.body(actions: actions("Proプランにする", "契約書を送る", owner: "田中"),
+                                   language: MeetingRecap.Language(locale: "ja"))
+        #expect(ja.hasPrefix("決定事項：\n• Proプランにする"), "\(ja)")
+        #expect(ja.contains("今後の対応：\n• 契約書を送る — 田中、10月3日まで"), "\(ja)")
+        #expect(ja.hasSuffix("修正します。"))
+        #expect(!ja.contains("Decided") && !ja.contains("by "))
+
+        let ko = MeetingRecap.body(actions: actions("Pro 요금제로 결정", "계약서 보내기", owner: "김민수"),
+                                   language: MeetingRecap.Language(locale: "ko"))
+        #expect(ko.hasPrefix("결정 사항:\n• Pro 요금제로 결정"), "\(ko)")
+        #expect(ko.contains("다음 단계:\n• 계약서 보내기 — 김민수, 10월 3일까지"), "\(ko)")
+
+        let zh = MeetingRecap.body(actions: actions("选择 Pro 套餐", "发送合同", owner: "王伟"),
+                                   language: MeetingRecap.Language(locale: "zh"))
+        #expect(zh.hasPrefix("决定：\n• 选择 Pro 套餐"), "\(zh)")
+        #expect(zh.contains("后续步骤：\n• 发送合同 — 王伟，10月3日前"), "\(zh)")
+        #expect(zh.hasSuffix("我来修改。"))
+
+        #expect(MeetingRecap.Language(locale: "zh-Hant") == .chineseTraditional)
+        #expect(MeetingRecap.Language(locale: "zh_TW") == .chineseTraditional)
+        #expect(MeetingRecap.Language(locale: "zh-Hans") == .chineseSimplified)
+        #expect(MeetingRecap.Language(locale: "ja-JP") == .japanese)
+        #expect(MeetingRecap.Language(locale: "ru-RU") == .russian)
+        #expect(MeetingRecap.Language(locale: "de") == .german)
+    }
+
+    @Test func aLanguageTheSummaryDoesNotKnowStaysEnglish() {
+        for locale in ["nl", "auto", "", nil, "xx-YY"] as [String?] {
+            #expect(MeetingRecap.Language(locale: locale) == .english, "\(locale ?? "nil")")
+        }
+        let body = MeetingRecap.body(actions: [ActionItem(text: "Besluit", kind: .decision)],
+                                     language: MeetingRecap.Language(locale: "nl"))
+        #expect(body.hasPrefix("Decided:\n• Besluit"))
+        #expect(body.hasSuffix("let me know and I'll fix it."))
+    }
+
+    /// The prompt asks for owner "me"; a model writing every word in
+    /// Japanese may write 私. Either way the sender is not named.
+    @Test func theSenderIsNotNamedInTheirOwnLanguage() {
+        let step = ActionItem(text: "資料を送る", kind: .task, owner: "私")
+        #expect(MeetingRecap.stepLine(step, language: .japanese) == "資料を送る")
+        let russian = ActionItem(text: "Отправить", kind: .task, owner: "я")
+        #expect(MeetingRecap.stepLine(russian, language: .english) == "Отправить")
+    }
 }
