@@ -133,6 +133,14 @@ final class CoreAudioMicRecorder {
     // MARK: - Observable state
 
     private(set) var state: RecordingState = .idle
+    /// The unit's start, off the main thread, and what was asked of this
+    /// recorder while it was held (29.11, `MicUnitStart`).
+    private let startGate = MicStartGate()
+    /// A start is in flight: `stop()` now cancels it, a second `start()`
+    /// throws `MicStartGate.InFlight`.
+    var isStarting: Bool { startGate.isStarting }
+    /// How long the last `start()` waited for `AudioOutputUnitStart`.
+    private(set) var lastUnitStartSeconds: TimeInterval = 0
     private(set) var levelDB: Float = -160
     private(set) var elapsed: TimeInterval = 0
     private(set) var lastError: String?
@@ -404,8 +412,10 @@ final class CoreAudioMicRecorder {
         preferredDeviceUID: String? = nil,
         noiseSuppressionEnabled: Bool = false,
         alignsToArchiveOrigin: Bool = true
-    ) throws {
+    ) async throws {
         guard state != .recording else { return }
+        // Not a second unit on top of one the HAL is still starting.
+        guard !startGate.isStarting else { throw MicStartGate.InFlight() }
         lastError = nil
         // Clear signal accounting up front, not after the unit is
         // built: a throw from makeAndConfigureUnit used to leave the
@@ -496,8 +506,44 @@ final class CoreAudioMicRecorder {
         installDefaultInputListener()
         installDeviceFormatListener(for: deviceID)
 
-        // Start pulling audio.
-        let startStatus = AudioOutputUnitStart(unit)
+        // Start pulling audio — off the main thread (user log 29.11:
+        // `AudioOutputUnitStart` on the built-in microphone returned 42.6 s
+        // after it was called, while AirPods were going into call mode; the
+        // whole app stood still for it, the widget said nothing, a calendar
+        // timer fired 22 s late). The person sees «Preparing…» meanwhile,
+        // and the log says what is being waited for.
+        let began = Date()
+        // Not `describe`: its property reads wait on the same HAL.
+        let device = "device \(deviceID)"
+        let slowNote = Task { @MainActor [log] in
+            try? await Task.sleep(for: .seconds(MicUnitStart.slowAfter))
+            guard !Task.isCancelled else { return }
+            log.warning("Microphone still starting after \(Int(MicUnitStart.slowAfter), privacy: .public) s — AudioOutputUnitStart has not returned (\(device, privacy: .public)); nothing is recorded until it does")
+        }
+        let outcome = try await startGate.run { await MicUnitStart.run(unit) }
+        slowNote.cancel()
+        lastUnitStartSeconds = Date().timeIntervalSince(began)
+        let startStatus: OSStatus
+        let routeChangeDuringStart: String?
+        switch outcome {
+        case .cancelled(let status):
+            // Stopped while the HAL held the start: nothing of this start
+            // may outlive it — not a running unit, not its listeners.
+            if status == noErr { AudioOutputUnitStop(unit) }
+            removeDeviceFormatListener()
+            removeDefaultInputListener()
+            disposeUnit()
+            audioFile = nil
+            archivedFileURL = nil
+            log.notice("Microphone start cancelled by a stop after \(String(format: "%.1f", self.lastUnitStartSeconds), privacy: .public) s (\(device, privacy: .public), status \(status, privacy: .public)) — the unit is stopped and released")
+            throw CancellationError()
+        case .started(let status, let routeChange):
+            startStatus = status
+            routeChangeDuringStart = routeChange
+        }
+        if lastUnitStartSeconds >= MicUnitStart.slowAfter {
+            log.error("Microphone took \(String(format: "%.1f", self.lastUnitStartSeconds), privacy: .public) s to start — AudioOutputUnitStart blocked for that long (\(device, privacy: .public), status \(startStatus, privacy: .public)); the recording starts now, not when it was asked to")
+        }
         guard startStatus == noErr else {
             removeDeviceFormatListener()
             removeDefaultInputListener()
@@ -530,6 +576,14 @@ final class CoreAudioMicRecorder {
         // read when the user sends the report, which can be hours and
         // several restarts after the failing session (2026-07-26).
         log.info("CoreAudioMicRecorder started on \(AudioInputDevices.describe(deviceID), privacy: .public) at client \(format.sampleRate, privacy: .public) Hz / \(format.channelCount, privacy: .public) ch, micPermission=\(SystemPermissions.micAuthorizationDescription(), privacy: .public)")
+
+        // The input route moved while the start was held — in the 29.11
+        // log, the AirPods going into call mode is exactly that moment.
+        // Answered now, as it would have been had it come a second later.
+        if let trigger = routeChangeDuringStart {
+            log.notice("Input route changed while the microphone was starting (trigger=\(trigger, privacy: .public)) — handling it now")
+            handleRouteChange(trigger: trigger)
+        }
     }
 
     // MARK: - API: pause / resume
@@ -624,6 +678,13 @@ final class CoreAudioMicRecorder {
     // MARK: - API: stop
 
     func stop() {
+        // A start the HAL is still holding: cancelled, and undone by
+        // `start()` when the call returns (29.11). A no-op here used to
+        // leave the unit running for nobody.
+        if startGate.cancel() {
+            log.notice("Stop while the microphone is still starting — the start will be undone when the system returns it")
+            return
+        }
         // Tolerate stop-from-paused (the explicit Stop & save path may
         // come straight from a paused session) — mirrors AudioRecorder.
         guard state == .recording || state == .paused else { return }
@@ -684,7 +745,7 @@ final class CoreAudioMicRecorder {
     }
 
     func reset() {
-        if state == .recording || state == .paused { stop() }
+        if state == .recording || state == .paused || startGate.isStarting { stop() }
         state = .idle
         elapsed = 0
         accumulatedActiveSec = 0
@@ -1190,6 +1251,10 @@ final class CoreAudioMicRecorder {
     /// while paused/stopped.
     private func handleRouteChange(trigger: String) {
         guard state == .recording else {
+            if startGate.noteRouteChange(trigger) {
+                log.info("Route change while the microphone is starting (trigger=\(trigger, privacy: .public)) — handled once it runs")
+                return
+            }
             log.info("Route change ignored (state=\(String(describing: self.state), privacy: .public), trigger=\(trigger, privacy: .public))")
             return
         }
@@ -2146,7 +2211,8 @@ private final class RenderContext: @unchecked Sendable {
         // that actually landed. `audioFile` is touched ONLY here.
         if archiveGate.value, let file = audioFile {
             // First frame of the recording: silence up to the common origin,
-            // so this track starts at its real place on the wall clock.
+            // so this track starts at its real place on the wall clock — or,
+            // the recording's first frame, the origin itself (29.11).
             let lead = archiveClock.takeLead(to: chunk.time)
             if lead > 0 {
                 padGap(seconds: lead, in: file)
@@ -2342,7 +2408,7 @@ nonisolated final class ArchiveClockBox: @unchecked Sendable {
         // already places it, so there's no resume pad on top.
         resumePending.withLock { $0 = false }
         guard let time, time.isHostTimeValid else { return 0 }
-        return ArchiveOrigin.leadSeconds(to: time.hostTime)
+        return ArchiveOrigin.leadForFirstFrame(at: time.hostTime)
     }
 
     func advance(to time: AVAudioTime?, frames: AVAudioFrameCount) -> TimeInterval {
@@ -2465,3 +2531,4 @@ private final class LevelSpectrumBox: @unchecked Sendable {
     func snapshot() -> (level: Float, bands: [Float]?) { lock.withLock { $0 } }
     func reset() { lock.withLock { $0 = (-160, nil) } }
 }
+

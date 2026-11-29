@@ -9,11 +9,19 @@
 //  and the system audio starts a fraction of a second later (one session:
 //  0.27–0.31 s). Mixed or played together, the two then drift apart.
 //
-//  The recording marks its start here, before the first track starts. Each
-//  track, when its archive gets its first frame, pads leading silence for
-//  the time between the origin and that frame. Files written this way line
-//  up on the wall clock, so the export, the final transcription pass and
-//  the quotes all read the same timeline.
+//  The recording arms the origin before its first track starts, and the
+//  first frame any track captures becomes it. Each later track, when its
+//  archive gets its first frame, pads leading silence for the time between
+//  the origin and that frame. Files written this way line up on the wall
+//  clock, so the export, the final transcription pass and the quotes all
+//  read the same timeline.
+//
+//  29.11 (user log, 1.0.8.55): the origin used to be marked when the
+//  recording asked the microphone to start, and the HAL took 42.6 s to
+//  start it (AirPods going into call mode). The microphone's archive began
+//  with 42.6 s of silence — read back as the person saying nothing — and
+//  the system audio's with as much, for a time in which nothing was
+//  recorded at all. A recording starts when it first captures.
 //
 
 import AVFoundation
@@ -23,7 +31,16 @@ import os
 nonisolated enum ArchiveOrigin {
     private static let origin = OSAllocatedUnfairLock<UInt64?>(initialState: nil)
 
-    /// Call once, just before the first track is started.
+    /// Call once per recording, just before its first track starts: the
+    /// origin is then the first frame a track captures
+    /// (`leadForFirstFrame`).
+    static func arm() {
+        origin.withLock { $0 = nil }
+        pauseResume.withLock { $0 = nil }
+        pausedTotal.withLock { $0 = 0 }
+    }
+
+    /// The origin at `now`, for a recording that knows it up front.
     static func mark(now: UInt64 = mach_absolute_time()) {
         origin.withLock { $0 = now }
         pauseResume.withLock { $0 = nil }
@@ -94,6 +111,32 @@ nonisolated enum ArchiveOrigin {
             pad += min(cap, AVAudioTime.seconds(forHostTime: firstFrame - marks.resume))
         }
         return pad
+    }
+
+    /// The silence a track's archive starts with, for its first frame
+    /// captured at `hostTime`: the time since the origin. The recording's
+    /// first frame, from whichever track, becomes the origin and starts
+    /// its archive with none.
+    static func leadForFirstFrame(at hostTime: UInt64) -> TimeInterval {
+        let start = origin.withLock { value -> UInt64 in
+            if let value { return value }
+            value = hostTime
+            return hostTime
+        }
+        guard hostTime > start else { return 0 }
+        return AVAudioTime.seconds(forHostTime: hostTime - start)
+    }
+
+    /// Silence a track writes at the first frame of an engine that replaced
+    /// another mid-recording: the time between the old engine's last frame
+    /// and this one, when it is longer than a buffer's jitter and shorter
+    /// than `limit` — by default the microphone's bound, past which an
+    /// outage is left as a cut (29.11).
+    static func gapAfterRebuild(lastFrameEnd: UInt64, firstFrame: UInt64,
+                                limit: TimeInterval = ArchiveClockBox.maximumGap) -> TimeInterval {
+        guard lastFrameEnd > 0, firstFrame > lastFrameEnd else { return 0 }
+        let gap = AVAudioTime.seconds(forHostTime: firstFrame - lastFrameEnd)
+        return gap > ArchiveClockBox.minimumGap && gap < limit ? gap : 0
     }
 
     /// Seconds from the origin to `hostTime`, or 0 when there is no origin

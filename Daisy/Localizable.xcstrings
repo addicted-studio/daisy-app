@@ -28554,6 +28554,26 @@
           }
         }
       }
+    },
+    "The other side is recorded with gaps" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Собеседники записываются с пропусками"
+          }
+        }
+      }
+    },
+    "Restarting the system audio capture didn’t help — the transcript may miss part of what they say" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезапуск захвата системного звука не помог — в расшифровке может не хватать части их слов"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

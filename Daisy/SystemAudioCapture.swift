@@ -175,6 +175,10 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// The route the ladder last gave up on; a change to another route
     /// opens a new ladder (24.10).
     private var routeFlipGaveUpOn: RouteFlipCheck.RouteShape?
+    /// Holes of digital silence in the live tap's buffers (29.11, see
+    /// `TapHoles`): checked on every silence-monitor tick, for the whole
+    /// capture.
+    private var holeWatch = TapHoleWatch()
     /// The default output when the live tap was built, to tell a route
     /// change that moved the output's clock from one that didn't.
     private var tapBuiltOnRoute: RouteFlipCheck.RouteShape?
@@ -192,6 +196,14 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// frame is the first after a resume — see `ArchiveOrigin.resumePad`.
     nonisolated(unsafe) private var archiveLastFrameEnd: UInt64 = 0
     nonisolated(unsafe) private var archiveResumePending = false
+    /// A rebuild replaced the engine: the next engine's first frame fills
+    /// the time no engine captured, up to this many seconds, so the archive
+    /// keeps the wall clock (29.11: a tap rebuilt at 15 min started 3 s
+    /// late, and every later second of the system track sat 3 s early
+    /// against the microphone). The one owner of a rebuild's gap; nil when
+    /// none is owed. A resume's pad, when one is due, owns that frame
+    /// instead — the pause marks place it.
+    nonisolated(unsafe) private var archiveRebuildGapLimit: TimeInterval?
     /// Listeners on the default output device ITSELF — its sample rate
     /// and stream layout. An A2DP→HFP flip keeps the same device and
     /// changes these, so the default-device listener alone never fired.
@@ -271,12 +283,6 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     private var displayReturnRetries: Int = 0
     private var lastDisplayReturnAttemptAt: Date?
     private static let maxDisplayReturnRetries = 10
-    /// Wall-clock moment the far side went missing, so the archive can
-    /// be padded with silence for the gap when it comes back — the
-    /// archive is one contiguous file and the final pass reads time as
-    /// file offset, so an unpadded gap would shift every later remark
-    /// earlier and interleave it with the wrong microphone turns.
-    private var gapStartedAt: Date?
     private var displayReturnPausedBySession = false
     /// The "lost the other side" toast + notification go out once per
     /// capture; a display that flaps would otherwise re-announce every
@@ -287,6 +293,11 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// side comes back (third user, 24.09: the pill said «can’t hear the
     /// other side» until the end of a meeting that was recording fine).
     private var lossToastID: UUID?
+    /// «The other side is recorded with gaps» (29.11): said once per
+    /// capture, taken down when the tap runs whole again or the capture
+    /// stops.
+    private var holesNoticeShown = false
+    private var holesToastID: UUID?
     var lossNoticeShownForTesting: Bool { gaveUpNoticeShown }
     /// Tests: archive `buffers` into `url` through `ingest`, as a running
     /// capture would, and return the frames written.
@@ -304,6 +315,50 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         }
     }
     var lossToastIDForTesting: UUID? { lossToastID }
+
+    /// What happens to the archive, in order, for `archiveForTesting(steps:)`.
+    enum ArchiveStepForTesting {
+        /// A buffer captured at `hostTime`, through `ingest`.
+        case buffer(AVAudioPCMBuffer, hostTime: UInt64)
+        /// What a rebuild does to the archive once the old engine is down.
+        case rebuild(gapLimit: TimeInterval)
+        /// What `pause()` does to it.
+        case pause
+        /// What `resume()` does to it.
+        case resume
+    }
+
+    /// Tests: run `steps` against an archive at `url` and return the frames
+    /// written — the rebuild-gap and resume-pad bookkeeping as the capture
+    /// runs it.
+    func archiveForTesting(steps: [ArchiveStepForTesting], into url: URL) -> UInt64 {
+        outputQueue.sync {
+            archiveURL = url
+            archiveWriter = nil
+            archiveLeadTaken = true
+            archiveFramesWritten = 0
+            archiveLastFrameEnd = 0
+            archiveResumePending = false
+            archiveRebuildGapLimit = nil
+        }
+        for step in steps {
+            switch step {
+            case .buffer(let buffer, let hostTime):
+                outputQueue.sync { ingest(buffer, hostTime: hostTime) }
+            case .rebuild(let limit):
+                owesArchiveRebuildGap(upTo: limit)
+            case .pause:
+                forgetArchiveRebuildGap()
+            case .resume:
+                prepareArchiveForResume()
+            }
+        }
+        return outputQueue.sync {
+            archiveWriter = nil
+            archiveURL = nil
+            return archiveFramesWritten
+        }
+    }
     /// Told once when a capture that had given up is live again, so the
     /// session can say so — the person was already told they'd lost the
     /// other side.
@@ -532,8 +587,10 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             lastRouteChangeAt = nil
             routeFlipRebuilds = 0
             routeFlipGaveUpOn = nil
+            holeWatch = TapHoleWatch()
+            withdrawHolesNotice()
+            holesNoticeShown = false
             tapPinsFormat = true
-            gapStartedAt = nil
             displayReturnPausedBySession = false
             silenceWarningFired = false
             lastAudibleSampleAt = nil
@@ -553,6 +610,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
                 pendingLeadingSilence = 0
                 archiveLastFrameEnd = 0
                 archiveResumePending = false
+                archiveRebuildGapLimit = nil
                 archiveConverter = nil
             }
             // Backend, tap scope and tap host are all fresh-start
@@ -578,6 +636,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             tapStallRebuilds = 0
             routeFlipRebuilds = 0
             routeFlipGaveUpOn = nil
+            holeWatch = TapHoleWatch()
         }
         if quietDiagnostics {
             guard !Self.recordingCaptureActive else {
@@ -738,6 +797,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             tap = t
             stream = nil
             tapBuiltOnRoute = Self.outputRoute().shape
+            holeWatch.tapReplaced()
             watchTapDelivery(t)
             if !quietDiagnostics {
                 ProcessTapDebugFlag.lastTapHostDevice = t.hostDeviceName
@@ -1369,6 +1429,79 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         }
     }
 
+    /// 29.11 (user log, AirPods Pro in a call, 1.0.8.55): a tap can
+    /// hand over every buffer on time with the other side in pieces —
+    /// holes of exact zeros inside the buffers — and nothing that counts
+    /// buffers or listens for sound notices. Runs on every silence-monitor
+    /// tick for the whole capture; `TapHoleWatch` says when to rebuild, on
+    /// which host, and when to stop trying. The log says how much and for
+    /// how long, never what was said.
+    private func checkTapHoles(now: Date) {
+        guard backend == .processTap, !quietDiagnostics, let t = tap, !outputRestartInFlight else { return }
+        guard let event = holeWatch.note(now: now.timeIntervalSinceReferenceDate, counts: t.shapeCounts) else { return }
+        switch event {
+        case .refilled:
+            log.notice("Tap output whole for \(Int(TapHoleWatch.window) * TapHoleWatch.cleanWindowsToRefill, privacy: .public) s with sound after a rebuild — its rebuild budget is back")
+            withdrawHolesNotice()
+        case .giveUp(let share, let seconds):
+            log.error("Tap output still has holes after \(TapHoleWatch.maxRebuilds, privacy: .public) fresh builds: \(Int(share * 100), privacy: .public) % of the buffers with sound had digital silence inside, for \(Int(seconds), privacy: .public) s (\(t.diagnosticsLine, privacy: .public)) — leaving it; the other side is recorded in pieces")
+            announceHoles()
+        case .silenceProbe(let seconds):
+            log.warning("Tap has handed over only digital silence for \(Int(seconds), privacy: .public) s after the other side was heard (\(t.diagnosticsLine, privacy: .public)) — one fresh build on the default output to tell a quiet call from a dead tap")
+            outputRestartInFlight = true
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let ok = await rebuildStream(reason: "tap-silent-after-sound", fresh: true, freshHost: .defaultOutput)
+                outputRestartInFlight = false
+                lastOutputRestartAt = Date()
+                log.notice("Rebuild of a tap silent after sound: \(ok ? "ok" : "failed", privacy: .public)")
+            }
+        case .probeAnswered(let heard):
+            if heard {
+                log.notice("Sound is back after the silence probe's rebuild — the tap had gone dead (\(t.diagnosticsLine, privacy: .public))")
+            } else {
+                log.notice("Still digital silence \(Int(TapHoleWatch.probeVerdictAfter), privacy: .public) s after the silence probe's rebuild — a quiet call, not the tap; no more rebuilds until there is sound (\(t.diagnosticsLine, privacy: .public))")
+            }
+        case .rebuild(let host, let share, let seconds, let attempt):
+            let hostName: String
+            switch host {
+            case .defaultOutput: hostName = ProcessTapAudioCapture.defaultOutputDevice()?.name ?? "the default output"
+            case .preferred: hostName = "the preferred host"
+            }
+            log.warning("Tap output has holes: \(Int(share * 100), privacy: .public) % of the buffers with sound had digital silence inside, for \(Int(seconds), privacy: .public) s (\(t.diagnosticsLine, privacy: .public)) — fresh build on \(hostName, privacy: .public) (\(attempt, privacy: .public)/\(TapHoleWatch.maxRebuilds, privacy: .public))")
+            outputRestartInFlight = true
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let ok = await rebuildStream(reason: "tap-output-holed", fresh: true, freshHost: host)
+                outputRestartInFlight = false
+                lastOutputRestartAt = Date()
+                log.notice("Rebuild of a tap with holes: \(ok ? "ok" : "failed", privacy: .public)")
+            }
+        }
+    }
+
+    /// A fault Daisy could not fix: the person hears it now, through the
+    /// channel that works with the window closed, not in the transcript a
+    /// day later. Once per capture; the toast stays until dismissed or
+    /// withdrawn (`withdrawHolesNotice`).
+    private func announceHoles() {
+        guard !quietDiagnostics, !holesNoticeShown else { return }
+        holesNoticeShown = true
+        let title = String(localized: "The other side is recorded with gaps")
+        let body = String(localized: "Restarting the system audio capture didn’t help — the transcript may miss part of what they say")
+        CaptureProblemNotification.post(title: title, body: body, slot: CaptureProblemNotification.tapHolesSlot)
+        holesToastID = ToastCenter.shared.show(body, style: .warning, duration: .seconds(24 * 3600))
+    }
+
+    /// The tap runs whole again, or the capture is over: the notice comes
+    /// down — this one, not whatever has replaced it.
+    private func withdrawHolesNotice() {
+        guard holesNoticeShown || holesToastID != nil else { return }
+        CaptureProblemNotification.cancel(slot: CaptureProblemNotification.tapHolesSlot)
+        if let holesToastID { ToastCenter.shared.dismiss(id: holesToastID) }
+        holesToastID = nil
+    }
+
     /// B-1 (19.10): a route change the tap rode out is an event, not a
     /// no-op. `RouteFlipCheck.window` after the LAST change, if the tap
     /// has heard nothing since, it is rebuilt in place on the same host
@@ -1387,10 +1520,15 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             guard let self, generation == captureGeneration, state == .capturing,
                   lastRouteChangeAt == changedAt, backend == .processTap, !outputRestartInFlight else { return }
             let route = Self.outputRoute()
+            // 29.11: sound heard is not enough — a tap that hands over
+            // the other side in pieces hears sound too.
+            let holed = holeWatch.suspect(at: Date().timeIntervalSinceReferenceDate)
             let action = RouteFlipCheck.decide(
                 changedAt: changedAt, lastAudibleAt: lastAudibleSampleAt, rebuilds: routeFlipRebuilds,
-                clockChanged: RouteFlipCheck.clockChanged(from: tapBuiltOnRoute, to: route.shape))
+                clockChanged: RouteFlipCheck.clockChanged(from: tapBuiltOnRoute, to: route.shape),
+                contentHoled: holed)
             let tapLine = tap?.diagnosticsLine ?? "no tap"
+            let what = holed ? "Tap output has holes" : "Tap silent"
             switch action {
             case .keep:
                 log.info("Tap heard sound after the route change (\(route.description, privacy: .public)) — kept\(self.routeFlipRebuilds > 0 ? " after a rebuild" : "", privacy: .public)")
@@ -1408,7 +1546,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
                 case .preferred: how = "fresh build"
                 case .defaultOutput: how = "fresh build on the default output"
                 }
-                log.warning("Tap silent \(Int(RouteFlipCheck.window), privacy: .public) s after the route change on \(route.description, privacy: .public) (\(tapLine, privacy: .public)) — \(how, privacy: .public) (\(self.routeFlipRebuilds, privacy: .public)/\(RouteFlipCheck.maxRebuilds, privacy: .public))")
+                log.warning("\(what, privacy: .public) \(Int(RouteFlipCheck.window), privacy: .public) s after the route change on \(route.description, privacy: .public) (\(tapLine, privacy: .public)) — \(how, privacy: .public) (\(self.routeFlipRebuilds, privacy: .public)/\(RouteFlipCheck.maxRebuilds, privacy: .public))")
                 outputRestartInFlight = true
                 // A default output that can't host falls back to the
                 // built-in output inside `rebuildStream`.
@@ -1421,7 +1559,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
                 if ok { armRouteFlipHearingCheck() }
             case .giveUp:
                 routeFlipGaveUpOn = route.shape
-                log.error("Tap still silent after \(self.routeFlipRebuilds, privacy: .public) rebuild(s) following a route change on \(route.description, privacy: .public) (\(tapLine, privacy: .public)) — leaving it; the other side may be lost")
+                log.error("\(what, privacy: .public) still, after \(self.routeFlipRebuilds, privacy: .public) rebuild(s) following a route change on \(route.description, privacy: .public) (\(tapLine, privacy: .public)) — leaving it; the other side may be lost")
             }
         }
     }
@@ -1557,34 +1695,6 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// Extracted from the route-change handler (2026-08-10) so the
     /// delegate's `didStopWithError` can reuse the exact same recovery
     /// instead of only recording the corpse.
-    /// Write `seconds` of silence into the archive so the timeline stays
-    /// wall-clock-true across an outage. Fenced through `outputQueue`
-    /// like every writer mutation; one-second buffers so a long gap
-    /// doesn't allocate a giant one.
-    private func padArchiveGap(seconds: TimeInterval) {
-        guard seconds > 0.5 else { return }
-        outputQueue.sync {
-            guard let writer = archiveWriter else { return }
-            let format = writer.processingFormat
-            let rate = format.sampleRate
-            var remaining = Int(seconds * rate)
-            let chunk = Int(rate)
-            while remaining > 0 {
-                let n = min(chunk, remaining)
-                guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(n)) else { return }
-                buffer.frameLength = AVAudioFrameCount(n)   // zero-filled on allocation
-                do {
-                    try writer.write(from: buffer)
-                    archiveFramesWritten &+= UInt64(n)
-                } catch {
-                    log.error("Couldn't pad the archive gap: \(error.localizedDescription, privacy: .public)")
-                    return
-                }
-                remaining -= n
-            }
-        }
-        log.notice("Padded the system-audio archive with \(Int(seconds), privacy: .public)s of silence for the outage")
-    }
 
 
     /// Say it where the person actually is.
@@ -1777,7 +1887,6 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     }
 
     private func armDisplayReturnRecovery() {
-        if gapStartedAt == nil { gapStartedAt = lastSampleAt ?? Date() }
         guard displayReturnObservers.isEmpty else { return }
         displayReturnGeneration = captureGeneration
         displayReturnRetries = 0
@@ -1836,13 +1945,15 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         outputRestartInFlight = true
         defer { outputRestartInFlight = false }
         log.notice("Display returned — system audio capture retry \(self.displayReturnRetries, privacy: .public)/\(Self.maxDisplayReturnRetries, privacy: .public)")
-        if await rebuildStream(reason: "display-returned-\(displayReturnRetries)") {
+        // The whole outage, however long: the archive is one file and the
+        // final pass reads time as its offset — an unfilled gap would move
+        // every later remark earlier, next to the wrong microphone turns.
+        // Filled at the new engine's first frame, the one place that knows
+        // where the gap ends (it used to be written here, after the new
+        // engine might already have archived its first buffers).
+        if await rebuildStream(reason: "display-returned-\(displayReturnRetries)", gapLimit: .infinity) {
             state = .capturing
             lastError = nil
-            if let since = gapStartedAt {
-                padArchiveGap(seconds: Date().timeIntervalSince(since))
-                gapStartedAt = nil
-            }
             // The in-band budget is per outage, not per capture, now that
             // an outage can end: the next death gets its three quick
             // tries again before falling back to waiting for a display.
@@ -1867,13 +1978,20 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// the archive's (24.10). The scope stays the session's. No effect on
     /// ScreenCaptureKit, whose every build is fresh.
     /// `freshHost`: where a fresh build hosts the aggregate.
-    private func rebuildStream(reason: String, fresh: Bool = false, freshHost: RouteFlipCheck.FreshHost = .preferred) async -> Bool {
+    /// `gapLimit`: the longest gap the new engine's first frame fills
+    /// (`archiveRebuildGapLimit`).
+    private func rebuildStream(reason: String, fresh: Bool = false, freshHost: RouteFlipCheck.FreshHost = .preferred,
+                               gapLimit: TimeInterval = ArchiveClockBox.maximumGap) async -> Bool {
         let generation = captureGeneration
         // Tear down the current engine cleanly. Failures here don't block
         // the rebuild — we'll just have a dangling stream the kernel
         // cleans up. (On the didStopWithError path the stream is
         // already dead; stopCapture then throws and that's fine.)
         await teardownEngine(reason: "rebuild (\(reason))")
+        // After the old engine's last buffers (FIFO on the queue), before
+        // the new one can deliver any — and only for this capture: a pause
+        // that landed during the teardown has its own pad.
+        if generation == captureGeneration { owesArchiveRebuildGap(upTo: gapLimit) }
         if fresh, backend == .processTap {
             switch freshHost {
             case .preferred:
@@ -2076,6 +2194,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     private func checkForSilentCapture() {
         guard state == .capturing else { return }
         let now = Date()
+        checkTapHoles(now: now)
 
         // 01.10: ScreenCaptureKit, asked after a silent tap, silent too for
         // half a minute — nothing is playing, a quiet room. The tap is the
@@ -2164,6 +2283,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
 
     func stop() async {
         if !quietDiagnostics { Self.recordingCaptureActive = false }
+        withdrawHolesNotice()
         // The retry loop outlives a failure, not the recording.
         slowRetryTask?.cancel()
         slowRetryTask = nil
@@ -2233,6 +2353,8 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         removeOutputDeviceListener()
         peakLevelDB = -160
         await teardownEngine(reason: "pause")
+        // A rebuild's gap is not owed across a pause: the resume pad owns it.
+        forgetArchiveRebuildGap()
         state = .paused
         log.info("SystemAudio paused")
     }
@@ -2251,17 +2373,39 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         log.warning("System audio archiving stopped (low disk) — transcription continues")
     }
 
+    /// The first frame after a resume is placed by the pause marks
+    /// (`ArchiveOrigin.resumePad`), never by a rebuild's gap, which would
+    /// count the pause in — a resume into a capture still waiting for a
+    /// display included.
+    /// The next engine's first frame fills the gap since the last frame
+    /// archived, up to `limit` seconds. Called after the old engine is down.
+    private func owesArchiveRebuildGap(upTo limit: TimeInterval) {
+        outputQueue.sync { archiveRebuildGapLimit = limit }
+    }
+
+    private func forgetArchiveRebuildGap() {
+        outputQueue.sync { archiveRebuildGapLimit = nil }
+    }
+
+    private func prepareArchiveForResume() {
+        outputQueue.sync {
+            archiveRebuildGapLimit = nil
+            archiveResumePending = true
+        }
+    }
+
     /// Resume after `pause()`: build a new SCStream with the same
     /// config and route its output to the existing continuation.
     func resume() async throws {
         if state == .stopped, displayReturnPausedBySession {
             displayReturnPausedBySession = false
+            prepareArchiveForResume()
             armDisplayReturnRecovery()
             await retryAfterDisplayReturn()
             return
         }
         guard state == .paused else { return }
-        outputQueue.sync { archiveResumePending = true }
+        prepareArchiveForResume()
         // Re-run the full discover + filter + config dance — display
         // topology can change while we were paused (Mac plugged into
         // a different monitor, etc.).
@@ -2366,6 +2510,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         // delivers). All access happens on `outputQueue`, which is
         // single-threaded, so no race on archiveWriter / archiveURL.
         guard let url = archiveURL else { return }
+        let opensArchive = archiveWriter == nil
         if archiveWriter == nil {
             if !archiveLeadTaken {
                 archiveLeadTaken = true
@@ -2373,7 +2518,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
                 archiveResumePending = false
                 // Silence up to the recording's origin, so the system track
                 // starts where it really did next to the microphone's.
-                pendingLeadingSilence += ArchiveOrigin.leadSeconds(to: chunk.time.hostTime)
+                pendingLeadingSilence += ArchiveOrigin.leadForFirstFrame(at: chunk.time.hostTime)
             }
             do {
                 archiveWriter = try AVAudioFile(
@@ -2422,6 +2567,20 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             // Back on the archive's format: a converter kept for a later
             // switch would bring this switch's held-back tail with it.
             archiveConverter = nil
+        }
+        // First frame after a rebuild: silence for the time between the
+        // old engine's last frame and this one. Not when the archive was
+        // just (re)opened — its leading silence already places this frame.
+        if let limit = archiveRebuildGapLimit {
+            archiveRebuildGapLimit = nil
+            if !opensArchive, !archiveResumePending, let writer = archiveWriter, archiveLastFrameEnd > 0 {
+                let gap = ArchiveOrigin.gapAfterRebuild(lastFrameEnd: archiveLastFrameEnd, firstFrame: chunk.time.hostTime,
+                                                        limit: limit)
+                if gap > 0 {
+                    writeArchiveSilence(seconds: gap, to: writer)
+                    log.notice("System audio archive: \(String(format: "%.2f", gap), privacy: .public) s of silence for the time a rebuild captured nothing")
+                }
+            }
         }
         // First frame after a resume: the same cut as the microphone's.
         if archiveResumePending, let writer = archiveWriter {
@@ -2667,8 +2826,12 @@ nonisolated enum RouteFlipCheck {
         return before.sampleRate != now.sampleRate || before.bluetooth != now.bluetooth
     }
 
-    static func decide(changedAt: Date, lastAudibleAt: Date?, rebuilds: Int, clockChanged: Bool) -> Action {
-        if let lastAudibleAt, lastAudibleAt > changedAt { return .keep }
+    /// `contentHoled`: the tap's latest window had holes of digital
+    /// silence in its sound (29.11, `TapHoles`) — sound heard, but not a
+    /// tap that works; treated as silence.
+    static func decide(changedAt: Date, lastAudibleAt: Date?, rebuilds: Int, clockChanged: Bool,
+                       contentHoled: Bool = false) -> Action {
+        if !contentHoled, let lastAudibleAt, lastAudibleAt > changedAt { return .keep }
         guard rebuilds < maxRebuilds else { return .giveUp }
         if rebuilds > 0 { return .freshBuild(.defaultOutput) }
         return clockChanged ? .freshBuild(.preferred) : .rebuildTap

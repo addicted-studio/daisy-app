@@ -466,6 +466,14 @@ enum CaptureProblemNotification {
         bubbleTag: "capture-problem-mic-silent-while-recording"
     )
 
+    /// «The other side is recorded with gaps» (29.11): withdrawn when the
+    /// tap runs whole again or the recording stops, and in the shared slot
+    /// that would take down whatever had replaced it.
+    static let tapHolesSlot = Slot(
+        requestID: "app.essazanov.Daisy.captureProblem.tapHoles",
+        bubbleTag: "capture-problem-tap-holes"
+    )
+
     /// «Saving to Daisy's own folder» (23.11): said at the start, beside
     /// whatever else the start has to say.
     static let folderSlot = Slot(

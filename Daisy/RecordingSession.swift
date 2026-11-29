@@ -1046,6 +1046,42 @@ final class RecordingSession {
     func requestDictationStartCancel() {
         dictationReleasedWhilePreparing = true
         cancelStartWait?()
+        // The microphone's start held by the system (29.11): cancelled, and
+        // `start()` drops the dictation when it returns. Only where the
+        // checks before the microphone drop it too — a Daisy-key hold
+        // still runs (start, then stop).
+        if startUnderway, currentMode == .dictation, dictationPurpose == .paste, recorder.isStarting {
+            recorder.stop()
+        }
+    }
+
+    /// From the microphone's start until `start()` has armed everything
+    /// (29.11). The main thread is free while the system holds the
+    /// microphone's start, and `start()` awaits more after `.recording`
+    /// (the system audio, the screenshots): a stop in that window is
+    /// remembered, not run in the middle of a start that would go on
+    /// arming a stopped session.
+    @ObservationIgnored
+    private var startUnderway = false
+    /// `stop()` came while `startUnderway`.
+    @ObservationIgnored
+    private var stopRequestedWhileOpening = false
+
+    enum AfterMicrophoneStart: Equatable {
+        case proceed
+        /// A dictation let go (or stopped) before the microphone ran.
+        case abandonDictation
+        /// A meeting or voice note stopped before the microphone ran.
+        case abandonRecording
+    }
+
+    /// What a start does once the microphone's start has returned
+    /// (29.11). `cancelled`: a stop cancelled it while the system held it.
+    /// `pasteDictationReleased`: the dictation key came up meanwhile.
+    static func afterMicrophoneStart(cancelled: Bool, isDictation: Bool,
+                                     pasteDictationReleased: Bool) -> AfterMicrophoneStart {
+        if cancelled { return isDictation ? .abandonDictation : .abandonRecording }
+        return pasteDictationReleased ? .abandonDictation : .proceed
     }
 
     /// A dictation held while the previous recording is still being
@@ -2750,19 +2786,6 @@ final class RecordingSession {
             log.warning("Low disk at start (\(freeAtStart ?? -1, privacy: .public) bytes free) — transcript-only session")
         }
 
-        let nowStarted = Date()
-
-        // P1 — write the in-progress marker so a crash / power-loss leftover
-        // is recognised as a recoverable recording on next launch. Only when
-        // we're actually archiving audio: in the
-        // no-audio retention mode there's nothing on disk to recover.
-        // A voice note's marker says so (07.11), so a crash recovery writes
-        // it back as a voice note, under its gate, not as a meeting.
-        if !skipAudioArchive, let dir {
-            try? Data(RecordingMarker.contents(startedAt: nowStarted, isVoiceNote: isVoiceNote).utf8)
-                .write(to: dir.appendingPathComponent(SessionStore.recordingMarkerName))
-        }
-
         // Wire mic. Build 43: `liveTranscription` propagated from
         // AppSettings — when OFF, the transcriber accumulates audio
         // for `runFinalPass()` but doesn't fire per-window Whisper
@@ -2808,27 +2831,81 @@ final class RecordingSession {
         } else {
             micTranscriber.onDictationLiveText = nil
         }
-        micTranscriber.start(consuming: micAudio, startedAt: nowStarted, tier: tier)
         // A dictation held over a live recording is a second capture on
         // the same microphone (its own AUHAL unit — CoreAudio shares an
         // input device between units, and Daisy takes no hog mode and
         // writes no device property), not one of the recording's tracks.
         let overLiveRecording = dictatesOverLiveRecording
-        // The common clock every archive aligns to, before any track
-        // starts — the host's, while it records.
-        if !overLiveRecording { ArchiveOrigin.mark() }
+        // The common clock every archive aligns to: armed before any track
+        // starts, set by the first frame one captures — the host's, while
+        // it records.
+        if !overLiveRecording { ArchiveOrigin.arm() }
+        // From here to `.recording` a stop, or the dictation key let go, is
+        // no longer lost (29.11): the main thread is free while the HAL
+        // holds the microphone's start, so both can come in.
+        startUnderway = true
+        stopRequestedWhileOpening = false
+        var micStartCancelled = false
         do {
-            try recorder.start(
+            // Awaited, not blocking: the HAL can hold the microphone's start
+            // for tens of seconds (29.11: 42.6 s, AirPods going into call
+            // mode), and the widget says «Preparing…» meanwhile.
+            try await recorder.start(
                 archiveURL: micArchive,
                 preferredDeviceUID: settings.selectedMicDeviceUID,
                 noiseSuppressionEnabled: settings.microphoneNoiseSuppressionEnabled,
                 alignsToArchiveOrigin: !overLiveRecording
             )
+        } catch is CancellationError {
+            micStartCancelled = true
         } catch {
+            startUnderway = false
             await failFast(error.localizedDescription)
             return
         }
+        switch Self.afterMicrophoneStart(
+            cancelled: micStartCancelled,
+            isDictation: currentMode == .dictation,
+            pasteDictationReleased: currentMode == .dictation && dictationPurpose == .paste && dictationReleasedWhilePreparing
+        ) {
+        case .proceed:
+            break
+        case .abandonDictation:
+            startUnderway = false
+            stopRequestedWhileOpening = false
+            await abandonDictationStart(waitedForWhisper: nil)
+            removeAbandonedStartFolder(dir)
+            return
+        case .abandonRecording:
+            startUnderway = false
+            stopRequestedWhileOpening = false
+            log.notice("Recording start abandoned — stopped while the microphone was still starting; nothing was recorded")
+            await unwindStart()
+            status = .idle
+            removeAbandonedStartFolder(dir)
+            return
+        }
         micArchiveURL = recorder.archivedFileURL
+        // The recording starts when the microphone does, not when it was
+        // asked to (29.11): its clock, the crash marker and the live
+        // transcript all date from here, as the archives do.
+        let nowStarted = Date()
+        if recorder.lastUnitStartSeconds >= MicUnitStart.slowAfter {
+            log.notice("Recording starts \(String(format: "%.1f", self.recorder.lastUnitStartSeconds), privacy: .public) s after it was asked to — the microphone's start was held by the system; nothing was recorded meanwhile, and no silence stands for it")
+        }
+
+        // P1 — write the in-progress marker so a crash / power-loss leftover
+        // is recognised as a recoverable recording on next launch. Only when
+        // we're actually archiving audio: in the
+        // no-audio retention mode there's nothing on disk to recover.
+        // A voice note's marker says so (07.11), so a crash recovery writes
+        // it back as a voice note, under its gate, not as a meeting.
+        if !skipAudioArchive, let dir {
+            try? Data(RecordingMarker.contents(startedAt: nowStarted, isVoiceNote: isVoiceNote).utf8)
+                .write(to: dir.appendingPathComponent(SessionStore.recordingMarkerName))
+        }
+        // The microphone's buffers wait in its stream until this consumes them.
+        micTranscriber.start(consuming: micAudio, startedAt: nowStarted, tier: tier)
 
         // Wire system audio (optional).
         //
@@ -2929,7 +3006,8 @@ final class RecordingSession {
         }
         if currentMode == .meeting { ImprovementStats.record(.recordingStarted(fromCalendar: fromCalendar)) }
         installThermalDowngrade(startedTier: tier)
-        if settings.recordingSoundsEnabled, !overLiveRecording {
+        // No start sound for a recording already asked to stop.
+        if settings.recordingSoundsEnabled, !overLiveRecording, !stopRequestedWhileOpening {
             if case .daisyKeyHold(let token) = dictationPurpose {
                 // A Daisy-key capture plays its drop once it's a hold: a tap's
                 // half-second, or ⌃⌥ that turned out to be ⌃⌥⌘R, makes no
@@ -2965,6 +3043,31 @@ final class RecordingSession {
         scheduleAutoStopIfNeeded()
         silenceMonitor.start()
         startDiskMonitor()
+
+        // Everything is armed: a stop that came while this start was under
+        // way runs now — a real recording, so a real stop, which takes down
+        // all of the above (29.11).
+        startUnderway = false
+        if stopRequestedWhileOpening {
+            stopRequestedWhileOpening = false
+            log.notice("Stop asked for while the recording was starting — stopping now that it runs")
+            await stop()
+        }
+    }
+
+    /// A start abandoned before anything was recorded (29.11): its folder,
+    /// made by this start and holding at most a moment of microphone track
+    /// and the preparation's copy, goes — as the under-10-s husk does. A
+    /// dictation's is scratch every exit deletes; a leftover track could
+    /// hold speech.
+    private func removeAbandonedStartFolder(_ dir: URL?) {
+        guard let dir else { return }
+        do {
+            try FileManager.default.removeItem(at: dir)
+            log.info("Abandoned start — removed its folder")
+        } catch {
+            log.error("Abandoned start — couldn't remove its folder: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     /// Remember that this meeting is microphone-only. Silent and
@@ -3502,6 +3605,16 @@ final class RecordingSession {
     var spokenProjectAnswered = false
 
     func stop() async {
+        // While the recording is still starting (29.11): a microphone start
+        // the system holds is cancelled now, and the start either drops
+        // the recording (nothing was recorded) or stops it once it runs.
+        if startUnderway {
+            stopRequestedWhileOpening = true
+            let cancelling = recorder.isStarting
+            if cancelling { recorder.stop() }
+            log.notice("Stop while the recording is starting — \(cancelling ? "the microphone's start is cancelled" : "it stops once it runs", privacy: .public)")
+            return
+        }
         // Full finalize — explicit user action. Allowed from both
         // .recording and .paused (the latter so the user can pause
         // first, change their mind, then commit). Anything else is a

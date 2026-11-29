@@ -244,6 +244,8 @@ nonisolated final class ProcessTapAudioCapture: @unchecked Sendable {
     private let counters = TapCounters()
     var cyclesSeen: UInt64 { counters.cycles }
     var buffersDelivered: UInt64 { counters.delivered }
+    /// Buffers handed on by what they hold — the holes `TapHoleWatch` looks for.
+    var shapeCounts: TapShapeCounts { counters.shapes }
 
     /// Queue CoreAudio dispatches the device-is-alive listener on. A
     /// global queue so the add/remove pair can name the identical object
@@ -646,7 +648,9 @@ nonisolated final class ProcessTapAudioCapture: @unchecked Sendable {
             fmt += " reported=\(Int(reportedRate))Hz"
         }
         let dropped = droppedBuffers > 0 ? " dropped=\(droppedBuffers)" : ""
-        return "tap scope=\(scopeLabel) host=\(hostDeviceName.isEmpty ? "?" : hostDeviceName) format=\(fmt) cycles=\(counters.cycles) delivered=\(counters.delivered)\(dropped)"
+        let shapes = counters.shapes
+        let holed = shapes.withSound > 0 ? " sound=\(shapes.withSound) holed=\(shapes.holed)" : ""
+        return "tap scope=\(scopeLabel) host=\(hostDeviceName.isEmpty ? "?" : hostDeviceName) format=\(fmt) cycles=\(counters.cycles) delivered=\(counters.delivered)\(dropped)\(holed)"
     }
 
     private var scopeLabel: String {
@@ -724,6 +728,10 @@ nonisolated final class ProcessTapAudioCapture: @unchecked Sendable {
             log.error("Tap buffers come at \(Int(measured), privacy: .public) Hz, not \(Int(was), privacy: .public) — \(done ? "corrected" : "no conversion", privacy: .public)")
         }
         guard let copied = Self.pcmBuffer(from: inInputData, format: delivery.format) else { return }
+        // Sorted before any conversion: a converter smooths the edge of a
+        // hole into something that isn't exact zeros (29.11, `TapHoles`).
+        // Every channel, interleaved or not.
+        let shape = TapBufferShape.of(copied)
 
         let outgoing: AVAudioPCMBuffer
         if let converter = delivery.converter {
@@ -745,7 +753,7 @@ nonisolated final class ProcessTapAudioCapture: @unchecked Sendable {
             return
         }
         let chunk = AudioChunk(pcm: outgoing, time: AVAudioTime(hostTime: hostTime))
-        counters.deliver()
+        counters.deliver(shape)
         deliveryQueue.async { [onBuffer = self.onBuffer, permits = self.deliveryPermits] in
             onBuffer(chunk)
             permits.signal()
@@ -1223,13 +1231,16 @@ nonisolated final class TapCounters: @unchecked Sendable {
     private var _cycles: UInt64 = 0
     private var _delivered: UInt64 = 0
     private var _rate: Double?
+    private var _shapes = TapShapeCounts()
     var cycles: UInt64 { lock.withLock { _cycles } }
+    /// Buffers handed over, by what they hold (`TapHoles`).
+    var shapes: TapShapeCounts { lock.withLock { _shapes } }
+    func deliver(_ shape: TapBufferShape) { lock.withLock { _delivered &+= 1; _shapes.add(shape) } }
     var delivered: UInt64 { lock.withLock { _delivered } }
     func cycle() { lock.withLock { _cycles &+= 1 } }
     /// The rate buffers are taken to come at, for the log report.
     var rate: Double? { lock.withLock { _rate } }
     func setRate(_ rate: Double) { lock.withLock { _rate = rate } }
-    func deliver() { lock.withLock { _delivered &+= 1 } }
 }
 
 /// The formats the IOProc works in. Touched only on the tap's `ioQueue`.

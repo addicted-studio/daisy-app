@@ -324,17 +324,31 @@ struct RecordingAudioSettingsSection: View {
             return
         }
 
-        // The previous run may not have stopped it yet.
+        // The previous run may not have stopped it yet. A start of its that
+        // the system is still holding is cancelled by this stop (29.11) and
+        // undone when it returns; wait for that before starting again.
         microphoneProbe.stop()
+        while microphoneProbe.isStarting {
+            if Task.isCancelled || micMonitorRun != run { return }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
         do {
-            try microphoneProbe.start(
+            try await microphoneProbe.start(
                 preferredDeviceUID: settings.selectedMicDeviceUID,
                 noiseSuppressionEnabled: settings.microphoneNoiseSuppressionEnabled
             )
+        } catch is CancellationError {
+            // A later run, a recording, or the section closing stopped it
+            // while it started: not a failure, and nothing to hold.
+            return
         } catch {
-            microphoneResult = .failed(error.localizedDescription)
+            if micMonitorRun == run { microphoneResult = .failed(error.localizedDescription) }
             return
         }
+        // Superseded meanwhile: the later run's stop either cancelled this
+        // start or stopped what it started, and the probe is the later
+        // run's now. Closed meanwhile: `onDisappear` stopped it.
+        guard micMonitorRun == run, !Task.isCancelled else { return }
         defer { if micMonitorRun == run { microphoneProbe.stop() } }
 
         var quietTicks = 0

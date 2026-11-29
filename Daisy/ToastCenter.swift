@@ -30,14 +30,19 @@ final class ToastCenter {
 
     private var hideTask: Task<Void, Never>?
 
-    func show(_ message: String, style: Toast.Style = .info, duration: Duration = .seconds(2.6)) {
+    /// Returns the toast's id, so a caller whose toast stays up for long
+    /// can take down its own later (`dismiss(id:)`).
+    @discardableResult
+    func show(_ message: String, style: Toast.Style = .info, duration: Duration = .seconds(2.6)) -> UUID {
         hideTask?.cancel()
-        current = Toast(message: message, style: style, action: nil)
+        let toastID = UUID()
+        current = Toast(id: toastID, message: message, style: style, action: nil)
         hideTask = Task { [weak self] in
             try? await Task.sleep(for: duration)
             guard !Task.isCancelled else { return }
             await MainActor.run { self?.current = nil }
         }
+        return toastID
     }
 
     /// Toast with a labelled action button. Tapping the action runs
