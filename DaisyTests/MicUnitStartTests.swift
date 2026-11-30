@@ -18,12 +18,55 @@ import os
 import Testing
 @testable import Daisy
 
-private nonisolated final class Switch: Sendable {
-    private let lock = OSAllocatedUnfairLock(initialState: false)
-    var isOn: Bool { lock.withLock { $0 } }
-    func turnOn() { lock.withLock { $0 = true } }
+/// Opened once from any thread; awaited without polling. The held start
+/// opens it the moment it runs, and the test goes on from there — no
+/// sleep loop that a loaded main actor can stretch.
+private nonisolated final class Latch: Sendable {
+    private let state = OSAllocatedUnfairLock<(open: Bool, waiters: [CheckedContinuation<Void, Never>])>(
+        initialState: (false, []))
+
+    func open() {
+        let waiters = state.withLock { state -> [CheckedContinuation<Void, Never>] in
+            state.open = true
+            defer { state.waiters = [] }
+            return state.waiters
+        }
+        for waiter in waiters { waiter.resume() }
+    }
+
+    func wait() async {
+        await withCheckedContinuation { continuation in
+            let openAlready = state.withLock { state -> Bool in
+                if state.open { return true }
+                state.waiters.append(continuation)
+                return false
+            }
+            if openAlready { continuation.resume() }
+        }
+    }
 }
 
+/// A start the system holds until the test releases it. It waits on a
+/// semaphore, not a spin with a deadline: a full suite in parallel took
+/// 42 s for these tests (30.11), past the 30 s the spin gave the release,
+/// so a correct gate returned «-1» and the test failed. The guard below is
+/// only for a release that never comes — a hang, reported as one.
+private nonisolated enum HeldStart {
+    /// The status a held start returns when nobody released it.
+    static let neverReleased: OSStatus = -999_999
+    static let hangGuard: DispatchTimeInterval = .seconds(600)
+
+    static func body(started: Latch, release: DispatchSemaphore) -> @Sendable () -> OSStatus {
+        {
+            started.open()
+            return release.wait(timeout: .now() + hangGuard) == .success ? noErr : neverReleased
+        }
+    }
+}
+
+/// A start that is never released fails here within two minutes, not
+/// after `HeldStart.hangGuard`.
+@Suite(.timeLimit(.minutes(2)))
 struct MicUnitStartTests {
 
     @MainActor
@@ -36,20 +79,17 @@ struct MicUnitStartTests {
     @Test func theMainActorKeepsRunningWhileTheStartIsHeld() async {
         // The start holds until main-actor work runs, with no timing to
         // guess under load: if the start blocked the main actor, the release
-        // could never come and the start gives up after 30 s.
-        let started = Switch()
-        let released = Switch()
+        // could never come and the start reports a hang.
+        let started = Latch()
+        let release = DispatchSemaphore(value: 0)
         let start = Task { @MainActor in
-            await MicUnitStart.run {
-                started.turnOn()
-                let deadline = Date().addingTimeInterval(30)
-                while !released.isOn, Date() < deadline { usleep(1_000) }
-                return released.isOn ? noErr : -1
-            }
+            await MicUnitStart.run(HeldStart.body(started: started, release: release))
         }
-        while !started.isOn { try? await Task.sleep(for: .milliseconds(5)) }
-        released.turnOn()               // main-actor work during the start
-        #expect(await start.value == noErr)
+        await started.wait()
+        release.signal()                // main-actor work during the start
+        let status = await start.value
+        #expect(status != HeldStart.neverReleased, "the held start was never released")
+        #expect(status == noErr)
     }
 
     @Test func theStatusComesBack() async {
@@ -58,17 +98,13 @@ struct MicUnitStartTests {
 
     // MARK: - What is asked of the recorder while the start is held
 
-    /// A start the system holds until `released`, through `gate`.
+    /// A start the system holds until `release` is signalled, through
+    /// `gate`; `started` opens once it is held.
     @MainActor
-    private func heldStart(_ gate: MicStartGate, started: Switch, released: Switch) -> Task<MicStartGate.Outcome, Error> {
+    private func heldStart(_ gate: MicStartGate, started: Latch, release: DispatchSemaphore) -> Task<MicStartGate.Outcome, Error> {
         Task { @MainActor in
             try await gate.run {
-                await MicUnitStart.run {
-                    started.turnOn()
-                    let deadline = Date().addingTimeInterval(30)
-                    while !released.isOn, Date() < deadline { usleep(1_000) }
-                    return released.isOn ? noErr : -1
-                }
+                await MicUnitStart.run(HeldStart.body(started: started, release: release))
             }
         }
     }
@@ -78,13 +114,13 @@ struct MicUnitStartTests {
         // 29.11: a stop during the 42 s used to be a no-op, and the unit
         // started afterwards for nobody.
         let gate = MicStartGate()
-        let started = Switch()
-        let released = Switch()
-        let start = heldStart(gate, started: started, released: released)
-        while !started.isOn { try? await Task.sleep(for: .milliseconds(5)) }
+        let started = Latch()
+        let release = DispatchSemaphore(value: 0)
+        let start = heldStart(gate, started: started, release: release)
+        await started.wait()
         #expect(gate.isStarting)
         #expect(gate.cancel())
-        released.turnOn()
+        release.signal()
         #expect(try await start.value == .cancelled(noErr))
         #expect(!gate.isStarting)
         // Nothing carries over to the next start.
@@ -94,14 +130,14 @@ struct MicUnitStartTests {
     @MainActor
     @Test func aSecondStartWhileOneIsHeldThrows() async throws {
         let gate = MicStartGate()
-        let started = Switch()
-        let released = Switch()
-        let start = heldStart(gate, started: started, released: released)
-        while !started.isOn { try? await Task.sleep(for: .milliseconds(5)) }
+        let started = Latch()
+        let release = DispatchSemaphore(value: 0)
+        let start = heldStart(gate, started: started, release: release)
+        await started.wait()
         await #expect(throws: MicStartGate.InFlight.self) {
             _ = try await gate.run { noErr }
         }
-        released.turnOn()
+        release.signal()
         #expect(try await start.value == .started(noErr, routeChange: nil))
     }
 
@@ -110,13 +146,13 @@ struct MicUnitStartTests {
         // 29.11: the AirPods going into call mode is exactly the moment
         // the start is held; the change used to be dropped as «stopped».
         let gate = MicStartGate()
-        let started = Switch()
-        let released = Switch()
-        let start = heldStart(gate, started: started, released: released)
-        while !started.isOn { try? await Task.sleep(for: .milliseconds(5)) }
+        let started = Latch()
+        let release = DispatchSemaphore(value: 0)
+        let start = heldStart(gate, started: started, release: release)
+        await started.wait()
         #expect(gate.noteRouteChange("default-input"))
         #expect(gate.noteRouteChange("device-format"))
-        released.turnOn()
+        release.signal()
         #expect(try await start.value == .started(noErr, routeChange: "default-input"))
     }
 
