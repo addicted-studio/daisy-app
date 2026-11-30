@@ -12,6 +12,7 @@
 //  defaults only — the person's preferences aren't touched.
 //
 
+import enum DaisyCore.LanguageDetector
 import Foundation
 import Testing
 @testable import Daisy

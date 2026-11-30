@@ -10,6 +10,7 @@
 //  reveal in Finder, or delete.
 //
 
+import DaisyCore
 import SwiftUI
 import AppKit
 import UniformTypeIdentifiers

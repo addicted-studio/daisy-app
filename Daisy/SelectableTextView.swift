@@ -35,6 +35,7 @@
 //
 
 import AppKit
+import DaisyCore
 import SwiftUI
 
 struct SelectableTextView: NSViewRepresentable {

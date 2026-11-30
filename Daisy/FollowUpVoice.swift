@@ -30,6 +30,7 @@
 //  model round trip on a machine that just finished transcribing.
 //
 
+import DaisyCore
 import Foundation
 import os
 

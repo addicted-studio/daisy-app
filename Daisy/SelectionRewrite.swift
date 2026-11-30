@@ -28,6 +28,7 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
+import DaisyCore
 import os
 
 @MainActor

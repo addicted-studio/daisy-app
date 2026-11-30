@@ -9,6 +9,7 @@
 //  Intelligence summarization into a single observable session.
 //
 
+import DaisyCore
 import Foundation
 import AVFoundation
 import Observation

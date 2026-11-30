@@ -9,6 +9,7 @@
 //  security-scoped bookmark so the save panel opens there next time.
 //
 
+import DaisyCore
 import Foundation
 import AppKit
 import UniformTypeIdentifiers

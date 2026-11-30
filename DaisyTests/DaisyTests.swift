@@ -9,6 +9,7 @@
 //  network — each test is a few-millisecond pure unit assertion.
 //
 
+import enum DaisyCore.LanguageDetector
 import Testing
 import Foundation
 import AVFoundation

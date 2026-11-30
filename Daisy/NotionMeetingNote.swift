@@ -23,6 +23,7 @@
 //  Written against the documentation; not yet run against Notion.
 //
 
+import DaisyCore
 import Foundation
 
 nonisolated enum NotionMeetingNote {
