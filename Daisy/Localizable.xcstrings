@@ -27796,42 +27796,12 @@
         }
       }
     },
-    "Write summaries on the Daisy Subscription" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Писать саммари по подписке Daisy"
-          }
-        }
-      }
-    },
-    "Not in use while summaries are written on the Daisy Subscription. Switch that off above to go back to this provider" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не используется, пока саммари пишутся по подписке Daisy. Выключи переключатель выше, чтобы вернуться к этому провайдеру"
-          }
-        }
-      }
-    },
     "Help Daisy stay independent" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Помочь Daisy оставаться независимой"
-          }
-        }
-      }
-    },
-    "The subscription is active, but summaries are still written by %@. Turn the switch above on to write them on the subscription" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписка активна, но саммари пока пишет %@. Включи переключатель выше, чтобы писать их по подписке"
           }
         }
       }
@@ -28917,6 +28887,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Идёт импорт. Открытые файлы можно будет импортировать, когда он закончится"
+          }
+        }
+      }
+    },
+    "Summaries are written by" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Саммари пишет"
+          }
+        }
+      }
+    },
+    "Your provider" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой провайдер"
+          }
+        }
+      }
+    },
+    "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” above to write them on the subscription" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка активна, но саммари пишет %@. Выбери «Подписка Daisy» выше, чтобы писать их по подписке"
+          }
+        }
+      }
+    },
+    "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one. The subscription stays yours either way" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас саммари пишутся по подписке Daisy. Выбери «Свой провайдер» выше, чтобы их писал этот. Подписка при этом остаётся"
+          }
+        }
+      }
+    },
+    "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас саммари пишутся по подписке Daisy. Выбери «Свой провайдер» выше, чтобы их писал этот"
+          }
+        }
+      }
+    },
+    "Ollama is installed but not running. Open it and the list of models appears here" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama установлена, но не запущена. Открой её, и список моделей появится здесь"
+          }
+        }
+      }
+    },
+    "With this provider" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этим провайдером"
           }
         }
       }

@@ -102,17 +102,103 @@ struct SubscriptionLookTests {
     }
 
     private func rows(_ store: DaisyAccountStore) -> some View {
-        // The block's switch, then the rows, at the width of the narrowest
-        // Settings (a main window at its 860 pt floor leaves the form 569).
-        // Not drawn: the header's status and Refresh, the footer, «Test
-        // summary»; and the switch is on in every state.
+        // The block's «Summaries are written by», then the rows, at the
+        // width of the narrowest Settings (a main window at its 860 pt
+        // floor leaves the form 569). Not drawn: the header's status and
+        // Refresh, the footer, «Test summary»; and the subscription writes
+        // in every state.
         Form {
             Section("Daisy Subscription") {
-                Toggle("Write summaries on the Daisy Subscription", isOn: .constant(true))
+                SummaryWriterPicker(usesDaisySubscription: .constant(true))
                 DaisySubscriptionRows(store: store) {}
             }
         }
         .formStyle(.grouped)
+    }
+
+    /// Both blocks of Settings → AI as `aiTab` lays them out (Egor 30.11):
+    /// who writes, the subscription's rows, and the own provider's block,
+    /// usable whoever writes, with its footer (and the lead-in it gets
+    /// while the subscription writes). Not drawn: the headers' status and
+    /// Refresh, the subscription's footer.
+    private func aiBlocks(_ store: DaisyAccountStore, subscriptionWrites: Bool, subscriptionActive: Bool,
+                          own: SummaryProviderKind = .anthropic) -> some View {
+        let footer = own == .appleIntelligence
+            ? String(localized: "Runs entirely on-device. Nothing about the transcript leaves your Mac. Apple's local model doesn't support every language (e.g. Russian) — for those, switch to a cloud provider.")
+            : String(localized: "Transcripts are sent to Anthropic over HTTPS using your own API key. Create one at console.anthropic.com/settings/keys — it's stored in your macOS Keychain. Each summary costs roughly $0.01–0.05.")
+        return Form {
+            Section("Daisy Subscription") {
+                SummaryWriterPicker(usesDaisySubscription: .constant(subscriptionWrites))
+                if !subscriptionWrites, subscriptionActive {
+                    Text(SummaryWriterCopy.subscriptionNotWriting(ownProvider: own.displayName(ollamaModel: nil)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                DaisySubscriptionRows(store: store) {}
+            }
+            Section {
+                Picker("Provider", selection: .constant(own)) {
+                    ForEach(Summarizer.offeredProviders(selected: own, appleIntelligence: true), id: \.self) { kind in
+                        Text(kind.displayName(ollamaModel: nil)).tag(kind)
+                    }
+                }
+                .pickerStyle(.menu)
+                if subscriptionWrites {
+                    Text(SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: subscriptionActive))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if own == .anthropic {
+                    LabeledContent("API key") {
+                        SecureField("", text: .constant("sk-ant-api03-look"), prompt: Text("sk-ant-…"))
+                            .textFieldStyle(.roundedBorder)
+                            .labelsHidden()
+                            .frame(maxWidth: .infinity)
+                    }
+                    HStack {
+                        Button("Test summary") {}
+                            .buttonStyle(.daisyPrimary)
+                        Spacer()
+                    }
+                }
+            } header: {
+                Text("Summary provider")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    if subscriptionWrites {
+                        Text("With this provider")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(footer)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    @Test func drawTheAITabsTwoBlocks() async throws {
+        guard outputDirectory != nil else { return }
+        let active = #"{"active":true,"sources":[{"source":"web","renewsAt":"2026-12-27T12:00:00.000Z","willRenew":true,"manageUrl":"https://whop.com/billing/manage/mber_x/"}],"trialRemaining":0}"#
+        let free = #"{"active":false,"sources":[],"trialRemaining":2}"#
+        let subscriber = await store(signedIn: true, consented: true, status: (200, active))
+        let trial = await store(signedIn: true, consented: true, status: (200, free))
+        let states: [(String, DaisyAccountStore, Bool, Bool, SummaryProviderKind)] = [
+            ("ai-1-subscription-writes", subscriber, true, true, .anthropic),
+            ("ai-2-own-writes", subscriber, false, true, .anthropic),
+            ("ai-3-free-subscription-writes", trial, true, false, .anthropic),
+            ("ai-4-subscription-writes-apple", subscriber, true, true, .appleIntelligence),
+        ]
+        for (name, store, writes, activeSub, own) in states {
+            for scheme in [ColorScheme.light, .dark] {
+                try write(aiBlocks(store, subscriptionWrites: writes, subscriptionActive: activeSub, own: own),
+                          name: name, size: CGSize(width: 569, height: 700), scheme: scheme)
+            }
+        }
     }
 
     @Test func drawEveryState() async throws {

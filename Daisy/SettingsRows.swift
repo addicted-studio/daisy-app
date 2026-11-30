@@ -264,6 +264,18 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
 
     nonisolated var title: String { String(localized: titleResource) }
 
+    /// Other names search finds the row by, beside its title. The Daisy
+    /// Subscription's row is the choice «Summaries are written by» (Egor
+    /// 30.11), but its title stays the block's name: «Settings → AI →
+    /// Daisy Subscription» is where the messages about signing in and
+    /// subscribing send the person, and the block is what they look for.
+    nonisolated var searchAliases: [LocalizedStringResource] {
+        switch self {
+        case .daisySubscription: ["Summaries are written by"]
+        default: []
+        }
+    }
+
     /// «Settings → AI → Summary provider»: where the row is, in the words
     /// the tab bar and the row use. Every message that sends someone into
     /// Settings names the place through this, so a renamed tab or row
@@ -342,17 +354,20 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
 enum SettingsSearch {
     struct Entry: Equatable, Sendable {
         let row: SettingsRow
-        /// Every name the row answers to — the title in the interface
-        /// language and the English one, so «микрофон» and "microphone"
-        /// both find it whichever language Daisy is in.
+        /// Every name the row answers to — the title (and any alias) in
+        /// the interface language and the English one, so «микрофон» and
+        /// "microphone" both find it whichever language Daisy is in.
         let titles: [String]
     }
 
     static var entries: [Entry] {
         SettingsRow.allCases.map { row in
-            let english = row.titleResource.key
-            let local = row.title
-            return Entry(row: row, titles: local == english ? [local] : [local, english])
+            let titles = ([row.titleResource] + row.searchAliases).flatMap { name in
+                let english = name.key
+                let local = String(localized: name)
+                return local == english ? [local] : [local, english]
+            }
+            return Entry(row: row, titles: titles)
         }
     }
 

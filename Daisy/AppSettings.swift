@@ -1234,49 +1234,49 @@ final class AppSettings {
     var anthropicAPIKey: String {
         didSet {
             Self.persist(anthropicAPIKey, account: SecretKey.anthropicAPIKey, label: String(localized: "Anthropic API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var openaiAPIKey: String {
         didSet {
             Self.persist(openaiAPIKey, account: SecretKey.openaiAPIKey, label: String(localized: "OpenAI API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var cursorAPIKey: String {
         didSet {
             Self.persist(cursorAPIKey, account: SecretKey.cursorAPIKey, label: String(localized: "Cursor API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var kimiAPIKey: String {
         didSet {
             Self.persist(kimiAPIKey, account: SecretKey.kimiAPIKey, label: String(localized: "Kimi API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var geminiAPIKey: String {
         didSet {
             Self.persist(geminiAPIKey, account: SecretKey.geminiAPIKey, label: String(localized: "Gemini API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var yandexAPIKey: String {
         didSet {
             Self.persist(yandexAPIKey, account: SecretKey.yandexAPIKey, label: String(localized: "YandexGPT API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var gigachatAPIKey: String {
         didSet {
             Self.persist(gigachatAPIKey, account: SecretKey.gigachatAPIKey, label: String(localized: "GigaChat API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var deepseekAPIKey: String {
         didSet {
             Self.persist(deepseekAPIKey, account: SecretKey.deepseekAPIKey, label: String(localized: "DeepSeek API key"))
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
     var grokAPIKey: String {
@@ -1287,7 +1287,7 @@ final class AppSettings {
             if grokAPIKey != oldValue {
                 UserDefaults.standard.removeObject(forKey: GrokAPISummarizer.zeroDataRetentionKey)
             }
-            Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            Task { @MainActor in await Summarizer.shared.ownProviderKeyChanged() }
         }
     }
 

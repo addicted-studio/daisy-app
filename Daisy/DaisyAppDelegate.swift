@@ -74,10 +74,10 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
             Task { @MainActor in await Summarizer.shared.refreshAvailability() }
         }
         // Paid for from Settings → AI: that is a yes to writing summaries
-        // on the subscription, so its switch turns on. Only with the yes to
-        // sending text (the plan row comes only after it; a wait begun
-        // from the return link doesn't), or the switch would land on a
-        // provider that refuses.
+        // on the subscription, so «Summaries are written by» moves to it.
+        // Only with the yes to sending text (the plan row comes only after
+        // it; a wait begun from the return link doesn't), or the choice
+        // would land on a provider that refuses.
         DaisyAccountStore.shared.onPaid = {
             guard DaisyAccountStore.shared.hasAcknowledgedCloudDisclosure else { return }
             Summarizer.shared.usesDaisySubscription = true

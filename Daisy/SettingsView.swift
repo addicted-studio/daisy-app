@@ -48,6 +48,9 @@ struct SettingsView: View {
     /// Which run of the provider test the row shows: a result comes back
     /// to its own run only (`testSummaryProvider`).
     @State private var summaryTestRun = 0
+    /// The provider the result belongs to: the subscription's or the own
+    /// provider's, two rows that can both be on screen. nil — none.
+    @State private var summaryTestKind: SummaryProviderKind?
     @State private var pendingAccountDisclosure: SummaryConnectionProvider?
     /// What the last Grok reply said about Zero Data Retention ("on",
     /// "off", "" before one) — read for the footer, written by
@@ -2755,33 +2758,33 @@ struct SettingsView: View {
             // provider.
             // Block one (Egor 27.11): the Daisy Subscription, always here —
             // sign in and subscribe without first giving up the provider in
-            // use. Its switch decides whether summaries are written on it.
+            // use. Its first row says who writes summaries: the
+            // subscription or one's own provider, both in sight (Egor 30.11).
             Section {
-                Toggle("Write summaries on the Daisy Subscription", isOn: Binding(
+                SummaryWriterPicker(usesDaisySubscription: Binding(
                     get: { summarizer.usesDaisySubscription },
                     set: { summarizer.usesDaisySubscription = $0 }))
                     .settingsRow(.daisySubscription)
-                    // A test's result and preview are the old provider's.
-                    // (A payment made from the rows below turns this switch
-                    // on: `DaisyAccountStore.onPaid`, wired at launch.)
-                    .onChange(of: summarizer.providerKind) {
-                        summaryTestRun += 1
-                        summaryTestResult = .idle
-                        summaryTestPreview = nil
-                    }
+                    // A test's result and preview stay while its provider's
+                    // row is there: the own provider tested while the
+                    // subscription wrote and then chosen keeps its answer.
+                    // Gone with another own provider, or with the
+                    // subscription's row. (A payment made from the rows
+                    // below picks the subscription: `DaisyAccountStore.onPaid`,
+                    // wired at launch.)
+                    .onChange(of: summarizer.providerKind) { dropSummaryTestIfItsRowIsGone() }
+                    .onChange(of: summarizer.ownProviderKind) { dropSummaryTestIfItsRowIsGone() }
                     // The test row comes and goes with the subscription
                     // (signing out, a payment): a result left from before
-                    // would stand there without its row. Only while the
-                    // subscription writes: the own provider's row stays put,
-                    // and its test is its own.
+                    // would stand there without its row. Only the
+                    // subscription's result: the own provider's row stays
+                    // put, and its test is its own.
                     .onChange(of: subscriptionCanBeTested) {
-                        guard summarizer.usesDaisySubscription else { return }
-                        summaryTestRun += 1
-                        summaryTestResult = .idle
-                        summaryTestPreview = nil
+                        guard summaryTestKind == .daisySubscription else { return }
+                        resetSummaryTest()
                     }
                 if !summarizer.usesDaisySubscription, DaisyAccountStore.shared.subscription?.active == true {
-                    Text("The subscription is active, but summaries are still written by \(summarizer.ownProviderKind.displayName(ollamaModel: summarizer.ownProviderKind == .ollama ? summarizer.ollamaModel : nil)). Turn the switch above on to write them on the subscription")
+                    Text(SummaryWriterCopy.subscriptionNotWriting(ownProvider: ownProviderName))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2791,7 +2794,7 @@ struct SettingsView: View {
                 // free account the button could only sit there greyed out,
                 // under the plan and its own button.
                 if summarizer.usesDaisySubscription, subscriptionCanBeTested {
-                    summaryTestRow
+                    summaryTestRow(for: .daisySubscription)
                 }
             } header: {
                 summaryProviderHeader("Daisy Subscription", active: summarizer.usesDaisySubscription)
@@ -2800,78 +2803,77 @@ struct SettingsView: View {
             }
 
             // Block two: the person's own provider — a key, an account, a
-            // local model. Kept as chosen while the subscription writes.
+            // local model. Set up and changed here whoever writes (Egor
+            // 30.11): while the subscription writes, picking a provider
+            // moves only the own one, and the subscription keeps writing.
+            // Everything in it is keyed on the own provider, which is the
+            // one in use whenever the subscription isn't.
             Section {
-                // One row with two faces: the picker, or, while the
-                // subscription writes, the own provider's name. One anchor
-                // for both (SettingsFrameTests: a row is anchored once).
-                Group {
-                    if summarizer.usesDaisySubscription {
-                        LabeledContent("Provider") {
-                            Text(summarizer.ownProviderKind.displayName(
-                                ollamaModel: summarizer.ownProviderKind == .ollama ? summarizer.ollamaModel : nil))
-                                .foregroundStyle(.secondary)
-                        }
-                    } else {
-                        Picker("Provider", selection: $summarizer.providerKind) {
-                            ForEach(availableSummaryProviders, id: \.self) { kind in
-                                // Model-aware for Ollama: a `:cloud` model is not
-                                // local, so the row reads "Ollama (cloud model)".
-                                Text(kind.displayName(ollamaModel: kind == .ollama ? summarizer.ollamaModel : nil)).tag(kind)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .onAppear {
-                            // If a user upgraded TO macOS 26 with an old
-                            // setting OR is downgrading from 26 with
-                            // .appleIntelligence stuck in UserDefaults,
-                            // bounce them onto a valid provider so the
-                            // picker doesn't render an unreachable selection.
-                            if !availableSummaryProviders.contains(summarizer.providerKind),
-                               let firstAvailable = availableSummaryProviders.first {
-                                summarizer.providerKind = firstAvailable
-                            }
-                        }
+                Picker("Provider", selection: Binding(
+                    get: { summarizer.ownProviderKind },
+                    set: { summarizer.chooseOwnProvider($0) })) {
+                    ForEach(availableSummaryProviders, id: \.self) { kind in
+                        // Model-aware for Ollama: a `:cloud` model is not
+                        // local, so the row reads "Ollama (cloud model)".
+                        Text(kind.displayName(ollamaModel: kind == .ollama ? summarizer.ollamaModel : nil)).tag(kind)
+                    }
+                }
+                .pickerStyle(.menu)
+                .onAppear {
+                    // If a user upgraded TO macOS 26 with an old
+                    // setting OR is downgrading from 26 with
+                    // .appleIntelligence stuck in UserDefaults,
+                    // bounce them onto a valid provider so the
+                    // picker doesn't render an unreachable selection.
+                    if !availableSummaryProviders.contains(summarizer.ownProviderKind),
+                       let firstAvailable = availableSummaryProviders.first {
+                        summarizer.chooseOwnProvider(firstAvailable)
                     }
                 }
                 .settingsRow(.summaryProvider)
                 if summarizer.usesDaisySubscription {
-                    Text("Not in use while summaries are written on the Daisy Subscription. Switch that off above to go back to this provider")
+                    Text(SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: subscriptionCanBeTested))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                } else {
+                } else if let warning = appleIntelligenceLanguageWarning {
                     // Said here, before the first recording: Apple Intelligence
                     // picked by someone whose meetings arrive in a language it
                     // can't write would otherwise find out from a meeting with
                     // no summary (backlog 32 A-3, 19.10.2026). The explicit
                     // summary language keeps its own warning under its picker.
-                    if let warning = appleIntelligenceLanguageWarning {
-                        Text(warning)
-                            .font(.caption)
-                            .foregroundStyle(Color.daisyWarning)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    // Only while it writes: the check needs its availability.
+                    Text(warning)
+                        .font(.caption)
+                        .foregroundStyle(Color.daisyWarning)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
-                    providerInlineRows
+                providerInlineRows
 
-                    // Test row — final action in the block. Apple
-                    // Intelligence has nothing to validate remotely so
-                    // we skip it for that provider.
-                    if summarizer.providerKind != .appleIntelligence { summaryTestRow }
+                // Test row — final action in the block. Apple
+                // Intelligence has nothing to validate remotely so
+                // we skip it for that provider. While the subscription
+                // writes it tests the own provider all the same, by name
+                // (`runProbe(kind:)`): set up before it is chosen.
+                if summarizer.ownProviderKind != .appleIntelligence {
+                    summaryTestRow(for: summarizer.ownProviderKind)
                 }
             } header: {
                 summaryProviderHeader("Summary provider", active: !summarizer.usesDaisySubscription)
             } footer: {
-                if !summarizer.usesDaisySubscription {
-                    summaryProviderFooter(summarySectionFooter, active: true)
-                }
+                // Where the text would go with this provider, whoever
+                // writes now: it is what the choice above is between. While
+                // the subscription writes, a lead-in keeps the footer's
+                // present tense from reading as what happens now.
+                summaryProviderFooter(summarySectionFooter, active: !summarizer.usesDaisySubscription,
+                                      leadIn: summarizer.usesDaisySubscription ? "With this provider" : nil)
             }
 
             // MCP-only extras stay separate — preset menu + raw
             // JSON template are an engineering escape hatch most
             // users never open.
-            if summarizer.providerKind == .mcp {
+            if summarizer.ownProviderKind == .mcp {
                 mcpPresetSection
                 mcpAdvancedJSONSection
             }
@@ -3088,18 +3090,61 @@ struct SettingsView: View {
         DaisyAccountStore.shared.subscription?.active == true
     }
 
-    /// «Test summary» and its result: the last row of the block in use
-    /// (on the subscription, for a subscriber only).
-    private var summaryTestRow: some View {
+    /// «Test summary» and its result for `kind`: the last row of the
+    /// subscription's block (while it writes, for a subscriber only) and
+    /// of the own provider's (always). A result shows only in the row of
+    /// the provider it came from.
+    private func summaryTestRow(for kind: SummaryProviderKind) -> some View {
         HStack {
             Button("Test summary") {
-                Task { await testSummaryProvider() }
+                Task { await testSummaryProvider(kind) }
             }
             .buttonStyle(.daisyPrimary)
-            .disabled(testSummaryButtonDisabled)
+            .disabled(testSummaryButtonDisabled(for: kind))
             Spacer()
-            summaryTestStatusView
+            if summaryTestKind == kind { summaryTestStatusView }
         }
+    }
+
+    /// The test's provider is still the one in use or the own one shown:
+    /// its row is on screen and still describes it. The subscription's row
+    /// is there for a subscriber only (`subscriptionCanBeTested`): a
+    /// subscription that ended while the test ran takes its row with it.
+    private var summaryTestStillHasItsRow: Bool {
+        guard let kind = summaryTestKind else { return true }
+        if kind == .daisySubscription {
+            return summarizer.usesDaisySubscription && subscriptionCanBeTested
+        }
+        return kind == summarizer.providerKind || kind == summarizer.ownProviderKind
+    }
+
+    private func dropSummaryTestIfItsRowIsGone() {
+        if !summaryTestStillHasItsRow { resetSummaryTest() }
+    }
+
+    /// A test's result and preview gone, and an answer still on its way
+    /// dropped.
+    private func resetSummaryTest() {
+        summaryTestRun += 1
+        summaryTestResult = .idle
+        summaryTestPreview = nil
+        summaryTestKind = nil
+    }
+
+    /// A setup lookup in the own provider's block (the ChatGPT account,
+    /// Ollama answering) re-checks the provider in use only when the own
+    /// one is it. While the subscription writes the header's status is the
+    /// subscription's: no lookup of the own provider lands there, and none
+    /// sends Daisy's server a status question nobody asked.
+    private func refreshAvailabilityIfOwnProviderWrites() async {
+        guard !summarizer.usesDaisySubscription else { return }
+        await summarizer.refreshAvailability()
+    }
+
+    /// The own provider as its picker names it.
+    private var ownProviderName: String {
+        let own = summarizer.ownProviderKind
+        return own.displayName(ollamaModel: own == .ollama ? summarizer.ollamaModel : nil)
     }
 
     /// A block's header: its name, and on the block in use the status and
@@ -3129,8 +3174,14 @@ struct SettingsView: View {
 
     /// A block's footer: where the text goes, and on the block in use why
     /// it can't run, when it can't.
-    private func summaryProviderFooter(_ text: String, active: Bool) -> some View {
+    /// `leadIn`: a line above the text, for a block that isn't in use.
+    private func summaryProviderFooter(_ text: String, active: Bool, leadIn: LocalizedStringKey? = nil) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            if let leadIn {
+                Text(leadIn)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
             Text(text)
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
@@ -3151,13 +3202,14 @@ struct SettingsView: View {
         String(localized: "Summaries, polish, briefs and the Daisy key run on Claude through Daisy's server, with no API key of your own. Daisy's server passes the text to Anthropic and keeps none of it. The subscription belongs to your Daisy account, not this Mac: sign in on another Mac and it works there too. Without one, three meeting summaries are free")
     }
 
-    /// Inline credential / model rows for the selected provider.
+    /// Inline credential / model rows for the own provider — the one in
+    /// use unless the subscription writes, and editable either way.
     /// Lives inside the unified Summary section so picker → keys →
     /// model render as one visual block. Apple Intelligence has no
     /// inline rows (nothing to configure).
     @ViewBuilder
     private var providerInlineRows: some View {
-        switch summarizer.providerKind {
+        switch summarizer.ownProviderKind {
         case .appleIntelligence:
             EmptyView()
 
@@ -3342,22 +3394,22 @@ struct SettingsView: View {
                     connect: {
                         await openAIAccount.connect()
                         adoptDefaultOpenAIAccountModelIfNeeded()
-                        await summarizer.refreshAvailability()
+                        await refreshAvailabilityIfOwnProviderWrites()
                     },
                     disconnect: {
                         await openAIAccount.disconnect()
-                        await summarizer.refreshAvailability()
+                        await refreshAvailabilityIfOwnProviderWrites()
                     },
                     refresh: {
                         await openAIAccount.refreshStatus()
                         adoptDefaultOpenAIAccountModelIfNeeded()
-                        await summarizer.refreshAvailability()
+                        await refreshAvailabilityIfOwnProviderWrites()
                     }
                 )
                     .task(id: "\(summarizer.openAIConnectionMethod.rawValue)|\(summarizer.agentCLIPath)") {
                         await openAIAccount.refreshStatus()
                         adoptDefaultOpenAIAccountModelIfNeeded()
-                        await summarizer.refreshAvailability()
+                        await refreshAvailabilityIfOwnProviderWrites()
                     }
             }
 
@@ -3457,13 +3509,15 @@ struct SettingsView: View {
                     ollamaReachable = models != nil
                     ollamaInstalledModels = models ?? []
                     if models != nil {
-                        if wasReachable != true { await summarizer.refreshAvailability() }
+                        if wasReachable != true { await refreshAvailabilityIfOwnProviderWrites() }
                         return
                     }
                     // Installed but not running (after a restart it isn't a
                     // login item): start it rather than wait for the person.
+                    // Only while it writes: shown while the subscription
+                    // does, it waits for the person to open it.
                     let base = ollamaBaseURLValue
-                    if OllamaLauncher.isLoopback(base), OllamaLauncher.isInstalled {
+                    if !summarizer.usesDaisySubscription, OllamaLauncher.isLoopback(base), OllamaLauncher.isInstalled {
                         // After a failed start the next tries (one probe each
                         // within the minute) keep the failure line instead of
                         // flashing the spinner every five seconds.
@@ -3722,16 +3776,17 @@ struct SettingsView: View {
     /// the person off it.
     private var availableSummaryProviders: [SummaryProviderKind] {
         if #available(macOS 26.0, *) {
-            return Summarizer.offeredProviders(selected: summarizer.providerKind, appleIntelligence: true)
+            return Summarizer.offeredProviders(selected: summarizer.ownProviderKind, appleIntelligence: true)
         }
-        return Summarizer.offeredProviders(selected: summarizer.providerKind, appleIntelligence: false)
+        return Summarizer.offeredProviders(selected: summarizer.ownProviderKind, appleIntelligence: false)
     }
 
     /// Single Test-button enable rule across all providers — saves
-    /// duplicating the same `||`-chain in each switch case.
-    private var testSummaryButtonDisabled: Bool {
+    /// duplicating the same `||`-chain in each switch case. One test at a
+    /// time, whichever row started it.
+    private func testSummaryButtonDisabled(for kind: SummaryProviderKind) -> Bool {
         if summaryTestResult == .testing { return true }
-        switch summarizer.providerKind {
+        switch kind {
         case .appleIntelligence: return true
         // The row isn't drawn for a free account; the same rule, should it be.
         case .daisySubscription: return !subscriptionCanBeTested
@@ -3809,7 +3864,7 @@ struct SettingsView: View {
     /// into one paragraph so the user doesn't read four scattered
     /// captions.
     private var summarySectionFooter: String {
-        switch summarizer.providerKind {
+        switch summarizer.ownProviderKind {
         case .appleIntelligence:
             return String(localized: "Runs entirely on-device. Nothing about the transcript leaves your Mac. Apple's local model doesn't support every language (e.g. Russian) — for those, switch to a cloud provider.")
         case .daisySubscription:
@@ -3888,7 +3943,11 @@ struct SettingsView: View {
     @ViewBuilder
     private var ollamaStartingRows: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if ollamaStartFailed && !ollamaStarting {
+            if summarizer.usesDaisySubscription {
+                // Not started by Daisy for a provider that isn't writing.
+                Text("Ollama is installed but not running. Open it and the list of models appears here")
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if ollamaStartFailed && !ollamaStarting {
                 Text("Daisy couldn’t start Ollama. Open it yourself — the list of models appears here once it answers.")
                     .foregroundStyle(Color.daisyWarningText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -4498,11 +4557,12 @@ struct SettingsView: View {
         }
     }
 
-    private func testSummaryProvider() async {
+    private func testSummaryProvider(_ tested: SummaryProviderKind) async {
         summaryTestRun += 1
         let run = summaryTestRun
         summaryTestResult = .testing
         summaryTestPreview = nil
+        summaryTestKind = tested
         // Use the isolated `runProbe` path — calling the regular
         // `summarize` would write into the shared singleton's
         // `lastSummary` / `lastError`, which the active recording
@@ -4523,25 +4583,29 @@ struct SettingsView: View {
         let chosenHint: String? = (settings.summaryLanguage == SummaryLanguage.auto.id)
             ? nil
             : settings.summaryLanguage
-        let tested = summarizer.providerKind
         // Whether the answer still belongs in the row. Not if a newer test
         // or a change of provider took the row over. And if the provider
-        // changed with this tab off screen (a payment turning the switch
-        // on — nothing here saw it), the row goes back to idle: the answer
-        // would show under the other block, and «testing» would stay.
+        // changed with this tab off screen (a payment picking the
+        // subscription — nothing here saw it), the row goes back to idle:
+        // the answer would show under a row that is gone, and «testing»
+        // would stay. The tested provider's row is there while it writes
+        // or is the own one.
         func showsThisRun() -> Bool {
             guard run == summaryTestRun else { return false }
-            guard tested == summarizer.providerKind else {
-                summaryTestResult = .idle
+            guard summaryTestStillHasItsRow else {
+                resetSummaryTest()
                 return false
             }
             return true
         }
         do {
+            // By name: the own provider is tested while the subscription
+            // writes, and a provider changed mid-test doesn't take over.
             let summary = try await summarizer.runProbe(
                 transcript: Self.fixtureTranscript,
                 title: Self.fixtureTitle,
-                localeHint: chosenHint
+                localeHint: chosenHint,
+                kind: tested
             )
             guard showsThisRun() else { return }
             summaryTestResult = .success(String(localized: "Summary came through."))

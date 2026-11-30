@@ -6,7 +6,7 @@
 //
 //  The summary provider as kept between launches: the one selected, the
 //  person's own one (what the second block of Settings → AI shows, and what
-//  summaries go back to when the Daisy Subscription is switched off), and
+//  summaries go back to when «Your provider» is chosen), and
 //  the one kept for the interactive route while the local model is chosen.
 //
 //  Apart from `Summarizer`, which reads the person's own defaults: a launch,
@@ -36,10 +36,28 @@ nonisolated struct SummaryProviderChoice: Equatable, Sendable {
         return next
     }
 
-    /// The switch of the subscription's block: on — the subscription
-    /// writes; off — the own provider does again.
+    /// «Summaries are written by» in the subscription's block: the
+    /// subscription, or the own provider again.
     func usingDaisySubscription(_ on: Bool) -> SummaryProviderChoice {
         selecting(on ? .daisySubscription : own)
+    }
+
+    /// The choice once `new` is picked as one's own provider (Egor 30.11:
+    /// a subscriber sets up a key or a local model without giving up the
+    /// subscription). While the subscription writes, only the own provider
+    /// moves and the subscription keeps writing; otherwise it is the
+    /// selection, as before. The local model picked as the own one keeps
+    /// the own one it replaces for the interactive route, as selecting it
+    /// later would — never the subscription. The subscription itself is
+    /// never an own provider: asked for, nothing changes.
+    func choosingOwn(_ new: SummaryProviderKind) -> SummaryProviderChoice {
+        guard new != .daisySubscription else { return self }
+        guard selected == .daisySubscription else { return selecting(new) }
+        guard new != own else { return self }
+        var next = self
+        next.own = new
+        if Summarizer.keepsAsInteractiveFallback(old: own, new: new) { next.interactiveFallback = own }
+        return next
     }
 }
 

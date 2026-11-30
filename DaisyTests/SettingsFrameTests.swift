@@ -161,4 +161,12 @@ struct SettingsFrameTests {
         let hits = SettingsSearch.results(for: "summary provider", in: SettingsSearch.entries)
         #expect(hits.first == .summaryProvider)
     }
+
+    @Test func theChoiceOfWhoWritesIsFoundByItsLabel() {
+        // The row is «Summaries are written by»; its title stays the
+        // block's name, which the sign-in and subscribe messages name.
+        #expect(SettingsSearch.results(for: "summaries are written", in: SettingsSearch.entries).first == .daisySubscription)
+        #expect(SettingsSearch.results(for: "daisy subscription", in: SettingsSearch.entries).first == .daisySubscription)
+        #expect(SettingsRow.daisySubscription.path.hasSuffix(SettingsRow.daisySubscription.title))
+    }
 }

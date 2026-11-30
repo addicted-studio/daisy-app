@@ -496,3 +496,41 @@ struct DaisySignInSheet: View {
         }
     }
 }
+
+// MARK: - Who writes summaries
+
+/// The first row of Settings → AI (Egor 30.11): summaries are written on
+/// the Daisy Subscription or by one's own provider — both choices in sight,
+/// so a subscriber sees that their own key or local model is theirs to use.
+/// The subscription stays active either way; only who writes changes.
+struct SummaryWriterPicker: View {
+    /// true — the Daisy Subscription writes (`Summarizer.usesDaisySubscription`).
+    @Binding var usesDaisySubscription: Bool
+
+    var body: some View {
+        Picker("Summaries are written by", selection: $usesDaisySubscription) {
+            Text("Daisy Subscription").tag(true)
+            Text("Your provider").tag(false)
+        }
+        .pickerStyle(.segmented)
+    }
+}
+
+/// What the two blocks of Settings → AI say about who writes. Apart from
+/// the view so the look and the rule are tested without the real account.
+enum SummaryWriterCopy {
+    /// Under the choice, while one's own provider writes and the person has
+    /// a subscription: it isn't what writes.
+    static func subscriptionNotWriting(ownProvider: String) -> String {
+        String(localized: "The subscription is active, but summaries are written by \(ownProvider). Choose “Daisy Subscription” above to write them on the subscription")
+    }
+
+    /// The own provider's block while the subscription writes. That the
+    /// subscription stays is said only to someone who has one: picking the
+    /// subscription for the three free summaries is not having it.
+    static func ownProviderNotWriting(subscriptionActive: Bool) -> String {
+        subscriptionActive
+            ? String(localized: "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one. The subscription stays yours either way")
+            : String(localized: "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one")
+    }
+}

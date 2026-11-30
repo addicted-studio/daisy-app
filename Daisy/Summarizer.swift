@@ -344,6 +344,9 @@ final class Summarizer {
     @ObservationIgnored private let recheckDelays: [Duration]
     /// Stands in for the provider's check in tests.
     @ObservationIgnored private let readinessOverride: (@MainActor () async -> SummaryReadiness)?
+    /// Where the provider choice, the models and the voice-note yes are
+    /// kept: the person's own defaults, or a test's scratch ones.
+    @ObservationIgnored private let defaults: UserDefaults
     private(set) var isSummarizing = false
     private(set) var lastSummary: MeetingSummary?
 
@@ -390,17 +393,17 @@ final class Summarizer {
             // The own provider follows an own selection and stays while
             // the subscription writes. Choosing the local model keeps the
             // provider it replaces for the interactive route — never the
-            // subscription: switching it off must not leave Daisy key
+            // subscription: choosing «Your provider» must not leave Daisy key
             // commands going to Daisy's server. (`SummaryProviderChoice`.)
             let choice = SummaryProviderChoice(selected: oldValue, own: ownProviderKind, interactiveFallback: interactiveFallback)
                 .selecting(providerKind)
             ownProviderKind = choice.own
             interactiveFallback = choice.interactiveFallback
-            SummaryProviderChoiceStore().save(choice)
+            SummaryProviderChoiceStore(defaults: defaults).save(choice)
             // A yes to send voice notes to the old provider goes with it
             // (07.11): coming back to it starts with the switch off.
             // `SettingsWiring` reloads the switch Settings shows.
-            VoiceNoteCloudSwitch().providerChanged(from: voiceNoteDestination(kind: oldValue), to: voiceNoteDestination)
+            VoiceNoteCloudSwitch(defaults: defaults).providerChanged(from: voiceNoteDestination(kind: oldValue), to: voiceNoteDestination)
             // The old provider's status says nothing about the new one, and
             // in Settings it would show under the other block until the
             // check answers.
@@ -411,7 +414,7 @@ final class Summarizer {
 
     /// The person's own provider (a key, an account, a local model): what
     /// Settings shows in the second block, and what summaries go back to
-    /// when the Daisy Subscription is switched off (Egor 27.11: the
+    /// when «Your provider» is chosen (Egor 27.11: the
     /// subscription is a block of its own, the other providers another).
     private(set) var ownProviderKind: SummaryProviderKind
 
@@ -436,7 +439,7 @@ final class Summarizer {
     }
 
     /// What the provider picker offers: one's own providers. Not the Daisy
-    /// Subscription (a block of its own, with a switch); the local model
+    /// Subscription (a block of its own, chosen above); the local model
     /// only while it is the one chosen (Л-4); Apple Intelligence from
     /// macOS 26.
     nonisolated static func offeredProviders(selected: SummaryProviderKind, appleIntelligence: Bool) -> [SummaryProviderKind] {
@@ -445,6 +448,24 @@ final class Summarizer {
                 && ($0 != .daisyLocal || selected == .daisyLocal)
                 && ($0 != .appleIntelligence || appleIntelligence)
         }
+    }
+
+    /// Picks one's own provider from the second block of Settings → AI.
+    /// While the subscription writes, it moves only the own provider — kept
+    /// for when «Your provider» is chosen — and the subscription goes on
+    /// writing: nothing is sent anywhere new. Otherwise the picked provider
+    /// writes, as selecting it always did. (`SummaryProviderChoice.choosingOwn`.)
+    func chooseOwnProvider(_ kind: SummaryProviderKind) {
+        guard usesDaisySubscription else {
+            if kind != .daisySubscription { providerKind = kind }
+            return
+        }
+        let choice = SummaryProviderChoice(selected: providerKind, own: ownProviderKind, interactiveFallback: interactiveFallback)
+            .choosingOwn(kind)
+        guard choice.own != ownProviderKind || choice.interactiveFallback != interactiveFallback else { return }
+        ownProviderKind = choice.own
+        interactiveFallback = choice.interactiveFallback
+        SummaryProviderChoiceStore(defaults: defaults).save(choice)
     }
 
     /// Whether summaries are written on the Daisy Subscription.
@@ -505,46 +526,49 @@ final class Summarizer {
     /// Apple Intelligence has no choice. Persisted independently so the
     /// user's pick survives switching providers back and forth.
     var anthropicModel: String {
-        didSet { UserDefaults.standard.set(anthropicModel, forKey: Self.kAnthropicModel) }
+        didSet { defaults.set(anthropicModel, forKey: Self.kAnthropicModel) }
     }
     var kimiModel: String {
-        didSet { UserDefaults.standard.set(kimiModel, forKey: Self.kKimiModel) }
+        didSet { defaults.set(kimiModel, forKey: Self.kKimiModel) }
     }
     var geminiModel: String {
-        didSet { UserDefaults.standard.set(geminiModel, forKey: Self.kGeminiModel) }
+        didSet { defaults.set(geminiModel, forKey: Self.kGeminiModel) }
     }
     /// YandexGPT's model suffix and the folder ID the key belongs to. The
     /// folder ID is not a secret (it is in every request's model URI), so
     /// it lives here rather than in the Keychain; it decides readiness,
     /// hence the refresh.
     var yandexModel: String {
-        didSet { UserDefaults.standard.set(yandexModel, forKey: Self.kYandexModel) }
+        didSet { defaults.set(yandexModel, forKey: Self.kYandexModel) }
     }
     var gigachatModel: String {
-        didSet { UserDefaults.standard.set(gigachatModel, forKey: Self.kGigaChatModel) }
+        didSet { defaults.set(gigachatModel, forKey: Self.kGigaChatModel) }
     }
     var deepseekModel: String {
-        didSet { UserDefaults.standard.set(deepseekModel, forKey: Self.kDeepSeekModel) }
+        didSet { defaults.set(deepseekModel, forKey: Self.kDeepSeekModel) }
     }
     var grokModel: String {
-        didSet { UserDefaults.standard.set(grokModel, forKey: Self.kGrokModel) }
+        didSet { defaults.set(grokModel, forKey: Self.kGrokModel) }
     }
     var yandexFolderID: String {
         didSet {
-            UserDefaults.standard.set(yandexFolderID, forKey: Self.kYandexFolderID)
+            defaults.set(yandexFolderID, forKey: Self.kYandexFolderID)
             Self.shareYandexFolder(yandexFolderID)
-            Task { await refreshAvailability() }
+            // Re-checked only when it is Yandex that writes: the folder of
+            // an own provider set up while the subscription writes says
+            // nothing about the subscription's status.
+            if providerKind == .yandex { Task { await refreshAvailability() } }
         }
     }
     var openaiModel: String {
-        didSet { UserDefaults.standard.set(openaiModel, forKey: Self.kOpenAIModel) }
+        didSet { defaults.set(openaiModel, forKey: Self.kOpenAIModel) }
     }
     /// OpenAI's API and account routes persist independently. The factory
     /// below intentionally keeps using the API route until the account
     /// client lands; adding this model must not alter existing behaviour.
     var openAIConnectionMethod: SummaryConnectionMethod {
         didSet {
-            SummaryConnectionPreferences().setMethod(
+            SummaryConnectionPreferences(defaults: defaults).setMethod(
                 openAIConnectionMethod,
                 for: .openAI
             )
@@ -552,13 +576,14 @@ final class Summarizer {
                 if openAIConnectionMethod == .account {
                     await OpenAIAccountManager.shared.refreshStatus()
                 }
-                await refreshAvailability()
+                // Only OpenAI's own status changes with its route.
+                if providerKind == .openai { await refreshAvailability() }
             }
         }
     }
     var openAIAccountModel: String {
         didSet {
-            SummaryConnectionPreferences().setAccountModel(
+            SummaryConnectionPreferences(defaults: defaults).setAccountModel(
                 openAIAccountModel.isEmpty ? nil : openAIAccountModel,
                 for: .openAI
             )
@@ -566,14 +591,14 @@ final class Summarizer {
     }
     var cursorModel: String {
         didSet {
-            SummaryConnectionPreferences().setAccountModel(
+            SummaryConnectionPreferences(defaults: defaults).setAccountModel(
                 cursorModel.isEmpty ? nil : cursorModel,
                 for: .cursor
             )
         }
     }
     var cursorAgentPath: String {
-        didSet { UserDefaults.standard.set(cursorAgentPath, forKey: Self.kCursorAgentPath) }
+        didSet { defaults.set(cursorAgentPath, forKey: Self.kCursorAgentPath) }
     }
     /// Ollama model + base URL (build 40). Model is the tag the user
     /// has actually pulled (`ollama pull <name>`); base URL is the
@@ -581,27 +606,27 @@ final class Summarizer {
     /// for users running Ollama on a non-default port).
     var ollamaModel: String {
         didSet {
-            UserDefaults.standard.set(ollamaModel, forKey: Self.kOllamaModel)
+            defaults.set(ollamaModel, forKey: Self.kOllamaModel)
             // A `:cloud` model sends text to ollama.com (07.11).
-            VoiceNoteCloudSwitch().providerChanged(from: voiceNoteDestination(ollamaModel: oldValue), to: voiceNoteDestination)
+            VoiceNoteCloudSwitch(defaults: defaults).providerChanged(from: voiceNoteDestination(ollamaModel: oldValue), to: voiceNoteDestination)
         }
     }
     var ollamaBaseURL: String {
         didSet {
-            UserDefaults.standard.set(ollamaBaseURL, forKey: Self.kOllamaBaseURL)
-            VoiceNoteCloudSwitch().providerChanged(from: voiceNoteDestination(ollamaBaseURL: oldValue), to: voiceNoteDestination)
+            defaults.set(ollamaBaseURL, forKey: Self.kOllamaBaseURL)
+            VoiceNoteCloudSwitch(defaults: defaults).providerChanged(from: voiceNoteDestination(ollamaBaseURL: oldValue), to: voiceNoteDestination)
         }
     }
     /// LM Studio model + base URL (build 40). Model id must match
     /// what's loaded in the LM Studio UI; base URL is the local-server
     /// endpoint (default 127.0.0.1:1234).
     var lmStudioModel: String {
-        didSet { UserDefaults.standard.set(lmStudioModel, forKey: Self.kLMStudioModel) }
+        didSet { defaults.set(lmStudioModel, forKey: Self.kLMStudioModel) }
     }
     var lmStudioBaseURL: String {
         didSet {
-            UserDefaults.standard.set(lmStudioBaseURL, forKey: Self.kLMStudioBaseURL)
-            VoiceNoteCloudSwitch().providerChanged(from: voiceNoteDestination(lmStudioBaseURL: oldValue), to: voiceNoteDestination)
+            defaults.set(lmStudioBaseURL, forKey: Self.kLMStudioBaseURL)
+            VoiceNoteCloudSwitch(defaults: defaults).providerChanged(from: voiceNoteDestination(lmStudioBaseURL: oldValue), to: voiceNoteDestination)
         }
     }
 
@@ -620,13 +645,13 @@ final class Summarizer {
         Self.destination(kind: kind ?? providerKind, ollamaBaseURL: ollamaBaseURL ?? self.ollamaBaseURL,
                          ollamaModel: ollamaModel ?? self.ollamaModel,
                          lmStudioBaseURL: lmStudioBaseURL ?? self.lmStudioBaseURL,
-                         mcpURL: mcpURL ?? (UserDefaults.standard.string(forKey: "daisy.mcpSummarizer.url")
+                         mcpURL: mcpURL ?? (defaults.string(forKey: "daisy.mcpSummarizer.url")
                                             ?? MCPSummarizer.defaultBaseURLString))
     }
 
     /// The MCP server's address changed (`AppSettings.mcpSummarizerURL`).
     func voiceNoteDestinationChanged(mcpURLWas old: String) {
-        VoiceNoteCloudSwitch().providerChanged(from: voiceNoteDestination(mcpURL: old), to: voiceNoteDestination)
+        VoiceNoteCloudSwitch(defaults: defaults).providerChanged(from: voiceNoteDestination(mcpURL: old), to: voiceNoteDestination)
     }
 
     /// `kind`'s raw value, and for Ollama, LM Studio and an MCP server the
@@ -662,10 +687,10 @@ final class Summarizer {
     /// absolute path for installs auto-detection can't find (a version
     /// manager, an unusual prefix). Empty path = auto-detect.
     var agentCLIKind: AgentCLIKind {
-        didSet { UserDefaults.standard.set(agentCLIKind.rawValue, forKey: Self.kAgentCLIKind) }
+        didSet { defaults.set(agentCLIKind.rawValue, forKey: Self.kAgentCLIKind) }
     }
     var agentCLIPath: String {
-        didSet { UserDefaults.standard.set(agentCLIPath, forKey: Self.kAgentCLIPath) }
+        didSet { defaults.set(agentCLIPath, forKey: Self.kAgentCLIPath) }
     }
 
     // MARK: - Private
@@ -717,9 +742,11 @@ final class Summarizer {
     /// - Parameters: for tests; the app uses `shared`.
     init(
         readinessOverride: (@MainActor () async -> SummaryReadiness)? = nil,
-        recheckDelays: [Duration] = [.seconds(2), .seconds(10), .seconds(30), .seconds(120)]
+        recheckDelays: [Duration] = [.seconds(2), .seconds(10), .seconds(30), .seconds(120)],
+        defaults: UserDefaults = .standard
     ) {
         self.readinessOverride = readinessOverride
+        self.defaults = defaults
         self.recheckDelays = recheckDelays
         // Default to Apple Intelligence on macOS 26+ (where
         // FoundationModels is available). On macOS 14/15 fall back
@@ -730,55 +757,66 @@ final class Summarizer {
             if #available(macOS 26.0, *) { return .appleIntelligence }
             return .anthropic
         }()
-        let choice = SummaryProviderChoiceStore().load(default: defaultKind)
+        let choice = SummaryProviderChoiceStore(defaults: defaults).load(default: defaultKind)
         self.providerKind = choice.selected
         self.ownProviderKind = choice.own
         self.interactiveFallback = choice.interactiveFallback
 
-        self.anthropicModel = UserDefaults.standard.string(forKey: Self.kAnthropicModel)
+        self.anthropicModel = defaults.string(forKey: Self.kAnthropicModel)
             ?? AnthropicAPISummarizer.defaultModelID
-        self.openaiModel = UserDefaults.standard.string(forKey: Self.kOpenAIModel)
+        self.openaiModel = defaults.string(forKey: Self.kOpenAIModel)
             ?? OpenAIAPISummarizer.defaultModelID
-        let connectionPreferences = SummaryConnectionPreferences()
+        let connectionPreferences = SummaryConnectionPreferences(defaults: defaults)
         self.openAIConnectionMethod = connectionPreferences.method(for: .openAI)
         self.openAIAccountModel = connectionPreferences.accountModel(for: .openAI) ?? ""
         self.cursorModel = connectionPreferences.accountModel(for: .cursor)
             ?? CursorAgentService.defaultModelID
-        self.cursorAgentPath = UserDefaults.standard.string(forKey: Self.kCursorAgentPath) ?? ""
-        self.kimiModel = UserDefaults.standard.string(forKey: Self.kKimiModel)
+        self.cursorAgentPath = defaults.string(forKey: Self.kCursorAgentPath) ?? ""
+        self.kimiModel = defaults.string(forKey: Self.kKimiModel)
             ?? KimiAPISummarizer.defaultModelID
-        self.geminiModel = UserDefaults.standard.string(forKey: Self.kGeminiModel)
+        self.geminiModel = defaults.string(forKey: Self.kGeminiModel)
             ?? GeminiAPISummarizer.defaultModelID
         // Yandex answers a retired model with 400 and no fallback: a
         // stored retired id moves to its successor here, every launch.
-        self.yandexModel = YandexAPISummarizer.storedModelID(key: Self.kYandexModel, defaults: .standard)
-        self.yandexFolderID = UserDefaults.standard.string(forKey: Self.kYandexFolderID) ?? ""
+        self.yandexModel = YandexAPISummarizer.storedModelID(key: Self.kYandexModel, defaults: defaults)
+        self.yandexFolderID = defaults.string(forKey: Self.kYandexFolderID) ?? ""
         // A folder typed before 04.11 reaches the phone too. Off the main
         // thread and without prompting, as everything keychain at launch.
-        let folderAtLaunch = UserDefaults.standard.string(forKey: Self.kYandexFolderID) ?? ""
+        let folderAtLaunch = defaults.string(forKey: Self.kYandexFolderID) ?? ""
         Task.detached(priority: .utility) { Self.shareYandexFolderAtLaunch(folderAtLaunch) }
-        self.gigachatModel = UserDefaults.standard.string(forKey: Self.kGigaChatModel)
+        self.gigachatModel = defaults.string(forKey: Self.kGigaChatModel)
             ?? GigaChatAPISummarizer.defaultModelID
         // Retired DeepSeek names move on here, every launch.
-        self.deepseekModel = DeepSeekAPISummarizer.storedModelID(key: Self.kDeepSeekModel, defaults: .standard)
+        self.deepseekModel = DeepSeekAPISummarizer.storedModelID(key: Self.kDeepSeekModel, defaults: defaults)
         self.grokModel = GrokAPISummarizer.resolvedModelID(
-            UserDefaults.standard.string(forKey: Self.kGrokModel) ?? GrokAPISummarizer.defaultModelID)
-        self.ollamaModel = UserDefaults.standard.string(forKey: Self.kOllamaModel)
+            defaults.string(forKey: Self.kGrokModel) ?? GrokAPISummarizer.defaultModelID)
+        self.ollamaModel = defaults.string(forKey: Self.kOllamaModel)
             ?? OllamaAPISummarizer.defaultModelID
-        self.ollamaBaseURL = UserDefaults.standard.string(forKey: Self.kOllamaBaseURL)
+        self.ollamaBaseURL = defaults.string(forKey: Self.kOllamaBaseURL)
             ?? OllamaAPISummarizer.defaultBaseURLString
-        self.lmStudioModel = UserDefaults.standard.string(forKey: Self.kLMStudioModel)
+        self.lmStudioModel = defaults.string(forKey: Self.kLMStudioModel)
             ?? LMStudioAPISummarizer.defaultModelID
-        self.lmStudioBaseURL = UserDefaults.standard.string(forKey: Self.kLMStudioBaseURL)
+        self.lmStudioBaseURL = defaults.string(forKey: Self.kLMStudioBaseURL)
             ?? LMStudioAPISummarizer.defaultBaseURLString
-        self.agentCLIKind = UserDefaults.standard.string(forKey: Self.kAgentCLIKind)
+        self.agentCLIKind = defaults.string(forKey: Self.kAgentCLIKind)
             .flatMap(AgentCLIKind.init(rawValue:)) ?? .codex
-        self.agentCLIPath = UserDefaults.standard.string(forKey: Self.kAgentCLIPath) ?? ""
+        self.agentCLIPath = defaults.string(forKey: Self.kAgentCLIPath) ?? ""
 
         Task { await refreshAvailability() }
     }
 
     // MARK: - Availability
+
+    /// An API key of one's own was edited. The provider in use is
+    /// re-checked unless it is the Daisy Subscription: a key typed into
+    /// the own provider's block while the subscription writes says nothing
+    /// about the subscription, and each letter would ask Daisy's server
+    /// for its status. Choosing «Your provider» re-checks by itself
+    /// (`providerKind`).
+    func ownProviderKeyChanged() async {
+        guard !usesDaisySubscription else { return }
+        await refreshAvailability()
+    }
 
     func refreshAvailability() async {
         // An Ollama check can now take ~20 s while Daisy starts it (review
@@ -1038,14 +1076,18 @@ final class Summarizer {
     /// the singleton.
     /// `route`: `.interactive` only for what a person waits on (the Daisy
     /// key's commands, the selection rewrite) — see `SummaryRoute`.
+    /// - Parameter kind: the provider to ask, when it isn't the one the
+    ///   route uses — «Test summary» on the own provider while the
+    ///   subscription writes. Asked for by the person, with the fixture.
     func runProbe(
         transcript: String,
         title: String,
         localeHint: String?,
         task: SummaryTask = .standard,
-        route: SummaryRoute = .main
+        route: SummaryRoute = .main,
+        kind explicitKind: SummaryProviderKind? = nil
     ) async throws -> MeetingSummary {
-        let kind = providerKind(for: route)
+        let kind = explicitKind ?? providerKind(for: route)
         return try await summarizeWithPrivacy(
             provider: makeProvider(kind),
             providerIsLocal: isEffectivelyLocal(kind),
@@ -1262,7 +1304,7 @@ final class Summarizer {
                 && !OllamaAPISummarizer.isCloudModel(ollamaModel)
         case .lmStudio: return Self.isLoopbackURL(URL(string: lmStudioBaseURL))
         case .mcp:
-            let s = UserDefaults.standard.string(forKey: "daisy.mcpSummarizer.url")
+            let s = defaults.string(forKey: "daisy.mcpSummarizer.url")
                 ?? MCPSummarizer.defaultBaseURLString
             return Self.isLoopbackURL(URL(string: s))
         case .agentCLI:
@@ -1337,7 +1379,6 @@ final class Summarizer {
                 ?? URL(string: LMStudioAPISummarizer.defaultBaseURLString)!
             return LMStudioAPISummarizer(baseURL: url, model: lmStudioModel)
         case .mcp:
-            let defaults = UserDefaults.standard
             let urlString = defaults.string(forKey: "daisy.mcpSummarizer.url")
                 ?? MCPSummarizer.defaultBaseURLString
             let toolName = defaults.string(forKey: "daisy.mcpSummarizer.toolName")

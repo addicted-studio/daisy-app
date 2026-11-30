@@ -262,7 +262,7 @@ nonisolated enum WhatsNewSubscribe: Equatable {
     /// the subscription's block.
     ///
     /// Settings open only once the page is: `DaisyAccountStore.onPaid`
-    /// turns the subscription's switch on for a payment seen while the
+    /// picks the subscription to write for a payment seen while the
     /// wait still shows, and the row that shows it, with its Cancel, is the
     /// one in Settings.
     @MainActor

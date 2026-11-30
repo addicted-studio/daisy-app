@@ -5,8 +5,9 @@
 //  DaisyTests
 //
 //  Settings → AI in two blocks (Egor 27.11): the Daisy Subscription with
-//  its switch, and one's own provider. The rules behind the switch, held
-//  as pure functions and as `SummaryProviderChoice` because `Summarizer`
+//  «Summaries are written by» (a switch until 30.11), and one's own
+//  provider, set up whoever writes. The rules behind the choice, held as
+//  pure functions and as `SummaryProviderChoice` because `Summarizer`
 //  reads the person's defaults.
 //
 
@@ -136,6 +137,151 @@ struct SummaryProviderBlocksTests {
         #expect(moved == SummaryProviderChoice(selected: .openai, own: .openai, interactiveFallback: .anthropic))
         // The local model after a cloud provider keeps that provider for the interactive route.
         #expect(moved.selecting(.daisyLocal).interactiveFallback == .openai)
+    }
+
+    // MARK: Picking one's own provider while the subscription writes (Egor 30.11)
+
+    @Test("while the subscription writes, picking a provider moves only the own one")
+    func choosingOwnWhileSubscriptionWrites() {
+        let on = SummaryProviderChoice(selected: .daisySubscription, own: .openai, interactiveFallback: nil)
+        let picked = on.choosingOwn(.ollama)
+        #expect(picked == SummaryProviderChoice(selected: .daisySubscription, own: .ollama, interactiveFallback: nil))
+        // «Your provider» then writes with the one just picked.
+        #expect(picked.usingDaisySubscription(false).selected == .ollama)
+        #expect(picked.usingDaisySubscription(false).own == .ollama)
+        // The same one again changes nothing.
+        #expect(picked.choosingOwn(.ollama) == picked)
+    }
+
+    @Test("the subscription is never picked as the own provider")
+    func subscriptionIsNeverChosenAsOwn() {
+        let on = SummaryProviderChoice(selected: .daisySubscription, own: .anthropic, interactiveFallback: .openai)
+        #expect(on.choosingOwn(.daisySubscription) == on)
+        let off = SummaryProviderChoice(selected: .gemini, own: .gemini, interactiveFallback: nil)
+        #expect(off.choosingOwn(.daisySubscription) == off)
+    }
+
+    @Test("with one's own provider writing, picking one selects it, as before")
+    func choosingOwnWhileOwnWrites() {
+        let off = SummaryProviderChoice(selected: .openai, own: .openai, interactiveFallback: nil)
+        #expect(off.choosingOwn(.anthropic) == off.selecting(.anthropic))
+        #expect(off.choosingOwn(.anthropic) == SummaryProviderChoice(selected: .anthropic, own: .anthropic, interactiveFallback: nil))
+        #expect(off.choosingOwn(.daisyLocal).interactiveFallback == .openai)
+    }
+
+    @Test("the local model picked while the subscription writes keeps the own provider it replaces, never the subscription")
+    func localModelChosenAsOwnKeepsItsFallback() {
+        let on = SummaryProviderChoice(selected: .daisySubscription, own: .openai, interactiveFallback: nil)
+        let local = on.choosingOwn(.daisyLocal)
+        #expect(local == SummaryProviderChoice(selected: .daisySubscription, own: .daisyLocal, interactiveFallback: .openai))
+        // «Your provider»: the local model writes, Daisy key commands go to
+        // the provider chosen before it, not to Daisy's server.
+        let back = local.usingDaisySubscription(false)
+        #expect(back == SummaryProviderChoice(selected: .daisyLocal, own: .daisyLocal, interactiveFallback: .openai))
+        #expect(Summarizer.provider(for: .interactive, chosen: back.selected, interactiveFallback: back.interactiveFallback) == .openai)
+        // Leaving the local model for another own one keeps the fallback as it was.
+        #expect(local.choosingOwn(.gemini) == SummaryProviderChoice(selected: .daisySubscription, own: .gemini, interactiveFallback: .openai))
+    }
+
+    @Test("an own provider picked while the subscription writes is there after a relaunch")
+    func ownProviderPickedUnderSubscriptionOutlivesARelaunch() {
+        let defaults = scratch.make()
+        let store = SummaryProviderChoiceStore(defaults: defaults)
+        store.save(SummaryProviderChoice(selected: .daisySubscription, own: .anthropic, interactiveFallback: nil))
+        store.save(store.load(default: .anthropic).choosingOwn(.lmStudio))
+
+        let relaunched = SummaryProviderChoiceStore(defaults: defaults).load(default: .anthropic)
+        #expect(relaunched == SummaryProviderChoice(selected: .daisySubscription, own: .lmStudio, interactiveFallback: nil))
+        #expect(defaults.string(forKey: SummaryProviderChoiceStore.selectedKey) == SummaryProviderKind.daisySubscription.rawValue)
+        #expect(relaunched.usingDaisySubscription(false).selected == .lmStudio)
+    }
+
+    @Test("the own block's caption says the subscription stays only to someone who has one")
+    @MainActor
+    func ownBlockCaption() throws {
+        // The branch, in whatever language the host runs: the subscriber's
+        // caption is the other one plus the sentence about keeping it.
+        let subscriber = SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: true)
+        let notSubscriber = SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: false)
+        #expect(subscriber != notSubscriber)
+        #expect(subscriber.hasPrefix(notSubscriber))
+        #expect(SummaryWriterCopy.subscriptionNotWriting(ownProvider: "Ollama").contains("Ollama"))
+
+        // Every string of the choice is in the catalog, in Russian.
+        let catalog = try Self.catalogRU()
+        for key in [
+            "Summaries are written by", "Your provider", "Daisy Subscription", "With this provider",
+            "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” above to write them on the subscription",
+            "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one. The subscription stays yours either way",
+            "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one",
+        ] {
+            let ru = try #require(catalog[key], "\(key) is not in the catalog")
+            #expect(!(ru ?? "").isEmpty, "\(key) has no Russian")
+        }
+        // The switch's strings are gone with it.
+        #expect(catalog["Write summaries on the Daisy Subscription"] == nil)
+    }
+
+    /// key → RU value, read from the catalog as SettingsWordsTests does.
+    private static func catalogRU() throws -> [String: String?] {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Daisy/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let strings = try #require(json?["strings"] as? [String: [String: Any]])
+        return strings.mapValues { entry in
+            (((entry["localizations"] as? [String: Any])?["ru"] as? [String: Any])?["stringUnit"] as? [String: Any])?["value"] as? String
+        }
+    }
+
+    // MARK: `Summarizer.chooseOwnProvider`, on scratch defaults
+
+    @MainActor
+    private func summarizer(selected: SummaryProviderKind, own: SummaryProviderKind) -> (Summarizer, UserDefaults) {
+        let defaults = scratch.make()
+        SummaryProviderChoiceStore(defaults: defaults)
+            .save(SummaryProviderChoice(selected: selected, own: own, interactiveFallback: nil))
+        return (Summarizer(readinessOverride: { .ready }, recheckDelays: [], defaults: defaults), defaults)
+    }
+
+    @Test("while the subscription writes, the model's pick moves the own provider only, and is kept")
+    @MainActor
+    func chooseOwnProviderWhileSubscriptionWrites() {
+        let (summarizer, defaults) = summarizer(selected: .daisySubscription, own: .openai)
+        // A yes to send voice notes to the provider in use.
+        let voiceNotes = VoiceNoteCloudSwitch(defaults: defaults)
+        voiceNotes.set(true, provider: summarizer.voiceNoteDestination)
+
+        summarizer.chooseOwnProvider(.anthropic)
+        #expect(summarizer.providerKind == .daisySubscription)
+        #expect(summarizer.usesDaisySubscription)
+        #expect(summarizer.ownProviderKind == .anthropic)
+        #expect(SummaryProviderChoiceStore(defaults: defaults).load(default: .gemini)
+                == SummaryProviderChoice(selected: .daisySubscription, own: .anthropic, interactiveFallback: nil))
+        #expect(voiceNotes.isOn(for: summarizer.voiceNoteDestination))
+
+        // Never the subscription as the own provider.
+        summarizer.chooseOwnProvider(.daisySubscription)
+        #expect(summarizer.ownProviderKind == .anthropic)
+
+        // «Your provider»: the one just picked writes.
+        summarizer.usesDaisySubscription = false
+        #expect(summarizer.providerKind == .anthropic)
+    }
+
+    @Test("with the own provider writing, the model's pick selects it, as before")
+    @MainActor
+    func chooseOwnProviderWhileOwnWrites() {
+        let (summarizer, defaults) = summarizer(selected: .openai, own: .openai)
+        let voiceNotes = VoiceNoteCloudSwitch(defaults: defaults)
+        voiceNotes.set(true, provider: summarizer.voiceNoteDestination)
+
+        summarizer.chooseOwnProvider(.gemini)
+        #expect(summarizer.providerKind == .gemini)
+        #expect(summarizer.ownProviderKind == .gemini)
+        #expect(SummaryProviderChoiceStore(defaults: defaults).load(default: .anthropic).selected == .gemini)
+        // As selecting always did: the yes given to the old provider goes.
+        #expect(voiceNotes.grant == nil)
     }
 
     @Test("a kept interactive provider that can't be one is dropped at launch")
