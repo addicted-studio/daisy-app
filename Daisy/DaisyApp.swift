@@ -189,6 +189,13 @@ struct DaisyApp: App {
                     AppNavigation.shared.openSettings()
                 }
             }
+            // «File → Import from Link…» (Egor 30.11.2026): a public
+            // Google Drive, Yandex Disk or Dropbox link, or a direct link
+            // to a file, through the same import dialog as a dropped file.
+            // ⌘V of a link on the Library opens the same dialog.
+            CommandGroup(after: .newItem) {
+                ImportFromLinkMenuItem()
+            }
             // Re-target the system "Daisy Help" menu item at our
             // hosted support page instead of the default (which
             // would look for a bundled .help file we don't ship).
@@ -450,6 +457,18 @@ private struct SettingsMenuItem: View {
         } else {
             button
         }
+    }
+}
+
+/// File → Import from Link…, off while the Library shows the link dialog
+/// or an import dialog: a new request would have to replace it. A view of
+/// its own so the menu follows `isImportDialogOpen` as it changes.
+private struct ImportFromLinkMenuItem: View {
+    var body: some View {
+        SettingsMenuItem(title: "Import from Link…") {
+            AppNavigation.shared.importFromLink()
+        }
+        .disabled(AppNavigation.shared.isImportDialogOpen)
     }
 }
 

@@ -91,6 +91,7 @@ nonisolated enum AudioImportError: LocalizedError, Equatable {
     case inCloud(String)
     case containerUnsupported(String)
     case noAudioTrack(String)
+    case notEnoughSpace(String)
 
     var errorDescription: String? {
         switch self {
@@ -108,6 +109,8 @@ nonisolated enum AudioImportError: LocalizedError, Equatable {
             return String(localized: "macOS can't read “\(name)”. Convert it to mp4 or m4a first.")
         case .noAudioTrack(let name):
             return String(localized: "“\(name)” has no audio track.")
+        case .notEnoughSpace(let name):
+            return String(localized: "There isn't enough free space in the recordings folder to import “\(name)”")
         }
     }
 }
@@ -156,7 +159,9 @@ enum AudioImporter {
         _ source: URL,
         into folderSlug: String = SessionFolder.inbox.slug,
         mode: ImportMarker.Mode = .copy,
-        title titleOverride: String? = nil
+        title titleOverride: String? = nil,
+        sourceDescription: String? = nil,
+        consumesSource: Bool = false
     ) async throws -> AudioImportResult {
         let name = source.lastPathComponent
         guard canImport(source) else { throw rejection(for: source) }
@@ -188,14 +193,16 @@ enum AudioImporter {
             startedAt: probe.startedAt,
             durationSec: probe.durationSec,
             folderSlug: folderSlug,
-            sourcePath: source.path,
+            // A downloaded file keeps its link, not the temporary path
+            // it was imported from (LinkImport.swift).
+            sourcePath: sourceDescription ?? source.path,
             originalName: name,
             mode: effectiveMode,
             importedAt: Date()
         )
 
         try await Task.detached(priority: .userInitiated) {
-            try await materialize(source: source, into: directory, marker: marker)
+            try await materialize(source: source, into: directory, marker: marker, consumesSource: consumesSource)
         }.value
 
         log.info("Imported \(name, privacy: .private) as session \(sessionID, privacy: .private) (\(probe.durationSec)s, \(effectiveMode.rawValue, privacy: .public))")
@@ -418,7 +425,8 @@ enum AudioImporter {
     nonisolated private static func materialize(
         source: URL,
         into directory: URL,
-        marker: ImportMarker
+        marker: ImportMarker,
+        consumesSource: Bool = false
     ) async throws {
         let fm = FileManager.default
         let name = source.lastPathComponent
@@ -437,6 +445,8 @@ enum AudioImporter {
 
         if video {
             try await extractAudioTrack(from: source, to: destination)
+        } else if consumesSource {
+            try placeDownload(source, at: destination, staging: staging)
         } else {
             try fm.copyItem(at: source, to: destination)
             let sourceSize = (try? source.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? -1
@@ -459,6 +469,34 @@ enum AudioImporter {
                 log.warning("Imported copy is in place but the original couldn't be moved to Trash: \(error.localizedDescription, privacy: .public)")
             }
         }
+    }
+
+    /// A download Daisy owns (`consumesSource`, LinkImport.swift) goes
+    /// into the session without a second copy: a rename when the
+    /// download and the recordings folder share a volume. On another
+    /// volume it is copied, after a look at the room there; the download
+    /// itself is deleted by its owner afterwards. Not `.move`, which
+    /// sends a person's own file to the Trash.
+    nonisolated static func placeDownload(_ source: URL, at destination: URL, staging: URL) throws {
+        let fm = FileManager.default
+        let name = source.lastPathComponent
+        let keys: Set<URLResourceKey> = [.volumeIdentifierKey]
+        let from = (try? source.resourceValues(forKeys: keys))?.volumeIdentifier as? NSObject
+        let to = (try? staging.resourceValues(forKeys: keys))?.volumeIdentifier as? NSObject
+        if let from, let to, from.isEqual(to) {
+            try fm.moveItem(at: source, to: destination)
+            return
+        }
+        let size = Int64((try? source.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        let free = (try? staging.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+            .volumeAvailableCapacityForImportantUsage
+        // The copy plus a margin, so the recordings disk isn't left full.
+        if let free, free < size + 256 * 1024 * 1024 {
+            throw AudioImportError.notEnoughSpace(name)
+        }
+        try fm.copyItem(at: source, to: destination)
+        let copied = Int64((try? destination.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? -1)
+        guard copied == size else { throw AudioImportError.copyVerificationFailed(name) }
     }
 
     /// Audio track of a video → `.m4a`. The track is lifted into a

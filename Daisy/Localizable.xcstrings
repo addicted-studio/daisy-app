@@ -28555,6 +28555,276 @@
         }
       }
     },
+    "Yandex Disk" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яндекс Диск"
+          }
+        }
+      }
+    },
+    "This doesn't look like a link. Copy the whole address, starting with https://" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не похоже на ссылку. Скопируй адрес целиком, начиная с https://"
+          }
+        }
+      }
+    },
+    "Daisy downloads only over https. Copy the link that starts with https://" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy скачивает только по https. Скопируй ссылку, которая начинается с https://"
+          }
+        }
+      }
+    },
+    "Links with a login or password in them aren't supported. Download the file and drag it into the Library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылки с логином или паролем внутри не поддерживаются. Скачай файл и перетащи его в Библиотеку"
+          }
+        }
+      }
+    },
+    "Daisy doesn't download from video sites such as %@. If you have the file, drag it into the Library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy не скачивает с видеосайтов вроде %@. Если у тебя есть файл, перетащи его в Библиотеку"
+          }
+        }
+      }
+    },
+    "This is a link to a folder in %@. Open the file itself, copy its link and paste it here" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это ссылка на папку в сервисе %@. Открой сам файл, скопируй его ссылку и вставь сюда"
+          }
+        }
+      }
+    },
+    "%@ didn't give the file. Turn on access for anyone with the link, or download the file and drag it into the Library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не отдаёт файл. Открой доступ всем, у кого есть ссылка, или скачай файл и перетащи его в Библиотеку"
+          }
+        }
+      }
+    },
+    "Daisy doesn't recognize this %@ link. Copy the file's own link with Share → Copy link" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy не узнаёт эту ссылку сервиса %@. Скопируй ссылку на сам файл: «Поделиться» → «Копировать ссылку»"
+          }
+        }
+      }
+    },
+    "This is a %@ document, not an audio or video file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это документ сервиса %@, а не аудио или видео"
+          }
+        }
+      }
+    },
+    "This link opens a web page, not a file. Copy a direct link to the file, or download it and drag it into the Library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка открывает веб-страницу, а не файл. Скопируй прямую ссылку на файл или скачай его и перетащи в Библиотеку"
+          }
+        }
+      }
+    },
+    "%@ isn't giving this file right now, often because it was downloaded many times. Try again later, or download it and drag it into the Library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ сейчас не отдаёт этот файл — обычно потому, что его скачивали слишком часто. Попробуй позже или скачай файл и перетащи его в Библиотеку"
+          }
+        }
+      }
+    },
+    "The file at this link isn't audio or video Daisy can import" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По этой ссылке не аудио и не видео, которое Daisy может импортировать"
+          }
+        }
+      }
+    },
+    "The file is larger than %@. Download it and drag it into the Library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл больше %@. Скачай его и перетащи в Библиотеку"
+          }
+        }
+      }
+    },
+    "Not enough free space on this Mac to download the file: it needs about %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Mac не хватает места, чтобы скачать файл: нужно около %@"
+          }
+        }
+      }
+    },
+    "%@ answered with error %lld. Try again later" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ответил ошибкой %2$lld. Попробуй позже"
+          }
+        }
+      }
+    },
+    "The download stopped: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачивание прервалось: %@"
+          }
+        }
+      }
+    },
+    "Recording from %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись из сервиса %@"
+          }
+        }
+      }
+    },
+    "Import from Link" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт по ссылке"
+          }
+        }
+      }
+    },
+    "A public link to an audio or video file on Google Drive, Yandex Disk or Dropbox, or a direct link to the file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Публичная ссылка на аудио или видео в Google Drive, Яндекс Диске или Dropbox либо прямая ссылка на файл"
+          }
+        }
+      }
+    },
+    "Link" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка"
+          }
+        }
+      }
+    },
+    "Daisy downloads the file from that service straight to this Mac and transcribes it here. It doesn't pass through any Daisy server" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy скачивает файл из этого сервиса прямо на этот Mac и расшифровывает его здесь. Через серверы Daisy он не проходит"
+          }
+        }
+      }
+    },
+    "Video sites such as YouTube aren't supported" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видеосайты вроде YouTube не поддерживаются"
+          }
+        }
+      }
+    },
+    "Downloading from %@…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачивание из сервиса %@…"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ из %2$@"
+          }
+        }
+      }
+    },
+    "Daisy downloads the file from %@ to this Mac and transcribes it here. It doesn't pass through any Daisy server" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy скачивает файл из сервиса %@ прямо на этот Mac и расшифровывает его здесь. Через серверы Daisy он не проходит"
+          }
+        }
+      }
+    },
+    "Import from %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт из сервиса %@"
+          }
+        }
+      }
+    },
+    "Import from Link…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт по ссылке…"
+          }
+        }
+      }
+    },
     "Daisy is finishing the sign-in" : {
       "localizations" : {
         "ru" : {
@@ -28591,6 +28861,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daisy подключает Google Календарь"
+          }
+        }
+      }
+    },
+    "There isn't enough free space in the recordings folder to import “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В папке записей не хватает места, чтобы импортировать «%@»"
+          }
+        }
+      }
+    },
+    "linkImport.download" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачать"
+          }
+        }
+      }
+    },
+    "Another import is still running. Press Import again when it finishes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё идёт другой импорт. Нажми «Импортировать» ещё раз, когда он закончится"
+          }
+        }
+      }
+    },
+    "Not enough free space on this Mac to finish the download. Free up some space and try again" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Mac не хватает места, чтобы докачать файл. Освободи место и попробуй ещё раз"
+          }
+        }
+      }
+    },
+    "An import is running. The files you opened can be imported when it finishes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт импорт. Открытые файлы можно будет импортировать, когда он закончится"
           }
         }
       }

@@ -29,6 +29,10 @@ struct AudioImportBatch: Identifiable {
     let urls: [URL]
     /// Project preselected from the active folder chip, if any.
     let folderSlug: String?
+    /// A link to download first (LinkImport.swift); `urls` is empty then.
+    /// The downloaded file goes through the same dialog and pipeline as
+    /// a dropped one, copied in and deleted afterwards.
+    var link: LinkImportSource? = nil
 }
 
 // MARK: - Runner
@@ -53,6 +57,11 @@ final class AudioImportRunner {
         /// Set when two files in the batch share a name (design §6.7):
         /// "Interviews — recording" instead of two "recording" rows.
         var title: String?
+        /// Kept as the import's source instead of `url`'s path — the
+        /// link a downloaded file came from.
+        var sourceDescription: String? = nil
+        /// A download's private folder, removed once the file is in.
+        var cleanup: URL? = nil
     }
 
     struct Plan {
@@ -70,14 +79,11 @@ final class AudioImportRunner {
 
     private init() {}
 
-    func run(_ plan: Plan) {
-        guard !isRunning else {
-            ToastCenter.shared.show(
-                String(localized: "An import is already running. Drop the files again when it finishes."),
-                style: .warning
-            )
-            return
-        }
+    /// Starts `plan` and returns true; false when a batch is already
+    /// running. A refused plan is left as it was, downloads included: the
+    /// caller still owns them and tells the person.
+    func run(_ plan: Plan) -> Bool {
+        guard !isRunning else { return false }
         isRunning = true
         Task { [weak self] in
             await self?.execute(plan)
@@ -87,6 +93,7 @@ final class AudioImportRunner {
             // that it's done, don't make it wait for the next poll.
             ImportTranscriptionQueue.shared.kick()
         }
+        return true
     }
 
     private func execute(_ plan: Plan) async {
@@ -99,10 +106,17 @@ final class AudioImportRunner {
             statusText = String(localized: "Importing \(index + 1) of \(total) · \(url.lastPathComponent)")
             do {
                 imported.append(try await AudioImporter.importFile(
-                    url, into: item.folderSlug, mode: plan.mode, title: item.title
+                    url, into: item.folderSlug, mode: plan.mode, title: item.title,
+                    sourceDescription: item.sourceDescription,
+                    // A download (it has a folder to clean up) is Daisy's
+                    // own file: renamed into the session, not copied.
+                    consumesSource: item.cleanup != nil
                 ))
             } catch {
                 importFailures.append((url.lastPathComponent, error.localizedDescription))
+            }
+            if let cleanup = item.cleanup {
+                try? FileManager.default.removeItem(at: cleanup)
             }
         }
 
@@ -186,6 +200,11 @@ struct AudioImportSheet: View {
     @State private var modelID = WhisperEngine.defaultModelID
     @State private var language = "auto"
     @State private var diarize = true
+    /// The download behind a link batch (`batch.link`).
+    @State private var link = LinkDownloadModel()
+    /// Import was pressed on a download while another batch was running:
+    /// the dialog and its file stay until that batch is done.
+    @State private var waitingForRunner = false
 
     /// Sentinel in the project picker: every dropped folder becomes (or
     /// reuses) a project of its own name.
@@ -213,15 +232,40 @@ struct AudioImportSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(headline)
                     .font(.title2.weight(.semibold))
-                Text("Each file becomes its own recording in the Library. The date comes from the file, not from today.")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let source = batch.link {
+                    Text("Daisy downloads the file from \(source.serviceName) to this Mac and transcribes it here. It doesn't pass through any Daisy server")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("Each file becomes its own recording in the Library. The date comes from the file, not from today.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(24)
 
             Divider()
 
             Form {
+                if let failure = link.failure {
+                    Label {
+                        Text(failure)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
+                if waitingForRunner, AudioImportRunner.shared.isRunning {
+                    Label {
+                        Text("Another import is still running. Press Import again when it finishes")
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "clock")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
                 Picker("Project", selection: $folderSlug) {
                     if !droppedFolderNames.isEmpty {
                         Text(droppedFolderNames.count == 1
@@ -236,11 +280,15 @@ struct AudioImportSheet: View {
                     }
                 }
 
-                Picker("Files", selection: $mode) {
-                    Text("Copy into Daisy's library").tag(ImportMarker.Mode.copy)
-                    Text("Move (originals go to the Trash after import)").tag(ImportMarker.Mode.move)
+                // A download has no original to keep or trash: it is
+                // copied in and deleted.
+                if batch.link == nil {
+                    Picker("Files", selection: $mode) {
+                        Text("Copy into Daisy's library").tag(ImportMarker.Mode.copy)
+                        Text("Move (originals go to the Trash after import)").tag(ImportMarker.Mode.move)
+                    }
+                    .pickerStyle(.radioGroup)
                 }
-                .pickerStyle(.radioGroup)
                 if mode == .move, importable.contains(where: { AudioImporter.isVideo($0.url) }) {
                     Text("Videos are never moved: Daisy keeps only their sound, so the originals stay where they are.")
                         .font(.caption)
@@ -334,7 +382,15 @@ struct AudioImportSheet: View {
             Divider()
 
             HStack {
-                if inspecting {
+                if link.isDownloading {
+                    ProgressView(value: link.fraction)
+                        .progressViewStyle(.linear)
+                        .frame(width: 140)
+                    Text(link.statusText)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                } else if inspecting {
                     ProgressView().controlSize(.small)
                     Text("Reading files…").foregroundStyle(.secondary)
                 }
@@ -350,7 +406,17 @@ struct AudioImportSheet: View {
         .frame(width: 560)
         .task {
             modelID = WhisperEngine.shared.modelID
-            candidates = await AudioImporter.inspect(batch.urls)
+            var urls = batch.urls
+            if let source = batch.link {
+                // Cancelled with this task when the dialog closes: the
+                // transfer stops and its folder is removed.
+                guard let downloaded = await link.run(source) else {
+                    inspecting = false
+                    return
+                }
+                urls = [downloaded.fileURL]
+            }
+            candidates = await AudioImporter.inspect(urls)
             // A file opened with Daisy at launch gets here before the
             // first scan; join it (or run one) so a repeat isn't missed.
             await SessionStore.shared.refresh()
@@ -369,10 +435,14 @@ struct AudioImportSheet: View {
             }
             inspecting = false
         }
+        .onDisappear { link.discardUnlessHandedOff() }
     }
 
     private var headline: String {
-        let count = inspecting ? batch.urls.count : importable.count
+        if let source = batch.link, link.result == nil {
+            return String(localized: "Import from \(source.serviceName)")
+        }
+        let count = inspecting ? max(batch.urls.count, 1) : importable.count
         let files = count == 1
             ? String(localized: "Import 1 file")
             : String(localized: "Import \(count) files")
@@ -447,17 +517,36 @@ struct AudioImportSheet: View {
                 let parent = c.url.deletingLastPathComponent().lastPathComponent
                 title = "\(parent) — \(AudioImporter.title(fromFileName: c.name))"
             }
-            return AudioImportRunner.Item(url: c.url, folderSlug: slug, title: title)
+            return AudioImportRunner.Item(
+                url: c.url, folderSlug: slug, title: title,
+                sourceDescription: batch.link?.storedLink,
+                cleanup: batch.link == nil ? nil : link.result?.directory
+            )
         }
         let plan = AudioImportRunner.Plan(
             items: items,
-            mode: mode,
+            mode: batch.link == nil ? mode : .copy,
             transcription: transcription,
             notBefore: transcription == .tonight ? tonightSchedule : nil,
             options: SessionRetranscriptionOptions(modelID: modelID, language: language, diarize: diarize)
         )
+        guard AudioImportRunner.shared.run(plan) else {
+            if batch.link != nil {
+                // Dropped files can be dropped again; a download would
+                // have to come down again. It waits here with its dialog.
+                waitingForRunner = true
+            } else {
+                dismiss()
+                ToastCenter.shared.show(
+                    String(localized: "An import is already running. Drop the files again when it finishes."),
+                    style: .warning
+                )
+            }
+            return
+        }
+        // The runner owns the download now and deletes it after the import.
+        if batch.link != nil { link.handedOff = true }
         dismiss()
-        AudioImportRunner.shared.run(plan)
     }
 
     nonisolated static func duration(_ seconds: Int) -> String {

@@ -141,6 +141,13 @@ struct LibraryListColumn: View {
     @Bindable var folders = FolderStore.shared
     @State private var isImportTargeted = false
     @State private var pendingImport: AudioImportBatch?
+    /// The link dialog (LinkImportPrompt): File → Import from Link…, a
+    /// link pasted with ⌘V or dragged from a browser onto the list.
+    @State private var linkRequest: LinkImportRequest?
+    /// The link the dialog accepted; the import dialog opens once the
+    /// link dialog is gone (one sheet at a time).
+    @State private var acceptedLink: LinkImportSource?
+    @State private var pasteMonitor = LibraryPasteMonitor()
     private var importRunner: AudioImportRunner { .shared }
 
     private var scope: LibraryScope { model.scope }
@@ -161,6 +168,14 @@ struct LibraryListColumn: View {
     /// (design §6.8). Returns whether the drop was accepted at all —
     /// Finder animates a rejected drop back to its origin.
     private func importDroppedFiles(_ urls: [URL]) -> Bool {
+        guard !urls.isEmpty else { return false }
+        // A link dragged from a browser: the link dialog, filled in. Not
+        // refused while an import runs: the link downloads meanwhile, and
+        // its dialog waits with the file until Import can start it.
+        if !urls.contains(where: \.isFileURL), let web = urls.first {
+            askForLink(web.absoluteString)
+            return true
+        }
         guard !AudioImportRunner.shared.isRunning else {
             ToastCenter.shared.show(
                 String(localized: "An import is already running. Drop the files again when it finishes."),
@@ -168,14 +183,14 @@ struct LibraryListColumn: View {
             )
             return false
         }
-        guard !urls.isEmpty else { return false }
+        let files = urls.filter(\.isFileURL)
         // `.daisy` from the iPhone: not an audio import, the folder
         // already IS a session — unpack it into Sessions (backlog 4, C).
-        let archives = urls.filter(SessionArchiveImporter.isSessionArchive)
+        let archives = files.filter(SessionArchiveImporter.isSessionArchive)
         if !archives.isEmpty {
             Task { @MainActor in await SessionArchiveImporter.importAndReport(archives) }
         }
-        let urls = urls.filter { !SessionArchiveImporter.isSessionArchive($0) }
+        let urls = files.filter { !SessionArchiveImporter.isSessionArchive($0) }
         guard !urls.isEmpty else { return true }
         // Imports are recordings, so under the Notes chip the new rows
         // would land outside the filter. Rejecting the drop was worse:
@@ -198,6 +213,21 @@ struct LibraryListColumn: View {
         NSApp.activate(ignoringOtherApps: true)
         pendingImport = AudioImportBatch(urls: urls, folderSlug: destination)
         return true
+    }
+
+    private func askForLink(_ text: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        linkRequest = LinkImportRequest(text: text)
+    }
+
+    /// An accepted link → the import dialog, which downloads it first.
+    /// Same project rule and Notes step-aside as a drop. A running import
+    /// doesn't stop it: the download comes down meanwhile, and Import
+    /// waits in the dialog until the runner is free (AudioImportSheet).
+    private func importLink(_ source: LinkImportSource) {
+        let destination = model.folderFilter?.slug
+        if scope == .notes { selectKind(.all) }
+        pendingImport = AudioImportBatch(urls: [], folderSlug: destination, link: source)
     }
 
     var body: some View {
@@ -231,8 +261,27 @@ struct LibraryListColumn: View {
                         .allowsHitTesting(false)
                 }
             }
-            .sheet(item: $pendingImport) { batch in
+            .sheet(item: $pendingImport, onDismiss: {
+                // Files and link requests that came while it was up
+                // waited for it (consumePendingImport).
+                consumePendingImport()
+                consumePendingLinkImport()
+            }) { batch in
                 AudioImportSheet(batch: batch)
+            }
+            .sheet(item: $linkRequest, onDismiss: {
+                if let source = acceptedLink {
+                    acceptedLink = nil
+                    importLink(source)
+                }
+                // With a link accepted its import dialog is up now, and
+                // waiting files keep waiting; without one they open.
+                consumePendingImport()
+                consumePendingLinkImport()
+            }) { request in
+                LinkImportPrompt(request: request) { source in
+                    acceptedLink = source
+                }
             }
             .toolbar {
                 // Shown whenever ANY session anywhere carries a tag, or a
@@ -251,6 +300,15 @@ struct LibraryListColumn: View {
                 consumePendingFolder()
                 consumePendingSelection()
                 consumePendingImport()
+                consumePendingLinkImport()
+                // ⌘V on the Library: files copied in Finder go the way
+                // of a drop, a link opens the link dialog.
+                pasteMonitor.install { paste in
+                    switch paste {
+                    case .files(let urls): _ = importDroppedFiles(urls)
+                    case .link(let text): askForLink(text)
+                    }
+                }
                 // The first row the list shows — a project link may have
                 // just narrowed it.
                 if model.selectedIDs.isEmpty, let first = filteredSessions.first?.id {
@@ -261,9 +319,26 @@ struct LibraryListColumn: View {
             // specific session via `AppNavigation.openInLibrary(_:)`.
             // We react both on first appear (above) and any subsequent
             // arrivals while the column is already mounted.
-            .onChange(of: AppNavigation.shared.pendingImportURLs?.count) { _, _ in
+            .onDisappear {
+                pasteMonitor.remove()
+                AppNavigation.shared.isImportDialogOpen = false
+            }
+            // ⌘V counts only in the window this list is in.
+            .background(WindowFinder { pasteMonitor.window = $0 })
+            // Every open from Finder or the Dock, even one of as many
+            // files as already wait.
+            .onChange(of: AppNavigation.shared.waitingImport.arrivals) { _, _ in
                 consumePendingImport()
             }
+            .onChange(of: AppNavigation.shared.pendingLinkImport) { _, _ in
+                consumePendingLinkImport()
+            }
+            // Files that waited for a running import open when it ends.
+            .onChange(of: importRunner.isRunning) { _, running in
+                if !running { consumePendingImport() }
+            }
+            .onChange(of: pendingImport?.id) { _, _ in publishImportDialogState() }
+            .onChange(of: linkRequest?.id) { _, _ in publishImportDialogState() }
             .onChange(of: AppNavigation.shared.pendingLibrarySelection) { _, _ in
                 consumePendingSelection()
             }
@@ -341,13 +416,55 @@ struct LibraryListColumn: View {
     /// while the Library tab is already the active one.
     /// Files that arrived via Finder "Open With" / the Dock icon
     /// (`AppNavigation.importFiles`) → the same dialog as a drop.
+    ///
+    /// They wait while a dialog is up (both sheets' onDismiss come back
+    /// here) or an import is running (`isRunning`'s onChange does).
     private func consumePendingImport() {
-        guard let urls = AppNavigation.shared.pendingImportURLs else { return }
-        AppNavigation.shared.pendingImportURLs = nil
+        let nav = AppNavigation.shared
+        guard !nav.waitingImport.isEmpty else { return }
+        switch PendingFilesStep.next(linkDialogOpen: linkRequest != nil,
+                                     importDialogOpen: pendingImport != nil,
+                                     runnerBusy: importRunner.isRunning) {
+        case .waitForDialog:
+            // The open dialog is the reason, in plain sight; the files'
+            // own dialog follows it as it closes. A toast would show in
+            // the main window, where the sheet can hide it.
+            return
+        case .waitForRunner:
+            // Told once per arrival: the flag lives with the files, not in
+            // this column, which is rebuilt on every return to the Library.
+            if !nav.waitingImport.announced {
+                nav.waitingImport.announced = true
+                ToastCenter.shared.show(
+                    String(localized: "An import is running. The files you opened can be imported when it finishes"),
+                    duration: .seconds(5)
+                )
+            }
+            return
+        case .open:
+            break
+        }
+        let urls = nav.waitingImport.take()
         // The drop path refuses under the Notes chip; a file opened
         // from Finder must not vanish because of a filter.
         if model.scope == .notes { model.scope = .all }
         _ = importDroppedFiles(urls)
+    }
+
+    /// File → Import from Link… → the link dialog. The menu item is off
+    /// while a dialog is up (`isImportDialogOpen`); a request that comes
+    /// anyway waits for it to close (both sheets' onDismiss).
+    private func consumePendingLinkImport() {
+        guard let text = AppNavigation.shared.pendingLinkImport,
+              pendingImport == nil, linkRequest == nil else { return }
+        AppNavigation.shared.pendingLinkImport = nil
+        linkRequest = LinkImportRequest(text: text)
+    }
+
+    /// For the menu: File → Import from Link… is off while either dialog
+    /// is up.
+    private func publishImportDialogState() {
+        AppNavigation.shared.isImportDialogOpen = pendingImport != nil || linkRequest != nil
     }
 
     private func consumePendingSelection() {

@@ -225,7 +225,7 @@ struct SettingsPanelTests {
         nav.openAbout()
         nav.importFiles([URL(fileURLWithPath: "/tmp/nothing.m4a")])
         #expect(nav.panel == nil)
-        nav.pendingImportURLs = nil
+        nav.waitingImport = WaitingImportFiles()
         nav.pendingLibrarySelection = nil
 
         nav.openSettings()

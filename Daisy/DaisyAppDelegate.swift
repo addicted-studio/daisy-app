@@ -29,6 +29,13 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
         NSApp.setActivationPolicy(.regular)
         // Backlog 24 М-10: «Insert at cursor» goes to the app used before Daisy.
         PreviousAppTracker.shared.start()
+        // Import from link: a download a quit or a crash left behind is
+        // never imported later. Only those whose Daisy is gone go — another
+        // Daisy running now keeps its own (LinkDownloadFolders). The test
+        // host leaves the folder alone.
+        if !TestHost.isActive {
+            Task.detached(priority: .utility) { LinkDownloadFolders.removeAbandoned() }
+        }
 
         // Apply the persisted System / Light / Dark preference globally.
         // `DaisyColors` supplies paired tokens, so SwiftUI content, AppKit

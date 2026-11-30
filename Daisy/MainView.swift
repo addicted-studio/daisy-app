@@ -298,12 +298,27 @@ final class AppNavigation {
 
     /// Files handed to the app from outside the Library drop target —
     /// Finder "Open With", a drop on the Dock icon. The Library column
-    /// consumes them into the import dialog.
-    var pendingImportURLs: [URL]?
+    /// consumes them into the import dialog; while a dialog is up or an
+    /// import runs they wait here, and later opens join them.
+    var waitingImport = WaitingImportFiles()
 
     func importFiles(_ urls: [URL]) {
-        pendingImportURLs = urls
+        waitingImport.add(urls)
         section = .library
+    }
+
+    /// «File → Import from Link…» (LinkImportPrompt.swift): the Library
+    /// opens the link dialog, its field filled with this text ("" for
+    /// none). Nothing is fetched until the person presses Download.
+    var pendingLinkImport: String?
+    /// The Library shows the link dialog or an import dialog; File →
+    /// Import from Link… is off meanwhile (LibraryView keeps it current).
+    var isImportDialogOpen = false
+
+    func importFromLink(_ text: String = "") {
+        pendingLinkImport = text
+        section = .library
+        showMainWindow()
     }
 
     /// Opens the main window's scene (`"main"`). Lent by the SwiftUI views
