@@ -371,6 +371,39 @@ final class DictationDictionary {
         return applyCounting(to: text, rules: stable).text
     }
 
+    // MARK: - Built-in layers
+
+    /// What the person's vocabulary looks for and what it writes,
+    /// lowercased: the words the built-in abbreviation layer leaves to
+    /// them (`SpokenAbbreviations`, DaisyCore). A rule that writes «инн»
+    /// in small letters is theirs as much as one that looks for it.
+    nonisolated static func ownedWords(_ rules: [DictationReplacement]) -> Set<String> {
+        var owned = Set<String>()
+        for rule in rules {
+            // What a rule looks for is theirs as it stands. What it
+            // writes is theirs too, unless they write it all in capitals:
+            // «ИНН» agrees with the built-in layer and must not switch
+            // it off.
+            let from = rule.from.trimmingCharacters(in: .whitespacesAndNewlines)
+            let to = rule.to.trimmingCharacters(in: .whitespacesAndNewlines)
+            func agrees(_ word: Substring) -> Bool {
+                word.count >= 2 && word.uppercased() == word && word.lowercased() != word
+            }
+            func words(of phrase: String) -> [Substring] {
+                phrase.split(whereSeparator: { !($0.isLetter || $0.isNumber) })
+            }
+            let written = words(of: to)
+            if !from.isEmpty { owned.insert(from.lowercased()) }
+            if !to.isEmpty, !(written.count == 1 && agrees(written[0])) { owned.insert(to.lowercased()) }
+            // Each word of several: «Парк Инн» as a term makes «инн»
+            // theirs. «ИП Иванов» leaves ИП to the built-in layer.
+            for parts in [words(of: from), written] where parts.count > 1 {
+                for part in parts where !agrees(part) { owned.insert(part.lowercased()) }
+            }
+        }
+        return owned
+    }
+
     // MARK: - Whisper biasing
 
     /// Canonical spellings to bias the Whisper decoder toward (fed in as

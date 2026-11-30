@@ -10,8 +10,9 @@
 //  this package).
 //
 //  The user's vocabulary, applied to meetings: their own replacement
-//  rules plus the built-in transliterated-brand table, run over the
-//  finished segments. Deterministic text replacement, one segment at a
+//  rules plus the built-in transliterated-brand table and the Russian
+//  abbreviations said aloud (`SpokenAbbreviations`, 30.11.2026), run
+//  over the finished segments. Deterministic text replacement, one segment at a
 //  time — it cannot merge, split, drop or reorder anything, which is
 //  what makes it safe to run unattended over a transcript nobody is
 //  going to re-read.
@@ -31,25 +32,34 @@ public nonisolated enum MeetingVocabulary {
         public let dictionaryFixes: Int
         /// Replacements from the built-in brand table.
         public let brandFixes: Int
+        /// Abbreviations written as they are written (`SpokenAbbreviations`).
+        public let abbreviationFixes: Int
 
         public var isEmpty: Bool { replacements.isEmpty }
 
-        public static let empty = Result(replacements: [:], dictionaryFixes: 0, brandFixes: 0)
+        public static let empty = Result(replacements: [:], dictionaryFixes: 0, brandFixes: 0, abbreviationFixes: 0)
     }
 
     /// Apply the user's rules and (when enabled) the brand table to
     /// every segment. The user's rules go first and win, then the
     /// built-in table fills gaps while skipping any brand the user has
-    /// their own rule for.
+    /// their own rule for. Abbreviations go last and by the same rule;
+    /// they are spelling, not a product's name, and don't wait for the
+    /// brand switch.
     public static func corrections(
         for segments: [TranscriptSegment],
         rules: [DictationReplacement],
         applyBrandTable: Bool
     ) -> Result {
         let triggers = Set(rules.map { $0.from.lowercased() })
+        let owned = DictationRules.ownedWords(rules)
         var replacements: [UUID: String] = [:]
         var dictionaryFixes = 0
         var brandFixes = 0
+        var abbreviationFixes = 0
+        // Decided once for the meeting: a short line of Ukrainian or
+        // Bulgarian may show no letter that tells it from Russian.
+        let russian = SpokenAbbreviations.looksRussian(lines: segments.map(\.text))
 
         for segment in segments {
             let original = segment.text
@@ -66,16 +76,23 @@ public nonisolated enum MeetingVocabulary {
                 brandFixes += brand.fixes
             }
 
+            if russian {
+                let abbreviations = SpokenAbbreviations.apply(to: text, userOwned: owned)
+                text = abbreviations.text
+                abbreviationFixes += abbreviations.fixes
+            }
+
             if text != original { replacements[segment.id] = text }
         }
 
         if !replacements.isEmpty {
-            log.info("Meeting vocabulary: \(replacements.count, privacy: .public) segment(s) corrected (rules=\(dictionaryFixes, privacy: .public), brands=\(brandFixes, privacy: .public))")
+            log.info("Meeting vocabulary: \(replacements.count, privacy: .public) segment(s) corrected (rules=\(dictionaryFixes, privacy: .public), brands=\(brandFixes, privacy: .public), abbreviations=\(abbreviationFixes, privacy: .public))")
         }
         return Result(
             replacements: replacements,
             dictionaryFixes: dictionaryFixes,
-            brandFixes: brandFixes
+            brandFixes: brandFixes,
+            abbreviationFixes: abbreviationFixes
         )
     }
 }

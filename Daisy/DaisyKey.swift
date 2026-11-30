@@ -2052,9 +2052,9 @@ final class DaisyKeyController {
         )
     }
 
-    /// The person's vocabulary and the brand table, as a dictation gets —
-    /// without the dictation history or the voice-profile corpus: a
-    /// command is not a sample of how they write.
+    /// The person's vocabulary, the brand table and the abbreviations said
+    /// aloud, as a dictation gets — without the dictation history or the
+    /// voice-profile corpus: a command is not a sample of how they write.
     static func corrected(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return trimmed }
@@ -2063,7 +2063,8 @@ final class DaisyKeyController {
             let triggers = Set(DictationDictionary.shared.replacements.map { $0.from.lowercased() })
             text = BrandCorrections.apply(to: text, userTriggers: triggers).text
         }
-        return text
+        return SpokenAbbreviations.apply(
+            to: text, userOwned: DictationDictionary.ownedWords(DictationDictionary.shared.replacements)).text
     }
 }
 

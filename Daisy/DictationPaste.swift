@@ -32,6 +32,7 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
+import DaisyCore
 import os
 
 /// Singleton coordinator for the dictation paste flow.
@@ -137,8 +138,9 @@ final class DictationPaste {
         return transcript
     }
 
-    /// The person's vocabulary and the built-in brand layer. `counting`
-    /// false: nothing goes to the «fixes made by Daisy» count (the bench).
+    /// The person's vocabulary, the built-in brand layer and the Russian
+    /// abbreviations said aloud. `counting` false: nothing goes to the
+    /// «fixes made by Daisy» count (the bench).
     func correct(_ input: String, counting: Bool = true) -> String {
         var transcript = input
         var dictionaryFixes: Int
@@ -156,6 +158,16 @@ final class DictationPaste {
             transcript = brand.text
             dictionaryFixes += brand.fixes
         }
+        // Abbreviations as they are written (Egor 30.11.2026: «ИНН и
+        // ОГРНИП» came out as «НН и Огорниб»). Parakeet can't be biased
+        // toward a Cyrillic term, so, like the brand layer, a rule over
+        // the text is its only route; Whisper and Apple's engine get the
+        // same pass. Spelling, not a product's name: it doesn't wait for
+        // the brand switch, and a word the person has a rule or a term
+        // for is left to them.
+        let abbreviations = SpokenAbbreviations.apply(to: transcript, userOwned: ownedWords())
+        transcript = abbreviations.text
+        dictionaryFixes += abbreviations.fixes
         // Feed the Home "fixes made by Daisy" widget.
         if counting { UsageStats.shared.recordFixes(dictionary: dictionaryFixes) }
         return transcript
@@ -165,13 +177,17 @@ final class DictationPaste {
         Set(DictationDictionary.shared.replacements.map { $0.from.lowercased() })
     }
 
+    private func ownedWords() -> Set<String> {
+        DictationDictionary.ownedWords(DictationDictionary.shared.replacements)
+    }
+
     /// The person's spellings put back into a text a model wrote from
     /// `corrected`: a model may write a term its own way, and the
     /// vocabulary has the last word. Not `correct` again — a rule that
     /// finds its needle in its own replacement («Jira → Jira Cloud») would
     /// apply to what it had already written (`DictationDictionary.respell`).
-    /// The brand layer goes by the same rule: only if it leaves the text
-    /// it has been through alone.
+    /// The brand layer and the abbreviations go by the same rule: only if
+    /// they leave the text they have been through alone.
     func respell(_ cleaned: String, afterModelFrom corrected: String) -> String {
         var text = DictationDictionary.respell(cleaned, afterModelFrom: corrected,
                                                rules: DictationDictionary.shared.replacements)
@@ -180,6 +196,10 @@ final class DictationPaste {
             if BrandCorrections.apply(to: corrected, userTriggers: triggers).text == corrected {
                 text = BrandCorrections.apply(to: text, userTriggers: triggers).text
             }
+        }
+        let owned = ownedWords()
+        if SpokenAbbreviations.apply(to: corrected, userOwned: owned).text == corrected {
+            text = SpokenAbbreviations.apply(to: text, userOwned: owned).text
         }
         return text
     }

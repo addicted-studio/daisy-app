@@ -283,7 +283,7 @@ extension RecordingSession {
             if !result.isEmpty {
                 micTranscriber.applyCorrectedText(result.replacements)
                 systemTranscriber.applyCorrectedText(result.replacements)
-                UsageStats.shared.recordFixes(dictionary: result.dictionaryFixes + result.brandFixes)
+                UsageStats.shared.recordFixes(dictionary: result.dictionaryFixes + result.brandFixes + result.abbreviationFixes)
             }
             signposter.endInterval("meeting_vocabulary", vocabState)
             log.info("post-stop meeting_vocabulary: \(ms(t_vocab), privacy: .public)ms")

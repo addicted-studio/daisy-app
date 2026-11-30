@@ -151,6 +151,67 @@ struct MeetingVocabularyTests {
         #expect(result.replacements[b.id] == "вторая про Claude")
     }
 
+    // MARK: - Abbreviations said aloud
+
+    // Egor 30.11.2026: «ИНН и ОГРНИП» was pasted as «НН и Огорниб». The
+    // forms themselves are held in DaisyCore's `SpokenAbbreviationsTests`;
+    // here, that a meeting gets the layer and the person's words win.
+
+    @Test("A meeting writes abbreviations the way they are written, brand switch on or off")
+    func corrections_writeAbbreviations() {
+        let one = segment("нам надо заполнить НН и Огорниб, а ещё Кпп и О ГРН")
+        for brandTable in [true, false] {
+            let result = MeetingVocabulary.corrections(for: [one], rules: rules([]), applyBrandTable: brandTable)
+            #expect(result.replacements[one.id] == "нам надо заполнить ИНН и ОГРНИП, а ещё КПП и ОГРН")
+            #expect(result.abbreviationFixes == 4)
+            #expect(result.brandFixes == 0)
+        }
+    }
+
+    @Test("Ordinary words in a meeting are not abbreviations")
+    func corrections_abbreviationsLeaveWordsAlone() {
+        let one = segment("Инна сказала, что типичный принцип тут не работает, ооо")
+        let result = MeetingVocabulary.corrections(for: [one], rules: rules([]), applyBrandTable: true)
+        #expect(result.isEmpty)
+    }
+
+    @Test("A meeting in another Cyrillic language is left alone, short lines too")
+    func corrections_abbreviationsAreRussianOnly() {
+        let lines = [segment("це великий бик", at: 0), segment("він каже, що так", at: 5), segment("і ще одне", at: 9)]
+        #expect(MeetingVocabulary.corrections(for: lines, rules: rules([]), applyBrandTable: true).isEmpty)
+    }
+
+    @Test("A word the person has their own rule or term for is left to them")
+    func corrections_userRulesWinOverAbbreviations() {
+        let one = segment("мой ип и мой инн")
+        let ruled = MeetingVocabulary.corrections(
+            for: [one], rules: rules([("ип", "IP")]), applyBrandTable: true)
+        #expect(ruled.replacements[one.id] == "мой IP и мой ИНН")
+        #expect(ruled.abbreviationFixes == 1)
+
+        // A term in small letters: this is how they write it.
+        let term = DictationReplacement(kind: .term, from: "", to: "инн")
+        let termed = MeetingVocabulary.corrections(for: [one], rules: [term], applyBrandTable: true)
+        #expect(termed.replacements[one.id] == "мой ИП и мой инн")
+    }
+
+    @Test("Owned words are what the rules look for and what they write, lowercased")
+    func ownedWords_ofRules() {
+        let list = [
+            DictationReplacement(kind: .correction, from: " Ип ", to: "IP"),
+            DictationReplacement(kind: .term, from: "", to: "Инн"),
+        ]
+        // «IP» is written all in capitals: not a word of theirs to keep small.
+        #expect(DictationDictionary.ownedWords(list) == ["ип", "инн"])
+        #expect(DictationDictionary.ownedWords([DictationReplacement(kind: .term, from: "", to: "ИНН")]).isEmpty)
+        // A term of two words makes each of them theirs: «Парк Инн».
+        let hotel = [DictationReplacement(kind: .term, from: "", to: "Парк Инн")]
+        #expect(DictationDictionary.ownedWords(hotel) == ["парк инн", "парк", "инн"])
+        let one = segment("отель Парк Инн, мой инн")
+        #expect(MeetingVocabulary.corrections(for: [one], rules: hotel, applyBrandTable: true).isEmpty)
+        #expect(DictationDictionary.ownedWords([]).isEmpty)
+    }
+
     // MARK: - Prompt echo
 
     /// The word-token form the engine compares in.
