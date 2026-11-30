@@ -312,13 +312,14 @@ final class DaisyAccountStore {
         try await signIn(path: "auth/email/verify", body: ["email": email, "code": code])
     }
 
-    /// Google in the browser (GoogleOAuthClient.signInIDToken). False when
-    /// the person closed it or said no.
+    /// Google in the browser (GoogleOAuthClient.signInToDaisy), which
+    /// waits for daisy-api's answer before its page says signed in. False
+    /// when the person closed it or said no.
     @discardableResult
     func signInWithGoogle() async throws -> Bool {
-        guard let idToken = try await GoogleOAuthClient.signInIDToken() else { return false }
-        try await signIn(path: "auth/google", body: ["idToken": idToken])
-        return true
+        try await GoogleOAuthClient.signInToDaisy { idToken in
+            try await signIn(path: "auth/google", body: ["idToken": idToken])
+        }
     }
 
     /// Apple: the identity token and code from `ASAuthorizationAppleIDCredential`,

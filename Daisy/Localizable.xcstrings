@@ -27182,26 +27182,6 @@
         }
       }
     },
-    "You can close this tab and return to Daisy" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Можно закрыть вкладку и вернуться в Daisy"
-          }
-        }
-      }
-    },
-    "Close this tab" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Закрыть вкладку"
-          }
-        }
-      }
-    },
     "Summaries, polish, briefs and the Daisy key run on Claude through Daisy's server, with no API key of your own. Daisy's server passes the text to Anthropic and keeps none of it. The subscription belongs to your Daisy account, not this Mac: sign in on another Mac and it works there too. Without one, three meeting summaries are free" : {
       "localizations" : {
         "ru" : {
@@ -28123,106 +28103,6 @@
         }
       }
     },
-    "Summaries without an API key" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Саммари без API-ключа"
-          }
-        }
-      }
-    },
-    "Daisy writes them for you, with no key of your own" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daisy пишет их сама, свой ключ не нужен"
-          }
-        }
-      }
-    },
-    "Not only summaries" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не только саммари"
-          }
-        }
-      }
-    },
-    "The subscription also runs follow-ups, pre-meeting briefs, Daisy key commands, rewrites of selected text and the transcript's second pass" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По подписке работают и фоллоапы, брифы перед встречами, команды клавиши Daisy, переписывание выделенного текста и второй проход по транскрипту"
-          }
-        }
-      }
-    },
-    "Three summaries are free" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Три саммари бесплатно"
-          }
-        }
-      }
-    },
-    "For a meeting or a voice note: sign in and turn on “%@”" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для встречи или голосовой заметки: войди и включи «%@»"
-          }
-        }
-      }
-    },
-    "Everything else needs the subscription" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Для всего остального нужна подписка"
-          }
-        }
-      }
-    },
-    "Only text is sent, never audio" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отправляется только текст, не аудио"
-          }
-        }
-      }
-    },
-    "The text goes through Daisy's server to Anthropic, and only while the subscription's switch is on. Your own provider and its key stay in Settings; you can switch back any time" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Текст идёт через сервер Daisy в Anthropic, и только пока включён переключатель подписки. Свой провайдер и его ключ остаются в настройках: вернуться можно в любой момент"
-          }
-        }
-      }
-    },
-    "The subscription renews automatically. Cancel any time: %@ → “%@”" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписка продлевается сама. Отменить можно в любой момент: «%1$@» → «%2$@»"
-          }
-        }
-      }
-    },
     "Your subscription is active" : {
       "localizations" : {
         "ru" : {
@@ -28385,46 +28265,6 @@
         }
       }
     },
-    "Summaries and everything else now need the subscription" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Саммари и всё остальное теперь по подписке"
-          }
-        }
-      }
-    },
-    "One subscription for Mac and iPhone" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одна подписка на Mac и iPhone"
-          }
-        }
-      }
-    },
-    "It belongs to your Daisy account: sign in on another Mac and it works there too. When Daisy for iPhone comes out, it will work there as well" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписка принадлежит аккаунту Daisy: войди на другом Mac, и она заработает и там. Когда выйдет Daisy для iPhone, она будет работать и в нём"
-          }
-        }
-      }
-    },
-    "Free summaries left: %lld of 3, for a meeting or a voice note once “%@” is on" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Осталось бесплатных саммари: %1$lld из 3 — для встречи или голосовой заметки, когда включён переключатель «%2$@»"
-          }
-        }
-      }
-    },
     "Translate into" : {
       "localizations" : {
         "ru" : {
@@ -28571,6 +28411,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перезапуск захвата системного звука не помог — в расшифровке может не хватать части их слов"
+          }
+        }
+      }
+    },
+    "Sign-in didn't finish" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход не завершён"
+          }
+        }
+      }
+    },
+    "You can go back to Daisy and close this tab" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно вернуться в Daisy и закрыть эту вкладку"
+          }
+        }
+      }
+    },
+    "Go back to Daisy to try again, and close this tab" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернись в Daisy, чтобы попробовать ещё раз, и закрой эту вкладку"
+          }
+        }
+      }
+    },
+    "Open Daisy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Daisy"
+          }
+        }
+      }
+    },
+    "Sign in first" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала войди"
+          }
+        }
+      }
+    },
+    "The subscription belongs to your Daisy account. Once you're signed in, the payment page opens" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка привязывается к аккаунту Daisy. После входа откроется страница оплаты"
+          }
+        }
+      }
+    },
+    "Processing by Daisy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обработка с Daisy"
+          }
+        }
+      }
+    },
+    "Text travels encrypted through Daisy's server to Anthropic. The server keeps none of it, and audio never leaves your Mac" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст идёт через сервер Daisy в Anthropic по защищённому соединению. Сервер его не хранит, а аудио не покидает Mac"
+          }
+        }
+      }
+    },
+    "Summaries" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Саммари"
+          }
+        }
+      }
+    },
+    "Summaries of meetings and voice notes, follow-ups and pre-meeting briefs, with no API key of your own" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Саммари встреч и голосовых заметок, фоллоапы и брифы перед встречами — без своего API-ключа"
+          }
+        }
+      }
+    },
+    "Daisy fixes the words the recognizer misheard, and the punctuation, by the context. The meaning and the wording stay yours" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy исправляет слова, которые распознавание расслышало неверно, и пунктуацию — по контексту. Смысл и формулировки остаются твоими"
+          }
+        }
+      }
+    },
+    "Hold the Daisy key and say what to do — for example, change the selected text: “in English”, “shorter”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержи клавишу Daisy и скажи, что сделать — например, изменить выделенный текст: «по-английски», «короче»"
+          }
+        }
+      }
+    },
+    "One subscription: Mac, iPhone and Windows" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна подписка: Mac, iPhone и Windows"
+          }
+        }
+      }
+    },
+    "It belongs to your Daisy account and works on any Mac you sign in on. Daisy for iPhone and Windows will use the same subscription when they come out" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка привязана к аккаунту Daisy и работает на любом Mac, где выполнен вход в него. Daisy для iPhone и Windows будут работать по той же подписке, когда выйдут"
+          }
+        }
+      }
+    },
+    "Daisy is finishing the sign-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy завершает вход"
+          }
+        }
+      }
+    },
+    "Go back to Daisy to see how it went, and close this tab" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернись в Daisy, чтобы увидеть результат, и закрой эту вкладку"
+          }
+        }
+      }
+    },
+    "Couldn't connect Google Calendar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подключить Google Календарь"
+          }
+        }
+      }
+    },
+    "Daisy is connecting Google Calendar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy подключает Google Календарь"
           }
         }
       }

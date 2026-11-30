@@ -931,5 +931,53 @@ struct DaisySubscriptionTests {
         #expect(DaisyLink(URL(string: "daisy://subscription?other=failed")!) == .subscription(paymentFailed: false))
         #expect(DaisyLink(URL(string: "daisy://subscription/x")!) == nil)
         #expect(DaisyLink(URL(string: "daisy://session/2026-11-27_meet")!) == .session("2026-11-27_meet"))
+        // The sign-in page's «Open Daisy»: only the app, brought forward.
+        #expect(DaisyLink(URL(string: "daisy://open")!) == .open)
+        #expect(DaisyLink(URL(string: "daisy://open/")!) == .open)
+        #expect(DaisyLink(URL(string: "daisy://open/x")!) == nil)
+    }
+
+    /// With `-testLanguage en`, as the suites run.
+    @Test("the page after a Google sign-in says what really happened, leads back to Daisy and has no button a browser blocks")
+    func theSignInPageLeadsBack() throws {
+        try #require(Bundle.main.preferredLocalizations.first == "en")
+        let done = GoogleOAuthClient.callbackPage(.done, flow: .daisySignIn)
+        #expect(done.contains("<h1>You're signed in to Daisy</h1>"))
+        #expect(done.contains("You can go back to Daisy and close this tab"))
+        #expect(done.contains(#"href="daisy://open""#) && done.contains("Open Daisy"))
+        // Browsers refuse window.close() for a tab the page didn't open (Egor 30.11).
+        #expect(!done.contains("window.close") && !done.contains("<script"))
+        // Google said no, or sent nothing: the page doesn't say signed in.
+        let failed = GoogleOAuthClient.callbackPage(.notFinished, flow: .daisySignIn)
+        #expect(!failed.contains("signed in to Daisy"))
+        #expect(failed.contains("<h1>Sign-in didn't finish</h1>") && failed.contains("Go back to Daisy to try again"))
+        #expect(failed.contains(#"href="daisy://open""#))
+        // Still under way when the browser can't wait longer: neither signed in nor failed.
+        let pending = GoogleOAuthClient.callbackPage(.pending, flow: .daisySignIn)
+        #expect(pending.contains("<h1>Daisy is finishing the sign-in</h1>") && !pending.contains("signed in to Daisy"))
+        #expect(pending.contains("Go back to Daisy to see how it went"))
+        // Words from the catalog are text, never markup.
+        #expect(GoogleOAuthClient.callbackPage(.done, flow: .init(done: "<b>&</b>", notFinished: "", pending: ""))
+            .contains("&lt;b&gt;&amp;&lt;/b&gt;"))
+        // The calendar's flow says its own words, never the sign-in's.
+        let calendar = [GoogleOAuthClient.CallbackOutcome.done, .notFinished, .pending]
+            .map { GoogleOAuthClient.callbackPage($0, flow: .calendar) }
+        #expect(calendar[0].contains("<h1>Daisy connected to Google Calendar</h1>"))
+        #expect(calendar[1].contains("<h1>Couldn't connect Google Calendar</h1>"))
+        #expect(calendar[2].contains("<h1>Daisy is connecting Google Calendar</h1>"))
+        #expect(!calendar.contains { $0.contains("Sign-in") || $0.contains("sign-in") })
+        // Every line of the page in Russian too, without a full stop at the end.
+        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Daisy/Localizable.xcstrings"))) as? [String: Any]
+        let strings = try #require(catalog?["strings"] as? [String: [String: Any]])
+        for key in ["Sign-in didn't finish", "You can go back to Daisy and close this tab",
+                    "Go back to Daisy to try again, and close this tab", "Open Daisy", "You're signed in to Daisy",
+                    "Daisy is finishing the sign-in", "Go back to Daisy to see how it went, and close this tab",
+                    "Daisy connected to Google Calendar", "Couldn't connect Google Calendar", "Daisy is connecting Google Calendar"] {
+            let ru = ((strings[key]?["localizations"] as? [String: Any])?["ru"] as? [String: Any])?["stringUnit"] as? [String: Any]
+            let value = try #require(ru?["value"] as? String, "no Russian for «\(key)»")
+            #expect(!value.hasSuffix("."), "\(value)")
+        }
+        #expect(strings["Close this tab"] == nil && strings["You can close this tab and return to Daisy"] == nil)
     }
 }

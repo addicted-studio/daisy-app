@@ -6,17 +6,21 @@
 //
 //  «What's New in Daisy»: a window that opens once after an update. This
 //  edition (Egor 28.11) says that the Daisy Subscription exists and can be
-//  used instead of one's own API key, as a paywall in the form of the
-//  iPhone's (DaisyLite, PaywallView.swift): the brand's field photograph
-//  with the headline on it, what the subscription gives, two plans side by
-//  side with the year chosen, one button. The first edition (22.10) walked
-//  through the Daisy key in three animated scenes; they are gone with it,
-//  and the keycaps they drew stay for the tour (OnboardingTourView).
+//  used instead of one's own API key, as a paywall after the iPhone's
+//  (DaisyLite, PaywallView.swift): a headline with what is promised about
+//  the text, what the subscription gives, two plans side by side with the
+//  year chosen, one button. Egor 30.11 took the badge and the field
+//  photograph out (the photograph's asset stays, for when it comes back),
+//  cut the rows to titles with tooltips and the small print to the
+//  policies' links, so the window fits a 13-inch MacBook Air with room to
+//  spare. The first edition (22.10) walked through the Daisy key in three
+//  animated scenes; the keycaps they drew stay for the tour
+//  (OnboardingTourView).
 //
-//  Buying is never a yes to sending text: someone who hasn't signed in or
-//  hasn't answered «Send text through Daisy's server?» is taken to the
-//  subscription's block of Settings, with the plan they chose, and decides
-//  that there first (`WhatsNewSubscribe`).
+//  Buying is never a yes to sending text: «Subscribe» asks «Send text
+//  through Daisy's server?» first, then signs the person in, both in the
+//  window, and goes on to the payment page for the plan they picked
+//  (`WhatsNewSubscribe`). It never drops them on another screen unsaid.
 //
 
 import AppKit
@@ -37,7 +41,7 @@ enum WhatsNew {
     // updates never sees it otherwise (Onboarding 2.0, Egor 24.10).
     // "-e": and that Settings are eight tabs with search (S4, Egor 24.10).
     // "subscription-2026-11": the Daisy Subscription instead of one's own
-    // key, as a paywall with the field photograph (Egor 28.11).
+    // key, as a paywall (Egor 28.11; redrawn 30.11, the same edition).
     nonisolated static let edition = "subscription-2026-11"
     nonisolated static let seenKey = "daisy.whatsNew.seenEdition"
 
@@ -210,28 +214,52 @@ nonisolated enum WhatsNewSubscribe: Equatable {
     /// opens it; then Settings at the subscription's block, where the wait
     /// for the payment shows.
     case checkout
-    /// Settings at the subscription's block with the chosen plan picked
-    /// there: the person signs in and answers the question about sending
-    /// text first. Buying is not that answer.
-    case settings
-    /// Nothing to buy: the subscription is active, or a payment page is
-    /// open and waited for. Settings at the block, which says which.
-    case status
+    /// «Send text through Daisy's server?» first, in the window: buying is
+    /// never that yes. Asked before signing in, as the rows of Settings ask.
+    case askConsent
+    /// Signing in first, in the window: the subscription is the account's.
+    case signIn
+    /// Signed in, the status not known: read it, then decide again.
+    /// Unknown buys nothing, as in Settings, whose «Plan» row comes only
+    /// with a status that says «not subscribed».
+    case readStatus
+    /// Subscribed already (it may come to light only on signing in):
+    /// nothing to buy, and the window shows the subscription instead.
+    case subscribed
+    /// A payment page is open and waited for: never a second one. Settings
+    /// at the block, where the wait shows with its Cancel and the page
+    /// opens again.
+    case awaitingPayment
 
     /// `active`: the account's status as the server last gave it; nil when
     /// it isn't known (signed out, not read yet, the server not reached).
-    /// Unknown buys nothing, as in Settings, whose «Plan» row comes only
-    /// with a status that says «not subscribed»: the block shows the
-    /// status being read, or why it couldn't be.
     static func action(signedIn: Bool, consented: Bool, active: Bool?, awaitingPayment: Bool) -> WhatsNewSubscribe {
-        if active == true || awaitingPayment { return .status }
-        return signedIn && consented && active == false ? .checkout : .settings
+        if active == true { return .subscribed }
+        if awaitingPayment { return .awaitingPayment }
+        if !consented { return .askConsent }
+        if !signedIn { return .signIn }
+        return active == false ? .checkout : .readStatus
+    }
+
+    /// What one click came to. Never another screen in silence (Egor
+    /// 30.11: signed out, «Subscribe» used to drop the person on Settings
+    /// → AI with no word of why): what the click still needs is asked in
+    /// the window, and the window clicks again once it has it.
+    enum Outcome: Equatable {
+        /// The page is open and Settings show its wait, or there was
+        /// nothing to buy.
+        case done
+        /// The window asks about sending text.
+        case needsConsent
+        /// The window opens the sign-in sheet.
+        case needsSignIn
+        /// The words of what failed, shown under the button; nothing else
+        /// happens.
+        case failed(String)
     }
 
     /// Does it. `openSettings` closes the window and opens Settings → AI at
-    /// the subscription's block. Returns the words of a checkout that
-    /// failed: the window then stays and shows them, as the row in Settings
-    /// shows its own, and nothing else happens.
+    /// the subscription's block.
     ///
     /// Settings open only once the page is: `DaisyAccountStore.onPaid`
     /// turns the subscription's switch on for a payment seen while the
@@ -239,11 +267,33 @@ nonisolated enum WhatsNewSubscribe: Equatable {
     /// one in Settings.
     @MainActor
     static func run(plan: DaisyAccountStore.Plan, store: DaisyAccountStore,
-                    openSettings: @MainActor () -> Void) async -> String? {
-        let decided = action(signedIn: store.isSignedIn, consented: store.hasAcknowledgedCloudDisclosure,
-                             active: store.isSignedIn ? store.subscription?.active : nil,
-                             awaitingPayment: store.awaitingPayment)
+                    openSettings: @MainActor () -> Void) async -> Outcome {
+        func decide() -> WhatsNewSubscribe {
+            action(signedIn: store.isSignedIn, consented: store.hasAcknowledgedCloudDisclosure,
+                   active: store.isSignedIn ? store.subscription?.active : nil,
+                   awaitingPayment: store.awaitingPayment)
+        }
+        var decided = decide()
+        if decided == .readStatus {
+            // A session the server no longer takes is signed out by this,
+            // and the decision is then to sign in.
+            await store.refreshSubscription()
+            if Task.isCancelled { return .done }
+            decided = decide()
+        }
         switch decided {
+        case .subscribed:
+            return .done
+        case .awaitingPayment:
+            openSettings()
+            return .done
+        case .askConsent, .signIn:
+            // The row of Settings shows the same plan if the person goes
+            // there instead.
+            store.chosenPlan = plan
+            return decided == .askConsent ? .needsConsent : .needsSignIn
+        case .readStatus:
+            return .failed(DaisyAccountFailure.server.localizedDescription)
         case .checkout:
             // The row in Settings shows the same plan if the wait is called off.
             store.chosenPlan = plan
@@ -251,17 +301,13 @@ nonisolated enum WhatsNewSubscribe: Equatable {
                 try await store.checkout(plan)
             } catch is CancellationError {
                 // The window was closed while the page was being made.
-                return nil
+                return .done
             } catch {
-                return error.localizedDescription
+                return .failed(error.localizedDescription)
             }
-        case .settings:
-            store.chosenPlan = plan
-        case .status:
-            break
+            openSettings()
+            return .done
         }
-        openSettings()
-        return nil
     }
 }
 
@@ -269,10 +315,20 @@ nonisolated enum WhatsNewSubscribe: Equatable {
 @MainActor
 @Observable
 final class WhatsNewPurchase {
+    /// What the window asks before a click can go on.
+    enum Step: Equatable {
+        /// «Send text through Daisy's server?»
+        case consent
+        /// The sign-in sheet, saying why an account comes first.
+        case signIn
+    }
+
     /// A click is on its way to its payment page (or to Settings).
     private(set) var isWorking = false
-    /// The words of a checkout that failed.
+    /// The words of a click that failed.
     private(set) var error: String?
+    /// Asked now; nil once answered or turned down.
+    private(set) var step: Step?
     @ObservationIgnored private var work: Task<Void, Never>?
 
     /// One click's worth of `WhatsNewSubscribe.run`. A second click, or
@@ -285,12 +341,50 @@ final class WhatsNewPurchase {
         guard !isWorking else { return nil }
         isWorking = true
         error = nil
+        step = nil
         let task = Task {
-            error = await WhatsNewSubscribe.run(plan: plan, store: store, openSettings: openSettings)
+            switch await WhatsNewSubscribe.run(plan: plan, store: store, openSettings: openSettings) {
+            case .done: break
+            case .needsConsent: step = .consent
+            case .needsSignIn: step = .signIn
+            case .failed(let words): error = words
+            }
             isWorking = false
         }
         work = task
         return task
+    }
+
+    /// «Continue» in the question about sending text: the yes, and the
+    /// click goes on with the plan picked. Nil when the question wasn't
+    /// the one asked (answered or turned down already).
+    @discardableResult
+    func consentGiven(plan: DaisyAccountStore.Plan, store: DaisyAccountStore,
+                      openSettings: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
+        guard step == .consent else { return nil }
+        step = nil
+        store.acknowledgeCloudDisclosure()
+        return subscribe(plan: plan, store: store, openSettings: openSettings)
+    }
+
+    /// The sign-in sheet says it signed in: the click goes on to the
+    /// payment page. Only while the sheet is still the step asked — a
+    /// Cancel that came first (`dismissed`) has the last word, even if the
+    /// sign-in finished on the server meanwhile — and only for an account
+    /// that is signed in.
+    @discardableResult
+    func signedIn(plan: DaisyAccountStore.Plan, store: DaisyAccountStore,
+                  openSettings: @escaping @MainActor () -> Void) -> Task<Void, Never>? {
+        guard step == .signIn else { return nil }
+        step = nil
+        guard store.isSignedIn else { return nil }
+        return subscribe(plan: plan, store: store, openSettings: openSettings)
+    }
+
+    /// The question's Cancel, or the sheet closed without signing in:
+    /// nothing more happens for this click.
+    func dismissed(_ asked: Step) {
+        if step == asked { step = nil }
     }
 
     /// The window is gone: a page still being made is not opened.
@@ -307,42 +401,33 @@ struct WhatsNewSheet: View {
     @State private var plan: DaisyAccountStore.Plan = .year
     @State private var purchase = WhatsNewPurchase()
     /// The tallest the window may be (`heightLimit`); shorter than its
-    /// content, the feature rows scroll, then the photograph gives way.
+    /// content, the feature rows scroll.
     private let maxHeight: CGFloat
-    /// The subscription's switch for a test; nil reads the app's own.
-    private let switchOverride: Bool?
 
     static let width: CGFloat = 640
-    nonisolated static let heroHeight: CGFloat = 236
-    /// The photograph at its shortest: the pill, the headline and the line
-    /// under it, with a breath of field below them.
-    nonisolated static let heroMinimum: CGFloat = 188
     /// The least of the feature rows left on screen to scroll: a row and
     /// the start of the next, so it reads as a list that goes on.
     nonisolated static let featuresMinimum: CGFloat = 76
-    /// Ink for words ON the photograph, which is bright in both themes.
-    private static let photoInk = Color(hex: 0x1F1D19)
 
     /// `store`: a test's account; nil is the app's own. `openSettings`
     /// closes the window and opens Settings → AI at the subscription's block.
-    init(store: DaisyAccountStore? = nil, maxHeight: CGFloat = .infinity, switchOn: Bool? = nil,
+    init(store: DaisyAccountStore? = nil, maxHeight: CGFloat = .infinity,
          openSettings: (@MainActor () -> Void)? = nil) {
         self.store = store ?? .shared
         self.maxHeight = maxHeight
-        self.switchOverride = switchOn
         self.openSettings = openSettings ?? { AppNavigation.shared.openInSettings(.ai, row: .daisySubscription) }
     }
 
     private var isActive: Bool { store.subscription?.active == true }
 
     var body: some View {
-        // On a display too short for the whole window, what gives way, in
-        // this order: the feature rows scroll, down to a strip; then the
-        // photograph gets shorter, down to its words. The plans (or the
-        // subscription's state) never leave the button they belong to: a
-        // person must see what «Subscribe» buys.
+        // On a display too short for the whole window only the feature
+        // rows give way, down to a strip, and scroll. The headline with
+        // what is promised about the text, and the plans (or the
+        // subscription's state) with their button, never leave: a person
+        // must see what «Subscribe» buys.
         VStack(spacing: 0) {
-            hero
+            header
                 .layoutPriority(1)
             featureRows
             fixedPart
@@ -356,15 +441,29 @@ struct WhatsNewSheet: View {
         // The status as it is now, for a window opened by hand.
         .task { if store.isSignedIn { _ = await store.currentSubscription() } }
         .onDisappear { purchase.cancel() }
+        // What a click still needs, asked here (`WhatsNewSubscribe.Outcome`);
+        // once given, the click goes on by itself with the plan picked.
+        // The alert's buttons say which answer it was, whatever order
+        // SwiftUI closes it and runs them in; the binding only shows it.
+        .daisySendTextQuestion(isPresented: Binding(get: { purchase.step == .consent }, set: { _ in }),
+                               onCancel: { purchase.dismissed(.consent) }) {
+            purchase.consentGiven(plan: plan, store: store, openSettings: openSettings)
+        }
+        .sheet(isPresented: Binding(get: { purchase.step == .signIn },
+                                    set: { shown in if !shown { purchase.dismissed(.signIn) } })) {
+            DaisySignInSheet(store: store, purpose: .subscribe) {
+                purchase.signedIn(plan: plan, store: store, openSettings: openSettings)
+            }
+        }
     }
 
     /// A sheet hangs under its window's title bar and may be taller than
-    /// the window (this one is, at the main window's default 640 pt): macOS
-    /// slides the window up for it. What it can't outgrow is the display.
-    /// So the limit is the display's usable height less the title bar and a
-    /// margin, not the window's height, which limits Settings and About
-    /// (`PanelSize`): on a 13-inch display at its default scaling nothing
-    /// scrolls, at «Larger Text» or with a tall Dock the feature rows do.
+    /// the window: macOS slides the window up for it. What it can't
+    /// outgrow is the display. So the limit is the display's usable height
+    /// less the title bar and a margin, not the window's height, which
+    /// limits Settings and About (`PanelSize`): on a 13-inch MacBook Air at
+    /// its default scaling nothing scrolls, Dock shown or not, with room
+    /// to spare; at «Larger Text» with a tall Dock neither does it.
     static func heightLimit(under window: NSWindow?) -> CGFloat {
         guard let window, let screen = window.screen ?? NSScreen.main else { return .infinity }
         return heightLimit(displayHeight: screen.visibleFrame.height,
@@ -375,17 +474,51 @@ struct WhatsNewSheet: View {
         max(minimumHeight, displayHeight - max(0, titleBar) - PanelSize.margin)
     }
 
-    /// The photograph at its shortest, a strip of feature rows, and the
-    /// plans with the button and its small print whole: never less
-    /// (WhatsNewTests holds the three to it).
-    /// 584: in Russian, with «Not now» a button of its own, the three come
-    /// to 543; the rest is room for a checkout's error line under the button.
-    nonisolated static let minimumHeight: CGFloat = 584
+    /// The headline, a strip of feature rows, and the plans with the
+    /// button and the links whole: never less (WhatsNewTests holds the
+    /// three to it). 480: in English and Russian alike the three come to
+    /// about 422 (headline 114, strip 76, fixed part 232); the rest is
+    /// room for a click's error line under the button. The whole window
+    /// is 531 in both.
+    nonisolated static let minimumHeight: CGFloat = 480
+
+    // MARK: The headline
+
+    /// Egor 30.11: no badge and, for now, no photograph — the headline and
+    /// what is promised about the text. Every word of the promise is what
+    /// daisy-api does (`/v1/complete` and `/api/summary`: the text is
+    /// passed to Anthropic over HTTPS and streamed back, never stored or
+    /// logged; no route takes audio) and what mydaisy.io/privacy says.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Processing by Daisy")
+                .font(.system(size: 26, weight: .bold))
+                .foregroundStyle(Color.daisyTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text("Text travels encrypted through Daisy's server to Anthropic. The server keeps none of it, and audio never leaves your Mac")
+                .font(.system(size: 14))
+                .foregroundStyle(Color.daisyTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, 24)
+        // Clear of the close button.
+        .padding(.trailing, 60)
+        .padding(.top, 24)
+        .padding(.bottom, 18)
+        // A way out that reads as one (Egor 28.11, on the beta: «более
+        // очевидную кнопку отмены»), where a window's close button is
+        // looked for. Esc does the same.
+        .overlay(alignment: .topTrailing) { closeButton }
+    }
+
+    // MARK: What it gives
 
     /// What the subscription gives: whole when there is room, a scrolling
     /// list when there isn't. The cut is marked the way the app marks a
-    /// list over a fixed footer, a divider, with the window's own fade
-    /// above it (as under the photograph), and the scroller shows.
+    /// list over a fixed footer, a divider with a fade above it, and the
+    /// scroller shows.
     private var featureRows: some View {
         ViewThatFits(in: .vertical) {
             features
@@ -413,8 +546,54 @@ struct WhatsNewSheet: View {
         .frame(minHeight: Self.featuresMinimum)
     }
 
-    /// The choice, the button that acts on it and what the button's small
-    /// print says: one block, always whole.
+    /// Titles only, in Egor's order (30.11); what each is, on hover. The
+    /// subscription is the account's, not the Mac's: the server counts a
+    /// web or an App Store subscription for whichever app asks.
+    private var features: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            feature("text.alignleft",
+                    String(localized: "Summaries"),
+                    String(localized: "Summaries of meetings and voice notes, follow-ups and pre-meeting briefs, with no API key of your own"))
+            // The setting's own name (Settings → Dictation), so it is found there.
+            feature("text.badge.checkmark",
+                    String(localized: "Fix dictation by context"),
+                    String(localized: "Daisy fixes the words the recognizer misheard, and the punctuation, by the context. The meaning and the wording stay yours"))
+            feature("keyboard",
+                    String(localized: "Daisy key"),
+                    String(localized: "Hold the Daisy key and say what to do — for example, change the selected text: “in English”, “shorter”"))
+            feature("laptopcomputer.and.iphone",
+                    String(localized: "One subscription: Mac, iPhone and Windows"),
+                    String(localized: "It belongs to your Daisy account and works on any Mac you sign in on. Daisy for iPhone and Windows will use the same subscription when they come out"))
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.daisyBgElevated))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.daisyDivider, lineWidth: 0.5))
+    }
+
+    /// A title, and what it is in a tooltip: the whole row's width hovers.
+    private func feature(_ symbol: String, _ title: String, _ detail: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.daisyAccent)
+                .frame(width: 28, height: 28)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.daisyAccentSoft))
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.system(size: 13))
+                .foregroundStyle(Color.daisyTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .help(detail)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The choice, the button that acts on it and the links: one block,
+    /// always whole. What renewal and cancelling are is said on the
+    /// policies' pages, not in small print here (Egor 30.11).
     private var fixedPart: some View {
         VStack(spacing: 0) {
             Group {
@@ -423,143 +602,10 @@ struct WhatsNewSheet: View {
             .padding(.bottom, 12)
             if isActive { doneButton } else { offer }
             footerLinks
-                .padding(.top, 8)
+                .padding(.top, 10)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
-    }
-
-    // MARK: The photograph, and the words on it
-
-    private var hero: some View {
-        GeometryReader { space in
-            ZStack(alignment: .topLeading) {
-                WhatsNewFieldPhoto(height: space.size.height)
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Daisy Subscription")
-                        .font(.caption.weight(.semibold))
-                        .textCase(.uppercase)
-                        .tracking(0.8)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(Color.white.opacity(0.7)))
-                    Text("Summaries without an API key")
-                        .font(.system(size: 30, weight: .bold))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Daisy writes them for you, with no key of your own")
-                        .font(.system(size: 14))
-                        .opacity(0.82)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Self.photoInk)
-                // The left of the photograph is the open field; the daisy has the right.
-                .frame(width: 330, alignment: .leading)
-                .padding(.leading, 26)
-                // Above the fade: under it, in the dark theme, dark ink would sink.
-                .padding(.top, 24)
-            }
-            // A way out that reads as one (Egor 28.11, on the beta: «более
-            // очевидную кнопку отмены»), on the photograph where a window's
-            // close button is looked for. Esc does the same.
-            .overlay(alignment: .topTrailing) { closeButton }
-        }
-        // Its own height wherever the display allows; shorter only once the
-        // feature rows are down to their strip.
-        .frame(width: Self.width)
-        .frame(minHeight: Self.heroMinimum, idealHeight: Self.heroHeight, maxHeight: Self.heroHeight)
-    }
-
-    // MARK: What it gives
-
-    private var features: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            feature("sparkles",
-                    String(localized: "Not only summaries"),
-                    String(localized: "The subscription also runs follow-ups, pre-meeting briefs, Daisy key commands, rewrites of selected text and the transcript's second pass"))
-            if !isActive {
-                feature("gift", freeTitle, Self.freeDetail(freeSummaries, switchOn: switchOn))
-            }
-            // The subscription is the account's, not the Mac's (the server
-            // counts a web or an App Store subscription for whichever app
-            // asks). The iPhone app isn't out yet, and the line says so.
-            feature("iphone",
-                    String(localized: "One subscription for Mac and iPhone"),
-                    String(localized: "It belongs to your Daisy account: sign in on another Mac and it works there too. When Daisy for iPhone comes out, it will work there as well"))
-            feature("lock",
-                    String(localized: "Only text is sent, never audio"),
-                    String(localized: "The text goes through Daisy's server to Anthropic, and only while the subscription's switch is on. Your own provider and its key stay in Settings; you can switch back any time"))
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.daisyBgElevated))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.daisyDivider, lineWidth: 0.5))
-    }
-
-    /// Where the free three stand for the account on this Mac.
-    nonisolated enum FreeSummaries: Equatable {
-        /// Signed out, or the status not read: what they are and how to get them.
-        case offered
-        case left(Int)
-        case used
-
-        static func state(signedIn: Bool, remaining: Int?) -> FreeSummaries {
-            guard signedIn, let remaining else { return .offered }
-            return remaining > 0 ? .left(remaining) : .used
-        }
-    }
-
-    private var freeSummaries: FreeSummaries {
-        .state(signedIn: store.isSignedIn, remaining: store.subscription?.trialRemaining)
-    }
-
-    /// Never «three are free» over «they are used».
-    private var freeTitle: String {
-        freeSummaries == .used
-            ? String(localized: "The free summaries are used")
-            : String(localized: "Three summaries are free")
-    }
-
-    /// Signing in alone writes nothing: the subscription's switch does, so
-    /// the line names it by its own label until it is on. Once the account
-    /// is known, the count as the row in Settings gives it.
-    nonisolated static func freeDetail(_ state: FreeSummaries, switchOn: Bool) -> String {
-        let rest = String(localized: "Everything else needs the subscription")
-        let toggle = String(localized: "Write summaries on the Daisy Subscription")
-        switch state {
-        case .offered:
-            return "\(String(localized: "For a meeting or a voice note: sign in and turn on “\(toggle)”")). \(rest)"
-        case .left(let count) where switchOn:
-            return "\(String(localized: "Free summaries left: \(count) of 3")). \(rest)"
-        case .left(let count):
-            return "\(String(localized: "Free summaries left: \(count) of 3, for a meeting or a voice note once “\(toggle)” is on")). \(rest)"
-        case .used:
-            return String(localized: "Summaries and everything else now need the subscription")
-        }
-    }
-
-    /// The subscription's switch in Settings → AI, or a test's word for it.
-    private var switchOn: Bool { switchOverride ?? Summarizer.shared.usesDaisySubscription }
-
-    private func feature(_ symbol: String, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.daisyAccent)
-                .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.daisyAccentSoft))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.daisyTextPrimary)
-                Text(detail)
-                    .font(.callout)
-                    .foregroundStyle(Color.daisyTextSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: The plans and the button
@@ -597,8 +643,7 @@ struct WhatsNewSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
-            // A button, right under the one it declines: as plain words under
-            // the small print it read as one more line of it (Egor 28.11).
+            // A button, right under the one it declines (Egor 28.11).
             // Never disabled: the window can be left while the page is being made.
             Button { dismiss() } label: {
                 Text("Not now")
@@ -608,39 +653,23 @@ struct WhatsNewSheet: View {
             .buttonStyle(.daisySecondary)
             .keyboardShortcut(.cancelAction)
             .padding(.top, 8)
-            // Two sentences, a line each: run together they broke mid-path.
-            VStack(spacing: 2) {
-                Text("The payment page opens in your browser")
-                Text(verbatim: renewal)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(.caption)
-            .foregroundStyle(Color.daisyTextSecondary)
-            .multilineTextAlignment(.center)
-            .padding(.top, 10)
         }
-    }
-
-    /// Where it is cancelled is where Settings manage it: the block's own
-    /// «Manage subscription», named by its words.
-    private var renewal: String {
-        String(localized: "The subscription renews automatically. Cancel any time: \(SettingsRow.daisySubscription.path) → “\(String(localized: "Manage subscription"))”")
     }
 
     private var closeButton: some View {
         Button { dismiss() } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Self.photoInk)
+                .foregroundStyle(Color.daisyTextSecondary)
                 .frame(width: 28, height: 28)
-                // Light on the photograph in both themes, as the pill is.
-                .background(Circle().fill(Color.white.opacity(0.78)))
+                .background(Circle().fill(Color.daisyBgElevated))
+                .overlay(Circle().strokeBorder(Color.daisyDivider, lineWidth: 0.5))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .help(String(localized: "Close"))
         .accessibilityLabel(Text("Close"))
-        .padding(14)
+        .padding(16)
     }
 
     private func planCard(_ card: DaisyAccountStore.Plan) -> some View {
@@ -684,19 +713,22 @@ struct WhatsNewSheet: View {
                 }
             }
             .foregroundStyle(Color.daisyTextPrimary)
-            .padding(14)
+            .padding(Self.cardPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.daisyBgElevated))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(selected ? Color.daisyTextPrimary : Color.daisyDivider, lineWidth: selected ? 2 : 1))
-            .overlay(alignment: .top) {
+            // On the card's top edge, its leading edge on the plan's name
+            // (Egor 30.11: centred, it hung over nothing in particular).
+            .overlay(alignment: .topLeading) {
                 if let savings {
                     Text(verbatim: "−\(savings)%")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.daisyTextOnAccent)
+                        .foregroundStyle(Color.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 3)
                         .background(Capsule().fill(Color.daisyAccent))
+                        .padding(.leading, Self.cardPadding)
                         .offset(y: -10)
                 }
             }
@@ -712,13 +744,17 @@ struct WhatsNewSheet: View {
         .accessibilityAction { plan = card }
     }
 
+    /// A plan card's inset, which the year's badge lines up with.
+    private static let cardPadding: CGFloat = 14
+
     private func subscribe() {
         purchase.subscribe(plan: plan, store: store, openSettings: openSettings)
     }
 
     // MARK: Subscribed already
 
-    /// Opened by hand by a subscriber: nothing to sell, only what is so.
+    /// Opened by hand by a subscriber, or subscribed already as the
+    /// sign-in showed: nothing to sell, only what is so.
     private var activeCard: some View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark.seal.fill")
@@ -780,6 +816,7 @@ struct WhatsNewSheet: View {
 
     // MARK: The links
 
+    /// Where renewal, cancelling and refunds are written down.
     private var footerLinks: some View {
         HStack(spacing: 6) {
             Link(String(localized: "whatsNew.link.terms", defaultValue: "Terms"), destination: Self.terms)
@@ -794,45 +831,14 @@ struct WhatsNewSheet: View {
     }
 
     #if DEBUG
-    /// The block that never scrolls, for measuring it outside the window.
+    /// The parts that never scroll, for measuring them outside the window.
+    var headerForInspection: some View { header.frame(width: Self.width) }
     var fixedPartForInspection: some View { fixedPart.frame(width: Self.width) }
     #endif
 
     static let terms = URL(string: "https://mydaisy.io/terms")!
     static let privacy = URL(string: "https://mydaisy.io/privacy")!
     static let refunds = URL(string: "https://mydaisy.io/refunds")!
-}
-
-/// The brand's field photograph across the top of the window: the daisy
-/// kept in view at the right, the bottom edge fading into the window so
-/// what is below grows out of it. Decoration: nothing for VoiceOver.
-private struct WhatsNewFieldPhoto: View {
-    let height: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drifted = false
-
-    var body: some View {
-        Image("WhatsNewField")
-            .resizable()
-            .scaledToFill()
-            // A very slow drift towards the daisy; still under Reduce
-            // Motion. One repeating animation of this picture's scale, begun
-            // once: no timeline, nothing else in the window is drawn again.
-            .scaleEffect(drifted ? 1.06 : 1, anchor: .bottomTrailing)
-            .frame(width: WhatsNewSheet.width, height: height, alignment: .bottomTrailing)
-            .clipped()
-            .overlay(alignment: .bottom) {
-                // Shorter with the photograph, so it never reaches the words.
-                LinearGradient(colors: [Color.daisyBgPrimary.opacity(0), Color.daisyBgPrimary],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: min(60, max(14, height - (WhatsNewSheet.heroMinimum - 14))))
-            }
-            .accessibilityHidden(true)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 26).repeatForever(autoreverses: true)) { drifted = true }
-            }
-    }
 }
 
 // MARK: - Parts the tour draws with

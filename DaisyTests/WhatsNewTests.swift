@@ -8,8 +8,9 @@
 //  never on a fresh install. The edition of 28.11 is a paywall for the
 //  Daisy Subscription: it doesn't open by itself for a subscriber, its
 //  figures come from the two prices, and its button never buys before the
-//  person has signed in and said yes to sending text. A stubbed server,
-//  defaults of the tests' own, no page opened.
+//  person has signed in and said yes to sending text — both asked in the
+//  window, then on to the payment (30.11). A stubbed server, defaults of
+//  the tests' own, no page opened.
 //
 
 import AppKit
@@ -20,7 +21,8 @@ import Testing
 
 /// Its own stub, answering by the session's token and the path: every test
 /// signs its store in with a token of its own, so suites running side by
-/// side never get each other's answers.
+/// side never get each other's answers. A sign-in carries no token yet, so
+/// it is answered by the email it sends, which each test makes its own.
 final class WhatsNewServerStub: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var answers: [String: (status: Int, body: String)] = [:]
@@ -30,6 +32,11 @@ final class WhatsNewServerStub: URLProtocol, @unchecked Sendable {
     /// other request gets a 500.
     static func answer(_ token: String, _ path: String, _ status: Int, _ body: String) {
         lock.withLock { answers["\(token)/\(path)"] = (status, body) }
+    }
+
+    /// The answer for `path` asked without a session by the sign-in of `email`.
+    static func answerSignIn(email: String, _ path: String, _ status: Int, _ body: String) {
+        lock.withLock { answers["email:\(email)/\(path)"] = (status, body) }
     }
 
     /// What was asked with `token`: the paths, and what was sent to them.
@@ -60,9 +67,14 @@ final class WhatsNewServerStub: URLProtocol, @unchecked Sendable {
         }
         let token = String((request.value(forHTTPHeaderField: "authorization") ?? "").dropFirst("Bearer ".count))
         let path = request.url?.lastPathComponent ?? ""
+        var key = "\(token)/\(path)"
+        if token.isEmpty,
+           let email = (try? JSONSerialization.jsonObject(with: sent) as? [String: Any])?["email"] as? String {
+            key = "email:\(email)/\(path)"
+        }
         let next = Self.lock.withLock {
             Self.asked.append((token, path, String(decoding: sent, as: UTF8.self)))
-            return Self.answers["\(token)/\(path)"]
+            return Self.answers[key]
         } ?? (status: 500, body: "no stub")
         let response = HTTPURLResponse(url: request.url!, statusCode: next.status, httpVersion: "HTTP/1.1",
                                        headerFields: ["Content-Type": "application/json"])!
@@ -278,57 +290,152 @@ struct WhatsNewTests {
 
     // MARK: What «Subscribe» does
 
-    @Test("the button buys only for someone signed in who said yes to sending text")
+    @Test("the button buys only for someone signed in who said yes to sending text; what is missing is asked in the window")
     func theButtonsDecision() {
         typealias S = WhatsNewSubscribe
         #expect(S.action(signedIn: true, consented: true, active: false, awaitingPayment: false) == .checkout)
-        // Buying is never the yes: each of these goes to Settings first.
-        #expect(S.action(signedIn: false, consented: false, active: nil, awaitingPayment: false) == .settings)
-        #expect(S.action(signedIn: false, consented: true, active: nil, awaitingPayment: false) == .settings)
-        #expect(S.action(signedIn: true, consented: false, active: false, awaitingPayment: false) == .settings)
-        // A status not known buys nothing: Settings show no plan row then either.
-        #expect(S.action(signedIn: true, consented: true, active: nil, awaitingPayment: false) == .settings)
-        #expect(S.action(signedIn: true, consented: false, active: nil, awaitingPayment: false) == .settings)
+        // Buying is never the yes: it is asked first, before signing in, as Settings ask it.
+        #expect(S.action(signedIn: false, consented: false, active: nil, awaitingPayment: false) == .askConsent)
+        #expect(S.action(signedIn: true, consented: false, active: false, awaitingPayment: false) == .askConsent)
+        #expect(S.action(signedIn: true, consented: false, active: nil, awaitingPayment: false) == .askConsent)
+        // The yes given, no account: signing in, in the window.
+        #expect(S.action(signedIn: false, consented: true, active: nil, awaitingPayment: false) == .signIn)
+        // A status not known buys nothing: it is read first.
+        #expect(S.action(signedIn: true, consented: true, active: nil, awaitingPayment: false) == .readStatus)
         // Never a second purchase, never a second page.
         for signedIn in [true, false] {
             for consented in [true, false] {
-                #expect(S.action(signedIn: signedIn, consented: consented, active: true, awaitingPayment: false) == .status)
-                #expect(S.action(signedIn: signedIn, consented: consented, active: false, awaitingPayment: true) == .status)
-                #expect(S.action(signedIn: signedIn, consented: consented, active: true, awaitingPayment: true) == .status)
+                #expect(S.action(signedIn: signedIn, consented: consented, active: true, awaitingPayment: false) == .subscribed)
+                #expect(S.action(signedIn: signedIn, consented: consented, active: true, awaitingPayment: true) == .subscribed)
+                #expect(S.action(signedIn: signedIn, consented: consented, active: false, awaitingPayment: true) == .awaitingPayment)
             }
         }
     }
 
-    @Test("signed out: nothing is bought, and the plan chosen is the one picked in Settings")
-    func signedOutGoesToSettingsWithThePlan() async {
+    @Test("signed out: nothing is bought, no other screen opens, and the window asks for the yes, then the sign-in")
+    func signedOutIsAskedInTheWindow() async {
         let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: false, consented: false)
         #expect(account.store.chosenPlan == .month)
         var settingsOpened = 0
-        let failure = await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 }
-        #expect(failure == nil)
-        #expect(settingsOpened == 1)
+        #expect(await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 } == .needsConsent)
+        account.store.acknowledgeCloudDisclosure()
+        #expect(await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 } == .needsSignIn)
+        #expect(settingsOpened == 0)
+        // The plan picked is the one the row of Settings shows, should the person go there.
         #expect(account.store.chosenPlan == .year)
         #expect(account.opened.urls.isEmpty && !account.store.awaitingPayment)
     }
 
-    @Test("signed in without the yes to sending text: Settings first, no page, nothing asked of the server")
-    func withoutConsentGoesToSettings() async {
+    @Test("signed in without the yes to sending text: asked in the window, no page, nothing asked of the server")
+    func withoutConsentIsAskedInTheWindow() async {
         let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: true, consented: false, status: WhatsNewAccount.free)
         WhatsNewServerStub.answer(account.token, "checkout", 200, #"{"url":"https://whop.com/checkout/plan_x"}"#)
         var settingsOpened = 0
-        let failure = await WhatsNewSubscribe.run(plan: .month, store: account.store) { settingsOpened += 1 }
-        #expect(failure == nil && settingsOpened == 1)
+        let outcome = await WhatsNewSubscribe.run(plan: .month, store: account.store) { settingsOpened += 1 }
+        #expect(outcome == .needsConsent && settingsOpened == 0)
         #expect(account.store.chosenPlan == .month)
         #expect(account.opened.urls.isEmpty && !account.store.awaitingPayment)
         #expect(!account.requests.contains { $0.path == "checkout" })
+    }
+
+    /// A signed-out account and what the server will say once it signs in
+    /// with an email code: a session of its own, «not subscribed», a page.
+    private func signingInAccount() async -> (account: WhatsNewAccount, session: String, email: String) {
+        let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: false, consented: false)
+        let session = "s1.\(UUID().uuidString).sig"
+        let email = "\(UUID().uuidString)@example.com"
+        WhatsNewServerStub.answerSignIn(email: email, "verify", 200,
+                                  #"{"sessionToken":"\#(session)","account":{"id":"acct","email":"\#(email)","providers":["email"]}}"#)
+        WhatsNewServerStub.answer(session, "subscription", 200, WhatsNewAccount.free)
+        WhatsNewServerStub.answer(session, "checkout", 200, #"{"url":"https://whop.com/checkout/plan_x"}"#)
+        return (account, session, email)
+    }
+
+    @Test("from a signed-out click to the payment page: the yes, the sign-in, then the plan picked, through what the window's alert and sheet call")
+    func signingInGoesOnToTheCheckout() async throws {
+        let (account, session, email) = await signingInAccount()
+        let purchase = WhatsNewPurchase()
+        var settingsOpened = 0
+        let open: @MainActor () -> Void = { settingsOpened += 1 }
+        await purchase.subscribe(plan: .year, store: account.store, openSettings: open)?.value
+        #expect(purchase.step == .consent && purchase.error == nil)
+        // Only the question asked is answered: a sign-in that isn't asked yet does nothing.
+        #expect(purchase.signedIn(plan: .year, store: account.store, openSettings: open) == nil)
+        // «Continue» in the question.
+        await purchase.consentGiven(plan: .year, store: account.store, openSettings: open)?.value
+        #expect(account.store.hasAcknowledgedCloudDisclosure)
+        #expect(purchase.step == .signIn && settingsOpened == 0)
+        // The sheet signs in and calls its onDone.
+        try await account.store.verifyEmail(email, code: "123456")
+        #expect(account.store.isSignedIn && account.store.subscription?.active == false)
+        await purchase.signedIn(plan: .year, store: account.store, openSettings: open)?.value
+        #expect(purchase.step == nil && purchase.error == nil)
+        let asked = WhatsNewServerStub.requests(session).filter { $0.path == "checkout" }
+        #expect(asked.count == 1)
+        let body = try JSONSerialization.jsonObject(with: Data(try #require(asked.first).body.utf8)) as? [String: String]
+        #expect(body == ["plan": "year"])
+        #expect(account.opened.urls == [URL(string: "https://whop.com/checkout/plan_x")!])
+        // Then Settings, where the wait for the payment shows.
+        #expect(settingsOpened == 1 && account.store.awaitingPayment)
+        account.store.stopWaitingForPayment()
+        account.store.signOut()
+    }
+
+    @Test("Cancel on the sign-in sheet has the last word: a sign-in finishing after it opens no payment page")
+    func aCancelledSignInBuysNothing() async throws {
+        let (account, session, email) = await signingInAccount()
+        account.store.acknowledgeCloudDisclosure()
+        let purchase = WhatsNewPurchase()
+        var settingsOpened = 0
+        let open: @MainActor () -> Void = { settingsOpened += 1 }
+        await purchase.subscribe(plan: .month, store: account.store, openSettings: open)?.value
+        #expect(purchase.step == .signIn)
+        // Cancel closes the sheet while the sign-in is still on its way…
+        purchase.dismissed(.signIn)
+        #expect(purchase.step == nil)
+        // …and the server's answer saves the session anyway.
+        try await account.store.verifyEmail(email, code: "123456")
+        #expect(account.store.isSignedIn)
+        #expect(purchase.signedIn(plan: .month, store: account.store, openSettings: open) == nil)
+        #expect(!WhatsNewServerStub.requests(session).contains { $0.path == "checkout" })
+        #expect(account.opened.urls.isEmpty && settingsOpened == 0 && !account.store.awaitingPayment)
+        // The question's Cancel, likewise: no yes, nothing asked.
+        let other = await WhatsNewAccount(defaults: scratch.make(), signedIn: false, consented: false)
+        await purchase.subscribe(plan: .month, store: other.store, openSettings: open)?.value
+        #expect(purchase.step == .consent)
+        purchase.dismissed(.consent)
+        #expect(purchase.consentGiven(plan: .month, store: other.store, openSettings: open) == nil)
+        #expect(!other.store.hasAcknowledgedCloudDisclosure)
+        account.store.signOut()
+    }
+
+    @Test("the sheet's onDone never comes after Cancel, and the window's closures call the purchase's own steps")
+    func theWiringIsThePurchases() throws {
+        let rows = try String(contentsOf: Self.repositoryRoot.appendingPathComponent("Daisy/DaisySubscriptionSettings.swift"), encoding: .utf8)
+        #expect(rows.contains("if try await job(), !Task.isCancelled { onDone() }"))
+        let window = try String(contentsOf: Self.repositoryRoot.appendingPathComponent("Daisy/WhatsNew.swift"), encoding: .utf8)
+        #expect(window.contains("purchase.consentGiven(plan: plan, store: store, openSettings: openSettings)"))
+        #expect(window.contains("purchase.signedIn(plan: plan, store: store, openSettings: openSettings)"))
+        #expect(window.contains("purchase.dismissed(.signIn)") && window.contains("purchase.dismissed(.consent)"))
+    }
+
+    @Test("signed in, a subscriber after all: nothing to buy, and the window shows it instead of another screen")
+    func aSubscriberFoundOnSigningInBuysNothing() async {
+        let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: true, consented: true, status: WhatsNewAccount.active)
+        var settingsOpened = 0
+        #expect(await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 } == .done)
+        #expect(settingsOpened == 0 && account.opened.urls.isEmpty)
+        #expect(!account.requests.contains { $0.path == "checkout" })
+        // Not the window's to change: the row keeps its own choice.
+        #expect(account.store.chosenPlan == .month)
     }
 
     @Test("the plan chosen in the window is the plan the checkout is asked for", arguments: [DaisyAccountStore.Plan.year, .month])
     func buysTheChosenPlan(plan: DaisyAccountStore.Plan) async throws {
         let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: true, consented: true, status: WhatsNewAccount.free)
         WhatsNewServerStub.answer(account.token, "checkout", 200, #"{"url":"https://whop.com/checkout/plan_x"}"#)
-        let failure = await WhatsNewSubscribe.run(plan: plan, store: account.store) {}
-        #expect(failure == nil)
+        let outcome = await WhatsNewSubscribe.run(plan: plan, store: account.store) {}
+        #expect(outcome == .done)
         let asked = account.requests.filter { $0.path == "checkout" }
         #expect(asked.count == 1)
         let sent = try #require(asked.first).body
@@ -339,18 +446,24 @@ struct WhatsNewTests {
         account.store.stopWaitingForPayment()
     }
 
-    @Test("a status not read yet buys nothing: Settings, with the plan, and no checkout")
-    func anUnknownStatusGoesToSettings() async {
+    @Test("a status not known is read first: no answer buys nothing and says so in the window")
+    func anUnknownStatusIsReadFirst() async {
         // Signed in with the yes, and the server not answering.
         let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: true, consented: true)
         WhatsNewServerStub.answer(account.token, "checkout", 200, #"{"url":"https://whop.com/checkout/plan_x"}"#)
         #expect(account.store.subscription == nil)
         var settingsOpened = 0
-        let failure = await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 }
-        #expect(failure == nil && settingsOpened == 1)
-        #expect(account.store.chosenPlan == .year)
+        let outcome = await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 }
+        #expect(outcome == .failed(DaisyAccountFailure.server.localizedDescription))
+        #expect(settingsOpened == 0)
         #expect(account.opened.urls.isEmpty && !account.store.awaitingPayment)
         #expect(!account.requests.contains { $0.path == "checkout" })
+        #expect(account.requests.contains { $0.path == "subscription" })
+        // The server back, saying «not subscribed»: the same click buys.
+        WhatsNewServerStub.answer(account.token, "subscription", 200, WhatsNewAccount.free)
+        #expect(await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 } == .done)
+        #expect(account.opened.urls.count == 1 && settingsOpened == 1)
+        account.store.stopWaitingForPayment()
     }
 
     @Test("a double click, or Return held down, opens one payment page")
@@ -396,15 +509,15 @@ struct WhatsNewTests {
         account.store.onPaid = { paid += 1 }
         var settingsOpened = 0
         var pageWasOpenBySettings = false
-        let failure = await WhatsNewSubscribe.run(plan: .year, store: account.store) {
+        let outcome = await WhatsNewSubscribe.run(plan: .year, store: account.store) {
             settingsOpened += 1
             // Settings come up with the wait already showing.
             pageWasOpenBySettings = account.store.awaitingPayment && !account.opened.urls.isEmpty
         }
-        #expect(failure == nil && settingsOpened == 1 && pageWasOpenBySettings)
+        #expect(outcome == .done && settingsOpened == 1 && pageWasOpenBySettings)
         #expect(account.opened.urls == [URL(string: "https://whop.com/checkout/plan_x")!])
-        // A click while that page is waited for opens no second one.
-        #expect(await WhatsNewSubscribe.run(plan: .month, store: account.store) { settingsOpened += 1 } == nil)
+        // A click while that page is waited for opens no second one: Settings, with the wait.
+        #expect(await WhatsNewSubscribe.run(plan: .month, store: account.store) { settingsOpened += 1 } == .done)
         #expect(settingsOpened == 2 && account.opened.urls.count == 1)
         #expect(account.requests.filter { $0.path == "checkout" }.count == 1)
         // Paid while the wait shows: `onPaid`, which turns the subscription's switch on.
@@ -418,22 +531,10 @@ struct WhatsNewTests {
         let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: true, consented: true, status: WhatsNewAccount.free)
         WhatsNewServerStub.answer(account.token, "checkout", 503, #"{"error":"unavailable"}"#)
         var settingsOpened = 0
-        let failure = await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 }
-        #expect(failure == DaisyAccountFailure.checkoutUnavailable.localizedDescription)
+        let outcome = await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 }
+        #expect(outcome == .failed(DaisyAccountFailure.checkoutUnavailable.localizedDescription))
         #expect(settingsOpened == 0)
         #expect(account.opened.urls.isEmpty && !account.store.awaitingPayment)
-    }
-
-    @Test("a subscriber's click buys nothing")
-    func aSubscriberBuysNothing() async {
-        let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: true, consented: true, status: WhatsNewAccount.active)
-        var settingsOpened = 0
-        let failure = await WhatsNewSubscribe.run(plan: .year, store: account.store) { settingsOpened += 1 }
-        #expect(failure == nil && settingsOpened == 1)
-        #expect(account.opened.urls.isEmpty)
-        #expect(!account.requests.contains { $0.path == "checkout" })
-        // Not the window's to change: the row keeps its own choice.
-        #expect(account.store.chosenPlan == .month)
     }
 
     @Test("the «Plan» row of Settings picks the store's plan, so the window's choice is the one shown there")
@@ -447,6 +548,7 @@ struct WhatsNewTests {
 
     // MARK: What it shows
 
+    /// Out of the window for now (Egor 30.11), kept in the app for when it comes back.
     @Test("the field photograph ships in the app, and the notices name it as not under the license")
     func thePhotographIsInTheApp() throws {
         // The app itself, not the test bundle.
@@ -464,23 +566,18 @@ struct WhatsNewTests {
         let catalog = try Self.catalog()
         let source = try String(contentsOf: Self.repositoryRoot.appendingPathComponent("Daisy/WhatsNew.swift"), encoding: .utf8)
         let plain = [
-            "Daisy Subscription",
-            "Summaries without an API key",
-            "Daisy writes them for you, with no key of your own",
-            "Not only summaries",
-            "The subscription also runs follow-ups, pre-meeting briefs, Daisy key commands, rewrites of selected text and the transcript's second pass",
-            "One subscription for Mac and iPhone",
-            "It belongs to your Daisy account: sign in on another Mac and it works there too. When Daisy for iPhone comes out, it will work there as well",
-            "Three summaries are free",
-            "Everything else needs the subscription",
-            "The free summaries are used",
-            "Summaries and everything else now need the subscription",
-            "Write summaries on the Daisy Subscription",
-            "Only text is sent, never audio",
-            "The text goes through Daisy's server to Anthropic, and only while the subscription's switch is on. Your own provider and its key stay in Settings; you can switch back any time",
+            "Processing by Daisy",
+            "Text travels encrypted through Daisy's server to Anthropic. The server keeps none of it, and audio never leaves your Mac",
+            "Summaries",
+            "Summaries of meetings and voice notes, follow-ups and pre-meeting briefs, with no API key of your own",
+            "Fix dictation by context",
+            "Daisy fixes the words the recognizer misheard, and the punctuation, by the context. The meaning and the wording stay yours",
+            "Daisy key",
+            "Hold the Daisy key and say what to do — for example, change the selected text: “in English”, “shorter”",
+            "One subscription: Mac, iPhone and Windows",
+            "It belongs to your Daisy account and works on any Mac you sign in on. Daisy for iPhone and Windows will use the same subscription when they come out",
             "Close",
             "The payment page opens in your browser",
-            "Manage subscription",
             "Not now",
             "Your subscription is active",
             "Open Settings",
@@ -492,101 +589,87 @@ struct WhatsNewTests {
         for key in plain + keyed {
             #expect(source.contains("\"\(key)\""), "the window no longer shows «\(key)»")
         }
-        let formats = ["The subscription renews automatically. Cancel any time: %@ → “%@”", "Save %lld%%", "%@ a month",
-                       "Free summaries left: %lld of 3", "For a meeting or a voice note: sign in and turn on “%@”",
-                       "Free summaries left: %lld of 3, for a meeting or a voice note once “%@” is on",
-                       "Renews %@", "Until %@, won't renew", "Bought on iPhone, managed in the App Store"]
-        for key in plain + keyed + formats {
+        let formats = ["Save %lld%%", "%@ a month", "Renews %@", "Until %@, won't renew", "Bought on iPhone, managed in the App Store"]
+        // The sign-in sheet's heading when «Subscribe» needs an account.
+        let signIn = ["Sign in first", "The subscription belongs to your Daisy account. Once you're signed in, the payment page opens"]
+        for key in plain + keyed + formats + signIn {
             let russian = try #require(catalog[key], "no Russian for «\(key)»")
             #expect(!russian.hasSuffix("."), "\(russian)")
             #expect(!key.hasSuffix("."), "\(key)")
         }
-        // The words the app already uses, not a second spelling of them.
-        let followUps = try #require(catalog["Follow-ups"]).lowercased()
-        let covered = try #require(catalog["The subscription also runs follow-ups, pre-meeting briefs, Daisy key commands, rewrites of selected text and the transcript's second pass"])
-        #expect(covered.contains(followUps), "\(covered)")
-        // Lines other screens still say stay: the tour's counter, a quote.
+        // The setting's own name, as Settings → Dictation says it.
+        #expect(catalog["Fix dictation by context"] == "Исправлять диктовку по контексту")
+        #expect(catalog["Processing by Daisy"] == "Обработка с Daisy")
+        // Lines other screens still say stay: the tour's counter, a quote, the row's count.
         #expect(catalog["%lld of %lld"] == "%1$lld из %2$lld")
         #expect(catalog["“%@”"] == "«%@»")
-        // The Daisy key's scenes went with their edition, and their lines with them.
-        for gone in ["Hold and say what to do", "whatsNew.settings", "tip.whatsNew.tour", "Week in review"] {
+        #expect(catalog["Free summaries left: %lld of 3"] != nil)
+        // Gone with the badge, the photograph, the rows' details and the small print (30.11),
+        // and the Daisy key's scenes with their edition.
+        for gone in ["Summaries without an API key", "Not only summaries", "Three summaries are free",
+                     "Only text is sent, never audio", "One subscription for Mac and iPhone",
+                     "The subscription renews automatically. Cancel any time: %@ → “%@”",
+                     "Hold and say what to do", "whatsNew.settings", "tip.whatsNew.tour", "Week in review"] {
             #expect(catalog[gone] == nil, "\(gone)")
         }
+        #expect(!source.contains("Image(\"WhatsNewField\")"), "the photograph is out of the window for now")
         #expect(!source.contains("WhatsNewStage") && !source.contains("WhatsNewScript") && !source.contains("WhatsNewFlower"))
-    }
-
-    @Test("the title never says three are free over a line saying they are used")
-    func theFreeSummariesLineFollowsTheAccount() {
-        typealias F = WhatsNewSheet.FreeSummaries
-        #expect(F.state(signedIn: false, remaining: nil) == .offered)
-        #expect(F.state(signedIn: false, remaining: 0) == .offered, "a status left from an account signed out")
-        #expect(F.state(signedIn: true, remaining: nil) == .offered)
-        #expect(F.state(signedIn: true, remaining: 3) == .left(3))
-        #expect(F.state(signedIn: true, remaining: 1) == .left(1))
-        #expect(F.state(signedIn: true, remaining: 0) == .used)
-    }
-
-    @Test("until the subscription's switch is on, the free line says it takes the switch")
-    func theFreeLineNamesTheSwitchUntilItIsOn() {
-        let toggle = String(localized: "Write summaries on the Daisy Subscription")
-        let off = WhatsNewSheet.freeDetail(.left(2), switchOn: false)
-        let on = WhatsNewSheet.freeDetail(.left(2), switchOn: true)
-        #expect(off.contains(toggle) && off.contains("2"), "\(off)")
-        #expect(!on.contains(toggle) && on.contains("2"), "\(on)")
-        #expect(WhatsNewSheet.freeDetail(.offered, switchOn: true).contains(toggle), "signed out, signing in comes first")
-        #expect(!WhatsNewSheet.freeDetail(.used, switchOn: false).contains(toggle))
     }
 
     // MARK: How tall it is
 
+    /// A 13-inch MacBook Air at its default scaling: 1470 × 956 points,
+    /// 37 of them the menu bar beside the notch.
+    private static let airVisible: CGFloat = 956 - 37
+    /// The Dock at its default size along the bottom.
+    private static let dock: CGFloat = 70
+
     @Test("the window is never taller than the display leaves under the title bar")
     func theHeightLimit() {
-        // A 13-inch display at its default scaling, Dock hidden: the whole window fits.
-        #expect(WhatsNewSheet.heightLimit(displayHeight: 919, titleBar: 52) == 919 - 52 - PanelSize.margin)
+        #expect(WhatsNewSheet.heightLimit(displayHeight: Self.airVisible, titleBar: 52) == Self.airVisible - 52 - PanelSize.margin)
         // «Larger Text» with the Dock: 800 − 25 − 70.
-        #expect(WhatsNewSheet.heightLimit(displayHeight: 705, titleBar: 52) == 629)
-        // Never less than the photograph, the button and a strip to scroll.
+        #expect(WhatsNewSheet.heightLimit(displayHeight: 705, titleBar: 52) == 705 - 52 - PanelSize.margin)
+        // Never less than the headline, the button and a strip to scroll.
         #expect(WhatsNewSheet.heightLimit(displayHeight: 300, titleBar: 52) == WhatsNewSheet.minimumHeight)
+        #expect(WhatsNewSheet.heightLimit(displayHeight: 0, titleBar: 0) == WhatsNewSheet.minimumHeight)
         #expect(WhatsNewSheet.heightLimit(under: nil) == .infinity)
     }
 
-    @Test("on a short display only the feature rows scroll: the plans and the button stay whole, down to the shortest limit")
+    @Test("a 13-inch MacBook Air fits the whole window with room to spare; shorter, only the feature rows scroll")
     func theSheetFitsTheLimit() async throws {
         let account = await WhatsNewAccount(defaults: scratch.make(), signedIn: false, consented: false)
         let subscriber = await WhatsNewAccount(defaults: scratch.make(), signedIn: true, consented: true, status: WhatsNewAccount.active)
         func height(_ limit: CGFloat) -> CGFloat {
-            NSHostingView(rootView: WhatsNewSheet(store: account.store, maxHeight: limit, switchOn: false, openSettings: {})).fittingSize.height
+            NSHostingView(rootView: WhatsNewSheet(store: account.store, maxHeight: limit, openSettings: {})).fittingSize.height
         }
         let whole = height(.infinity)
-        #expect(whole > 600 && whole < 800, "\(whole)")
+        // Egor 30.11: too tall for a 13-inch MacBook. Now whole with the Dock
+        // shown, and a fifth of the limit left over.
+        let air = WhatsNewSheet.heightLimit(displayHeight: Self.airVisible - Self.dock, titleBar: 52)
+        #expect(whole > 400 && whole <= air * 0.8, "\(whole) of \(air)")
+        #expect(whole > WhatsNewSheet.minimumHeight, "the shortest limit must still scroll something")
         // Room to spare changes nothing.
-        #expect(height(whole + 200) == whole)
+        #expect(height(air) == whole)
         #expect(height(whole) == whole)
         // Short of it, the limit is the height.
-        #expect(height(620) == 620)
+        #expect(height(whole - 40) == whole - 40)
         #expect(height(WhatsNewSheet.minimumHeight) == WhatsNewSheet.minimumHeight)
-        // What never scrolls — the plans (or the subscription's state), the
-        // button, its small print, the links — fits whole under the
-        // photograph at its shortest and a strip of feature rows, at the
-        // shortest limit there is.
+        // What never scrolls — the headline, the plans (or the
+        // subscription's state), the button, the links — fits whole with a
+        // strip of feature rows at the shortest limit there is.
         for store in [account.store, subscriber.store] {
-            let fixed = NSHostingView(rootView: WhatsNewSheet(store: store, switchOn: false, openSettings: {}).fixedPartForInspection)
-                .fittingSize.height
-            #expect(fixed > 100, "\(fixed)")
-            #expect(WhatsNewSheet.heroMinimum + WhatsNewSheet.featuresMinimum + fixed <= WhatsNewSheet.minimumHeight, "\(fixed)")
+            let header = NSHostingView(rootView: WhatsNewSheet(store: store, openSettings: {}).headerForInspection).fittingSize.height
+            let fixed = NSHostingView(rootView: WhatsNewSheet(store: store, openSettings: {}).fixedPartForInspection).fittingSize.height
+            #expect(header > 60 && fixed > 100, "\(header) + \(fixed)")
+            #expect(header + WhatsNewSheet.featuresMinimum + fixed <= WhatsNewSheet.minimumHeight, "\(header) + \(fixed)")
         }
-        // The photograph gives way only after the feature rows are down to
-        // their strip, and keeps its words: at its own height wherever the
-        // limit leaves room for the strip.
-        #expect(WhatsNewSheet.heroMinimum < WhatsNewSheet.heroHeight)
-        #expect(WhatsNewSheet.heightLimit(displayHeight: 0, titleBar: 0) == WhatsNewSheet.minimumHeight)
         // Only the feature rows are inside the scroll view.
         let source = try String(contentsOf: Self.repositoryRoot.appendingPathComponent("Daisy/WhatsNew.swift"), encoding: .utf8)
         let scrolls = source.components(separatedBy: "ScrollView {")
         #expect(scrolls.count == 2)
         let scrolled = try #require(scrolls.last?.components(separatedBy: ".scrollIndicators").first)
         #expect(scrolled.contains("features") && !scrolled.contains("plan") && !scrolled.contains("offer")
-            && !scrolled.contains("activeCard"), "\(scrolled)")
+            && !scrolled.contains("activeCard") && !scrolled.contains("header"), "\(scrolled)")
     }
 
     @Test func theLinksAreTheSitesOwn() {

@@ -153,6 +153,9 @@ struct SubscriptionLookTests {
         let signedOut = await store(signedIn: false, consented: true, status: nil)
         for scheme in [ColorScheme.light, .dark] {
             try write(DaisySubscriptionRows.signInSheetForInspection(store: signedOut), name: "8-sign-in", size: CGSize(width: 420, height: 380), scheme: scheme)
+            // From the paywall's «Subscribe»: why an account comes first.
+            try write(DaisySubscriptionRows.signInSheetForInspection(store: signedOut, purpose: .subscribe),
+                      name: "8-sign-in-to-subscribe", size: CGSize(width: 420, height: 380), scheme: scheme)
         }
     }
 }

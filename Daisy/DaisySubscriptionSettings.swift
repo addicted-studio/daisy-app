@@ -45,16 +45,11 @@ struct DaisySubscriptionRows: View {
             }
             // With this provider text goes through our server: said and
             // agreed to before the first sign-in. The sign-in sheet opens
-            // only from here, after the yes.
-            .alert("Send text through Daisy's server?", isPresented: $askDisclosure) {
-                Button("Cancel", role: .cancel) {}
-                Button("Continue") {
-                    store.acknowledgeCloudDisclosure()
-                    if !store.isSignedIn { showSignIn = true }
-                    Task { await changed() }
-                }
-            } message: {
-                Text("With the Daisy Subscription, the text Daisy's AI works on — meetings, dictations, Daisy key commands, briefs — goes through Daisy's server to Anthropic. The server keeps none of it. Names and contacts are replaced before sending only if “Protect sensitive data before cloud AI” is on")
+            // only after the yes, here and in the paywall.
+            .daisySendTextQuestion(isPresented: $askDisclosure) {
+                store.acknowledgeCloudDisclosure()
+                if !store.isSignedIn { showSignIn = true }
+                Task { await changed() }
             }
             .confirmationDialog("Delete your Daisy account?", isPresented: $confirmDelete) {
                 Button("Delete account", role: .destructive) { run { try await store.deleteAccount() } }
@@ -264,18 +259,59 @@ struct DaisySubscriptionRows: View {
     }
 }
 
+// MARK: - The question about sending text
+
+/// «Send text through Daisy's server?», asked before the first sign-in
+/// wherever it starts: the rows of Settings and the paywall's «Subscribe».
+/// Buying is never this yes; Continue is.
+private struct DaisySendTextQuestion: ViewModifier {
+    @Binding var isPresented: Bool
+    let onCancel: @MainActor () -> Void
+    let onContinue: @MainActor () -> Void
+
+    func body(content: Content) -> some View {
+        content.alert("Send text through Daisy's server?", isPresented: $isPresented) {
+            Button("Cancel", role: .cancel) { onCancel() }
+            Button("Continue") { onContinue() }
+        } message: {
+            Text("With the Daisy Subscription, the text Daisy's AI works on — meetings, dictations, Daisy key commands, briefs — goes through Daisy's server to Anthropic. The server keeps none of it. Names and contacts are replaced before sending only if “Protect sensitive data before cloud AI” is on")
+        }
+    }
+}
+
+extension View {
+    func daisySendTextQuestion(isPresented: Binding<Bool>, onCancel: @escaping @MainActor () -> Void = {},
+                               onContinue: @escaping @MainActor () -> Void) -> some View {
+        modifier(DaisySendTextQuestion(isPresented: isPresented, onCancel: onCancel, onContinue: onContinue))
+    }
+}
+
 #if DEBUG
 extension DaisySubscriptionRows {
     /// The sign-in sheet's content, for looking at it outside the app.
-    static func signInSheetForInspection(store: DaisyAccountStore) -> some View { DaisySignInSheet(store: store) {} }
+    static func signInSheetForInspection(store: DaisyAccountStore, purpose: DaisySignInSheet.Purpose = .account) -> some View {
+        DaisySignInSheet(store: store, purpose: purpose) {}
+    }
 }
 #endif
 
 // MARK: - Sign in
 
-private struct DaisySignInSheet: View {
-    /// The account being signed in to: the rows' own.
+/// The ways in, from the rows of Settings or from the paywall
+/// («What's New»), whose «Subscribe» needs an account first.
+struct DaisySignInSheet: View {
+    /// Why the sheet is up, which its heading says.
+    enum Purpose {
+        /// «Sign in» in Settings.
+        case account
+        /// «Subscribe» while signed out: the payment page opens next.
+        case subscribe
+    }
+
+    /// The account being signed in to: the rows' own, or the paywall's.
     let store: DaisyAccountStore
+    let purpose: Purpose
+    /// Signed in: the sheet's owner closes it and goes on.
     let onDone: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -288,14 +324,31 @@ private struct DaisySignInSheet: View {
     @State private var codeSent = false
     @State private var work: Task<Void, Never>?
 
+    init(store: DaisyAccountStore, purpose: Purpose = .account, onDone: @escaping () -> Void) {
+        self.store = store
+        self.purpose = purpose
+        self.onDone = onDone
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Sign in to Daisy")
-                    .font(.title2.weight(.semibold))
-                Text("The Daisy Subscription belongs to your account, not to this Mac. Recording and transcription work without signing in")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                switch purpose {
+                case .account:
+                    Text("Sign in to Daisy")
+                        .font(.title2.weight(.semibold))
+                    Text("The Daisy Subscription belongs to your account, not to this Mac. Recording and transcription work without signing in")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                case .subscribe:
+                    // Egor 30.11: «Оформить подписку» signed out must say why
+                    // an account comes first, and go on to the payment.
+                    Text("Sign in first")
+                        .font(.title2.weight(.semibold))
+                    Text("The subscription belongs to your Daisy account. Once you're signed in, the payment page opens")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             Group {
@@ -340,7 +393,7 @@ private struct DaisySignInSheet: View {
                 .frame(height: 32)
             }
             Button {
-                run { if try await store.signInWithGoogle() { onDone() } }
+                run { try await store.signInWithGoogle() }
             } label: {
                 Text("Continue with Google").frame(maxWidth: .infinity)
             }
@@ -391,6 +444,7 @@ private struct DaisySignInSheet: View {
             try await store.startEmail(address)
             email = address
             codeSent = true
+            return false
         }
     }
 
@@ -399,7 +453,7 @@ private struct DaisySignInSheet: View {
         guard digits.count == 6 else { return }
         run {
             try await store.verifyEmail(email, code: digits)
-            onDone()
+            return true
         }
     }
 
@@ -420,18 +474,24 @@ private struct DaisySignInSheet: View {
             let raw = nonce
             run {
                 try await store.signInWithApple(identityToken: token, authorizationCode: code, rawNonce: raw)
-                onDone()
+                return true
             }
             nonce = DaisyAccountStore.makeNonce()
         }
     }
 
-    private func run(_ job: @escaping @MainActor () async throws -> Void) {
+    /// `job` says whether it signed in. `onDone` only then, and never
+    /// after Cancel: signing in reads the subscription after saving the
+    /// session, and that read swallows a cancel, so a Cancel during it
+    /// would otherwise end in `onDone` — for the paywall, the payment page.
+    private func run(_ job: @escaping @MainActor () async throws -> Bool) {
         error = nil
         busy = true
         work = Task {
             defer { busy = false }
-            do { try await job() } catch is CancellationError {
+            do {
+                if try await job(), !Task.isCancelled { onDone() }
+            } catch is CancellationError {
             } catch { self.error = error.localizedDescription }
         }
     }

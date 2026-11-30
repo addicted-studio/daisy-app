@@ -15,6 +15,11 @@
 //  on mydaisy.io — opens the provider's Settings and asks the server.
 //  `?status=failed` when the page said the payment wasn't completed.
 //
+//  `daisy://open` (30.11): only brings Daisy forward — the «Open Daisy»
+//  button of the page the browser shows after a Google sign-in
+//  (GoogleOAuthClient.callbackPage). A page can't close a tab it didn't
+//  open, so it hands the person back to the app instead.
+//
 
 import Foundation
 
@@ -24,6 +29,8 @@ nonisolated enum DaisyLink: Equatable, Sendable {
     /// `paymentFailed`: the page the person comes back from said the
     /// payment wasn't completed (mydaisy.io/buy/done adds `status=failed`).
     case subscription(paymentFailed: Bool)
+    /// Nothing but Daisy itself, brought forward.
+    case open
 
     static let scheme = "daisy"
 
@@ -35,6 +42,11 @@ nonisolated enum DaisyLink: Equatable, Sendable {
     /// (`/`, `..`) rather than a session.
     init?(_ url: URL) {
         guard Self.isDaisyLink(url), let kind = url.host?.lowercased() else { return nil }
+        if kind == "open" {
+            guard url.path.isEmpty || url.path == "/" else { return nil }
+            self = .open
+            return
+        }
         if kind == "subscription" {
             guard url.path.isEmpty || url.path == "/" else { return nil }
             let status = URLComponents(url: url, resolvingAgainstBaseURL: false)?
@@ -86,6 +98,10 @@ enum DaisyLinkRouter {
         case .subscription(let paymentFailed):
             ContextTips.openSettings(.ai, row: .daisySubscription)
             DaisyAccountStore.shared.handleReturnLink(paymentFailed: paymentFailed)
+        case .open:
+            // The app delegate has brought Daisy and its main window
+            // forward, sheets and all: that is the whole of this link.
+            break
         }
     }
 }

@@ -190,7 +190,7 @@ enum GoogleOAuthClient {
     /// failure. Caller is expected to persist the result via
     /// `GoogleAccountStore.save(_:)`.
     static func connect() async throws -> ConnectResult {
-        let tokens = try await authorize(scopes: scopes, extra: [
+        try await authorize(scopes: scopes, extra: [
             // `access_type=offline` is what produces a refresh_token.
             // Without it Google returns an access token only and
             // Daisy would have to re-prompt every hour.
@@ -201,32 +201,37 @@ enum GoogleOAuthClient {
             // access token with no refresh token — silently breaking
             // long-term auth.
             URLQueryItem(name: "prompt", value: "consent"),
-        ], heading: String(localized: "Daisy connected to Google Calendar"))
-        return try await finishConnect(tokens)
+        ], flow: .calendar, finish: finishConnect)
     }
 
     /// Sign in to Daisy with Google (27.11): the same browser flow with
-    /// `openid email` only, no calendar and no refresh token. Returns
-    /// Google's ID token, which daisy-api checks (its audience is this
-    /// client); nil when the person closed the page or said no.
-    static func signInIDToken() async throws -> String? {
-        let tokens: TokenResponse
+    /// `openid email` only, no calendar and no refresh token. `finish`
+    /// takes Google's ID token to daisy-api (its audience is this client)
+    /// — the browser's page waits for it, so it says whether Daisy really
+    /// signed in. False when the person closed the page or said no.
+    static func signInToDaisy(finish: (_ idToken: String) async throws -> Void) async throws -> Bool {
         do {
-            tokens = try await authorize(scopes: ["openid", "email"], extra: [
+            try await authorize(scopes: ["openid", "email"], extra: [
                 URLQueryItem(name: "prompt", value: "select_account"),
-            ], heading: String(localized: "You're signed in to Daisy"))
+            ], flow: .daisySignIn) { tokens in
+                guard let idToken = tokens.id_token else { throw DaisyAccountFailure.invalidToken }
+                try await finish(idToken)
+            }
+            return true
         } catch OAuthError.missingCode(let error) where error == "access_denied" {
-            return nil
+            return false
         } catch OAuthError.timedOut {
             // The tab was closed, or left: nothing to say but «not signed in».
-            return nil
+            return false
         }
-        return tokens.id_token
     }
 
-    /// Steps 1–6: PKCE, the loopback listener, the browser, the code,
-    /// the token exchange.
-    private static func authorize(scopes: [String], extra: [URLQueryItem], heading: String) async throws -> TokenResponse {
+    /// Steps 1–7: PKCE, the loopback listener, the browser, the code, the
+    /// token exchange, and `finish` — what the caller does with the tokens.
+    /// The browser's request is answered only then, with what happened
+    /// (`callbackPage`): Google sending a code is not yet a sign-in.
+    private static func authorize<Value>(scopes: [String], extra: [URLQueryItem], flow: CallbackFlow,
+                                          finish: (TokenResponse) async throws -> Value) async throws -> Value {
         // 1. Generate PKCE pair + state nonce.
         let codeVerifier = Self.randomURLSafeString(length: 64)
         let codeChallenge = Self.codeChallenge(for: codeVerifier)
@@ -234,8 +239,13 @@ enum GoogleOAuthClient {
 
         // 2. Start local listener on an ephemeral port, get the
         //    actual port so we can build the redirect_uri.
-        let callback = try await CallbackListener.start(heading: heading)
+        let callback = try await CallbackListener.start(interim: callbackPage(.pending, flow: flow))
         defer { callback.stop() }
+        // Every way out but success — the browser never calling back, the
+        // wait cancelled, a failed check, exchange or `finish` — tells a
+        // browser that is waiting so. `reply` answers once: after the
+        // success below this does nothing.
+        defer { callback.reply(callbackPage(.notFinished, flow: flow)) }
 
         let redirectURI = "http://localhost:\(callback.port)"
 
@@ -261,6 +271,12 @@ enum GoogleOAuthClient {
 
         // 4. Wait for the browser redirect (with timeout).
         let params = try await callback.awaitCallback(timeoutSeconds: 120)
+        // The browser part is over, whatever Google said: Daisy comes
+        // forward, so the person lands back where they started. Since
+        // macOS 14 activation is cooperative and the system may decline
+        // it while the browser has the person's attention; the page's
+        // «Open Daisy» (`daisy://open`) is the way back that always works.
+        NSApp.activate()
 
         // 5. Verify state, extract code.
         guard params["state"] == state else {
@@ -276,11 +292,15 @@ enum GoogleOAuthClient {
         }
 
         // 6. Exchange code for tokens (POST form-urlencoded).
-        return try await exchangeCodeForTokens(
+        let tokens = try await exchangeCodeForTokens(
             code: code,
             codeVerifier: codeVerifier,
             redirectURI: redirectURI
         )
+        // 7. The caller's part; then the page says it worked.
+        let result = try await finish(tokens)
+        callback.reply(callbackPage(.done, flow: flow))
+        return result
     }
 
     private static func finishConnect(_ tokens: TokenResponse) async throws -> ConnectResult {
@@ -467,8 +487,10 @@ enum GoogleOAuthClient {
 // Minimal TCP+HTTP one-shot listener using NWListener. Binds to
 // 127.0.0.1 only on an ephemeral port. The first complete HTTP
 // request line is parsed for `code` / `state` / `error` query
-// params; everything else (headers, body) is ignored. After
-// responding with a small HTML success page we shut down.
+// params; everything else (headers, body) is ignored. The callback's
+// connection is held until the sign-in's outcome is known and answered
+// with a small HTML page saying it (`callbackPage`), or a neutral one
+// after `replyDeadline`.
 //
 // Why NWListener vs CFSocket / Foundation HTTPServer:
 //  - NWListener is the modern Network.framework primitive, comes
@@ -486,11 +508,26 @@ private final class CallbackListener: @unchecked Sendable {
     // below). No isolation opt-out needed — Swift figures it out.
     private let listener: NWListener
     private let paramsPromise: AsyncThrowingPromise<[String: String]>
+    private let pending: PendingReply
 
-    private init(listener: NWListener, port: UInt16, paramsPromise: AsyncThrowingPromise<[String: String]>) {
+    private init(listener: NWListener, port: UInt16, paramsPromise: AsyncThrowingPromise<[String: String]>,
+                 pending: PendingReply) {
         self.listener = listener
         self.port = port
         self.paramsPromise = paramsPromise
+        self.pending = pending
+    }
+
+    /// How long the browser is kept waiting for the outcome before it is
+    /// told only that Daisy is finishing: the token exchange and daisy-api
+    /// usually take a second or two, and a tab must never hang.
+    nonisolated static let replyDeadline: TimeInterval = 15
+
+    /// Answers the browser's callback with the page that says what
+    /// happened — and a reload of it, now or later. Once: a second
+    /// outcome is dropped.
+    nonisolated func reply(_ html: String) {
+        pending.finish(html)
     }
 
     /// Spin up the listener on an OS-assigned port. Both
@@ -500,7 +537,8 @@ private final class CallbackListener: @unchecked Sendable {
     /// the connection handler, and silences NWListener's
     /// "Started without setting … connection handler" warning.
     @MainActor
-    static func start(heading: String) async throws -> CallbackListener {
+    /// `interim`: the page for a callback that waits past `replyDeadline`.
+    static func start(interim: String) async throws -> CallbackListener {
         let parameters = NWParameters.tcp
         // Bind to loopback only — external hosts must not be able
         // to deliver an OAuth callback to us.
@@ -516,6 +554,7 @@ private final class CallbackListener: @unchecked Sendable {
 
         let portPromise = AsyncThrowingPromise<UInt16>()
         let paramsPromise = AsyncThrowingPromise<[String: String]>()
+        let pending = PendingReply(interim: interim)
 
         listener.stateUpdateHandler = { state in
             switch state {
@@ -536,12 +575,12 @@ private final class CallbackListener: @unchecked Sendable {
             // First-callback-wins: the promise's lock dedups so
             // subsequent connections (rare; browsers sometimes
             // probe with a duplicate request) are no-ops.
-            Self.serveCallback(on: connection, heading: heading, fulfilling: paramsPromise)
+            Self.serveCallback(on: connection, pending: pending, fulfilling: paramsPromise)
         }
 
         listener.start(queue: .main)
         let port = try await portPromise.value
-        return CallbackListener(listener: listener, port: port, paramsPromise: paramsPromise)
+        return CallbackListener(listener: listener, port: port, paramsPromise: paramsPromise, pending: pending)
     }
 
     /// Wait for the OAuth callback to arrive (or timeout). The
@@ -578,6 +617,8 @@ private final class CallbackListener: @unchecked Sendable {
         }
     }
 
+    /// Stops taking connections. The callback's own connection, held for
+    /// its answer, stays until `reply` or the deadline answers it.
     nonisolated func stop() {
         listener.cancel()
     }
@@ -592,35 +633,54 @@ private final class CallbackListener: @unchecked Sendable {
 
     nonisolated static func serveCallback(
         on connection: NWConnection,
-        heading: String,
+        pending: PendingReply,
         fulfilling paramsPromise: AsyncThrowingPromise<[String: String]>
     ) {
         connection.start(queue: .main)
         connection.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { data, _, _, error in
-            defer { connection.cancel() }
-            if let error {
-                paramsPromise.fail(GoogleOAuthClient.OAuthError.listenerFailed(error.localizedDescription))
-                return
-            }
-            guard let data, let raw = String(data: data, encoding: .utf8) else {
-                paramsPromise.fail(GoogleOAuthClient.OAuthError.listenerFailed("empty request"))
+            // A connection the browser opened ahead and closed empty, or
+            // one that failed, is only that connection's end: the real
+            // callback, or the timeout, still decides the sign-in.
+            guard error == nil, let data, !data.isEmpty, let raw = String(data: data, encoding: .utf8) else {
+                connection.cancel()
                 return
             }
             let params = parseQueryParams(fromHTTPRequest: raw)
-            // Send a friendly HTML page back so the browser shows
-            // "you can close this tab" instead of a blank page.
-            let html = Self.successHTML(heading: heading)
-            let response = """
-            HTTP/1.1 200 OK\r
-            Content-Type: text/html; charset=utf-8\r
-            Content-Length: \(html.utf8.count)\r
-            Connection: close\r
-            \r
-            \(html)
-            """
-            connection.send(content: response.data(using: .utf8), completion: .contentProcessed { _ in })
+            // Google's redirect carries a state; anything else (a
+            // browser's /favicon.ico) is not the callback and gets nothing.
+            guard params["state"] != nil else {
+                send(notFound, on: connection)
+                return
+            }
+            // The callback, or the person reloading it: answered at once
+            // if the outcome is known, else held for it (`reply`), never
+            // longer than the deadline, when it says Daisy is finishing.
+            guard pending.take(connection) else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + replyDeadline) {
+                pending.timeOut()
+            }
+            // Once-only: a reload's params change nothing.
             paramsPromise.fulfill(params)
         }
+    }
+
+    nonisolated private static let notFound = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+
+    /// One HTTP response, then the connection is closed.
+    nonisolated static func send(_ response: String, on connection: NWConnection) {
+        connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
+    }
+
+    nonisolated static func page(_ html: String) -> String {
+        """
+        HTTP/1.1 200 OK\r
+        Content-Type: text/html; charset=utf-8\r
+        Content-Length: \(html.utf8.count)\r
+        Cache-Control: no-store\r
+        Connection: close\r
+        \r
+        \(html)
+        """
     }
 
     // MARK: - HTTP request → query params
@@ -629,7 +689,7 @@ private final class CallbackListener: @unchecked Sendable {
     /// out the path, returns the query items as a dictionary. We
     /// don't validate Host / headers / verb — this is a one-shot
     /// throwaway server on localhost.
-    private static func parseQueryParams(fromHTTPRequest raw: String) -> [String: String] {
+    nonisolated private static func parseQueryParams(fromHTTPRequest raw: String) -> [String: String] {
         guard let firstLine = raw.split(separator: "\r\n").first else { return [:] }
         let parts = firstLine.split(separator: " ")
         guard parts.count >= 2 else { return [:] }
@@ -642,27 +702,125 @@ private final class CallbackListener: @unchecked Sendable {
         }
         return out
     }
+}
 
-    /// HTML returned to the browser after successful callback. Tells
-    /// the user to come back to Daisy + auto-closes the tab where
-    /// the browser allows it (most don't, due to security policy).
+/// The browser's callback requests — Google's redirect, and the person
+/// reloading it — held open until Daisy knows how the flow went.
+private final class PendingReply: @unchecked Sendable {
+    private let lock = NSLock()
+    /// The page for requests still waiting at the deadline.
+    private let interim: String
+    nonisolated(unsafe) private var held: [NWConnection] = []
+    /// The outcome's page, once known: every request after it gets it at once.
+    nonisolated(unsafe) private var outcome: String?
+
+    nonisolated init(interim: String) {
+        self.interim = interim
+    }
+
+    /// False when the outcome is known and the request was answered with it.
+    nonisolated func take(_ connection: NWConnection) -> Bool {
+        let known: String? = lock.withLock {
+            if let outcome { return outcome }
+            held.append(connection)
+            return nil
+        }
+        guard let known else { return true }
+        CallbackListener.send(CallbackListener.page(known), on: connection)
+        return false
+    }
+
+    /// The outcome: the waiting requests get it, and so does any later one. Once.
+    nonisolated func finish(_ html: String) {
+        let waiting: [NWConnection] = lock.withLock {
+            guard outcome == nil else { return [] }
+            outcome = html
+            defer { held = [] }
+            return held
+        }
+        waiting.forEach { CallbackListener.send(CallbackListener.page(html), on: $0) }
+    }
+
+    /// The deadline: whoever still waits is told Daisy is finishing; a
+    /// reload after it gets the outcome once there is one.
+    nonisolated func timeOut() {
+        let waiting: [NWConnection] = lock.withLock {
+            guard outcome == nil else { return [] }
+            defer { held = [] }
+            return held
+        }
+        waiting.forEach { CallbackListener.send(CallbackListener.page(interim), on: $0) }
+    }
+}
+
+// MARK: - The page the browser shows
+
+extension GoogleOAuthClient {
+    /// What the page says: what really happened, once the tokens were
+    /// exchanged and the caller's part was done (`authorize`).
+    nonisolated enum CallbackOutcome: Equatable {
+        /// Signed in, or the calendar connected.
+        case done
+        /// Google said no, a check failed, or the exchange or the caller's part did.
+        case notFinished
+        /// Still under way when the browser couldn't be kept waiting.
+        case pending
+    }
+
+    /// Each browser flow's own headings, one per outcome.
+    nonisolated struct CallbackFlow: Equatable, Sendable {
+        let done: String
+        let notFinished: String
+        let pending: String
+
+        static var daisySignIn: CallbackFlow {
+            CallbackFlow(done: String(localized: "You're signed in to Daisy"),
+                         notFinished: String(localized: "Sign-in didn't finish"),
+                         pending: String(localized: "Daisy is finishing the sign-in"))
+        }
+
+        static var calendar: CallbackFlow {
+            CallbackFlow(done: String(localized: "Daisy connected to Google Calendar"),
+                         notFinished: String(localized: "Couldn't connect Google Calendar"),
+                         pending: String(localized: "Daisy is connecting Google Calendar"))
+        }
+    }
+
+    /// The page the browser shows once Google sends it back: what
+    /// happened, and a way back to Daisy. No «Close this tab» button:
+    /// browsers block `window.close()` for a tab the page didn't open
+    /// (Egor 30.11: the button did nothing), so the page says the tab can
+    /// be closed and offers «Open Daisy» (`daisy://open`, DaisyLink),
+    /// which brings the app forward through its URL scheme.
     ///
     /// The SVG mark is hand-inlined here (rather than referencing
-    /// an asset) so the success page is a single self-contained
+    /// an asset) so the page is a single self-contained
     /// HTTP response — no extra `/daisy.svg` request, no asset
     /// pipeline. Geometry is Daisy B+, as `BrandLogo.tsx` on the
     /// website and `DaisyMark.imageset` in-app draw it: eight ink
     /// teardrop petals and the core in the same ink: the mark is all one
     /// colour, never ink petals with an amber core (Egor's brand rule).
-    nonisolated static func successHTML(heading: String) -> String {
+    nonisolated static func callbackPage(_ outcome: CallbackOutcome, flow: CallbackFlow) -> String {
         let language = Locale.current.language.languageCode?.identifier == "ru" ? "ru" : "en"
-        let close = String(localized: "You can close this tab and return to Daisy")
-        let button = String(localized: "Close this tab")
+        let title: String, line: String
+        switch outcome {
+        case .done:
+            title = flow.done
+            line = String(localized: "You can go back to Daisy and close this tab")
+        case .notFinished:
+            title = flow.notFinished
+            line = String(localized: "Go back to Daisy to try again, and close this tab")
+        case .pending:
+            title = flow.pending
+            line = String(localized: "Go back to Daisy to see how it went, and close this tab")
+        }
+        let open = String(localized: "Open Daisy")
         return """
     <!doctype html>
     <html lang="\(language)">
     <head>
       <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Daisy</title>
       <style>
         body {
@@ -693,11 +851,9 @@ private final class CallbackListener: @unchecked Sendable {
           display: inline-block;
           background: #1c1a17;
           color: #faf7f0;
-          border: 0;
           border-radius: 10px;
           padding: 10px 20px;
           font: 500 14px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-          cursor: pointer;
           text-decoration: none;
         }
         .btn:hover { opacity: 0.9; }
@@ -719,21 +875,21 @@ private final class CallbackListener: @unchecked Sendable {
           </g>
           <circle cx="50" cy="50" r="10.5" fill="#1c1a17"/>
         </svg>
-        <h1>\(heading)</h1>
-        <p>\(close)</p>
-        <button class="btn" onclick="window.close()">\(button)</button>
+        <h1>\(escaped(title))</h1>
+        <p>\(escaped(line))</p>
+        <a class="btn" href="\(DaisyLink.scheme)://open">\(escaped(open))</a>
       </div>
-      <!--
-        Auto-close after 1.2s for browsers that permit it.
-        Many modern browsers block window.close() on tabs the user
-        opened directly (security policy) — that's why the explicit
-        button above exists. Users without auto-close still get a
-        clear single-click path back to Daisy.
-      -->
-      <script>setTimeout(() => window.close(), 1200);</script>
     </body>
     </html>
     """
+    }
+
+    /// Words from the catalog, safe inside the page's markup.
+    nonisolated private static func escaped(_ text: String) -> String {
+        text.replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
     }
 }
 
