@@ -94,6 +94,13 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
         // `AppSettings.init` — see the note there. The settings object
         // belongs to the SwiftUI app; the recording session holds it.
         RecordingSession.current?.settings.loadSecretsFromLegacyKeychain()
+        // A fresh install starts its standard speech model now, before the
+        // tour's first click (Egor 30.11) — as the tour's own preparation.
+        // Nothing for a finished first run, a model on disk, Low Data Mode
+        // or the test host (`LaunchModelDownload`).
+        if let settings = RecordingSession.current?.settings {
+            Task { await LaunchModelDownload.begin(LaunchModelDownload.live(settings: settings)) }
+        }
         // 1.0.5: calendar-driven lifecycle banners.
         AutoStartNotification.register()
         AutoStopNotification.register()

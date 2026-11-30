@@ -28960,6 +28960,150 @@
           }
         }
       }
+    },
+    "Daisy can’t create its model folder in Application Support. Check that the disk isn’t full or read-only" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy can’t create its model folder in Application Support. Check that the disk isn’t full or read-only"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy не может создать папку для моделей в Application Support. Проверь, что диск не заполнен и доступен для записи"
+          }
+        }
+      }
+    },
+    "The model download was cut off. Check the connection and try again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model download was cut off. Check the connection and try again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка модели прервалась. Проверь подключение и попробуй ещё раз"
+          }
+        }
+      }
+    },
+    "The model server refused the download (HTTP %lld). Try again later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model server refused the download (HTTP %lld). Try again later"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер моделей отказал в загрузке (HTTP %lld). Попробуй позже"
+          }
+        }
+      }
+    },
+    "Daisy’s list of models is damaged. Reinstall Daisy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy’s list of models is damaged. Reinstall Daisy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список моделей Daisy повреждён. Переустанови Daisy"
+          }
+        }
+      }
+    },
+    "This model isn’t in Daisy’s list of models. Update Daisy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model isn’t in Daisy’s list of models. Update Daisy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этой модели нет в списке моделей Daisy. Обнови Daisy"
+          }
+        }
+      }
+    },
+    "Couldn’t download the speech model: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t download the speech model: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скачать модель речи: %@"
+          }
+        }
+      }
+    },
+    "The model server sent a different file. Try again later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model server sent a different file. Try again later"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер моделей прислал не тот файл. Попробуй позже"
+          }
+        }
+      }
+    },
+    "The model server isn’t responding. Try again later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model server isn’t responding. Try again later"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер моделей не отвечает. Попробуй позже"
+          }
+        }
+      }
+    },
+    "Can’t reach the model servers. Check the connection and try again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t reach the model servers. Check the connection and try again"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удаётся связаться с серверами моделей. Проверь подключение и попробуй ещё раз"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -79,6 +79,11 @@ struct DaisyApp: App {
         // the only explicit switch.
         AppSettings.applyBelarusianLanguageFallbackIfNeeded()
 
+        // A person's own Hugging Face token out of this process's
+        // environment before any model library can read it: Daisy's model
+        // downloads never carry one (`HubCredentials`).
+        HubCredentials.scrub()
+
         // FluidAudio (diarization / Silero VAD / Parakeet) network policy:
         // hard-block every download surface outside explicit, logged
         // model-download windows — "nothing leaves your Mac" enforced in

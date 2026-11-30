@@ -183,6 +183,107 @@ nonisolated struct OnboardingTour: Equatable, Sendable {
     }
 }
 
+// MARK: - The standard model's status
+
+/// What the tour says about the standard model: one state at a time, from
+/// the one preparation (`OnboardingTourController.preparation`) and the
+/// engine downloading for it. Pure, so the tests read it without engines.
+nonisolated enum TourModelStatus: Equatable, Sendable {
+    /// Nothing under way: Low Data Mode held the launch back and «Ты» hasn't
+    /// come yet, or a recording made the preparation step aside.
+    case waiting
+    case downloading(Double)
+    /// Downloaded; being loaded and checked — the preparation's stage.
+    case preparing(String)
+    case ready
+    /// Failed, with the reason; the step offers «Download and check».
+    case failed(String)
+
+    init(ready: Bool, isRunning: Bool, downloadProgress: Double?, stage: String, error: String?) {
+        if ready {
+            self = .ready
+        } else if let downloadProgress {
+            // Also the engine's own retry after a reconnect, with the
+            // preparation's offline failure still on it.
+            self = .downloading(downloadProgress)
+        } else if isRunning {
+            self = .preparing(stage)
+        } else if let error {
+            self = .failed(error)
+        } else {
+            self = .waiting
+        }
+    }
+}
+
+// MARK: - The model work the tour drives
+
+/// What the tour's model work reads and does. In the app it comes from
+/// `AppSettings` (`live`); the tests give fakes, as they can't make an
+/// `AppSettings` (it lives on the real preferences).
+struct TourModelHooks {
+    var hasShownFirstRun: () -> Bool
+    /// One standard model on everything (Egor 24.10), on the first run.
+    var chooseStandardModel: () -> Void
+    /// The standard model is prepared — `ModelPreparation.canFinish`.
+    var isReady: (ModelPreparation) -> Bool
+    var prepare: (ModelPreparation, _ userInitiated: Bool) async -> Void
+    /// Meetings can be recorded here: not on an Intel Mac.
+    var meetingsRunHere: Bool
+    var speakersOn: () -> Bool
+    var hasRecordedMeetings: () -> Bool
+    /// True when the files are in place.
+    var fetchSpeakerFiles: () async -> Bool
+    var completeInBackground: () -> Void
+
+    static func live(settings: AppSettings) -> TourModelHooks {
+        TourModelHooks(
+            hasShownFirstRun: { [weak settings] in settings?.hasShownFirstRun ?? true },
+            chooseStandardModel: { [weak settings] in
+                guard let settings else { return }
+                // Dictation on the engine that shares the meeting model.
+                WhisperEngine.shared.modelID = WhisperEngine.defaultModelID
+                // An Intel Mac can't run Whisper (`runsOnThisMac`): Faster.
+                settings.dictationEngine = WhisperEngine.runsOnThisMac ? .whisper : .parakeet
+                settings.dictationUseNemotronLive = false
+            },
+            isReady: { [weak settings] preparation in
+                guard let settings else { return false }
+                // Prepared, or ready another way (the engine's own retry):
+                // the models step follows the engines, not the last run.
+                return preparation.canFinish(settings: settings, includeSpeakers: false)
+                    || (!preparation.isRunning && ModelPreparation.enginesReady(settings: settings))
+            },
+            prepare: { [weak settings] preparation, userInitiated in
+                guard let settings else { return }
+                await preparation.prepare(settings: settings, includeSpeakers: false, userInitiated: userInitiated)
+            },
+            meetingsRunHere: WhisperEngine.runsOnThisMac,
+            speakersOn: { [weak settings] in
+                guard let settings else { return false }
+                return settings.diarizeRemoteSpeakers || settings.diarizeMicrophone
+            },
+            hasRecordedMeetings: { SessionStore.shared.sessions.contains { $0.hasSystemAudio } },
+            fetchSpeakerFiles: {
+                // Not beside a recording: it loads what it needs on its own.
+                guard !RecordingSession.isCapturingOrTranscribing, !SessionAudioProcessing.shared.isRunning else {
+                    return false
+                }
+                if DiarizationEngine.shared.isAvailable { return true }
+                do {
+                    try await MacModelHosting.fetch(.diarizer)
+                    return true
+                } catch {
+                    return false
+                }
+            },
+            completeInBackground: { [weak settings] in
+                guard let settings else { return }
+                ModelPreparation.completeInBackground(settings: settings, includeSpeakers: false)
+            })
+    }
+}
+
 // MARK: - Hooks into the demo meeting and the style profile
 
 /// The tour's three calls into work built alongside it (packages C and
@@ -244,10 +345,36 @@ final class OnboardingTourController {
     /// The tour already fired the one-shot Accessibility prompt (macOS asks
     /// once; after that only System Settings helps). Persisted.
     private(set) var accessibilityAsked = false
-    /// The ONE standard model (Egor 24.10 «одна стандартная на всё»):
-    /// started as soon as the path is known, so dictation on step 4 has
-    /// it; the models step shows where it is.
+    /// The ONE standard model (Egor 24.10 «одна стандартная на всё»). On a
+    /// fresh install it starts at launch, before the tour's first click
+    /// (`LaunchModelDownload`, Egor 30.11); otherwise — Low Data Mode, a
+    /// resume — once the path is known. Dictation on step 4 waits for it;
+    /// the models step shows where it is. Only `runPreparation` starts it.
     let preparation = ModelPreparation()
+    /// The preparation `runPreparation` started, until it ends — set in the
+    /// same turn, so a second start in that turn (the launch and a resumed
+    /// tour, say) finds it before `preparation.isRunning` turns true.
+    @ObservationIgnored private var preparationTask: Task<Void, Never>?
+    /// The tour was finished while `preparationTask` ran: when it ends short
+    /// of ready (it stepped aside for a recording, say), the model finishes
+    /// in the background as after any other finish.
+    @ObservationIgnored private var finishedDuringPreparation = false
+    /// The speaker models' files, fetched apart from the preparation and
+    /// after it: the tour's finish never waits on them.
+    @ObservationIgnored private var speakerFilesTask: Task<Void, Never>?
+    @ObservationIgnored private var speakerFilesDone = false
+    /// What the model work reads and does — from `AppSettings` in the app,
+    /// fakes in the tests. Set by `attach` or `startLaunchDownload`.
+    @ObservationIgnored private var models: TourModelHooks?
+    /// This is the first run's tour, not a replay: only it may download
+    /// anything beyond what a replay always did (the speaker models).
+    @ObservationIgnored private var isFirstRunTour = false
+    /// «Ты» answered, or a resumed tour that had it: the path is known. A
+    /// tour skipped before «Ты» never learns it.
+    @ObservationIgnored private var isPathKnown = false
+    /// The test host runs the app on the real preferences: no model work
+    /// starts there. A parameter so the tests can run that work with fakes.
+    @ObservationIgnored private let isTestHost: Bool
 
     @ObservationIgnored private weak var settings: AppSettings?
     @ObservationIgnored private weak var session: RecordingSession?
@@ -267,7 +394,9 @@ final class OnboardingTourController {
 
     private let log = Logger(subsystem: "app.essazanov.Daisy", category: "OnboardingTour")
 
-    private init() {}
+    private init(isTestHost: Bool = TestHost.isActive) {
+        self.isTestHost = isTestHost
+    }
 
     /// The keys are registered for the tour (ServiceWiring reads this
     /// beside `hasShownFirstRun`).
@@ -284,19 +413,34 @@ final class OnboardingTourController {
     /// the resume); on a replay `restart` already started it.
     func attach(settings: AppSettings, session: RecordingSession) {
         // The test host runs the app on real prefs: nothing starts by itself.
-        guard !TestHost.isActive else { return }
+        guard !isTestHost else { return }
         self.settings = settings
         self.session = session
+        guard attachTour(models: .live(settings: settings)) else { return }
+        installObservers()
+        enter()
+    }
+
+    /// The tour's side of `attach`, without a window: false when there is
+    /// no tour to show (a finished first run, and no replay running).
+    @discardableResult
+    func attachTour(models: TourModelHooks) -> Bool {
+        guard !isTestHost else { return false }
+        self.models = models
         if !isActive {
-            guard !settings.hasShownFirstRun else { return }
+            guard !models.hasShownFirstRun() else { return false }
+            isFirstRunTour = true
             tour = OnboardingTour.load(from: defaults)
             accessibilityAsked = defaults.bool(forKey: AppSettings.k_tourAccessibilityAsked)
             isActive = true
-            // Resumed past «Ты»: the model was on its way before the quit.
-            if tour.step != .hello && tour.step != .you { startPreparation() }
+            // Resumed past «Ты»: the path was answered, and the model was
+            // on its way before the quit.
+            if tour.step != .hello && tour.step != .you {
+                isPathKnown = defaults.string(forKey: AppSettings.k_tourPath) != nil
+                startPreparation()
+            }
         }
-        installObservers()
-        enter()
+        return true
     }
 
     /// «Пройти тур заново» (Help, About, the last screen): step 1 again.
@@ -310,6 +454,11 @@ final class OnboardingTourController {
         if !isActive, let settings = self.settings, settings.hasShownFirstRun {
             widgetEnabledBeforeReplay = settings.floatingWidgetEnabled
         }
+        if let settings = self.settings {
+            if models == nil { models = .live(settings: settings) }
+            isFirstRunTour = !settings.hasShownFirstRun
+        }
+        isPathKnown = false
         tour = OnboardingTour()
         practiceText = ""
         meeting = .choosing
@@ -334,13 +483,7 @@ final class OnboardingTourController {
             settings?.floatingWidgetEnabled = wasEnabled
             FloatingPanelController.shared?.reevaluateVisibility()
         }
-        if let settings, !settings.hasShownFirstRun,
-           !preparation.isRunning,
-           !preparation.canFinish(settings: settings, includeSpeakers: false) {
-            // Skipped or not ready yet: the model finishes in the
-            // background, and the first recording waits for it.
-            ModelPreparation.completeInBackground(settings: settings, includeSpeakers: false)
-        }
+        finishModels()
         growWindowToShellFloor()
         // The path and the day outlive the tour: the tips after it read them.
         ContextTips.tourFinished(path: tour.path, defaults: defaults)
@@ -356,6 +499,19 @@ final class OnboardingTourController {
         isActive = false
         practiceText = ""
         settings?.hasShownFirstRun = true
+    }
+
+    /// The model's side of `finish`: skipped or not ready yet, the model
+    /// finishes in the background, and the first recording waits for it. A
+    /// preparation still running is left to end first — then, if it ended
+    /// short of ready, the background one starts (`preparationEnded`).
+    func finishModels() {
+        guard !isTestHost, let models, !models.hasShownFirstRun() else { return }
+        if preparationTask != nil || preparation.isRunning {
+            finishedDuringPreparation = true
+        } else if !models.isReady(preparation) {
+            models.completeInBackground()
+        }
     }
 
     // MARK: Moves
@@ -374,7 +530,11 @@ final class OnboardingTourController {
         // The card's 350 ms can lose to «Пропустить тур».
         guard isActive, tour.step == .you else { return }
         tour.choosePath(path)
+        isPathKnown = true
         startPreparation()
+        // The meetings path, with the model already there: the speaker
+        // models now (otherwise after the model, `preparationEnded`).
+        fetchSpeakerFilesIfWanted()
         enter()
     }
 
@@ -397,7 +557,7 @@ final class OnboardingTourController {
     // MARK: Steps
 
     private func enter() {
-        guard isActive, enteredStep != tour.step, !TestHost.isActive, let settings else { return }
+        guard isActive, enteredStep != tour.step, !isTestHost, let settings else { return }
         if let previous = enteredStep { leave(previous) }
         enteredStep = tour.step
         if !settings.hasShownFirstRun { tour.save(to: defaults) }
@@ -428,7 +588,7 @@ final class OnboardingTourController {
             meeting = .choosing
         case .models:
             showWidget()
-            startPreparation()
+            modelsStepEntered()
         case .done:
             showWidget()
         }
@@ -661,40 +821,120 @@ final class OnboardingTourController {
 
     // MARK: Models
 
-    /// The standard model for meetings and dictation, nothing else: speaker
-    /// separation and the faster engine come later, when asked for.
-    /// `userInitiated`: the person pressed the step's button. Entering the
-    /// step starts the preparation without anyone asking, and that must not
-    /// lift a hold on a model whose load was in flight when the last two runs crashed
+    /// A fresh install was launched (`LaunchModelDownload`): the standard
+    /// model starts now, before the tour's first click, as the tour's own
+    /// preparation — the steps show it and reuse it, never a second copy.
+    func startLaunchDownload(settings: AppSettings) {
+        if self.settings == nil { self.settings = settings }
+        startLaunchDownload(models: .live(settings: settings))
+    }
+
+    func startLaunchDownload(models: TourModelHooks) {
+        guard !isTestHost, !models.hasShownFirstRun() else { return }
+        if self.models == nil { self.models = models }
+        isFirstRunTour = true
+        startPreparation()
+    }
+
+    /// The standard model for meetings and dictation with its speech
+    /// detection (`prepare`); the speaker models follow it once the
+    /// meetings path is known (`fetchSpeakerFilesIfWanted`). The faster
+    /// engine, the larger model and the local summary model come later,
+    /// when asked for. `userInitiated`: the person pressed the step's
+    /// button. The launch, a resume and entering the step start the
+    /// preparation without anyone asking, and that must not lift a hold on
+    /// a model whose load was in flight when the last two runs crashed
     /// (`ModelLoadGuard`).
     private func startPreparation(userInitiated: Bool = false) {
-        guard !TestHost.isActive, let settings else { return }
-        if !settings.hasShownFirstRun {
-            // One standard model on everything (Egor 24.10): dictation on
-            // the engine that shares the meeting model.
-            WhisperEngine.shared.modelID = WhisperEngine.defaultModelID
-            // An Intel Mac can't run Whisper (`runsOnThisMac`): Faster.
-            settings.dictationEngine = WhisperEngine.runsOnThisMac ? .whisper : .parakeet
-            settings.dictationUseNemotronLive = false
-        }
-        guard !preparation.isRunning, ModelPreparation.activePreparations == 0,
-              !preparation.canFinish(settings: settings, includeSpeakers: false) else {
-            checkModelsReady()
-            return
-        }
-        Task { [weak self] in
-            guard let self else { return }
-            await self.preparation.prepare(settings: settings, includeSpeakers: false, userInitiated: userInitiated)
-            self.checkModelsReady()
+        guard !isTestHost, let models else { return }
+        if !models.hasShownFirstRun() { models.chooseStandardModel() }
+        runPreparation(alreadyReady: models.isReady(preparation)) { preparation in
+            await models.prepare(preparation, userInitiated)
         }
     }
+
+    /// The one place the standard model's preparation starts. A preparation
+    /// on its way — this one, started in this same turn, or the background
+    /// one after «Skip for now» — is reused, never doubled; a model already
+    /// ready finishes the models step at once. True when it started `work`.
+    @discardableResult
+    func runPreparation(alreadyReady: Bool,
+                        _ work: @escaping @MainActor (ModelPreparation) async -> Void) -> Bool {
+        guard preparationTask == nil, !preparation.isRunning,
+              ModelPreparation.activePreparations == 0, !alreadyReady else {
+            checkModelsReady()
+            return false
+        }
+        let preparation = preparation
+        preparationTask = Task { [weak self] in
+            await work(preparation)
+            self?.preparationTask = nil
+            self?.preparationEnded()
+        }
+        return true
+    }
+
+    private func preparationEnded() {
+        if finishedDuringPreparation {
+            finishedDuringPreparation = false
+            if let models, !models.isReady(preparation) { models.completeInBackground() }
+        }
+        checkModelsReady()
+        fetchSpeakerFilesIfWanted()
+    }
+
+    /// Whether the speaker models' files come down now: only on the first
+    /// run's tour (a replay downloads nothing it didn't before), on a Mac
+    /// that records meetings, with speakers on, after the standard model —
+    /// and once the person is known to want meetings: the meetings path
+    /// answered, or meetings already recorded. Unknown (before «Ты», or
+    /// the tour skipped there): the meeting fetches them itself.
+    nonisolated static func wantsSpeakerFiles(isFirstRunTour: Bool, meetingsRunHere: Bool, speakersOn: Bool,
+                                              modelReady: Bool, path: OnboardingTour.Path?,
+                                              hasRecordedMeetings: Bool) -> Bool {
+        guard isFirstRunTour, meetingsRunHere, speakersOn, modelReady else { return false }
+        return path == .full || hasRecordedMeetings
+    }
+
+    /// The speaker models' files — 14 MB, fetched, not loaded (a meeting
+    /// loads them; loading them here would keep them in memory on a Mac
+    /// that never records). Apart from the preparation, so finishing the
+    /// tour never waits on them; a meeting's own diarizer load waits for
+    /// this fetch instead of fetching beside it (`MacModelHosting.fetch`).
+    func fetchSpeakerFilesIfWanted() {
+        guard !isTestHost, let models, speakerFilesTask == nil, !speakerFilesDone,
+              preparationTask == nil, !preparation.isRunning,
+              Self.wantsSpeakerFiles(isFirstRunTour: isFirstRunTour, meetingsRunHere: models.meetingsRunHere,
+                                     speakersOn: models.speakersOn(), modelReady: models.isReady(preparation),
+                                     path: isPathKnown ? tour.path : nil,
+                                     hasRecordedMeetings: models.hasRecordedMeetings()) else { return }
+        speakerFilesTask = Task { [weak self] in
+            let fetched = await models.fetchSpeakerFiles()
+            self?.speakerFilesTask = nil
+            if fetched { self?.speakerFilesDone = true }
+        }
+    }
+
+    /// The models step came: the preparation begun at launch or on «Ты» is
+    /// shown, a ready model finishes the step at once, a failed one is
+    /// tried again by itself.
+    func modelsStepEntered() { startPreparation() }
 
     /// The models step's «Скачать и проверить» after a failure.
     func retryPreparation() { startPreparation(userInitiated: true) }
 
+    /// Where the standard model is, for the models step and the line under
+    /// the practice field.
+    var modelStatus: TourModelStatus {
+        var progress: Double?
+        if case .downloading(let fraction) = WhisperEngine.shared.state { progress = fraction }
+        return TourModelStatus(ready: modelsReady, isRunning: preparation.isRunning,
+                               downloadProgress: progress, stage: preparation.stage,
+                               error: preparation.error)
+    }
+
     var modelsReady: Bool {
-        guard let settings else { return false }
-        return preparation.canFinish(settings: settings, includeSpeakers: false)
+        models?.isReady(preparation) ?? false
     }
 
     private func checkModelsReady() {
@@ -826,8 +1066,10 @@ final class OnboardingTourController {
     // MARK: Tests
 
     /// A tour on its own defaults, for tests: no window, no side effects.
-    static func forTesting(defaults: UserDefaults) -> OnboardingTourController {
-        let controller = OnboardingTourController()
+    /// `isTestHost: false` runs the model work, on the hooks a test gives
+    /// it (`attachTour`, `startLaunchDownload(models:)`).
+    static func forTesting(defaults: UserDefaults, isTestHost: Bool = true) -> OnboardingTourController {
+        let controller = OnboardingTourController(isTestHost: isTestHost)
         controller.defaults = defaults
         return controller
     }

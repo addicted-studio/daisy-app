@@ -2429,7 +2429,7 @@ struct SettingsView: View {
                     // The Parakeet model is "unused" when dictation isn't
                     // set to it — free it too.
                     if !settings.dictationUseParakeet {
-                        freed += ParakeetEngine.removeCachedModel()
+                        freed += await ParakeetEngine.removeCachedModel()
                     }
                     cacheRefreshTick &+= 1
                     refreshStorageUsage()

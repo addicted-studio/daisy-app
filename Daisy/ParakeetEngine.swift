@@ -50,6 +50,14 @@ final class ParakeetEngine {
 
     static let shared = ParakeetEngine()
 
+    /// The bounded retry after both model hosts failed (`ModelServerRetry`).
+    static let retryID = "parakeet.load"
+
+    /// Faster is the dictation engine the settings ask for now.
+    static func isChosen() -> Bool {
+        RecordingSession.current?.settings.dictationEngine == .parakeet
+    }
+
     private(set) var state: LoadState = .notLoaded {
         didSet { if case .failed = state { lastFailureAt = Date() } }
     }
@@ -210,22 +218,19 @@ final class ParakeetEngine {
                     try await load()
                 }
             } catch let error where FluidAudioNetworkGuard.isOfflineRejection(error) {
-                // Our mirror first, pinned and verified (backlog 31); then
-                // FluidAudio's own Hugging Face download.
-                let fetched = try await MacModelHosting.prefetchBeforeLibraryDownload(.parakeetV3) { fraction in
+                // Daisy's own fetch only — our mirror, then Hugging Face at
+                // the pinned commit, verified, resumable (backlog 31). No
+                // FluidAudio download behind it: that fetched the moving
+                // `main` and sent a token from the environment (review 30.11).
+                try await MacModelHosting.fetch(.parakeetV3) { fraction in
                     Task { @MainActor in
                         if case .ready = self.state { return }
                         self.state = .downloading(progress: fraction)
                     }
                 }
-                if fetched { fetchedByUs.value = true; state = .loading }
-                if fetched, let loaded = try? await load() {
-                    models = loaded
-                } else {
-                    models = try await FluidAudioNetworkGuard.withDownloadsAllowed("Parakeet v3 ASR") {
-                        try await load()
-                    }
-                }
+                fetchedByUs.value = true
+                state = .loading
+                models = try await load()
             }
             state = .loading
             // init(config:models:) wires the models in synchronously — the
@@ -242,6 +247,19 @@ final class ParakeetEngine {
                 return
             }
             // Offline → clear message + auto-retry when the network returns.
+            // Neither model host answered with the network up: a bounded
+            // retry schedule (ResumableFetch policy 5), not the offline one.
+            if case MacModelHosting.Failure.serversUnreachable = error {
+                state = .failed(error.localizedDescription)
+                log.error("Parakeet download: neither model host answered — retrying on a schedule")
+                ModelServerRetry.shared.schedule(Self.retryID, ModelServerRetry.action(
+                    // Still the dictation engine: switched back to Standard,
+                    // nothing is downloaded behind the person's back.
+                    wanted: { Self.isChosen() },
+                    ready: { ParakeetEngine.shared.isReady },
+                    load: { await ParakeetEngine.shared.ensureLoaded() }))
+                return
+            }
             if NetworkMonitor.isOfflineError(error) || FluidAudioNetworkGuard.isOfflineRejection(error) {
                 state = .failed(String(localized: "You’re offline — Daisy will finish downloading the dictation model automatically when you reconnect."))
                 log.error("Parakeet download offline — will retry on reconnect")
@@ -299,6 +317,8 @@ final class ParakeetEngine {
     /// Stop an in-progress Parakeet model download. Cancels the load task
     /// and resets state so the UI unblocks. No-op unless downloading.
     func cancelDownload() {
+        // «Stop» also ends a scheduled retry, which would start it again.
+        ModelServerRetry.shared.cancel(Self.retryID)
         guard case .downloading = state else { return }
         loadTask?.cancel()
         loadTask = nil
@@ -355,9 +375,14 @@ final class ParakeetEngine {
     /// "parakeet" folders are touched — diarization / VAD models share the
     /// same FluidAudio cache root and must be left alone.
     @MainActor
-    static func removeCachedModel() -> Int64 {
+    static func removeCachedModel(dirs: [URL]? = nil) async -> Int64 {
         var freed: Int64 = 0
-        for dir in fluidAudioParakeetDirs() {
+        // A scheduled retry would download it again: it ends first. A fetch
+        // under way is stopped and unwound — or it would put the model
+        // back — and a download cut short goes too.
+        ModelServerRetry.shared.cancel(retryID)
+        await MacModelHosting.removePartials(of: .parakeetV3)
+        for dir in dirs ?? fluidAudioParakeetDirs() {
             let size = directorySize(at: dir)
             if (try? FileManager.default.removeItem(at: dir)) != nil { freed += size }
         }
@@ -404,7 +429,10 @@ final class ParakeetEngine {
     nonisolated static func cachedModelBytes() -> Int64 { 0 }
     nonisolated static func cachedModelCount() -> Int { 0 }
     nonisolated static func hasCompleteModel() -> Bool { false }
-    @MainActor static func removeCachedModel() -> Int64 { 0 }
+    @MainActor static func removeCachedModel(dirs: [URL]? = nil) async -> Int64 {
+        ModelServerRetry.shared.cancel(retryID)
+        return 0
+    }
     #endif
 }
 

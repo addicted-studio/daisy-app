@@ -22,9 +22,13 @@
 //
 //  The files land in the caches the libraries read — WhisperKit's model
 //  folder (with the tokenizer inside it, so nothing goes to ~/Documents),
-//  FluidAudio's `Models/<repo>` — so they then load offline as before. If
-//  this fails altogether, the library's own Hugging Face download is still
-//  the last resort: a Mac is never worse off than before.
+//  FluidAudio's `Models/<repo>` — so they then load offline as before.
+//  The libraries' own Hugging Face downloads are no longer a fallback for
+//  these sets (review 30.11): they fetched the moving `main`, and their Hub
+//  clients send a token found in the person's environment or home folder.
+//  Only Nemotron (live preview), which isn't in the manifest, still comes
+//  through FluidAudio's download. A file cut short is continued, on this
+//  launch or a later one (`ResumableFetch`).
 //
 //  Ported from DaisyLite's `ModelHosting` / `VerifiedModelFetch`.
 //
@@ -33,6 +37,7 @@ import CryptoKit
 import FluidAudio
 import Foundation
 import os
+import WhisperKit
 
 nonisolated enum MacModelHosting {
     static let mirror = "https://models.mydaisy.io"
@@ -83,10 +88,14 @@ nonisolated enum MacModelHosting {
         case invalidCatalog
         case notInCatalog
         case integrity
+        /// Both hosts stalled or couldn't be reached while the path was up
+        /// (`ResumableFetch`, policy 5).
+        case serversUnreachable
         var errorDescription: String? {
             switch self {
-            case .invalidCatalog: "The bundled model catalog is invalid."
-            case .notInCatalog: "This model isn't in the bundled catalog."
+            case .serversUnreachable: String(localized: "Can’t reach the model servers. Check the connection and try again")
+            case .invalidCatalog: String(localized: "Daisy’s list of models is damaged. Reinstall Daisy")
+            case .notInCatalog: String(localized: "This model isn’t in Daisy’s list of models. Update Daisy")
             case .integrity: String(localized: "The model could not be downloaded intact. Check the connection and try again.")
             }
         }
@@ -191,7 +200,10 @@ nonisolated enum MacModelHosting {
 
     // MARK: Fetching
 
-    enum Source: String, Sendable { case mirror, huggingFace }
+    enum Source: String, Sendable, CaseIterable {
+        case mirror, huggingFace
+        var host: String { self == .mirror ? "models.mydaisy.io" : "huggingface.co" }
+    }
 
     static func url(for file: File, source: Source) throws -> URL {
         guard safePath(file.repo), safePath(file.path), hex(file.revision, count: 40) else {
@@ -228,19 +240,64 @@ nonisolated enum MacModelHosting {
     /// Fetches a model set into `directory`: files already there and intact
     /// are kept, the rest come from the mirror, then from Hugging Face at
     /// the pinned commit, each verified before it's put in place.
-    /// `progress` gets the share of the set's bytes in place (0…1).
+    /// `progress` gets the share of the set's bytes in place (0…1). A file
+    /// cut short — the app quit, the network dropped — is continued from
+    /// where it stopped, on this launch or a later one (`resumable`, the
+    /// live one unless a test gives its own). `fetch` is the older,
+    /// whole-file transport some tests still drive.
     static func prefetch(_ set: ModelSet, into directory: URL,
                          progress: (@Sendable (Double) -> Void)? = nil,
-                         fetch: Fetch? = nil, catalog files: [File]? = nil) async throws {
-        let entries = try entries(for: set, in: files ?? catalog())
-        try await place(entries, into: directory, progress: progress, fetch: fetch ?? defaultFetch)
+                         fetch: Fetch? = nil, resumable: ResumableFetch? = nil,
+                         catalog files: [File]? = nil) async throws {
+        let all = try files ?? catalog()
+        let entries = try entries(for: set, in: all)
+        let resumable = fetch == nil ? (resumable ?? .live) : nil
+        resumable?.removeStale(keeping: Set(all.map(\.sha256)))
+        try await place(entries, into: directory, progress: progress, fetch: fetch, resumable: resumable)
         log.info("\(set.name, privacy: .public): \(entries.count, privacy: .public) files verified")
+    }
+
+    /// Bytes still to come for `entries` under `directory`: the files not
+    /// there at their size, less what their partials already hold. What a
+    /// space check asks room for — a 3.1 GB model cut at 2.9 GB needs room
+    /// for 0.2. The partial counted is the one of the host tried first; a
+    /// failover checks again for its own host (`ensure`).
+    static func bytesToFetch(_ entries: [Entry], in directory: URL?,
+                             partialBytes: (File) -> Int64 = { file in
+                                 // The host tried first: another host's partial is no help there.
+                                 ResumableFetch.bytesOnDisk(for: file, host: HostHealth.shared.order(Source.allCases.map(\.host)).first)
+                             }) -> Int64 {
+        entries.reduce(Int64(0)) { sum, entry in
+            if let directory,
+               let size = try? directory.appendingPathComponent(entry.localPath).resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               Int64(size) == entry.file.size { return sum }
+            return sum + max(0, entry.file.size - partialBytes(entry.file))
+        }
+    }
+
+    /// A model is being removed: its fetch under way is stopped and has
+    /// unwound, then its partials go — but none a set in `keep` shares (the
+    /// two Whisper variants share the tokenizer), and none another fetch
+    /// is writing now (`FileGate`).
+    static func removePartials(of set: ModelSet, into directory: URL? = nil, keeping keep: [ModelSet] = []) async {
+        if let directory = directory ?? destination(for: set) { await cancelFetch(set, into: directory) }
+        guard let all = try? catalog(), let files = try? entries(for: set, in: all).map(\.file) else { return }
+        let kept = Set(keep.flatMap { (try? entries(for: $0, in: all))?.map(\.file.sha256) ?? [] })
+        ResumableFetch.live.discardAll(files.filter { !kept.contains($0.sha256) && !FileGate.shared.isHeld($0.sha256) })
+    }
+
+    /// Partials of files no longer in the manifest go — before a space
+    /// check, so they don't count as room taken.
+    static func removeStalePartials() {
+        guard let all = try? catalog() else { return }
+        ResumableFetch.live.removeStale(keeping: Set(all.map(\.sha256)))
     }
 
     /// Puts `entries` in place under `directory`, keeping the intact ones;
     /// `progress` gets the share of their bytes in place (0…1).
     private static func place(_ entries: [Entry], into directory: URL,
-                              progress: (@Sendable (Double) -> Void)?, fetch: Fetch) async throws {
+                              progress: (@Sendable (Double) -> Void)?, fetch: Fetch?,
+                              resumable: ResumableFetch?) async throws {
         let total = max(1, entries.reduce(0) { $0 + $1.file.size })
         let done = ByteCounter()
         for entry in entries {
@@ -250,136 +307,162 @@ nonisolated enum MacModelHosting {
                 progress?(Double(done.add(entry.file.size)) / Double(total))
                 continue
             }
-            try await ensure(entry, at: target, fetch: fetch) { written in
+            try await ensure(entry, at: target, fetch: fetch, resumable: resumable) { written in
                 progress?(Double(done.peek() + written) / Double(total))
             }
             progress?(Double(done.add(entry.file.size)) / Double(total))
         }
     }
 
-    private static func ensure(_ entry: Entry, at target: URL, fetch: Fetch,
+    /// One file from the mirror, or from Hugging Face when the mirror
+    /// fails: an HTTP error, a body of another length, no progress while the
+    /// network is up, bytes that fail their hash even from the start — its
+    /// partial kept all the same. Only the network itself going (the path
+    /// down, `ResumableFetch.isNetworkLoss`) is no reason to change host: it
+    /// goes to the caller, and the same host continues from the same byte
+    /// once the network is back. Both hosts failing ends in the last one's
+    /// error — a message and a manual retry, never a reconnect loop.
+    private static func ensure(_ entry: Entry, at target: URL, fetch: Fetch?, resumable: ResumableFetch?,
                                written: @escaping @Sendable (Int64) -> Void) async throws {
+        // One fetcher per file at a time: two would write the same partial.
+        // One that waited finds the file in place more often than not.
+        let turn = try await FileGate.shared.acquire(entry.file.sha256)
+        defer { FileGate.shared.release(entry.file.sha256, turn) }
+        if turn.waited, valid(entry.file, at: target) { return }
         var lastError: Error = Failure.integrity
-        for source in [Source.mirror, .huggingFace] {
+        let health = resumable?.health ?? .shared
+        // Policy 4: a host that stalled lately goes last.
+        let order = health.order(Source.allCases.map(\.host)).compactMap { host in Source.allCases.first { $0.host == host } }
+        var unreachable = 0
+        for source in order {
             try Task.checkCancellation()
+            var temporary: URL?
+            defer { if let temporary { try? FileManager.default.removeItem(at: temporary) } }
             do {
-                let (temporary, response) = try await fetch(url(for: entry.file, source: source), written)
-                defer { try? FileManager.default.removeItem(at: temporary) }
-                try Task.checkCancellation()
-                guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status),
-                      valid(entry.file, at: temporary) else { throw Failure.integrity }
+                let url = try url(for: entry.file, source: source)
+                if let resumable {
+                    // Room for what this host still has to send — its own
+                    // partial only; checked again on a failover.
+                    let need = entry.file.size - resumable.bytesOnDisk(for: entry.file, from: url)
+                    if let free = DiskSpace.freeBytes(at: FileManager.default.homeDirectoryForCurrentUser),
+                       free < need + need / 5 {
+                        throw ModelDownloadDiskError(required: need + need / 5, available: free)
+                    }
+                }
+                let verified: URL
+                if let fetch {
+                    let (fetched, response) = try await fetch(url, written)
+                    temporary = fetched
+                    try Task.checkCancellation()
+                    guard let status = (response as? HTTPURLResponse)?.statusCode else { throw Failure.integrity }
+                    guard (200..<300).contains(status) else { throw ResumableFetch.Failure.status(status) }
+                    guard valid(entry.file, at: fetched) else { throw Failure.integrity }
+                    verified = fetched
+                } else if let resumable {
+                    // Verified against the manifest inside; kept on disk
+                    // until it is in place, so a cut doesn't lose the bytes.
+                    verified = try await resumable.fetch(entry.file, from: url, written: written)
+                } else {
+                    throw Failure.integrity
+                }
                 try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
                 // A sibling, so the replace stays on the destination volume.
                 let incoming = target.deletingLastPathComponent().appendingPathComponent(".incoming-" + UUID().uuidString)
                 defer { try? FileManager.default.removeItem(at: incoming) }
-                try FileManager.default.moveItem(at: temporary, to: incoming)
+                try FileManager.default.moveItem(at: verified, to: incoming)
                 if FileManager.default.fileExists(atPath: target.path) {
                     _ = try FileManager.default.replaceItemAt(target, withItemAt: incoming)
                 } else {
                     try FileManager.default.moveItem(at: incoming, to: target)
                 }
+                // In place: only now do its partials (this host's, and the
+                // other's from an earlier try) go.
+                resumable?.completed(entry.file)
                 return
             } catch {
                 let ns = error as NSError
                 if Task.isCancelled || error is CancellationError || (ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled) {
                     throw CancellationError()
                 }
+                if ResumableFetch.isNetworkLoss(error) || error is ModelDownloadDiskError {
+                    log.notice("\(entry.localPath, privacy: .public): \(error.localizedDescription, privacy: .public) on \(source.rawValue, privacy: .public) — kept for later")
+                    throw error
+                }
+                if case ResumableFetch.Failure.stalled = error { unreachable += 1 }
                 lastError = error
                 log.notice("\(entry.localPath, privacy: .public) failed from \(source.rawValue, privacy: .public)")
             }
         }
+        // Policy 5: neither host answered with the path up.
+        if unreachable == order.count { throw Failure.serversUnreachable }
         throw lastError
     }
 
-    /// A download with byte progress: a session of its own with a session
-    /// delegate — the async `download(from:delegate:)` doesn't deliver
-    /// `didWriteData` to a task delegate (review 21.10).
-    private static let defaultFetch: Fetch = { url, written in
-        try await DelegateDownload(written).run(url)
-    }
+    /// Callers fetching the same file wait for each other (`ensure`); one
+    /// that is cancelled while it waits returns at once.
+    final class FileGate: @unchecked Sendable {
+        static let shared = FileGate()
 
-    private final class DelegateDownload: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
-        private let written: @Sendable (Int64) -> Void
-        private let lock = NSLock()
-        private var continuation: CheckedContinuation<(URL, URLResponse), Error>?
-        private var finished: (URL, URLResponse)?
-        private var task: URLSessionDownloadTask?
-        /// Set by a cancel that came before a task existed to cancel.
-        private var cancelled = false
-        /// A long transfer the CDN cut (seen at ~2.5 MB/s on the 1.3 GB
-        /// Whisper weights, 21.10) resumes from where it stopped — this
-        /// many times — before the file goes to the other host.
-        private static let resumes = 3
-
-        init(_ written: @escaping @Sendable (Int64) -> Void) { self.written = written }
-
-        func run(_ url: URL) async throws -> (URL, URLResponse) {
-            let session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: nil)
-            defer { session.finishTasksAndInvalidate() }
-            var resumeData: Data?
-            for attempt in 0...Self.resumes {
-                do {
-                    return try await once(session, url: url, resumeData: resumeData)
-                } catch {
-                    let ns = error as NSError
-                    guard attempt < Self.resumes, !Task.isCancelled,
-                          let data = ns.userInfo[NSURLSessionDownloadTaskResumeData] as? Data else { throw error }
-                    resumeData = data
-                }
-            }
-            throw Failure.integrity
+        struct Turn: Sendable {
+            let id: UUID
+            /// Another fetcher of the same file held it first.
+            let waited: Bool
         }
 
-        private func once(_ session: URLSession, url: URL, resumeData: Data?) async throws -> (URL, URLResponse) {
-            lock.withLock { finished = nil }
+        private let lock = NSLock()
+        private var held: Set<String> = []
+        private var waiting: [String: [(id: UUID, continuation: CheckedContinuation<Turn, Error>)]] = [:]
+        /// Cancelled before their continuation was registered.
+        private var cancelledEarly: Set<UUID> = []
+
+        func acquire(_ key: String) async throws -> Turn {
+            let id = UUID()
             return try await withTaskCancellationHandler {
-                try await withCheckedThrowingContinuation { continuation in
-                    let start: Bool = lock.withLock {
-                        // A cancel that landed before this attempt had a task
-                        // would otherwise start a download nothing stops.
-                        guard !cancelled else { return false }
-                        self.continuation = continuation
-                        let task = resumeData.map { session.downloadTask(withResumeData: $0) } ?? session.downloadTask(with: url)
-                        self.task = task
-                        task.resume()
-                        return true
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Turn, Error>) in
+                    let immediate: Result<Turn, Error>? = lock.withLock {
+                        if cancelledEarly.remove(id) != nil { return .failure(CancellationError()) }
+                        if !held.contains(key) {
+                            held.insert(key)
+                            return .success(Turn(id: id, waited: false))
+                        }
+                        waiting[key, default: []].append((id, continuation))
+                        return nil
                     }
-                    if !start { continuation.resume(throwing: CancellationError()) }
+                    if let immediate { continuation.resume(with: immediate) }
                 }
             } onCancel: {
-                lock.withLock { () -> URLSessionDownloadTask? in
-                    cancelled = true
-                    return task
-                }?.cancel()
+                let waiter = lock.withLock { () -> CheckedContinuation<Turn, Error>? in
+                    for (key, queue) in waiting {
+                        if let index = queue.firstIndex(where: { $0.id == id }) {
+                            var queue = queue
+                            let removed = queue.remove(at: index)
+                            waiting[key] = queue.isEmpty ? nil : queue
+                            return removed.continuation
+                        }
+                    }
+                    cancelledEarly.insert(id)
+                    return nil
+                }
+                waiter?.resume(throwing: CancellationError())
             }
         }
 
-        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
-                        totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-            written(totalBytesWritten)
-        }
+        /// A fetcher holds this file now.
+        func isHeld(_ key: String) -> Bool { lock.withLock { held.contains(key) } }
 
-        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-            // The system deletes `location` when this returns: move it now.
-            let kept = FileManager.default.temporaryDirectory.appendingPathComponent("daisy-model-" + UUID().uuidString)
-            do {
-                try FileManager.default.moveItem(at: location, to: kept)
-                if let response = downloadTask.response { lock.withLock { finished = (kept, response) } }
-            } catch {}
-        }
-
-        func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            let (continuation, result) = lock.withLock { () -> (CheckedContinuation<(URL, URLResponse), Error>?, (URL, URLResponse)?) in
-                defer { self.continuation = nil }
-                return (self.continuation, finished)
+        func release(_ key: String, _ turn: Turn) {
+            let next = lock.withLock { () -> (id: UUID, continuation: CheckedContinuation<Turn, Error>)? in
+                // A cancel that came after the turn was given leaves its id.
+                cancelledEarly.remove(turn.id)
+                if var queue = waiting[key], !queue.isEmpty {
+                    let next = queue.removeFirst()
+                    waiting[key] = queue.isEmpty ? nil : queue
+                    return next   // the key stays held, now by the next one
+                }
+                held.remove(key)
+                return nil
             }
-            if let error {
-                continuation?.resume(throwing: error)
-            } else if let result {
-                continuation?.resume(returning: result)
-            } else {
-                continuation?.resume(throwing: Failure.integrity)
-            }
+            next?.continuation.resume(returning: Turn(id: next!.id, waited: true))
         }
     }
 
@@ -390,35 +473,282 @@ nonisolated enum MacModelHosting {
         func peek() -> Int64 { lock.withLock { value } }
     }
 
-    // MARK: Before a library downloads
+    // MARK: One set at a time
 
-    /// Called where a library would open its own download window: fetch
-    /// the set ourselves first. Returns whether it worked; if not, the
-    /// caller goes on to the library's Hugging Face download as before.
-    ///
-    /// Runs off the main actor (hashing a 1.3 GB file there froze the UI —
-    /// review 21.10); a cancellation is passed on, not turned into the
-    /// library's download; a disk without room for the set is left to the
-    /// library's own space check.
-    static func prefetchBeforeLibraryDownload(_ set: ModelSet, whisperRoot: URL? = nil,
-                                              progress: (@Sendable (Double) -> Void)? = nil) async throws -> Bool {
-        guard let directory = destination(for: set, whisperRoot: whisperRoot),
-              let files = try? entries(for: set, in: catalog()) else { return false }
-        let needed = files.reduce(Int64(0)) { $0 + $1.file.size }
+    /// Fetches of a set into a directory now under way, so a second asker —
+    /// the tour fetching the speaker models while a meeting's diarizer
+    /// wants them — waits for the first instead of fetching beside it.
+    private static let inFlight = OSAllocatedUnfairLock(initialState: [String: InFlightFetch]())
+
+    /// One shared fetch and the callers waiting on it. A caller cancelled
+    /// while it waits returns at once; the last one to go cancels the fetch
+    /// and takes it out of `inFlight`, so the next ask starts a new one.
+    final class InFlightFetch: @unchecked Sendable {
+        private let lock = NSLock()
+        private var waiters = 0
+        private var result: Result<Void, Error>?
+        private var listeners: [UUID: CheckedContinuation<Void, Error>] = [:]
+        private var cancelledEarly: Set<UUID> = []
+        private var cancelled = false
+        var task: Task<Void, Never>?
+
+        var isCancelled: Bool { lock.withLock { cancelled } }
+
+        /// Joins unless it's been cancelled — one step, so a joiner never
+        /// gets another caller's cancellation.
+        func tryJoin() -> Bool {
+            lock.withLock {
+                guard !cancelled else { return false }
+                waiters += 1
+                return true
+            }
+        }
+
+        /// Stopped from outside (the model is being removed).
+        func cancel() { lock.withLock { cancelled = true } }
+
+        func finish(_ result: Result<Void, Error>) {
+            let waiting = lock.withLock { () -> [CheckedContinuation<Void, Error>] in
+                self.result = result
+                defer { listeners.removeAll() }
+                return Array(listeners.values)
+            }
+            for listener in waiting { listener.resume(with: result) }
+        }
+
+        /// Waits for the outcome; `onLastLeave` runs when this was the last
+        /// caller and it was cancelled.
+        /// `counted: false` — an observer (`waitForFetchInFlight`): leaving
+        /// never cancels or orphans the fetch.
+        func wait(counted: Bool = true, onLastLeave: @escaping @Sendable () -> Void) async throws {
+            let id = UUID()
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                    let ready: Result<Void, Error>? = lock.withLock {
+                        if cancelledEarly.remove(id) != nil { return .failure(CancellationError()) }
+                        if let result { return result }
+                        listeners[id] = continuation
+                        return nil
+                    }
+                    if let ready { continuation.resume(with: ready) }
+                }
+            } onCancel: {
+                let (listener, last) = lock.withLock { () -> (CheckedContinuation<Void, Error>?, Bool) in
+                    let listener = listeners.removeValue(forKey: id)
+                    if listener == nil, result == nil { cancelledEarly.insert(id) }
+                    guard counted else { return (listener, false) }
+                    waiters -= 1
+                    let last = waiters == 0 && result == nil
+                    if last { cancelled = true }
+                    return (listener, last)
+                }
+                listener?.resume(throwing: CancellationError())
+                if last { onLastLeave() }
+            }
+        }
+    }
+
+    private static func key(_ set: ModelSet, _ directory: URL) -> String {
+        set.name + "|" + directory.path
+    }
+
+    /// Runs `body` as the one fetch of `set` into `directory`, or joins the
+    /// one already running — never one already cancelled.
+    static func coalesced(_ set: ModelSet, into directory: URL,
+                          _ body: @escaping @Sendable () async throws -> Void) async throws {
+        let key = key(set, directory)
+        let entry = inFlight.withLock { running -> InFlightFetch in
+            if let existing = running[key], existing.tryJoin() { return existing }
+            let created = InFlightFetch()
+            _ = created.tryJoin()
+            running[key] = created
+            created.task = Task.detached(priority: .userInitiated) {
+                let result: Result<Void, Error>
+                do { try await body(); result = .success(()) } catch { result = .failure(error) }
+                _ = inFlight.withLock { running in
+                    if running[key] === created { running.removeValue(forKey: key) }
+                }
+                created.finish(result)
+            }
+            return created
+        }
+        try await entry.wait {
+            _ = inFlight.withLock { running in
+                if running[key] === entry { running.removeValue(forKey: key) }
+            }
+            entry.task?.cancel()
+        }
+    }
+
+    /// Waits for a fetch of `set` into `directory` under way, if any. True
+    /// when there was one and it finished without an error — what it put
+    /// in place is worth loading again.
+    @discardableResult
+    static func waitForFetchInFlight(_ set: ModelSet, into directory: URL) async -> Bool {
+        guard let entry = inFlight.withLock({ running -> InFlightFetch? in
+            guard let entry = running[key(set, directory)], !entry.isCancelled else { return nil }
+            return entry
+        }) else { return false }
+        do {
+            try await entry.wait(counted: false) {}
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// Stops a fetch of `set` into `directory` under way and waits until it
+    /// has unwound, so nothing it was writing lands after a removal.
+    static func cancelFetch(_ set: ModelSet, into directory: URL) async {
+        guard let entry = inFlight.withLock({ running -> InFlightFetch? in
+            let entry = running.removeValue(forKey: key(set, directory))
+            entry?.cancel()
+            return entry
+        }) else { return }
+        entry.task?.cancel()
+        await entry.task?.value
+    }
+
+    /// Fetches a model set: the mirror, then Hugging Face at the pinned
+    /// commit, never with a token; no library download behind it. Throws
+    /// what stopped it — no room (`ModelDownloadDiskError`), the network
+    /// lost, a file that wouldn't come down intact.
+    static func fetch(_ set: ModelSet, whisperRoot: URL? = nil,
+                      progress: (@Sendable (Double) -> Void)? = nil) async throws {
+        guard let directory = destination(for: set, whisperRoot: whisperRoot) else { throw Failure.notInCatalog }
+        let all = try catalog()
+        let files = try entries(for: set, in: all)
+        // Partials of another revision first, so they don't count as room taken.
+        removeStalePartials()
+        let needed = bytesToFetch(files, in: directory)
         // The home folder: on a new Mac the cache folders don't exist yet,
         // and a missing path measures as nothing (review 21.10).
         if let free = DiskSpace.freeBytes(at: FileManager.default.homeDirectoryForCurrentUser), free < needed + needed / 5 {
-            log.notice("\(set.name, privacy: .public): not enough free space to fetch it — the library's check follows")
-            return false
+            throw ModelDownloadDiskError(required: needed + needed / 5, available: free)
         }
-        do {
-            try await offMain { try await prefetch(set, into: directory, progress: progress) }
-            return true
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            log.notice("\(set.name, privacy: .public) not fetched from the mirror or pinned Hugging Face (\(error.localizedDescription, privacy: .public)) — the library's own download follows")
-            return false
+        try await coalesced(set, into: directory) {
+            try await prefetch(set, into: directory, progress: progress)
+        }
+    }
+
+    // MARK: The Whisper tokenizer
+
+    /// Where WhisperKit's `loadTokenizer` looks, in its order: its Hub folder
+    /// under the tokenizer base, the base itself, the model folder, the Hub
+    /// folder under the model folder. It loads from the FIRST that has a
+    /// `tokenizer.json` — reading `config.json`, `tokenizer.json` and
+    /// `tokenizer_config.json` there — and if that load fails it downloads
+    /// from Hugging Face with its own Hub client, which sends a token it
+    /// finds in `~/.cache/huggingface/token`.
+    static func whisperTokenizerSearchPaths(modelFolder: URL, tokenizerBase: URL?) -> [URL] {
+        func hub(_ base: URL) -> URL {
+            base.appendingPathComponent("models", isDirectory: true)
+                .appendingPathComponent(tokenizerRepo, isDirectory: true)
+        }
+        return (tokenizerBase.map { [hub($0), $0] } ?? []) + [modelFolder, hub(modelFolder)]
+    }
+
+    /// Makes sure the folder WhisperKit will load the tokenizer from can't
+    /// fail, so its local load never falls over to the Hub (whose client
+    /// sends a token from `~/.cache/huggingface/token`), and never delays a
+    /// model that worked:
+    ///  • a copy searched first that hashes to the pinned files is used at
+    ///    once, with no network;
+    ///  • the pinned copy in the model folder (the tokenizer and the
+    ///    variant's `config.json`, every file by hash) is used, and copies
+    ///    searched before it are removed;
+    ///  • a copy that differs but reads locally (it loaded before) is used
+    ///    for this load, and the pinned copy comes in the background, by
+    ///    Daisy's own fetch, for the next one — the returned task;
+    ///  • nothing usable: the pinned copy is fetched now. Throws when that
+    ///    fails; the load must not go on to WhisperKit then.
+    @discardableResult
+    static func ensureWhisperTokenizer(modelFolder: URL, tokenizerBase: URL?,
+                                       fetch: Fetch? = nil, resumable: ResumableFetch? = nil,
+                                       catalog files: [File]? = nil,
+                                       loadsLocally: (URL) async -> Bool = { await readsLocally($0) }) async throws -> Task<Void, Never>? {
+        let all = try files ?? catalog()
+        let tokenizer = all.filter { $0.repo == tokenizerRepo && $0.path != "config.json" }
+        guard tokenizer.contains(where: { $0.path == "tokenizer.json" }) else { throw Failure.notInCatalog }
+        // The variant's config.json, which the loader reads in the model folder.
+        let variantConfig = all.first { $0.repo == whisperRepo && $0.path == modelFolder.lastPathComponent + "/config.json" }
+        let tokenizerConfig = all.first { $0.repo == tokenizerRepo && $0.path == "config.json" }
+        let unordered = tokenizer.map { Entry(file: $0, localPath: $0.path) }
+            + (variantConfig.map { [Entry(file: $0, localPath: "config.json")] } ?? [])
+        // `tokenizer.json` last: the loader picks a folder by it, so the
+        // folder is never seen with it and without its config — a fetch
+        // stopped in between leaves a folder nobody chooses yet.
+        let modelEntries = unordered.filter { $0.localPath != "tokenizer.json" }
+            + unordered.filter { $0.localPath == "tokenizer.json" }
+        let paths = whisperTokenizerSearchPaths(modelFolder: modelFolder, tokenizerBase: tokenizerBase)
+        // By path as given: `standardizedFileURL` can read differently
+        // once the folder exists (`/private/var` vs `/var`).
+        let model = modelFolder.path
+        func hasTokenizer(_ folder: URL) -> Bool {
+            FileManager.default.fileExists(atPath: folder.appendingPathComponent("tokenizer.json").path)
+        }
+        func isPinned(_ folder: URL) -> Bool {
+            if folder.path == model {
+                return modelEntries.allSatisfy { valid($0.file, at: folder.appendingPathComponent($0.localPath)) }
+            }
+            let config = folder.appendingPathComponent("config.json")
+            let configOK = !FileManager.default.fileExists(atPath: config.path)
+                || tokenizerConfig.map { valid($0, at: config) } == true
+            return configOK && tokenizer.allSatisfy { valid($0, at: folder.appendingPathComponent($0.path)) }
+        }
+        func removeEarlierCopies() {
+            for folder in paths.prefix(while: { $0.path != model }) where hasTokenizer(folder) {
+                log.notice("Whisper tokenizer at \(folder.path, privacy: .public) is searched before the pinned copy — removed")
+                for name in ["tokenizer.json", "tokenizer_config.json", "config.json"] {
+                    try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+                }
+            }
+        }
+        let first = paths.first(where: hasTokenizer)
+        if let first, isPinned(first) { return nil }
+        if isPinned(modelFolder) {
+            removeEarlierCopies()
+            return nil
+        }
+        let resumable = fetch == nil ? (resumable ?? .live) : nil
+        if let first, await loadsLocally(first) {
+            // It worked before this check: no wait for this load.
+            log.notice("Whisper tokenizer at \(first.path, privacy: .public) isn't the pinned copy — used now, the pinned one comes in the background")
+            return backgroundTokenizerFetch(model) {
+                try await place(modelEntries, into: modelFolder, progress: nil, fetch: fetch, resumable: resumable)
+            }
+        }
+        try await place(modelEntries, into: modelFolder, progress: nil, fetch: fetch, resumable: resumable)
+        guard isPinned(modelFolder) else { throw Failure.integrity }
+        removeEarlierCopies()
+        return nil
+    }
+
+    /// WhisperKit's own local tokenizer load succeeds from `folder` — the
+    /// call `ModelUtilities.loadTokenizer` makes before it would go to the
+    /// Hub (`AutoTokenizerWrapper.from(modelFolder:)`), so true means
+    /// exactly «WhisperKit won't go to the network». Its Hub client is made
+    /// with an empty token and never asked for anything here.
+    static func readsLocally(_ folder: URL) async -> Bool {
+        let hub = HubApiWrapper(downloadBase: folder, hfToken: "")
+        return (try? await AutoTokenizerWrapper.from(modelFolder: folder, hubApi: hub)) != nil
+    }
+
+    /// One background tokenizer fetch per model folder at a time.
+    private static let tokenizerFetches = OSAllocatedUnfairLock(initialState: [String: Task<Void, Never>]())
+
+    private static func backgroundTokenizerFetch(_ key: String,
+                                                 _ body: @escaping @Sendable () async throws -> Void) -> Task<Void, Never> {
+        tokenizerFetches.withLock { running in
+            if let existing = running[key] { return existing }
+            let task = Task.detached(priority: .utility) {
+                do { try await body() } catch {
+                    log.notice("Pinned Whisper tokenizer not fetched yet (\(error.localizedDescription, privacy: .public)) — next load tries again")
+                }
+                _ = tokenizerFetches.withLock { $0.removeValue(forKey: key) }
+            }
+            running[key] = task
+            return task
         }
     }
 
@@ -446,6 +776,11 @@ nonisolated enum MacModelHosting {
                                       progress: (@Sendable (Double) -> Void)? = nil,
                                       fetch: Fetch? = nil, catalog files: [File]? = nil) async throws -> Bool {
         guard let directory = directory ?? destination(for: set) else { return false }
+        // A fetch of this set under way (the tour's speaker models, say) is
+        // finished first: its half-written files aren't a broken cache.
+        // One that finished put its files in place since the load failed:
+        // load again rather than keep the stale error.
+        if await waitForFetchInFlight(set, into: directory) { return true }
         let entries: [Entry]
         do {
             entries = try self.entries(for: set, in: files ?? catalog())
@@ -467,12 +802,12 @@ nonisolated enum MacModelHosting {
             log.notice("\(set.name, privacy: .public): every file is the pinned copy")
             return false
         }
-        let needed = broken.reduce(Int64(0)) { $0 + $1.file.size }
+        let needed = bytesToFetch(broken, in: nil)
         if let free = DiskSpace.freeBytes(at: FileManager.default.homeDirectoryForCurrentUser), free < needed + needed / 5 {
             throw ModelDownloadDiskError(required: needed + needed / 5, available: free)
         }
         log.notice("\(set.name, privacy: .public): \(broken.count, privacy: .public) of \(entries.count, privacy: .public) files missing or wrong — fetching them")
-        try await offMain { try await place(broken, into: directory, progress: progress, fetch: fetch ?? defaultFetch) }
+        try await offMain { try await place(broken, into: directory, progress: progress, fetch: fetch, resumable: fetch == nil ? .live : nil) }
         return true
     }
 

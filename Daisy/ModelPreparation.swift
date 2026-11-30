@@ -30,6 +30,18 @@ nonisolated enum ModelPreparationPolicy {
                       !String(decoding: prefix, as: UTF8.self).hasPrefix("version https://git-lfs.github.com/spec/v1") else { return false }
             }
         }
+        // A tokenizer in the model folder is whole, or the folder isn't: a
+        // set fetch stopped between `tokenizer.json` and its config would
+        // otherwise pass here and fail WhisperKit's local load, which then
+        // goes to the Hub (review 30.11). A folder with no tokenizer of its
+        // own (from before the mirror) is left to `ensureWhisperTokenizer`.
+        let tokenizer = folder.appendingPathComponent("tokenizer.json")
+        if FileManager.default.fileExists(atPath: tokenizer.path) {
+            for name in ["tokenizer.json", "tokenizer_config.json"] {
+                let size = (try? folder.appendingPathComponent(name).resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                guard size > 0 else { return false }
+            }
+        }
         return true
     }
 }
@@ -77,11 +89,25 @@ final class ModelPreparation {
     /// finish onboarding at all.
     func canFinish(settings: AppSettings, includeSpeakers: Bool) -> Bool {
         !isRunning && preparedKey == key(settings: settings, includeSpeakers: includeSpeakers)
-            // On an Intel Mac Whisper never loads (`runsOnThisMac`); what
-            // has to be ready there is the dictation engine, never Whisper.
-            && (WhisperEngine.runsOnThisMac ? WhisperEngine.shared.isReady : settings.dictationEngine != .whisper)
-            && (!settings.dictationUseNemotronLive || NemotronLiveEngine.shared.isReady)
-            && (settings.dictationEngine != .parakeet || ParakeetEngine.shared.isReady)
+            && Self.enginesReady(settings: settings)
+    }
+
+    /// The engines the choices need are loaded now, however they got there —
+    /// a preparation, or an engine's own retry after it failed
+    /// (`ModelServerRetry`). What the tour's models step follows.
+    static func enginesReady(settings: AppSettings) -> Bool {
+        enginesReady(dictationEngine: settings.dictationEngine, usesNemotronLive: settings.dictationUseNemotronLive,
+                     runsWhisper: WhisperEngine.runsOnThisMac, whisperReady: WhisperEngine.shared.isReady,
+                     parakeetReady: ParakeetEngine.shared.isReady, nemotronReady: NemotronLiveEngine.shared.isReady)
+    }
+
+    static func enginesReady(dictationEngine: DictationEngine, usesNemotronLive: Bool, runsWhisper: Bool,
+                                         whisperReady: Bool, parakeetReady: Bool, nemotronReady: Bool) -> Bool {
+        // On an Intel Mac Whisper never loads (`runsOnThisMac`); what
+        // has to be ready there is the dictation engine, never Whisper.
+        (runsWhisper ? whisperReady : dictationEngine != .whisper)
+            && (!usesNemotronLive || nemotronReady)
+            && (dictationEngine != .parakeet || parakeetReady)
     }
 
     /// Settings shows the preparation card only when there is something to

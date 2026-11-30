@@ -442,21 +442,27 @@ private struct PracticeScene: View {
 /// a dictation started now waits for it, and this says how long.
 private struct ModelProgressLine: View {
     @Bindable private var whisper = WhisperEngine.shared
-    private var preparation: ModelPreparation { OnboardingTourController.shared.preparation }
+    @Bindable private var tour = OnboardingTourController.shared
 
     var body: some View {
-        if preparation.isRunning, !whisper.isReady {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                if case .downloading(let progress) = whisper.state {
-                    Text("\(Int(progress * Double(whisper.activeModelSizeMB))) / \(whisper.activeModelSizeMB) MB")
-                } else {
-                    Text(preparation.stage)
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(Color.daisyTextSecondary)
+        // The download that began at launch, or on «Ты» — the same one.
+        switch tour.modelStatus {
+        case .downloading(let progress):
+            line(Text("\(Int(progress * Double(whisper.activeModelSizeMB))) / \(whisper.activeModelSizeMB) MB"))
+        case .preparing(let stage) where !whisper.isReady:
+            line(Text(stage))
+        default:
+            EmptyView()
         }
+    }
+
+    private func line(_ text: Text) -> some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            text
+        }
+        .font(.caption)
+        .foregroundStyle(Color.daisyTextSecondary)
     }
 }
 
@@ -572,12 +578,16 @@ private struct ModelsScene: View {
         }
     }
 
-    private var preparation: ModelPreparation { tour.preparation }
+    /// One state from the one preparation — begun at launch on a fresh
+    /// install, or on «Ты» — shown once: a ready model needs no wait here.
+    private var status: TourModelStatus { tour.modelStatus }
 
     private var fraction: Double {
-        if tour.modelsReady { return 1 }
-        if case .downloading(let progress) = whisper.state { return progress }
-        return 0
+        switch status {
+        case .ready: 1
+        case .downloading(let progress): progress
+        default: 0
+        }
     }
 
     /// The prototype's `.dl` row: name, size, a bar.
@@ -588,11 +598,12 @@ private struct ModelsScene: View {
                     .font(.callout)
                 Spacer(minLength: 8)
                 Group {
-                    if case .downloading(let progress) = whisper.state, !tour.modelsReady {
+                    switch status {
+                    case .downloading(let progress):
                         Text("\(Int(progress * Double(whisper.activeModelSizeMB))) / \(whisper.activeModelSizeMB) MB")
-                    } else if tour.modelsReady {
+                    case .ready:
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.daisySuccess)
-                    } else {
+                    default:
                         Text(verbatim: "\(whisper.activeModelSizeMB) MB")
                     }
                 }
@@ -603,12 +614,12 @@ private struct ModelsScene: View {
             ProgressView(value: fraction)
                 .progressViewStyle(.linear)
                 .tint(Color.daisyAccent)
-            if preparation.isRunning, !whisper.isDownloading {
-                Text(preparation.stage)
+            switch status {
+            case .preparing(let stage):
+                Text(stage)
                     .font(.caption)
                     .foregroundStyle(Color.daisyTextSecondary)
-            }
-            if let error = preparation.error {
+            case .failed(let error):
                 Text(error)
                     .font(.caption)
                     .foregroundStyle(Color.daisyWarningText)
@@ -616,8 +627,12 @@ private struct ModelsScene: View {
                     .textSelection(.enabled)
                 Button("Download and check") { tour.retryPreparation() }
                     .controlSize(.small)
-                    .disabled(preparation.isRunning)
-            } else if let notice = preparation.notice {
+            default:
+                EmptyView()
+            }
+            // Something optional (speech detection) didn't come down: said
+            // beside the state, not in place of a failure.
+            if case .failed = status {} else if let notice = tour.preparation.notice {
                 Text(notice)
                     .font(.caption)
                     .foregroundStyle(Color.daisyTextSecondary)
@@ -628,13 +643,6 @@ private struct ModelsScene: View {
         .frame(maxWidth: 460)
         .background(Color.daisyBgSidebar, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.daisyDivider, lineWidth: 1))
-    }
-}
-
-private extension WhisperEngine {
-    var isDownloading: Bool {
-        if case .downloading = state { return true }
-        return false
     }
 }
 

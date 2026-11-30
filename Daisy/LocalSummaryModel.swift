@@ -113,14 +113,12 @@ nonisolated enum LocalSummaryModel {
     /// Free space a download asks for: the files still missing, their
     /// temporary copies while each is checked, and a margin — the rule
     /// speech models follow. Without a folder, the whole model.
-    static func requiredFreeBytes(in folder: URL? = nil, catalog: [MacModelHosting.File]? = nil) -> Int64 {
+    static func requiredFreeBytes(in folder: URL? = nil, catalog: [MacModelHosting.File]? = nil,
+                                  partialBytes: (MacModelHosting.File) -> Int64 = { ResumableFetch.bytesOnDisk(for: $0) }) -> Int64 {
         guard let entries = try? entries(catalog: catalog) else { return 0 }
-        let missing = entries.filter { entry in
-            guard let folder else { return true }
-            let size = try? folder.appendingPathComponent(entry.localPath).resourceValues(forKeys: [.fileSizeKey]).fileSize
-            return size.map(Int64.init) != entry.file.size
-        }
-        let bytes = missing.reduce(Int64(0)) { $0 + $1.file.size }
+        // Bytes a cut-short download already holds count as there: 3.1 GB
+        // cut at 2.9 asks room for the rest.
+        let bytes = MacModelHosting.bytesToFetch(entries, in: folder, partialBytes: partialBytes)
         return ModelPreparationPolicy.requiredFreeBytes(downloadMB: Int((bytes + 999_999) / 1_000_000))
     }
 
@@ -142,9 +140,9 @@ nonisolated enum LocalSummaryModel {
     static var isInstalled: Bool { state() == .installed }
 
     /// Fetches what's missing or wrong into `folder`. Files already there
-    /// and intact are kept, so a download stopped part-way keeps the files
-    /// it finished — but a file cut off part-way starts over, and the
-    /// weights are 99 % of the bytes. Hashing runs off the main actor.
+    /// and intact are kept, and a file cut off part-way — the weights are
+    /// 99 % of the bytes — goes on from where it stopped, on this launch or
+    /// a later one (`ResumableFetch`). Hashing runs off the main actor.
     /// `progress` is 0…1. A second call while one runs throws `.busy`.
     static func download(
         into folder: URL? = directory,
@@ -159,7 +157,10 @@ nonisolated enum LocalSummaryModel {
         let key = folder.standardizedFileURL.path
         let work = try await downloads.start(key) {
             Task.detached(priority: .userInitiated) {
-                // Checked here, once this download is the folder's only one.
+                // Checked here, once this download is the folder's only one —
+                // after partials of another revision are gone, so they don't
+                // count as room taken.
+                if fetch == nil { ResumableFetch.live.removeStale(keeping: Set(files.map(\.sha256))) }
                 let required = requiredFreeBytes(in: folder, catalog: files)
                 if let freeBytes, freeBytes < required {
                     throw Failure.notEnoughSpace(required: required, available: freeBytes)
@@ -191,6 +192,8 @@ nonisolated enum LocalSummaryModel {
             if FileManager.default.fileExists(atPath: folder.path) {
                 try FileManager.default.removeItem(at: folder)
             }
+            // And a download of it cut short.
+            if let files = try? entries().map(\.file) { ResumableFetch.live.discardAll(files) }
         } catch {
             await downloads.endDelete(key)
             throw error

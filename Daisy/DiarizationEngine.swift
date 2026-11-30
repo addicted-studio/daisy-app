@@ -182,16 +182,11 @@ final class DiarizationEngine {
                     try await load()
                 }
             } catch let error where FluidAudioNetworkGuard.isOfflineRejection(error) {
-                // Our mirror first, pinned and verified (backlog 31); then
-                // FluidAudio's own Hugging Face download.
-                if try await MacModelHosting.prefetchBeforeLibraryDownload(.diarizer),
-                   let fetched = try? await load() {
-                    models = fetched
-                } else {
-                    models = try await FluidAudioNetworkGuard.withDownloadsAllowed("diarizer models") {
-                        try await load()
-                    }
-                }
+                // Daisy's own fetch only: our mirror, then Hugging Face at
+                // the pinned commit (backlog 31; review 30.11). One the tour
+                // started is joined, not doubled (`MacModelHosting.fetch`).
+                try await MacModelHosting.fetch(.diarizer)
+                models = try await load()
             }
             self.models = models   // cache for the optional speaker-count-hint path
             // Default config — numClusters = -1 means "auto-detect
@@ -497,17 +492,17 @@ final class DiarizationEngine {
 /// Mac" enforced in code, not just promised. A cache with files missing
 /// or wrong is mended file by file from our pinned mirror
 /// (`loadRepairingCache`, 2026-11-03 — which can mean a fetch when a
-/// meeting starts); a cache that isn't there at all is fetched from the
-/// mirror, and only then does Daisy open a short, explicit, logged
-/// FluidAudio download window (first run, or the user enabling a new
-/// engine). Loaders use the offline-first shape:
+/// meeting starts); a cache that isn't there at all is fetched by Daisy
+/// itself (`MacModelHosting.fetch`), and FluidAudio then loads it with its
+/// network still blocked. Only Nemotron, which isn't in the manifest, opens
+/// a short, explicit, logged FluidAudio download window. Loaders use the
+/// offline-first shape:
 ///
 ///     do {
 ///         try await FluidAudioNetworkGuard.loadRepairingCache(.set) { try await load() }
 ///     } catch let e where FluidAudioNetworkGuard.isOfflineRejection(e) {
-///         if try await MacModelHosting.prefetchBeforeLibraryDownload(.set),
-///            let loaded = try? await load() { … }
-///         else { try await FluidAudioNetworkGuard.withDownloadsAllowed("x") { try await load() } }
+///         try await MacModelHosting.fetch(.set)
+///         loaded = try await load()
 ///     }
 ///
 /// Call sites: DiarizationEngine.ensureLoaded (diarizer models),
@@ -543,6 +538,8 @@ enum FluidAudioNetworkGuard {
         if let free = DiskSpace.freeBytes(at: FileManager.default.homeDirectoryForCurrentUser), free < required {
             throw ModelDownloadDiskError(required: required, available: free)
         }
+        // FluidAudio's Hub client sends `HF_TOKEN` when it's set: never.
+        HubCredentials.scrub()
         openWindows += 1
         ModelHub.offlineMode = false
         log.info("FluidAudio download window OPEN: \(operation, privacy: .public)")

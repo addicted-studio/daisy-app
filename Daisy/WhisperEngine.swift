@@ -336,6 +336,8 @@ final class WhisperEngine {
     /// UI unblocks immediately. No-op unless a download is actually
     /// running (so it can't interrupt CoreML init or a ready model).
     func cancelDownload() {
+        // «Stop» also ends a scheduled retry, which would start it again.
+        ModelServerRetry.shared.cancel(Self.retryID)
         guard case .downloading = state else { return }
         loadTask?.cancel()
         loadTask = nil
@@ -344,6 +346,9 @@ final class WhisperEngine {
         loadProgress = 0
         log.info("Whisper download cancelled by user")
     }
+
+    /// The bounded retry after both model hosts failed (`ModelServerRetry`).
+    static let retryID = "whisper.load"
 
     var isReady: Bool {
         if case .ready = state { return kitBox != nil && loadedModelID == modelID }
@@ -376,8 +381,12 @@ final class WhisperEngine {
         // "loading forever". Refuse early with a concrete number
         // the user can act on.
         let cachedFolder = Self.cachedModelFolder(variant: variant)
+        // Partials of another revision first: they don't count as room taken.
+        if cachedFolder == nil { MacModelHosting.removeStalePartials() }
+        // What is still to come: a download cut at 500 MB needs room for
+        // the rest, not the whole model again (`bytesToFetch`).
         let required = ModelPreparationPolicy.requiredFreeBytes(
-            downloadMB: cachedFolder == nil ? activeModelSizeMB : 0
+            downloadMB: cachedFolder == nil ? Self.remainingDownloadMB(variant: variant) : 0
         )
         if cachedFolder == nil, let available = Self.availableDiskBytes(), available < required {
             let neededGB = Double(required) / 1_073_741_824.0
@@ -443,6 +452,20 @@ final class WhisperEngine {
                 // Offline (e.g. right after a restart before Wi-Fi is up):
                 // don't dead-end at a scary error. Show a clear "we'll
                 // finish when you reconnect" state and auto-retry.
+                // Neither model host answered with the network up: say so,
+                // and try again on a bounded schedule (ResumableFetch
+                // policy 5) — the models step keeps its manual retry.
+                if case MacModelHosting.Failure.serversUnreachable = error {
+                    log.error("Whisper download: neither model host answered — retrying on a schedule")
+                    state = .failed(error.localizedDescription)
+                    downloadProgress = 0
+                    ModelServerRetry.shared.schedule(Self.retryID, ModelServerRetry.action(
+                        // Whisper is the meeting model wherever it runs.
+                        wanted: { Self.runsOnThisMac },
+                        ready: { WhisperEngine.shared.isReady },
+                        load: { await WhisperEngine.shared.ensureLoaded() }))
+                    return
+                }
                 if NetworkMonitor.isOfflineError(error) {
                     log.error("Whisper download offline — will retry on reconnect")
                     state = .failed(String(localized: "You’re offline — Daisy will finish downloading the transcription model automatically when you reconnect."))
@@ -451,7 +474,7 @@ final class WhisperEngine {
                     return
                 }
                 log.error("Whisper download failed: \(error.localizedDescription, privacy: .public)")
-                state = .failed("Download failed: \(error.localizedDescription)")
+                state = .failed(String(localized: "Couldn’t download the speech model: \(error.localizedDescription)"))
                 return
             }
         }
@@ -633,16 +656,10 @@ final class WhisperEngine {
                         try await load()
                     }
                 } catch let error where FluidAudioNetworkGuard.isOfflineRejection(error) {
-                    // Our mirror first (backlog 31), then FluidAudio's own
-                    // Hugging Face download.
-                    if try await MacModelHosting.prefetchBeforeLibraryDownload(.sileroVAD),
-                       let fetched = try? await load() {
-                        vad = fetched
-                    } else {
-                        vad = try await FluidAudioNetworkGuard.withDownloadsAllowed("Silero VAD") {
-                            try await load()
-                        }
-                    }
+                    // Daisy's own fetch only: our mirror, then Hugging Face
+                    // at the pinned commit (backlog 31; review 30.11).
+                    try await MacModelHosting.fetch(.sileroVAD)
+                    vad = try await load()
                 }
                 self.vadBox = VadManagerBox(vad)
                 self.log.info("Silero VAD loaded")
@@ -753,27 +770,18 @@ final class WhisperEngine {
         repo: String,
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> URL {
-        // Our mirror first, pinned and verified, with the tokenizer inside
-        // the folder (backlog 31); WhisperKit's own Hugging Face download
-        // is the fallback.
-        if repo == MacModelHosting.whisperRepo, let base = modelsDownloadBase() {
-            let root = whisperKitModelsRoot(under: base)
-            if try await MacModelHosting.prefetchBeforeLibraryDownload(.whisper(variant: variant), whisperRoot: root,
-                                                                    progress: progress) {
-                return root.appendingPathComponent("openai_whisper-\(variant)", isDirectory: true)
-            }
+        // Daisy's own fetch only: our mirror, then Hugging Face at the pinned
+        // commit, verified, with the tokenizer inside the folder (backlog
+        // 31). WhisperKit's own download is no longer the last resort: its
+        // Hub client sends a Hugging Face token it finds in the person's
+        // environment or `~/.cache/huggingface/token` (review 30.11), and it
+        // fetched the repository's moving `main`, which nothing checked.
+        guard repo == MacModelHosting.whisperRepo, let base = modelsDownloadBase() else {
+            throw WhisperEngineError.noModelFolder
         }
-        // Explicit downloadBase keeps models OUT of ~/Documents —
-        // WhisperKit's default lands there, which iCloud "Desktop &
-        // Documents" sync then uploads and evicts (see modelsDownloadBase).
-        return try await WhisperKit.download(
-            variant: variant,
-            downloadBase: modelsDownloadBase(),
-            from: repo,
-            progressCallback: { p in
-                progress(p.fractionCompleted)
-            }
-        )
+        let root = whisperKitModelsRoot(under: base)
+        try await MacModelHosting.fetch(.whisper(variant: variant), whisperRoot: root, progress: progress)
+        return root.appendingPathComponent("openai_whisper-\(variant)", isDirectory: true)
     }
 
     // MARK: - Cache inspection
@@ -899,6 +907,13 @@ final class WhisperEngine {
     @MainActor
     func removeUnusedModels() async -> Int64 {
         let active = modelID
+        // A download of an unused model, running or cut short, goes too —
+        // stopped first; the tokenizer it shares with the active one stays.
+        let root = Self.modelsDownloadBase().map { Self.whisperKitModelsRoot(under: $0) }
+        for model in Self.availableModels where model.id != active {
+            await MacModelHosting.removePartials(of: .whisper(variant: model.id), into: root,
+                                                 keeping: [.whisper(variant: active)])
+        }
         let cached = Self.cachedModels()
         let fm = FileManager.default
         var freed: Int64 = 0
@@ -1097,6 +1112,9 @@ final class WhisperEngine {
         // still warm the decoder off the critical path via
         // `warmUpIfNeeded()` (Phase 4 in `performLoad`), so first-decode
         // latency is unchanged.
+        // The tokenizer WhisperKit picks must be the pinned one, or it goes
+        // to Hugging Face for another with its own client (and a token).
+        try await MacModelHosting.ensureWhisperTokenizer(modelFolder: folder, tokenizerBase: modelsDownloadBase())
         let kit = try await WhisperKit(kitConfig(folder: folder))
         if verify {
             _ = try await kit.transcribe(
@@ -1122,14 +1140,26 @@ final class WhisperEngine {
     /// file … no permission" (field report 2026-10-27), which "Download
     /// speech model again" couldn't cure because it only parks the model
     /// folder. Pointed at our own base, the search becomes Application
-    /// Support → the model folder (our mirror ships the tokenizer inside),
-    /// and a Hub fallback downloads into Application Support too (a model
-    /// folder without the tokenizer — WhisperKit's own download, or any
-    /// from before the mirror — fetches it once; offline, the reconnect
-    /// retry picks it up). The old `~/Documents/huggingface/models/openai`
+    /// Support → the model folder (our mirror ships the tokenizer inside).
+    /// WhisperKit never downloads the tokenizer: before every load
+    /// `MacModelHosting.ensureWhisperTokenizer` puts the pinned, hash-checked
+    /// copy in the model folder and removes copies searched before it, so
+    /// its local load can't fail over to the Hub (whose client would send a
+    /// Hugging Face token — review 30.11). The old `~/Documents/huggingface/models/openai`
     /// folder is left alone — never read, moved or deleted. Should the
     /// Application Support lookup ever fail, the model folder stands in
     /// rather than letting nil send the tokenizer back to ~/Documents.
+    /// Megabytes of `variant` still to download — the files not in place,
+    /// less what their partials hold.
+    nonisolated static func remainingDownloadMB(variant: String) -> Int {
+        guard let base = modelsDownloadBase(),
+              let entries = try? MacModelHosting.entries(for: .whisper(variant: variant), in: MacModelHosting.catalog())
+        else { return availableModels.first { $0.id == variant }?.sizeMB ?? 626 }
+        let root = whisperKitModelsRoot(under: base)
+        let bytes = MacModelHosting.bytesToFetch(entries, in: root)
+        return Int((bytes + 999_999) / 1_000_000)
+    }
+
     nonisolated static func kitConfig(folder: URL) -> WhisperKitConfig {
         WhisperKitConfig(
             modelFolder: folder.path,
@@ -2247,8 +2277,12 @@ nonisolated enum WhisperEngineError: LocalizedError {
     case notEnoughDiskSpace
     /// An Intel Mac — see `WhisperEngine.runsOnThisMac`.
     case unsupportedMac
+    /// Application Support couldn't be reached to put the model in.
+    case noModelFolder
     var errorDescription: String? {
         switch self {
+        case .noModelFolder:
+            return String(localized: "Daisy can’t create its model folder in Application Support. Check that the disk isn’t full or read-only")
         case .unsupportedMac:
             return String(localized: "Needs a Mac with M1 or later")
         case .notReady: return String(localized: "Whisper model isn't loaded yet. Open \(SettingsRow.meetingModel.path).")
