@@ -24,6 +24,7 @@
 //  but stdio + sandbox is fiddly — leave for later.
 //
 
+import DaisyCore
 import Foundation
 import os
 

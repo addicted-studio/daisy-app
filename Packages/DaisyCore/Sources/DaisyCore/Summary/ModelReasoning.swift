@@ -2,7 +2,7 @@
 // Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
 //
 //  ModelReasoning.swift
-//  Daisy
+//  DaisyCore
 //
 //  A reasoning model's thinking, taken off the front of its answer before
 //  anything reads it (02.11.2026). TypeWhisper pasted 2,964 characters of a
@@ -11,6 +11,9 @@
 //  the FIRST balanced object — so a model that drafts the JSON while it
 //  thinks would hand over the draft from inside its thinking, and that
 //  draft is what a Daisy-key command types into the person's field.
+//  In DaisyCore since 01.12, with the check of a corrected dictation that
+//  reads it (`DictationCleanup.validate`); written for the Mac, whose
+//  providers and passes are the ones named below.
 //
 //  Thinking that comes in a field of its own (Ollama's `message.thinking`,
 //  LM Studio's `reasoning_content`, Anthropic's `thinking` blocks) is never
@@ -23,12 +26,13 @@
 //  there, and a tag further on may be the person's own text (a selection
 //  of code that mentions `<think>`). Thinking written as plain prose has
 //  no marker to find; the length gates of each pass catch that one
-//  (`RecordingSession.acceptsPolish`, `DaisyKeyCommandParser.fitsInsertion`).
+//  (`DictationCleanup.acceptsPolish`, the Mac's
+//  `DaisyKeyCommandParser.fitsInsertion`).
 //
 
 import Foundation
 
-nonisolated enum ModelReasoning {
+public nonisolated enum ModelReasoning {
     /// The tag pairs reasoning models wrap their thinking in: DeepSeek-R1,
     /// Qwen3, QwQ and most local models `<think>`; some fine-tunes
     /// `<thinking>` / `<reasoning>` / `<thought>`; Seed-OSS `<seed:think>`;
@@ -54,7 +58,7 @@ nonisolated enum ModelReasoning {
     /// answer is the JSON envelope. Empty when there is nothing but
     /// thinking — cut off before it closed, or an `analysis` channel with
     /// no `final` — so the caller fails instead of using it.
-    static func answer(from reply: String) -> String {
+    public static func answer(from reply: String) -> String {
         var text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
 
         // gpt-oss: the last final channel, up to its end token.
@@ -96,7 +100,7 @@ nonisolated enum ModelReasoning {
     /// gave the model. A block whose opener is also in that `source` (the
     /// person's selection or dictation has a tag of its own) is the
     /// person's text and stays.
-    static func withoutLeadingThinking(_ text: String, unlessIn source: String) -> String {
+    public static func withoutLeadingThinking(_ text: String, unlessIn source: String) -> String {
         var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         while let (pair, opener) = leadingOpener(of: text) {
             if source.range(of: pair.open, options: .caseInsensitive) != nil { return text }
@@ -112,7 +116,7 @@ nonisolated enum ModelReasoning {
     /// Blocks in front, one after another. One that never closes is all
     /// thinking — the generation stopped before the answer — and leaves
     /// nothing.
-    static func withoutLeadingThinking(_ text: String) -> String {
+    public static func withoutLeadingThinking(_ text: String) -> String {
         withoutLeadingThinking(text, unlessIn: "")
     }
 

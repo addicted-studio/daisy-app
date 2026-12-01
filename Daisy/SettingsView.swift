@@ -20,6 +20,7 @@
 //
 
 import AppKit
+import DaisyCore
 import EventKit
 import SwiftUI
 import UniformTypeIdentifiers

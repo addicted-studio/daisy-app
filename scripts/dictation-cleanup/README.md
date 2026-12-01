@@ -61,4 +61,5 @@ Exit codes: 0 done, 64 usage, 66 the corpus can't be read, 77 a cloud provider w
 78 the provider can't be used (the reason is printed).
 
 The code is `Daisy/DictationCleanupBench.swift`; what it measures is `Daisy/DictationCleanup.swift`
-and the cleanup steps in `Daisy/DictationPaste.swift`.
+and the cleanup steps in `Daisy/DictationPaste.swift`. The limits, the prompt and the check of the
+answer are shared with the iPhone and live in `Packages/DaisyCore/Sources/DaisyCore/Dictation/`.

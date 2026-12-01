@@ -11,8 +11,11 @@
 //  while thinking, which the first-balanced-object scan would otherwise
 //  pick — and what has no tag to strip is stopped by the length gates.
 //  The local providers are run for real against a stubbed server.
+//  `ModelReasoning` itself is DaisyCore's since 01.12 and has its own
+//  tests there; these are the Mac's readers of it.
 //
 
+import enum DaisyCore.ModelReasoning
 import Foundation
 import Testing
 @testable import Daisy
@@ -64,19 +67,6 @@ struct ModelReasoningTests {
         let reply = "<|channel|>analysis<|message|>Draft {\"clientFollowUp\":\"draft\"}<|end|><|start|>assistant<|channel|>final<|message|>\(envelope)<|return|>"
         #expect(try CloudSummaryDTO.decode(from: reply).toMeetingSummary().clientFollowUp == "Перенесём созвон на четверг.")
         #expect(ModelReasoning.answer(from: "<|channel|>analysis<|message|>Still thinking {\"a\":1}") == "")
-    }
-
-    @Test("Thinking inside the answer's own text comes off its front, unless the person's text starts that way")
-    func thinkingInsideTheValue() {
-        let dictation = "перенесём на четверг, если всем удобно"
-        #expect(ModelReasoning.withoutLeadingThinking("<think>They want it short.</think>\nПеренесём на четверг.", unlessIn: dictation)
-                == "Перенесём на четверг.")
-        #expect(ModelReasoning.withoutLeadingThinking("<think>They want it short, so", unlessIn: dictation) == "")
-        // A selected prompt template that opens with its own tag stays whole.
-        let template = "<thinking>\nConsider the user\n</thinking>\nAnswer briefly."
-        #expect(ModelReasoning.withoutLeadingThinking("<thinking>\nConsider the user\n</thinking>\nAnswer briefly, please.",
-                                                       unlessIn: "исправь опечатки\n\(template)")
-                == "<thinking>\nConsider the user\n</thinking>\nAnswer briefly, please.")
     }
 
     @Test("A tag that is part of the answer stays: the person's code mentions it")

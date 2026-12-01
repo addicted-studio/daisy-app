@@ -1898,12 +1898,12 @@ extension RecordingSession {
     /// for a rewrite, so a very short dictation doesn't trip the bound;
     /// the cleanup of a dictation passes 0, because 40 characters over a
     /// 20-character phrase is room for a whole answer in its place.
+    /// The gate itself is DaisyCore's since 01.12
+    /// (`DictationCleanup.acceptsPolish`): the iPhone reads it too.
     nonisolated static func acceptsPolish(of input: String, result: String,
                                           minShare: Double = 0.4, maxShare: Double = 2.5,
                                           slack: Double = 40) -> Bool {
-        let inCount = Double(input.count)
-        let outCount = Double(result.count)
-        return outCount >= inCount * minShare && outCount <= inCount * maxShare + slack
+        DictationCleanup.acceptsPolish(of: input, result: result, minShare: minShare, maxShare: maxShare, slack: slack)
     }
 
     // MARK: - Side notes (voice notes layered over a meeting)

@@ -11,6 +11,8 @@
 //  two-hour transcript — no network, no key.
 //
 
+import enum DaisyCore.DictationCleanup
+import struct DaisyCore.DictationCleanupContext
 import Foundation
 import Testing
 @testable import Daisy

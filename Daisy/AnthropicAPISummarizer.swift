@@ -9,6 +9,7 @@
 //  to api.anthropic.com over HTTPS.
 //
 
+import DaisyCore
 import Foundation
 import os
 

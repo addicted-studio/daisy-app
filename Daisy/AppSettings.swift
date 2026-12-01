@@ -10,6 +10,7 @@
 //
 
 import AppKit
+import DaisyCore
 import Foundation
 import Observation
 import os

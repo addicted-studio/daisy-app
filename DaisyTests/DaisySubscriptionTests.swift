@@ -12,6 +12,8 @@
 //  `daisy://subscription` link parse. A stubbed server, invented data.
 //
 
+import enum DaisyCore.DictationCleanup
+import struct DaisyCore.DictationCleanupContext
 import Foundation
 import Testing
 @testable import Daisy

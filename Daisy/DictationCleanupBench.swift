@@ -50,6 +50,7 @@
 //  provider without `--allow-cloud`, 78 the provider can't be used.
 //
 
+import DaisyCore
 import Foundation
 
 nonisolated enum DictationCleanupBench {
