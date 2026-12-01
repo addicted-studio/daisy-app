@@ -174,6 +174,40 @@ final class MeetingPreparationStore {
         }
     }
 
+    /// A draft is saved for this meeting — for this very occurrence, when
+    /// the meeting repeats (see `isOtherOccurrence`).
+    func hasPreparation(for meeting: DaisyMeeting) -> Bool {
+        guard let saved = preparations[PreMeetingBriefStore.key(for: meeting)] else { return false }
+        return !Self.isOtherOccurrence(saved, of: meeting)
+    }
+
+    /// Every occurrence of a repeating event has the same key (its iCal
+    /// UID), so the draft saved under it may have been written for another
+    /// date of the series: last week's plan isn't this week's (Egor 02.12).
+    /// A single event moved to another day is still the same meeting.
+    nonisolated static func isOtherOccurrence(
+        _ saved: MeetingPreparation,
+        of meeting: DaisyMeeting,
+        calendar: Calendar = .current
+    ) -> Bool {
+        meeting.isRecurring && !calendar.isDate(saved.eventStart, inSameDayAs: meeting.startDate)
+    }
+
+    /// The draft the preparation window opens with, and the one the
+    /// next-meeting block edits and records with: the saved one, or a new
+    /// one in the configured meetings project with a tag suggested from
+    /// the attendees' domain.
+    func draft(for meeting: DaisyMeeting, settings: AppSettings) -> MeetingPreparation {
+        let configuredFolder = FolderStore.shared.existingFolder(
+            slug: settings.defaultMeetingFolderSlug
+        ) ?? .inbox
+        return preparation(
+            for: meeting,
+            defaultProjectSlug: configuredFolder.slug,
+            suggestedTag: TagSuggestion.suggest(from: meeting.attendeeEmails) ?? ""
+        )
+    }
+
     func preparation(
         for meeting: DaisyMeeting,
         defaultProjectSlug: String,
@@ -181,6 +215,13 @@ final class MeetingPreparationStore {
     ) -> MeetingPreparation {
         let key = PreMeetingBriefStore.key(for: meeting)
         if var saved = preparations[key] {
+            if Self.isOtherOccurrence(saved, of: meeting) {
+                // Project and tag belong to the series; the plan and the
+                // chosen tasks belonged to that one date.
+                saved.planText = ""
+                saved.planSource = nil
+                saved.linkedTaskIDs = []
+            }
             // Calendar providers may update mutable display metadata while
             // retaining the stable event identity. Keep the draft current.
             saved.eventExternalID = meeting.externalID
@@ -213,5 +254,17 @@ final class MeetingPreparationStore {
         let payload = PersistedPayload(version: 1, preparations: values)
         guard let data = try? JSONEncoder().encode(payload) else { return }
         defaults.set(data, forKey: storageKey)
+    }
+}
+
+/// Reading a plan file dropped or chosen in the preparation window or in
+/// the next-meeting block: inside the file's security scope, off the main
+/// actor (PDF and DOCX extraction can take a moment).
+enum MeetingPlanImport {
+    @concurrent
+    nonisolated static func extract(from url: URL) async throws -> ExtractedMeetingPlanFile {
+        let hasSecurityScope = url.startAccessingSecurityScopedResource()
+        defer { if hasSecurityScope { url.stopAccessingSecurityScopedResource() } }
+        return try MeetingPlanFileExtractor.extract(from: url)
     }
 }

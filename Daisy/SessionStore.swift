@@ -1272,6 +1272,7 @@ final class SessionStore {
         var attendees: [String] = []
         var attendeeEmails: [String] = []
         var linkedEventTitle: String?
+        var linkedEventExternalID: String?
         var speakerMap: [String: String] = [:]
         var systemAudioStatus: String?
         var micOnlyCause: String?
@@ -1302,6 +1303,7 @@ final class SessionStore {
             attendees = parsedFm.attendees
             attendeeEmails = parsedFm.attendeeEmails
             linkedEventTitle = parsedFm.linkedEventTitle
+            linkedEventExternalID = parsedFm.linkedEventExternalID
             speakerMap = parsedFm.speakerMap
             systemAudioStatus = parsedFm.systemAudioStatus
             micOnlyCause = parsedFm.micOnlyCause
@@ -1361,6 +1363,7 @@ final class SessionStore {
             meetingAttendees: attendees,
             meetingAttendeeEmails: attendeeEmails,
             linkedEventTitle: linkedEventTitle,
+            linkedEventExternalID: linkedEventExternalID,
             meetingPreparation: meetingPreparation,
             planAnalysis: planAnalysis,
             planAnalysisError: planAnalysisError,
@@ -1527,6 +1530,11 @@ struct StoredSession: Identifiable, Sendable {
     /// SpeakerNameRow attendee picker as a header so the user can
     /// verify the attendee list is from the expected event.
     let linkedEventTitle: String?
+    /// Provider-side id (iCal UID) of the calendar event this session was
+    /// bound to (`daisy_event_external_id`). Shared by every occurrence of
+    /// a repeating event, so it says "the same series of meetings" — the
+    /// strongest tie the next-meeting block uses for unfinished tasks.
+    var linkedEventExternalID: String? = nil
     /// Immutable preparation captured when this recording began. Nil for
     /// manual and legacy sessions. Stored in `meeting-preparation.json`.
     let meetingPreparation: MeetingPreparationSnapshot?
@@ -1711,6 +1719,8 @@ nonisolated private struct ParsedFrontmatter {
     /// case where the wrong event was bound at session-start; the
     /// picker had no header naming the source.
     var linkedEventTitle: String?
+    /// `daisy_event_external_id` — the bound event's iCal UID.
+    var linkedEventExternalID: String?
     var speakerMap: [String: String] = [:]
     /// `"ok"` / `"empty"` / nil — see StoredSession.systemAudioStatus.
     var systemAudioStatus: String?
@@ -1779,6 +1789,9 @@ nonisolated private func parseFrontmatter(in markdown: String) -> ParsedFrontmat
             // YAML-quoted via MarkdownExporter.yamlQuote; strip the
             // surrounding double quotes for display.
             parsed.linkedEventTitle = yamlUnquote(valueRaw)
+        case "daisy_event_external_id":
+            let id = yamlUnquote(valueRaw)
+            parsed.linkedEventExternalID = id.isEmpty ? nil : id
         case "daisy_speaker_map":
             parsed.speakerMap = parseYAMLDict(valueRaw)
         case "daisy_system_audio_status":

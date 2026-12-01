@@ -1,0 +1,592 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
+//
+//  NextMeetingBlock.swift
+//  Daisy
+//
+//  The next meeting at the top of Home (Egor 01.12, built 02.12): what the
+//  preparation window holds, out where people see it — the people, the
+//  unfinished tasks from past meetings with them, the brief, and a place
+//  for the plan — with «Record» for a meeting today. Which meeting and
+//  which tasks: `NextMeeting`. The full preparation window still opens
+//  from the title, «Full brief» and «Open».
+//
+
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The block as Home shows it: picks the meeting, feeds the card.
+struct NextMeetingBlock: View {
+    @Bindable var session: RecordingSession
+    let settings: AppSettings
+    let onOpenMeeting: (DaisyMeeting) -> Void
+
+    @Bindable private var calendar = CalendarService.shared
+    @Bindable private var sessions = SessionStore.shared
+    @Bindable private var actionItems = ActionItemStore.shared
+    @Bindable private var preparations = MeetingPreparationStore.shared
+    @Bindable private var briefs = PreMeetingBriefStore.shared
+
+    var body: some View {
+        // Half a minute is fine enough for «In 25 min» and for a meeting
+        // to hand over to the next one.
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            if let choice = NextMeeting.pick(
+                events: calendar.upcomingEvents,
+                now: context.date,
+                recording: recordingMeeting,
+                recorded: wasRecorded
+            ) {
+                content(choice, now: context.date)
+            }
+        }
+    }
+
+    /// The event the running recording is bound to, if any.
+    private var recordingMeeting: DaisyMeeting? {
+        switch session.status {
+        case .recording, .paused: session.boundMeeting
+        default: nil
+        }
+    }
+
+    /// A session of the Library was recorded from this very event today
+    /// (by the event's provider id, which a session keeps on disk).
+    private func wasRecorded(_ meeting: DaisyMeeting) -> Bool {
+        guard let id = meeting.externalID, !id.isEmpty else { return false }
+        return sessions.sessions.contains {
+            $0.linkedEventExternalID == id
+                && Calendar.current.isDate($0.startedAt, inSameDayAs: meeting.startDate)
+        }
+    }
+
+    private func content(_ choice: NextMeeting.Choice, now: Date) -> some View {
+        let meeting = choice.meeting
+        let history = briefs.history(for: meeting, now: now)
+        let showsBrief: Bool = {
+            guard !history.isEmpty else { return false }
+            if case .noHistory = briefs.state(for: meeting) { return false }
+            return true
+        }()
+        return NextMeetingCard(
+            meeting: meeting,
+            phase: choice.phase,
+            now: now,
+            tasks: NextMeeting.unfinishedTasks(
+                for: meeting, items: actionItems.items, sessions: sessions.sessions, now: now
+            ),
+            recordDisabled: !NextMeeting.canRecord(status: session.status),
+            recordHelp: session.status == .recording || session.status == .paused
+                ? String(localized: "Another recording is on") : nil,
+            onRecord: { record(meeting) },
+            onOpen: { onOpenMeeting(meeting) },
+            onToggleTask: { item in actionItems.setDone(item, done: !item.isDone) },
+            showsBrief: showsBrief,
+            brief: {
+                PreMeetingBriefSummary(
+                    meeting: meeting,
+                    settings: settings,
+                    pastMeetings: history.count,
+                    onOpenFull: { onOpenMeeting(meeting) }
+                )
+            },
+            plan: {
+                NextMeetingPlanEditor(meeting: meeting, settings: settings) { onOpenMeeting(meeting) }
+            }
+        )
+        .id(PreMeetingBriefStore.key(for: meeting))
+    }
+
+    private func record(_ meeting: DaisyMeeting) {
+        var draft = preparations.draft(for: meeting, settings: settings)
+        draft = preparations.saveFromHome(draft, meeting: meeting)
+        MeetingPreparationSheet.startRecording(meeting, preparation: draft, session: session)
+    }
+}
+
+extension MeetingPreparationStore {
+    /// Saves a draft changed or recorded from Home. The first save of a
+    /// new preparation links its related tasks, as opening the preparation
+    /// window first would have — so «Record» here starts the same
+    /// recording as «Start recording» there. Returns what was saved.
+    @discardableResult
+    func saveFromHome(_ draft: MeetingPreparation, meeting: DaisyMeeting) -> MeetingPreparation {
+        var value = draft
+        if !hasPreparation(for: meeting) {
+            value.linkedTaskIDs = MeetingPreparationSheet.relatedTasks(
+                for: meeting,
+                linked: value.linkedTaskIDs,
+                sessions: SessionStore.shared.sessions,
+                items: ActionItemStore.shared.items
+            ).map(\.id)
+        }
+        save(value)
+        return value
+    }
+}
+
+// MARK: - The card
+
+/// What the block draws, given everything it needs; the look tests draw it
+/// in each state with made-up meetings.
+struct NextMeetingCard<Brief: View, Plan: View>: View {
+    let meeting: DaisyMeeting
+    let phase: NextMeeting.Phase
+    let now: Date
+    let tasks: [TrackedActionItem]
+    var recordDisabled = false
+    /// Why «Record» is off, when it is for a reason the person can see.
+    var recordHelp: String? = nil
+    var onRecord: () -> Void = {}
+    var onOpen: () -> Void = {}
+    var onToggleTask: (TrackedActionItem) -> Void = { _ in }
+    /// False when there is no history with these people: no brief section.
+    var showsBrief = true
+    @ViewBuilder let brief: () -> Brief
+    @ViewBuilder let plan: () -> Plan
+
+    @State private var showsAllTasks = false
+
+    /// Same glyph column as the day card's rows.
+    static var glyphColumn: CGFloat { 20 }
+    private static var shownTasks: Int { 3 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            header
+            if !people.isEmpty { participants }
+            if !tasks.isEmpty {
+                divider
+                taskList
+            }
+            if showsBrief {
+                divider
+                VStack(alignment: .leading, spacing: 8) {
+                    NextMeetingSectionLabel(title: "Brief")
+                    brief()
+                }
+            }
+            divider
+            plan()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.daisyBgElevated, in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(eyebrow)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                Button(action: onOpen) {
+                    Text(meeting.title)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Color.daisyTextPrimary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                .buttonStyle(.plain)
+                .help("Open the meeting’s preparation")
+                Text(timeLine)
+                    .font(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            switch phase {
+            case .upcoming, .started:
+                Button("Record", action: onRecord)
+                    .buttonStyle(NextMeetingRecordButtonStyle())
+                    .disabled(recordDisabled)
+                    .help(recordHelp ?? "")
+            case .recording:
+                HStack(spacing: 6) {
+                    Circle().fill(Color.daisyRecording).frame(width: 7, height: 7)
+                    Text("Recording now")
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(Color.daisyTextPrimary)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule(style: .continuous).fill(Color.daisySelectionBackground))
+            case .tomorrow:
+                EmptyView()
+            }
+        }
+    }
+
+    private var eyebrow: LocalizedStringKey {
+        switch phase {
+        case .upcoming, .tomorrow: "Next meeting"
+        case .started, .recording: "Happening now"
+        }
+    }
+
+    private var timeLine: String {
+        let time = Date.FormatStyle(date: .omitted, time: .shortened)
+        let start = meeting.startDate.formatted(time)
+        let span = "\(start)–\(meeting.endDate.formatted(time))"
+        switch phase {
+        case .upcoming:
+            return String(localized: "In \(Self.duration(from: now, to: meeting.startDate)) · \(span)")
+        case .tomorrow:
+            return String(localized: "Tomorrow, \(start)")
+        case .started, .recording:
+            guard meeting.endDate > now else { return span }
+            return String(localized: "\(span) · \(Self.duration(from: now, to: meeting.endDate)) left")
+        }
+    }
+
+    /// «25 min», «2 hr 10 min» — rounded up to the minute, at least one.
+    static func duration(from start: Date, to end: Date) -> String {
+        let minutes = max(1, Int((end.timeIntervalSince(start) / 60).rounded(.up)))
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .short
+        formatter.allowedUnits = minutes >= 60 ? [.hour, .minute] : [.minute]
+        return formatter.string(from: TimeInterval(minutes * 60)) ?? "\(minutes)"
+    }
+
+    private var people: [String] {
+        let names = meeting.attendees.filter { !$0.isEmpty }
+        return names.isEmpty ? meeting.attendeeEmails.filter { !$0.isEmpty } : names
+    }
+
+    private var participants: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "person.2")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(width: Self.glyphColumn)
+            Text(peopleLine)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var peopleLine: String {
+        let shown = people.prefix(3).joined(separator: ", ")
+        let rest = people.count - 3
+        guard rest > 0 else { return shown }
+        return String(localized: "\(shown) and \(rest) more")
+    }
+
+    // MARK: Tasks
+
+    private var divider: some View {
+        Rectangle()
+            .fill(Color.daisyDivider.opacity(0.5))
+            .frame(height: 1)
+            .padding(.horizontal, -16)
+    }
+
+    private var taskList: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            NextMeetingSectionLabel(title: "Still open from past meetings")
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(showsAllTasks ? tasks : Array(tasks.prefix(Self.shownTasks))) { item in
+                    taskRow(item)
+                }
+                if !showsAllTasks, tasks.count > Self.shownTasks {
+                    Button {
+                        showsAllTasks = true
+                    } label: {
+                        Text("\(tasks.count - Self.shownTasks) more")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.leading, Self.glyphColumn + 8)
+                }
+            }
+        }
+    }
+
+    private func taskRow(_ item: TrackedActionItem) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Button {
+                onToggleTask(item)
+            } label: {
+                Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(item.isDone ? Color.daisyHomeAccent : Color.secondary)
+                    .frame(width: Self.glyphColumn)
+            }
+            .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.text)
+                    .font(.callout.weight(.medium))
+                    .strikethrough(item.isDone)
+                    .foregroundStyle(item.isDone ? .secondary : .primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(item.sessionTitle) · \(item.sessionDate.formatted(.dateTime.day().month(.abbreviated)))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+}
+
+/// The small uppercase label every section of the block opens with — the
+/// day card's.
+struct NextMeetingSectionLabel: View {
+    let title: LocalizedStringKey
+    var body: some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .textCase(.uppercase)
+    }
+}
+
+/// «Full brief ›», «Open ›», «Settings ›».
+struct NextMeetingLinkButton: View {
+    let title: LocalizedStringKey
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 3) {
+                Text(title)
+                Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+            }
+            .font(.callout.weight(.medium))
+            .foregroundStyle(Color.daisyTextPrimary)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The preparation window's «Start recording» look, at the block's size.
+private struct NextMeetingRecordButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(DaisyCapsuleMetrics.font)
+            .padding(.horizontal, DaisyCapsuleMetrics.horizontalPadding)
+            .padding(.vertical, DaisyCapsuleMetrics.verticalPadding)
+            .foregroundStyle(.white)
+            .background(Capsule(style: .continuous).fill(Color.daisyRecordIdle))
+            .overlay(Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
+            .daisyGlass(in: Capsule(style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.5)
+    }
+}
+
+// MARK: - The plan
+
+/// «Meeting plan» in the block: the plan's first line with «Open» when
+/// there is one; otherwise a field to paste or type it and a place to drop
+/// or choose a file — the same import and the same saved draft as the
+/// preparation window.
+struct NextMeetingPlanEditor: View {
+    let meeting: DaisyMeeting
+    let settings: AppSettings
+    let onOpen: () -> Void
+
+    @Bindable private var preparations = MeetingPreparationStore.shared
+    @State private var isChoosingFile = false
+    @State private var importing = false
+    @State private var pendingImport: ExtractedMeetingPlanFile?
+    @State private var importError: String?
+    @State private var isDropTargeted = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let draft = preparations.draft(for: meeting, settings: settings)
+        NextMeetingPlanSection(
+            planText: Binding(
+                get: { draft.planText },
+                set: { text in
+                    var changed = preparations.draft(for: meeting, settings: settings)
+                    changed.planText = text
+                    preparations.saveFromHome(changed, meeting: meeting)
+                }
+            ),
+            fileName: draft.planSource?.fileName,
+            importing: importing,
+            isDropTargeted: isDropTargeted,
+            focused: $focused,
+            onChooseFile: { isChoosingFile = true },
+            onOpen: onOpen
+        )
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first else { return false }
+            importFile(from: url)
+            return true
+        } isTargeted: { isDropTargeted = $0 }
+        .fileImporter(
+            isPresented: $isChoosingFile,
+            allowedContentTypes: MeetingPlanFileExtractor.supportedContentTypes,
+            allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case .success(let urls):
+                if let url = urls.first { importFile(from: url) }
+            case .failure(let error):
+                if (error as NSError).code != NSUserCancelledError {
+                    importError = error.localizedDescription
+                }
+            }
+        }
+        .alert("Replace current plan?", isPresented: Binding(
+            get: { pendingImport != nil },
+            set: { if !$0 { pendingImport = nil } }
+        )) {
+            Button("Cancel", role: .cancel) { pendingImport = nil }
+            Button("Replace", role: .destructive) {
+                if let pendingImport { apply(pendingImport) }
+                pendingImport = nil
+            }
+        } message: {
+            Text("Importing this file will replace the plan text you entered manually.")
+        }
+        .alert("Couldn’t import file", isPresented: Binding(
+            get: { importError != nil },
+            set: { if !$0 { importError = nil } }
+        )) {
+            Button("OK", role: .cancel) { importError = nil }
+        } message: {
+            Text(importError ?? "")
+        }
+    }
+
+    private func importFile(from url: URL) {
+        guard !importing else { return }
+        importing = true
+        Task {
+            defer { importing = false }
+            do {
+                let imported = try await MeetingPlanImport.extract(from: url)
+                let current = preparations.draft(for: meeting, settings: settings)
+                // Text typed by hand is asked about, as in the window; a
+                // plan that came from a file is simply replaced.
+                let typed = current.planSource == nil
+                    && !current.planText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                if typed { pendingImport = imported } else { apply(imported) }
+            } catch {
+                importError = error.localizedDescription
+            }
+        }
+    }
+
+    private func apply(_ imported: ExtractedMeetingPlanFile) {
+        var changed = preparations.draft(for: meeting, settings: settings)
+        changed.planText = imported.text
+        changed.planSource = imported.source
+        preparations.saveFromHome(changed, meeting: meeting)
+        focused = false
+    }
+}
+
+/// What the plan part draws; separate from the editor so the look tests
+/// can draw it without a store.
+struct NextMeetingPlanSection: View {
+    @Binding var planText: String
+    let fileName: String?
+    var importing = false
+    var isDropTargeted = false
+    var focused: FocusState<Bool>.Binding
+    var onChooseFile: () -> Void = {}
+    var onOpen: () -> Void = {}
+
+    private var lines: [String] {
+        planText.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            NextMeetingSectionLabel(title: "Meeting plan")
+            if importing {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Importing file…")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            } else if !lines.isEmpty, !focused.wrappedValue {
+                summary
+            } else {
+                field
+            }
+        }
+    }
+
+    private var summary: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: fileName == nil ? "list.bullet" : "doc.text")
+                .font(.callout)
+                .foregroundStyle(Color.daisyHomeAccent)
+                .frame(width: NextMeetingCard<EmptyView, EmptyView>.glyphColumn)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(lines[0])
+                    .font(.callout)
+                    .lineLimit(1)
+                if let caption {
+                    Text(caption)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            NextMeetingLinkButton(title: "Open", action: onOpen)
+        }
+    }
+
+    private var caption: String? {
+        let more = lines.count - 1
+        let rest: String? = more > 0 ? String(localized: "\(more) more lines") : nil
+        switch (fileName, rest) {
+        case let (file?, rest?): return "\(file) · \(rest)"
+        case let (file?, nil): return file
+        case let (nil, rest?): return rest.prefix(1).uppercased() + rest.dropFirst()
+        case (nil, nil): return nil
+        }
+    }
+
+    private var field: some View {
+        let empty = planText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return HStack(alignment: empty ? .center : .top, spacing: 10) {
+            if empty {
+                Image(systemName: isDropTargeted ? "arrow.down.doc.fill" : "arrow.down.doc")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+            }
+            TextField("Paste a plan or drop a file", text: $planText, axis: .vertical)
+                .textFieldStyle(.plain)
+                .font(.callout)
+                .lineLimit(1...10)
+                .focused(focused)
+            if empty {
+                Spacer(minLength: 8)
+                Button("Choose file", action: onChooseFile)
+                    .buttonStyle(.bordered)
+                    .help("TXT, Markdown, PDF or DOCX")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, empty ? 0 : 12)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .background(
+            isDropTargeted || !empty ? Color.daisySelectionBackground.opacity(empty ? 1 : 0.45) : Color.clear,
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(
+                    focused.wrappedValue || isDropTargeted ? Color.daisyTextSecondary : Color.daisyDivider,
+                    style: StrokeStyle(lineWidth: focused.wrappedValue ? 1.25 : 1, dash: empty && !focused.wrappedValue ? [5, 4] : [])
+                )
+        )
+    }
+}

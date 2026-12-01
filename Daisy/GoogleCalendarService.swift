@@ -83,8 +83,8 @@ final class GoogleCalendarService {
             URLQueryItem(name: "singleEvents", value: "true"),
             URLQueryItem(name: "orderBy", value: "startTime"),
             URLQueryItem(name: "maxResults", value: "100"),
-            // Skip events the user has declined — they don't belong
-            // in "your upcoming meetings".
+            // Cancelled events stay out. Declined ones still come back
+            // (the API has no filter for them); they carry `isDeclined`.
             URLQueryItem(name: "showDeleted", value: "false"),
         ]
 
@@ -213,7 +213,11 @@ final class GoogleCalendarService {
                 meetingPlatform: platform,
                 calendarColorHex: calendarColor,
                 attendees: attendees,
-                attendeeEmails: attendeeEmails
+                attendeeEmails: attendeeEmails,
+                isDeclined: (event.attendees ?? []).contains {
+                    ($0.isMe ?? false) && $0.responseStatus == "declined"
+                },
+                isRecurring: event.recurringEventId != nil
             )
         }
 
@@ -308,6 +312,8 @@ private struct APIEvent: Decodable {
     let hangoutLink: String?
     let conferenceData: ConferenceData?
     let attendees: [Attendee]?
+    /// Set on every occurrence of a repeating event (`singleEvents=true`).
+    let recurringEventId: String?
 }
 
 private struct EventDateTime: Decodable {
@@ -334,10 +340,13 @@ private struct Attendee: Decodable {
     /// Mapped from JSON key `"self"` (which would collide with the
     /// Swift `self` keyword if used directly as a property name).
     let isMe: Bool?
+    /// "needsAction", "declined", "tentative" or "accepted".
+    let responseStatus: String?
 
     private enum CodingKeys: String, CodingKey {
         case email
         case displayName
         case isMe = "self"
+        case responseStatus
     }
 }

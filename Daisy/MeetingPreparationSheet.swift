@@ -42,18 +42,9 @@ struct MeetingPreparationSheet: View {
         self.session = session
         self.settings = settings
 
-        let key = PreMeetingBriefStore.key(for: meeting)
         let store = MeetingPreparationStore.shared
-        let wasSaved = store.preparations[key] != nil
-        let configuredFolder = FolderStore.shared.existingFolder(
-            slug: settings.defaultMeetingFolderSlug
-        ) ?? .inbox
-        let suggestedTag = TagSuggestion.suggest(from: meeting.attendeeEmails) ?? ""
-        let initialDraft = store.preparation(
-            for: meeting,
-            defaultProjectSlug: configuredFolder.slug,
-            suggestedTag: suggestedTag
-        )
+        let wasSaved = store.hasPreparation(for: meeting)
+        let initialDraft = store.draft(for: meeting, settings: settings)
         _draft = State(initialValue: initialDraft)
         _tagDraft = State(initialValue: initialDraft.tag)
         _isNewPreparation = State(initialValue: !wasSaved)
@@ -493,21 +484,61 @@ struct MeetingPreparationSheet: View {
     }
 
     private var relatedTasks: [TrackedActionItem] {
+        Self.relatedTasks(
+            for: meeting,
+            linked: draft.linkedTaskIDs,
+            sessions: sessions.sessions,
+            items: actionItems.items
+        )
+    }
+
+    /// «Related tasks»: items of the past sessions the brief's local rule
+    /// matches (title matches count here — the person picks among them),
+    /// plus the ones already linked. A new preparation starts with all of
+    /// them linked; `MeetingPreparationStore.saveFromHome` does the same when
+    /// the next-meeting block saves one first.
+    static func relatedTasks(
+        for meeting: DaisyMeeting,
+        linked: [String],
+        sessions: [StoredSession],
+        items: [TrackedActionItem],
+        now: Date = Date()
+    ) -> [TrackedActionItem] {
         let matchingSessionIDs = Set(PreMeetingBriefStore.matchingSessions(
             for: meeting,
-            in: sessions.sessions,
-            now: Date(),
+            in: sessions,
+            now: now,
             limit: 10,
             requireStrong: false
         ).map(\.id))
-        return actionItems.items.filter {
-            matchingSessionIDs.contains($0.sessionID) || draft.linkedTaskIDs.contains($0.id)
+        return items.filter {
+            matchingSessionIDs.contains($0.sessionID) || linked.contains($0.id)
         }
     }
 
-    private var briefSourceSessionIDs: [String] {
-        guard case .ready(let brief) = briefs.state(for: meeting) else { return [] }
-        return brief.sourceSessionIDs
+    /// Starts recording `meeting` with `preparation` frozen into the
+    /// session (and the brief it was read with, if one is ready). Shared by
+    /// «Start recording» here and «Record» in the next-meeting block.
+    static func startRecording(
+        _ meeting: DaisyMeeting,
+        preparation: MeetingPreparation,
+        session: RecordingSession
+    ) {
+        var sourceIDs: [String] = []
+        if case .ready(let brief) = PreMeetingBriefStore.shared.state(for: meeting) {
+            sourceIDs = brief.sourceSessionIDs
+        }
+        let snapshot = MeetingPreparationSnapshot(
+            preparation: preparation,
+            briefSourceSessionIDs: sourceIDs
+        )
+        Task {
+            await session.startFromMeeting(
+                meeting,
+                preparation: snapshot,
+                userInitiated: true
+            )
+        }
     }
 
     private var meetingTime: String {
@@ -571,17 +602,11 @@ struct MeetingPreparationSheet: View {
 
     private func importPlanFile(from url: URL) {
         guard !importingPlanFile else { return }
-        let hasSecurityScope = url.startAccessingSecurityScopedResource()
         importingPlanFile = true
         Task {
-            defer {
-                if hasSecurityScope { url.stopAccessingSecurityScopedResource() }
-                importingPlanFile = false
-            }
+            defer { importingPlanFile = false }
             do {
-                let imported = try await Task.detached(priority: .userInitiated) {
-                    try MeetingPlanFileExtractor.extract(from: url)
-                }.value
+                let imported = try await MeetingPlanImport.extract(from: url)
                 receivePlanImport(imported)
             } catch {
                 fileImportWillReplace = false
@@ -614,18 +639,8 @@ struct MeetingPreparationSheet: View {
 
     private func startRecording() {
         persistDraft()
-        let snapshot = MeetingPreparationSnapshot(
-            preparation: draft,
-            briefSourceSessionIDs: briefSourceSessionIDs
-        )
         dismiss()
-        Task {
-            await session.startFromMeeting(
-                meeting,
-                preparation: snapshot,
-                userInitiated: true
-            )
-        }
+        Self.startRecording(meeting, preparation: draft, session: session)
     }
 }
 

@@ -592,12 +592,17 @@ struct HomeView: View {
         .padding(.horizontal, 24)
     }
 
-    /// Day column (LEFT): setup, today's agenda, then recent recordings.
-    /// The recent list moved here from the narrow stats rail so titles get
-    /// the room they need and the right side can remain an analytics column.
+    /// Day column (LEFT): the next meeting, setup, today's agenda, then
+    /// recent recordings. The recent list moved here from the narrow stats
+    /// rail so titles get the room they need and the right side can remain
+    /// an analytics column. The next meeting leads (Egor 01.12): it is the
+    /// one thing on Home that is about the next few minutes.
     @ViewBuilder
     private var dayColumn: some View {
         VStack(alignment: .leading, spacing: 16) {
+            NextMeetingBlock(session: session, settings: settings) { meeting in
+                selectedMeeting = meeting
+            }
             if shouldShowOnboarding {
                 onboardingChecklist
             }

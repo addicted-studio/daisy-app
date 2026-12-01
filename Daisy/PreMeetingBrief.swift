@@ -125,16 +125,21 @@ final class PreMeetingBriefStore {
     /// provider this auto-generates; with a CLOUD provider it stops at
     /// `.needsConsent` so past-session excerpts never leave the Mac without
     /// an explicit tap. Safe to call from `.task`/`onAppear` repeatedly.
-    func prepare(for meeting: DaisyMeeting, settings: AppSettings) async {
-        await generate(for: meeting, settings: settings, force: false)
+    /// - Parameter research: whether the brief may include the online
+    ///   research about the attendees when Settings has it on. The
+    ///   next-meeting block on Home passes false: opening Home never
+    ///   spends a paid web search (Egor 02.12); «Regenerate» in the full
+    ///   brief can.
+    func prepare(for meeting: DaisyMeeting, settings: AppSettings, research: Bool = true) async {
+        await generate(for: meeting, settings: settings, force: false, research: research)
     }
 
     /// Explicit user consent — tapped "Generate" on a cloud provider.
-    func confirmAndGenerate(for meeting: DaisyMeeting, settings: AppSettings) async {
-        await generate(for: meeting, settings: settings, force: true)
+    func confirmAndGenerate(for meeting: DaisyMeeting, settings: AppSettings, research: Bool = true) async {
+        await generate(for: meeting, settings: settings, force: true, research: research)
     }
 
-    private func generate(for meeting: DaisyMeeting, settings: AppSettings, force: Bool) async {
+    private func generate(for meeting: DaisyMeeting, settings: AppSettings, force: Bool, research: Bool = true) async {
         let key = Self.key(for: meeting)
 
         // Feature switched off. This used to `return` silently, leaving
@@ -163,32 +168,50 @@ final class PreMeetingBriefStore {
         let now = Date()
         // The dossier goes to the provider: a voice note is in it only as
         // the note itself could go there (07.11, `sessionsForProvider`).
-        let matches = Self.matchingSessions(
-            for: meeting,
-            in: Self.sessionsForProvider(SessionStore.shared.sessions, gate: .current),
-            now: now,
-            limit: 3,
-            requireStrong: !providerLocal
-        )
+        let matches = history(for: meeting, now: now, providerLocal: providerLocal)
         guard !matches.isEmpty else {
             states[key] = .noHistory
             return
         }
 
-        let signature = matches.map(\.id).joined(separator: ",")
+        // The history, and whether this brief would carry the online
+        // research: a brief Home asked for without it (`research: false`)
+        // is not the one the preparation window would have built. With the
+        // research setting off the two are the same, as before.
+        let historySignature = matches.map(\.id).joined(separator: ",")
+        let wantsResearch = research && settings.preMeetingBriefResearchOnline
+        let signature = historySignature + (wantsResearch ? "|web" : "")
+        /// A ready brief of this history serves this caller when it has
+        /// what was asked for: research included serves a caller that
+        /// didn't ask for it (Home never throws the window's brief away).
+        func readyBriefServes() -> Bool {
+            guard case .ready = states[key] ?? .idle, let built = builtSignatures[key] else { return false }
+            return built == signature || (!wantsResearch && built == historySignature + "|web")
+        }
         // Don't stack a second generation on top of one that is really
         // running. Keyed off `inFlight`, NOT off a `.generating` state:
         // the state is a drawing instruction and can go stale, a live
         // Task cannot. JOIN it rather than bail — every other exit from
         // this function leaves a state behind, and a caller that pre-set
         // `.idle` (see `regenerate`) would otherwise be left drawing a
-        // spinner for a run it never learns the end of.
+        // spinner for a run it never learns the end of. Once it is over,
+        // the only reason to go on is that it built this very history
+        // without the research this caller adds; anything else it left
+        // (a failure, another history) stays as it is.
         if let running = inFlight[key] {
             await running.value
-            return
+            guard wantsResearch, builtSignatures[key] == historySignature,
+                  case .ready = states[key] ?? .idle else { return }
         }
         // Already have a brief for this exact history.
-        if builtSignatures[key] == signature, case .ready = states[key] ?? .idle { return }
+        if readyBriefServes() { return }
+        // A brief for the same history made without the research (on
+        // Home) stays while a cloud provider would need a new yes: the
+        // window doesn't trade a ready brief for a consent prompt.
+        // «Regenerate» there adds the research. A local provider rebuilds
+        // it with the research by itself, as the window always did.
+        if !providerLocal, !force, builtSignatures[key] == historySignature,
+           case .ready = states[key] ?? .idle { return }
 
         // Cloud provider → require an explicit tap before sending anything.
         if !providerLocal && !force {
@@ -209,7 +232,7 @@ final class PreMeetingBriefStore {
         // `defer` in `run` is what clears `inFlight`.
         let task = Task {
             await self.run(
-                meeting: meeting, settings: settings,
+                meeting: meeting, settings: settings, research: research,
                 key: key, generation: gen, matches: matches, now: now
             )
         }
@@ -240,6 +263,7 @@ final class PreMeetingBriefStore {
     private func run(
         meeting: DaisyMeeting,
         settings: AppSettings,
+        research: Bool,
         key: String,
         generation gen: Int,
         matches: [StoredSession],
@@ -287,7 +311,7 @@ final class PreMeetingBriefStore {
         var webBlock: String? = nil
         var webSources: [WebSource] = []
         var usedWeb = false
-        if settings.preMeetingBriefResearchOnline {
+        if research && settings.preMeetingBriefResearchOnline {
             let researched: AttendeeWebResearch.Result?? = try? await Self.withTimeout(seconds: 60) {
                 await AttendeeWebResearch.research(for: meeting)
             }
@@ -374,6 +398,25 @@ final class PreMeetingBriefStore {
             allowRetry()
             log.error("Brief failed for \(meeting.title, privacy: .public): \(msg, privacy: .public)")
         }
+    }
+
+    /// The past sessions a brief for `meeting` would be written from right
+    /// now: the provider decides how strict the match is (see
+    /// `matchingSessions`), and the voice-note gate what may go to it.
+    /// Empty means no brief — the next-meeting block then shows none.
+    func history(
+        for meeting: DaisyMeeting,
+        now: Date = Date(),
+        providerLocal: Bool? = nil
+    ) -> [StoredSession] {
+        let local = providerLocal ?? Summarizer.shared.providerIsEffectivelyLocal
+        return Self.matchingSessions(
+            for: meeting,
+            in: Self.sessionsForProvider(SessionStore.shared.sessions, gate: .current),
+            now: now,
+            limit: 3,
+            requireStrong: !local
+        )
     }
 
     /// Force a regenerate (user tapped refresh on the brief card). An

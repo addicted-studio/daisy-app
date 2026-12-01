@@ -81,6 +81,17 @@ struct DaisyMeeting: Identifiable, Hashable, Sendable {
     /// the call. Order matches `attendees` where possible; entries
     /// can be empty strings if the participant URL wasn't a mailto.
     let attendeeEmails: [String]
+    /// An all-day event (EventKit `isAllDay`; Google drops them at parse).
+    /// Not a meeting to prepare for — the next-meeting block skips it.
+    var isAllDay = false
+    /// The person said no to the invitation, when the calendar tells
+    /// (EventKit: the current user's participant status; Google: the
+    /// attendee marked `self`). Skipped by the next-meeting block.
+    var isDeclined = false
+    /// One occurrence of a repeating series. Such occurrences share one
+    /// `externalID` (the iCal UID), so a preparation saved under it may
+    /// belong to another date of the series (`MeetingPreparationStore`).
+    var isRecurring = false
 
     var id: String { localID }
     var isMeeting: Bool { meetingURL != nil }
@@ -655,7 +666,10 @@ private extension DaisyMeeting {
             meetingPlatform: detected?.platform,
             calendarColorHex: hex,
             attendees: names,
-            attendeeEmails: emails
+            attendeeEmails: emails,
+            isAllDay: ekEvent.isAllDay,
+            isDeclined: ekEvent.attendees?.first(where: \.isCurrentUser)?.participantStatus == .declined,
+            isRecurring: ekEvent.hasRecurrenceRules
         )
     }
 

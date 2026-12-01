@@ -80,9 +80,15 @@ struct PreMeetingBriefCard: View {
     }
 
     private func loadCarried() async {
+        carried = await Self.carriedQuestions(for: meeting)
+    }
+
+    /// Questions past meetings carried to this one, read from their
+    /// summaries off the main actor. Shared with the next-meeting block.
+    static func carriedQuestions(for meeting: DaisyMeeting) async -> [CarriedQuestion] {
         let ids = Set([meeting.externalID, meeting.localID].compactMap { $0 })
         let sessions = SessionStore.shared.sessions.map { ($0.id, $0.title, $0.startedAt, $0.directoryURL) }
-        carried = await Task.detached(priority: .utility) {
+        return await Task.detached(priority: .utility) {
             CarriedQuestions.find(eventIDs: ids, in: sessions.map { (id: $0.0, title: $0.1, date: $0.2, directory: $0.3) })
         }.value
     }
@@ -279,5 +285,195 @@ private struct BriefBulletRow: View {
                 BriefBulletRow(bullet: child, depth: depth + 1)
             }
         }
+    }
+}
+
+// MARK: - Compact brief (next-meeting block on Home)
+
+/// The brief as the next-meeting block shows it (Egor 01.12): the lede and
+/// up to three open questions, with the full brief one click away, or one
+/// line about why there is none and what to do. Drawn from a `Look`, so the
+/// look tests can show every state; `PreMeetingBriefSummary` feeds it from
+/// the store.
+struct PreMeetingBriefCompact: View {
+    enum Look: Equatable {
+        case loading
+        case ready(PreMeetingBrief)
+        /// A cloud provider waits for a yes before past notes are sent.
+        case consent(provider: String)
+        /// Briefs are off (the default); offered with what they'd use.
+        case off(pastMeetings: Int)
+        case appleIntelligence
+        /// No model can write it now; the reason goes in the tooltip.
+        case noModel(reason: String)
+        case failed
+    }
+
+    let look: Look
+    /// Carried questions, or the brief's own open items without them.
+    var questions: [String] = []
+    /// `questions` are what past meetings carried to this one; otherwise
+    /// they are the brief's «Open items», and called that.
+    var questionsAreCarried = true
+    var onOpenFull: () -> Void = {}
+    var onWrite: () -> Void = {}
+    var onTurnOn: () -> Void = {}
+    var onSettings: () -> Void = {}
+    var onRetry: () -> Void = {}
+
+    var body: some View {
+        switch look {
+        case .loading:
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Assembling from your past meetings…")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        case .ready(let brief):
+            ready(brief)
+        case .consent(let provider):
+            offer(
+                Text("\(provider) can write a brief from your past meetings with these people. The notes from those meetings go to \(provider)"),
+                button: "Write brief", action: onWrite
+            )
+        case .off(let count):
+            offer(
+                Text("Daisy can brief you from \(count) past meetings with these people: what you discussed and what’s still open"),
+                button: "Turn on briefs", action: onTurnOn
+            )
+        case .appleIntelligence:
+            note(Text("Apple Intelligence doesn’t write briefs yet. Choose another model in Settings"),
+                 link: "Settings", action: onSettings)
+        case .noModel(let reason):
+            note(Text("Briefs are written by the summary model. Connect one in Settings"),
+                 link: "Settings", action: onSettings)
+                .help(reason)
+        case .failed:
+            note(Text("Couldn’t write the brief"), link: "Retry", action: onRetry)
+        }
+    }
+
+    @ViewBuilder
+    private func ready(_ brief: PreMeetingBrief) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !brief.summary.summary.isEmpty {
+                Text(brief.summary.summary)
+                    .font(.callout)
+                    .foregroundStyle(.primary)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !questions.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(questionsAreCarried ? "Open questions" : "Open items")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.daisyHomeAccent)
+                    ForEach(Array(questions.prefix(3).enumerated()), id: \.offset) { _, question in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: "questionmark.circle")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text(question)
+                                .font(.callout)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            HStack {
+                let n = brief.sourceSessionIDs.count
+                Text(n == 1 ? "From 1 past meeting" : "From \(n) past meetings")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                Spacer()
+                NextMeetingLinkButton(title: "Full brief", action: onOpenFull)
+            }
+        }
+    }
+
+    private func offer(_ text: Text, button: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            text
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(button, action: action)
+                .buttonStyle(.bordered)
+        }
+    }
+
+    private func note(_ text: Text, link: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            text
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            NextMeetingLinkButton(title: link, action: action)
+        }
+    }
+}
+
+/// `PreMeetingBriefCompact` fed from `PreMeetingBriefStore`. Asks for the
+/// brief without the online research (opening Home never spends a paid
+/// search, Egor 02.12) and, like the card, never sends past notes to a
+/// cloud provider before «Write brief».
+struct PreMeetingBriefSummary: View {
+    let meeting: DaisyMeeting
+    let settings: AppSettings
+    /// How many past meetings a brief would use — for the offer while
+    /// briefs are off.
+    let pastMeetings: Int
+    let onOpenFull: () -> Void
+
+    @Bindable private var briefStore = PreMeetingBriefStore.shared
+    @Bindable private var summarizer = Summarizer.shared
+    @State private var carried: [CarriedQuestion] = []
+
+    var body: some View {
+        PreMeetingBriefCompact(
+            look: look,
+            questions: questions,
+            questionsAreCarried: !carried.isEmpty,
+            onOpenFull: onOpenFull,
+            onWrite: {
+                Task { await briefStore.confirmAndGenerate(for: meeting, settings: settings, research: false) }
+            },
+            onTurnOn: {
+                // Turning the feature on is not a yes to send past notes:
+                // `prepare` can land on the consent offer.
+                settings.preMeetingBriefEnabled = true
+                Task { await briefStore.prepare(for: meeting, settings: settings, research: false) }
+            },
+            onSettings: { AppNavigation.shared.openInSettings(.ai, row: .summaryProvider) },
+            onRetry: {
+                Task { await briefStore.confirmAndGenerate(for: meeting, settings: settings, research: false) }
+            }
+        )
+        .task(id: "\(PreMeetingBriefStore.key(for: meeting))|\(settings.preMeetingBriefEnabled)|\(summarizer.providerKind)") {
+            await briefStore.prepare(for: meeting, settings: settings, research: false)
+        }
+        .task(id: meeting.id) { carried = await PreMeetingBriefCard.carriedQuestions(for: meeting) }
+    }
+
+    private var look: PreMeetingBriefCompact.Look {
+        guard settings.preMeetingBriefEnabled else { return .off(pastMeetings: pastMeetings) }
+        switch briefStore.state(for: meeting) {
+        case .idle, .generating, .noHistory: return .loading
+        case .ready(let brief): return .ready(brief)
+        case .needsConsent(let provider): return .consent(provider: provider)
+        case .disabled: return .off(pastMeetings: pastMeetings)
+        case .unavailable(let reason):
+            return summarizer.providerKind == .appleIntelligence ? .appleIntelligence : .noModel(reason: reason)
+        case .failed: return .failed
+        }
+    }
+
+    private var questions: [String] {
+        if !carried.isEmpty { return carried.map(\.text) }
+        if case .ready(let brief) = briefStore.state(for: meeting) { return brief.summary.actionItems }
+        return []
     }
 }
