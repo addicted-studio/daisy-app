@@ -80,6 +80,29 @@ final class DecodeSlot {
         }
     }
 
+    /// Called by the holder between units of work (01.12): while `held()`
+    /// says so, give the slot up — to whoever waits, in either line — and
+    /// wait outside it, then take it back first in the ordinary line. A
+    /// dictation's live windows and its final decode both get the decoder
+    /// this way, and the pass keeps its place instead of being cancelled.
+    ///
+    /// Returns holding the slot, cancelled or not: the holder's own
+    /// `defer` releases it. `held` is polled every `poll` while it holds.
+    func stepAside(while held: @MainActor () -> Bool, poll: Duration = .milliseconds(100)) async {
+        guard isBusy, held() else { return }
+        release()
+        while held(), !Task.isCancelled {
+            try? await Task.sleep(for: poll)
+        }
+        if !isBusy {
+            isBusy = true
+            return
+        }
+        _ = await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
+            waiters.insert(Waiter(id: UUID(), continuation: cont), at: 0)
+        }
+    }
+
     private func leave(_ id: UUID) {
         if let index = waiters.firstIndex(where: { $0.id == id }) {
             waiters.remove(at: index).continuation.resume(returning: false)

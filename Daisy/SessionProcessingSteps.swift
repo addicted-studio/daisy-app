@@ -138,6 +138,9 @@ struct ProcessingRow: Equatable, Identifiable {
 struct SessionProcessingStepsView: View {
     let rows: [ProcessingRow]
     let notes: [ProcessingPlan.Note]
+    /// Stops the pass, keeping what it has done (a queue job, 01.12);
+    /// nil where it can't be stopped.
+    var onStop: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -157,6 +160,11 @@ struct SessionProcessingStepsView: View {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .strokeBorder(Color.daisyDivider, lineWidth: 0.5)
             )
+            if let onStop {
+                Button("Stop transcribing", action: onStop)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+            }
             ForEach(notes, id: \.self) { note in
                 switch note {
                 case .lowPower:

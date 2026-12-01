@@ -143,7 +143,8 @@ final class InterruptedRecordingRecovery {
         guard let samples, !samples.isEmpty else { return nil }
         do {
             let segments = try await WhisperEngine.shared.transcribe(
-                samples: samples, language: language, profile: .full
+                samples: samples, language: language, profile: .full,
+                stepsAsideForDictation: true
             )
             // One decode of the whole archive: its seconds are the
             // recording's media clock, the one the holds are on.

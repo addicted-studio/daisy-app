@@ -1408,11 +1408,15 @@ final class Transcriber {
         // the Neural Engine, but Whisper hogs the encoder and the
         // diarizer is much lighter (~15-25% of Whisper runtime), so
         // overlapping them is essentially free.
+        // A dictation's own final pass comes this way too; only a
+        // recording's waits for one.
+        let stepsAside = profile != .dictationFinal
         async let whisperResult = WhisperEngine.shared.transcribe(
             samples: samples,
             language: lang,
             profile: profile,
-            biasTerms: biasTerms
+            biasTerms: biasTerms,
+            stepsAsideForDictation: stepsAside
         )
         // Diarization is opt-in for the mic source (Settings →
         // Transcription → "Diarize microphone too") and on-by-
@@ -1664,6 +1668,7 @@ final class Transcriber {
                     language: lang,
                     profile: profile,
                     biasTerms: biasTerms,
+                    stepsAsideForDictation: profile != .dictationFinal,
                     onProgress: blockProgress
                 )
                 await diarized

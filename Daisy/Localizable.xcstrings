@@ -1,6 +1,96 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Continue transcribing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить расшифровку"
+          }
+        }
+      }
+    },
+    "Stopped at %lld%%" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановлено на %lld%%"
+          }
+        }
+      }
+    },
+    "Transcription stopped" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расшифровка остановлена"
+          }
+        }
+      }
+    },
+    "Summary and sending wait for the transcript" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Саммари и отправка ждут расшифровку"
+          }
+        }
+      }
+    },
+    "Paused for the recording · %lld%%" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На паузе, пока идёт запись · %lld%%"
+          }
+        }
+      }
+    },
+    "Paused for the recording" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На паузе, пока идёт запись"
+          }
+        }
+      }
+    },
+    "Paused while you dictate · %lld%%" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза, пока ты диктуешь · %lld%%"
+          }
+        }
+      }
+    },
+    "Paused while you dictate" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза, пока ты диктуешь"
+          }
+        }
+      }
+    },
+    "The transcript will appear here when it’s ready" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транскрипт появится здесь, когда будет готов"
+          }
+        }
+      }
+    },
     "Couldn't summarize tonight's voice notes — check %@." : {
       "localizations" : {
         "ru" : {

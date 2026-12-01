@@ -146,11 +146,15 @@ final class SessionAudioProcessing {
     @ObservationIgnored private var activeTask: Task<StoredSession.ID, Error>?
     private(set) var statusText = ""
     /// How far the running transcription is, 0…1; nil when nothing is
-    /// being transcribed or the length is unknown.
+    /// being transcribed or the length is unknown. Never goes down
+    /// (`PassProgress`), including across a stop and a resume.
     private(set) var progress: Double?
-    /// Which stretch of the whole job the channel being decoded covers:
-    /// the microphone first, then the system audio.
-    @ObservationIgnored private var progressSpan: (from: Double, to: Double) = (0, 1)
+    /// Work done over both tracks' audio, fixed when the pass starts.
+    @ObservationIgnored private var passProgress: PassProgress?
+    /// The last share shown for each session's pass, for a job that is
+    /// stopped and waits: its line keeps the number instead of dropping
+    /// to none (the queue keeps it across a quit, `shownProgress`).
+    private(set) var lastShownProgress: [String: Double] = [:]
     /// The session the running job transcribes, for its card's step list
     /// (`SessionStore.setFinalizeStage` keeps only a session the queue
     /// registered — the sheet's derived copies have no card yet).
@@ -161,16 +165,40 @@ final class SessionAudioProcessing {
 
     private init() {}
 
+    /// A meeting or a voice note is being recorded or finished: stored
+    /// audio waits for it. A dictation is not such a recording (01.12):
+    /// it took the pass down with it every time, and Egor dictates every
+    /// minute or two — a 70-minute meeting's pass never got past 4 %. A
+    /// pass now gives a dictation the decoder at its next speech span and
+    /// waits outside it until the text is in (`DecodeSlot.stepAside`).
     var recordingOrFinalizeIsActive: Bool {
         if yieldingToRecording { return true }
         guard let recording = RecordingSession.current else { return false }
+        return Self.recordingHoldsStoredAudio(
+            isStarting: recording.isStarting,
+            startingMode: recording.startingMode,
+            finalizing: recording.summaryTask != nil,
+            status: recording.status,
+            mode: recording.currentMode)
+    }
+
+    /// `recordingOrFinalizeIsActive`, from the parts that decide it.
+    /// `startingMode` nil is a plain Record — a meeting.
+    nonisolated static func recordingHoldsStoredAudio(
+        isStarting: Bool,
+        startingMode: RecordingSession.RecordingMode?,
+        finalizing: Bool,
+        status: RecordingSession.Status,
+        mode: RecordingSession.RecordingMode
+    ) -> Bool {
+        // A meeting's own post-Stop pass is running.
+        if finalizing { return true }
         // Past its guards and on its way to `.preparing`: the queue must
         // not start a job in the seconds before that (review 20.10).
-        if recording.isStarting { return true }
-        if recording.summaryTask != nil { return true }
-        switch recording.status {
+        if isStarting { return startingMode != .dictation }
+        switch status {
         case .preparing, .recording, .paused, .stopping, .summarizing:
-            return true
+            return mode != .dictation
         case .idle, .finished, .failed:
             return false
         }
@@ -307,6 +335,7 @@ final class SessionAudioProcessing {
             isRunning = false
             statusText = ""
             progress = nil
+            passProgress = nil
             stageSessionID = nil
         }
 
@@ -374,32 +403,80 @@ final class SessionAudioProcessing {
         let isPhoneSession = SessionOrigin.isRoomMicrophone(Self.frontmatterValue("daisy_origin", in: originalMarkdown))
 
         let transcribeStarted = Date()
-        let bothChannels = !processingFiles.microphone.isEmpty && !processingFiles.system.isEmpty
-        progressSpan = (0, bothChannels ? 0.5 : 1)
+        // What finished before — a meeting that took the Mac, a quit, a
+        // crash — is taken from the checkpoint beside the recording, if
+        // it was made from these files with these settings (01.12).
+        let checkpointDirectory = session.directoryURL
+        let checkpointKey = FinalPassCheckpoint.key(
+            audio: sourceFiles.all, modelID: options.modelID, language: language,
+            profile: "full", biasTerms: biasTerms,
+            blockSeconds: Self.passBlockSeconds, cutSearchSeconds: Self.passCutSearchSeconds)
+        let writer = FinalPassCheckpointWriter(
+            FinalPassCheckpoint.load(from: checkpointDirectory, matching: checkpointKey)
+                ?? FinalPassCheckpoint(key: checkpointKey),
+            directory: checkpointDirectory)
+        let checkpoint = writer.checkpoint
+        let channelSeconds = await Task.detached(priority: .userInitiated) {
+            (microphone: ArchiveBlockReader.durationSeconds(of: processingFiles.microphone),
+             system: ArchiveBlockReader.durationSeconds(of: processingFiles.system))
+        }.value
+        let rate = Double(ArchiveBlockReader.sampleRate)
+        // The number never goes back below what this same pass showed:
+        // the checkpoint keeps it, under the same key as the blocks, so a
+        // pass with other settings starts its own count (review 01.12).
+        passProgress = PassProgress(
+            totalSamples: Int((channelSeconds.microphone + channelSeconds.system) * rate),
+            finishedSamples: checkpoint.finishedSamples,
+            shown: checkpoint.shownFraction)
+        if checkpoint.finishedSamples > 0 || checkpoint.shownFraction > 0 {
+            log.info("Final pass resumes from its checkpoint: \(checkpoint.finished(.microphone).count, privacy: .public) microphone and \(checkpoint.finished(.system).count, privacy: .public) system block(s) done, \(self.passProgress?.percent ?? 0, privacy: .public)%")
+            publishProgress()
+        }
+        let saveBlock: (FinalPassCheckpoint.Channel) -> @MainActor (Int, FinalPassCheckpoint.Block) -> Void = { channel in
+            { [weak self] index, block in
+                writer.record(block, at: index, of: channel, shown: self?.passProgress?.shown)
+            }
+        }
+
+        // Stopped (a meeting, the person, a quit): the share shown so far
+        // goes into the checkpoint, even before a block is done.
+        func keepShownOnStop<T>(_ body: () async throws -> T) async throws -> T {
+            do {
+                return try await body()
+            } catch {
+                if let shown = passProgress?.shown { writer.keepShown(shown) }
+                throw error
+            }
+        }
+
         statusText = String(localized: "Transcribing microphone audio")
-        var microphoneOutput = try await transcribeChannel(
+        var microphoneOutput = try await keepShownOnStop { try await transcribeChannel(
             processingFiles.microphone,
             source: .microphone,
             language: language,
-            totalSec: Double(session.durationSec),
+            totalSec: channelSeconds.microphone,
             modelID: options.modelID,
             diarize: options.diarize && processingFiles.system.isEmpty,
             startedAt: session.startedAt,
-            biasTerms: biasTerms
-        )
+            biasTerms: biasTerms,
+            finishedBlocks: checkpoint.finished(.microphone),
+            onBlockDecoded: saveBlock(.microphone)
+        ) }
 
-        progressSpan = (bothChannels ? 0.5 : 0, 1)
         statusText = String(localized: "Transcribing system audio")
-        let systemOutput = try await transcribeChannel(
+        let systemOutput = try await keepShownOnStop { try await transcribeChannel(
             processingFiles.system,
             source: .systemAudio,
             language: language,
-            totalSec: Double(session.durationSec),
+            totalSec: channelSeconds.system,
             modelID: options.modelID,
             diarize: options.diarize,
             startedAt: session.startedAt,
-            biasTerms: biasTerms
-        )
+            biasTerms: biasTerms,
+            finishedBlocks: checkpoint.finished(.system),
+            onBlockDecoded: saveBlock(.system)
+        ) }
+        log.info("Final pass decoded \(microphoneOutput.decodedBlocks + systemOutput.decodedBlocks, privacy: .public) block(s), took \(microphoneOutput.resumedBlocks + systemOutput.resumedBlocks, privacy: .public) from the checkpoint, in \(Int(Date().timeIntervalSince(transcribeStarted)), privacy: .public) s")
 
         var carriedNames: [String: String] = [:]
         if isPhoneSession, options.diarize {
@@ -476,6 +553,8 @@ final class SessionAudioProcessing {
             if let reason = Self.reasonToKeepLiveTranscript(liveWords: liveWords, finalWords: finalWords) {
                 log.error("Final pass for \(session.id, privacy: .public) kept the live transcript: \(reason, privacy: .public)")
                 try? FileManager.default.removeItem(at: session.directoryURL.appendingPathComponent(".recording"))
+                FinalPassCheckpoint.remove(from: checkpointDirectory)
+                lastShownProgress[session.id] = nil
                 await SessionStore.shared.refresh()
                 return session.id
             }
@@ -563,6 +642,9 @@ final class SessionAudioProcessing {
             try FileManager.default.moveItem(at: stagingDirectory, to: finalDirectory)
         }
         committed = true
+        // The transcript holds it all now; nothing left to resume.
+        FinalPassCheckpoint.remove(from: checkpointDirectory)
+        lastShownProgress[session.id] = nil
         if isFirstTranscript {
             log.info("Created first transcript in session \(session.id, privacy: .private)")
         } else {
@@ -774,13 +856,37 @@ final class SessionAudioProcessing {
     struct ChannelOutput {
         var segments: [TranscriptSegment]
         var centroids: [String: [Float]]
+        /// Blocks taken from the checkpoint, and blocks Whisper decoded.
+        var resumedBlocks = 0
+        var decodedBlocks = 0
     }
 
-    /// The production offline path for one channel: 900 s blocks via
-    /// `ArchiveBlockReader`, Whisper `.full` per block, block diarization
-    /// alongside, merge by speaker at the end. Internal (not private) so
-    /// the benchmark runner in DaisyTests measures THIS, not a
-    /// whole-file shortcut that never ships.
+    /// Whisper over one block: its samples, and a callback for the share
+    /// of the block decoded so far. Tests pass their own.
+    typealias BlockDecode = @MainActor (_ samples: [Float], _ onProgress: @escaping @MainActor (Double) -> Void) async throws -> [WhisperSegment]
+
+    /// Block length of the stored-audio pass: what a stop costs at most.
+    /// It was 900 s until 01.12 — a quarter of an hour of audio, minutes
+    /// of decode, thrown away by each interruption. Whisper decodes by
+    /// speech spans of 14 s at most and the seam is cut in a pause, so a
+    /// shorter block changes nothing in what is heard.
+    nonisolated static let passBlockSeconds: Double = 180
+    /// How far past the block length the reader looks for a pause to cut in.
+    nonisolated static let passCutSearchSeconds: Double = 30
+
+    /// The production offline path for one channel: `ArchiveBlockReader`
+    /// blocks, Whisper `.full` per block, block diarization alongside,
+    /// merge by speaker at the end. Internal (not private) so the
+    /// benchmark runner in DaisyTests measures THIS, not a whole-file
+    /// shortcut that never ships.
+    ///
+    /// `finishedBlocks`: this channel's blocks from the checkpoint, from
+    /// the start. Each one that the reader cuts again at the same place
+    /// with the same length is taken as it is — no Whisper — and only
+    /// diarized again (the speaker clustering runs over the whole track
+    /// and keeps no state on disk). The first that doesn't match ends the
+    /// reuse: it and the rest are decoded. `onBlockDecoded` gets each
+    /// newly decoded block with its index in the channel.
     func transcribeChannel(
         _ urls: [URL],
         source: SegmentSource,
@@ -789,28 +895,44 @@ final class SessionAudioProcessing {
         modelID: String,
         diarize: Bool,
         startedAt: Date,
-        biasTerms: [String]
+        biasTerms: [String],
+        blockSeconds: Double = SessionAudioProcessing.passBlockSeconds,
+        cutSearchSeconds: Double = SessionAudioProcessing.passCutSearchSeconds,
+        finishedBlocks: [FinalPassCheckpoint.Block] = [],
+        onBlockDecoded: (@MainActor (_ index: Int, _ block: FinalPassCheckpoint.Block) -> Void)? = nil,
+        decode: BlockDecode? = nil
     ) async throws -> ChannelOutput {
         guard !urls.isEmpty else { return ChannelOutput(segments: [], centroids: [:]) }
-        let reader = ArchiveBlockReader(urls: urls)
+        let reader = ArchiveBlockReader(urls: urls, blockSeconds: blockSeconds, cutSearchSeconds: cutSearchSeconds)
         let diarizationPass = diarize ? await DiarizationEngine.shared.makeBlockPass() : nil
+        let decode: BlockDecode = decode ?? { samples, onProgress in
+            try await WhisperEngine.shared.transcribe(
+                samples: samples, language: language, modelID: modelID,
+                profile: .full, biasTerms: biasTerms,
+                stepsAsideForDictation: true, onProgress: onProgress)
+        }
         var segments: [TranscriptSegment] = []
+        var reusable = finishedBlocks[...]
+        var index = 0
+        var resumed = 0
+        var decoded = 0
 
         while let block = await Task.detached(
             priority: .userInitiated,
             operation: { reader.nextBlock() }
         ).value {
             try Task.checkCancellation()
+            let sampleCount = block.samples.count
+            let startSample = Int((block.startSec * Double(ArchiveBlockReader.sampleRate)).rounded())
             // Progress for the sheet: a two-hour lecture behind a bare
             // spinner reads as hung (Egor, 2026-09-18). Minutes reached
-            // of minutes total; the block reader knows only offsets, so
-            // the total comes from the session's own duration.
+            // of the channel's minutes.
             if let totalSec, totalSec > 0 {
                 let base = source == .microphone
                     ? String(localized: "Transcribing microphone audio")
                     : String(localized: "Transcribing system audio")
                 // Reached = end of the block being decoded, capped at the total.
-                let reachedSec = min(block.startSec + Double(block.samples.count) / Double(ArchiveBlockReader.sampleRate), totalSec)
+                let reachedSec = min(block.startSec + Double(sampleCount) / Double(ArchiveBlockReader.sampleRate), totalSec)
                 statusText = String(
                     format: String(localized: "%@ — %d of %d min"),
                     base, Int((reachedSec / 60).rounded(.up)), Int((totalSec / 60).rounded(.up))
@@ -822,23 +944,41 @@ final class SessionAudioProcessing {
                     diarizationPass.process(samples: block.samples, atSec: block.startSec)
                 }.value
             }()
-            let whisper = try await WhisperEngine.shared.transcribe(
-                samples: block.samples,
-                language: language,
-                modelID: modelID,
-                profile: .full,
-                biasTerms: biasTerms,
-                onProgress: { [weak self] inBlock in
-                    guard let self, let totalSec, totalSec > 0 else { return }
-                    let blockSec = Double(block.samples.count) / Double(ArchiveBlockReader.sampleRate)
-                    let inChannel = min(1, (block.startSec + inBlock * blockSec) / totalSec)
-                    let overall = self.progressSpan.from + (self.progressSpan.to - self.progressSpan.from) * inChannel
-                    // Never backwards: a rounding step at a block seam
-                    // must not make the bar flicker.
-                    self.progress = max(self.progress ?? 0, overall)
-                    self.reportStage(.transcribing(min(100, Int(((self.progress ?? 0) * 100).rounded(.down)))))
+            let whisper: [WhisperSegment]
+            if let stored = reusable.first, stored.startSample == startSample, stored.sampleCount == sampleCount {
+                // Done before this run: its share is already counted.
+                reusable = reusable.dropFirst()
+                whisper = stored.segments.map { WhisperSegment(start: $0.start, end: $0.end, text: $0.text) }
+                resumed += 1
+            } else {
+                if !reusable.isEmpty {
+                    let dropped = reusable.reduce(0) { $0 + $1.sampleCount }
+                    log.warning("Final-pass checkpoint: block \(index, privacy: .public) of \(String(describing: source), privacy: .public) was cut differently — \(reusable.count, privacy: .public) stored block(s) decoded again")
+                    passProgress?.forget(samples: dropped)
+                    reusable = []
                 }
-            )
+                do {
+                    whisper = try await decode(block.samples) { [weak self] inBlock in
+                        self?.advanceProgress(reach: inBlock, ofBlock: sampleCount)
+                    }
+                } catch {
+                    // The diarizer's task must not outlive this pass.
+                    await diarization
+                    throw error
+                }
+                // A stop that landed while the block's last span decoded
+                // may have cut that span short: such a block is not done
+                // and must never reach the checkpoint.
+                if Task.isCancelled {
+                    await diarization
+                    throw CancellationError()
+                }
+                decoded += 1
+                advanceProgress(finishBlock: sampleCount)
+                onBlockDecoded?(index, FinalPassCheckpoint.Block(
+                    startSample: startSample, sampleCount: sampleCount,
+                    segments: whisper.map { .init(start: $0.start, end: $0.end, text: $0.text) }))
+            }
             await diarization
             for item in whisper {
                 let text = item.text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -856,6 +996,7 @@ final class SessionAudioProcessing {
                     startSec: start
                 ))
             }
+            index += 1
         }
 
         let diarization = diarizationPass?.finish()
@@ -864,7 +1005,34 @@ final class SessionAudioProcessing {
             segments: segments,
             diarization: diarization.spans
         )
-        return ChannelOutput(segments: merged, centroids: diarization.centroids)
+        return ChannelOutput(segments: merged, centroids: diarization.centroids,
+                             resumedBlocks: resumed, decodedBlocks: decoded)
+    }
+
+    /// Move the running pass's percentage: never down, by construction
+    /// (`PassProgress`). Nothing to move for a caller with no pass
+    /// progress (the benchmark).
+    private func advanceProgress(reach fraction: Double? = nil, ofBlock blockSamples: Int = 0, finishBlock: Int? = nil) {
+        // A stopped pass may still hear from the span in flight: its
+        // number is settled (and forgotten, if the job was removed).
+        guard !Task.isCancelled, var current = passProgress else { return }
+        if let fraction { current.reach(fraction, ofBlock: blockSamples) }
+        if let finishBlock { current.finish(block: finishBlock) }
+        passProgress = current
+        publishProgress()
+    }
+
+    /// The session's pass is gone (removed from the queue): a later one
+    /// starts its number afresh.
+    func forgetShownProgress(for sessionID: String) {
+        lastShownProgress[sessionID] = nil
+    }
+
+    private func publishProgress() {
+        guard let passProgress else { return }
+        progress = passProgress.shown
+        if let stageSessionID { lastShownProgress[stageSessionID] = passProgress.shown }
+        reportStage(.transcribing(passProgress.percent))
     }
 
     /// One frontmatter value by the contract's parse rule (§3.1): first

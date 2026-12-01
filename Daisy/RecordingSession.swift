@@ -1221,6 +1221,16 @@ final class RecordingSession {
         }
     }
 
+    /// Someone is dictating — from key-down (a start under way) through
+    /// the paste, on the main session or its side one. A long Whisper pass
+    /// waits outside the decoder meanwhile (`DecodeSlot.stepAside`): the
+    /// person is at a text field, the pass has minutes to go.
+    static var dictationIsLive: Bool {
+        guard let current else { return false }
+        if current.isDictating || current.startingMode == .dictation { return true }
+        return current.sideDictationIsLive
+    }
+
     /// True while any part of the pipeline is holding audio: a live
     /// recording, a stop that's still finalizing, or a standalone
     /// re-transcription. Read by the memory-pressure handler, which must
@@ -2333,7 +2343,11 @@ final class RecordingSession {
             // turn back now rather than at the next minute's poll.
             ImportTranscriptionQueue.shared.kick()
         }
-        if processing.isRunning, !processing.isExporting, let yielded = processing.yieldToRecording() {
+        // Not for a dictation (01.12): the pass steps aside for it at its
+        // next speech span and carries on after the paste — stopping it
+        // here threw the whole pass away on every push-to-talk.
+        if intent.mode != .dictation, processing.isRunning, !processing.isExporting,
+           let yielded = processing.yieldToRecording() {
             // Whisper checks for cancellation between speech spans and
             // the job between blocks, so it often unwinds within the two
             // seconds — not always (one long span, a file copy). Past

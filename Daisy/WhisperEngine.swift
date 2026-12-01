@@ -1182,6 +1182,82 @@ final class WhisperEngine {
         slot.release()
     }
 
+    /// One decoded speech span, numbers only, for a measuring run (01.12):
+    /// how long its audio was, how long Whisper took, how many
+    /// temperature fallbacks it needed, and whether it was a rescue piece.
+    struct DecodedSpanStat: Sendable, Equatable {
+        let seconds: Double
+        let decodeMs: Int
+        let fallbacks: Int
+        let rescue: Bool
+    }
+
+    /// Joining neighbouring speech spans into one decode window (01.12):
+    /// Whisper pads every input to 30 s, so a 1-second span costs the
+    /// encoder what 30 seconds do. Nil: spans are decoded as the speech
+    /// detector cut them — and nil it stays in the app. Measured 01.12 on
+    /// a 70-minute meeting's microphone track (idle M-series Air,
+    /// `FinalPassMeasureTests`): 1.5 s / 28 s took 46 % off the time and
+    /// kept 93.4 % of the words against 96.9 % between two plain runs;
+    /// 0.8 s / 20 s took 21 % off and kept 94.7 %. Both lost speech, a
+    /// minute of it under half its words. A lever for measuring runs.
+    struct SpanMerge: Sendable, Equatable {
+        var maxGapSeconds: Double
+        var maxWindowSeconds: Double
+    }
+    static var spanMerge: SpanMerge?
+
+    /// Fewer temperature-fallback retries for spans shorter than
+    /// `underSeconds` (a breath, a «mm»); longer speech keeps the full
+    /// count (backlog 7 A-3). Nil: every span gets the profile's count,
+    /// as in the app. Measured 01.12 (same run as `spanMerge`): one retry
+    /// under 2 s saved 5 % of the time — the fallbacks are on real speech
+    /// (8–14 s spans carried 165 of 326), not on short scraps. A lever
+    /// for measuring runs.
+    static var shortSpanFallbackCap: (underSeconds: Double, count: Int)?
+
+    /// `spans` (sample ranges, in order) with each one joined to the
+    /// window before it when the pause between them is at most
+    /// `maxGapSamples` and the window stays within `maxWindowSamples`.
+    nonisolated static func mergedSpans(_ spans: [(start: Int, end: Int)], maxGapSamples: Int,
+                                        maxWindowSamples: Int) -> [(start: Int, end: Int)] {
+        var windows: [(start: Int, end: Int)] = []
+        for span in spans {
+            if let last = windows.last, span.start - last.end <= maxGapSamples,
+               span.end - last.start <= maxWindowSamples {
+                windows[windows.count - 1].end = max(last.end, span.end)
+            } else {
+                windows.append(span)
+            }
+        }
+        return windows
+    }
+
+    /// Told about every decoded span when set. Nil in the app.
+    @ObservationIgnored
+    var spanObserver: (@MainActor (DecodedSpanStat) -> Void)?
+
+    /// A background pass is waiting outside the decoder for a dictation
+    /// (01.12) — for the status line, which says so.
+    var backgroundPassWaitsForDictation: Bool { passesWaitingForDictation > 0 }
+    /// More than one can wait at once (a meeting's two tracks).
+    private var passesWaitingForDictation = 0
+
+    /// Between two spans of a long background pass: while someone
+    /// dictates, give the decoder up and wait (`DecodeSlot.stepAside`).
+    /// Push-to-talk used to cancel the whole pass instead; the pass now
+    /// loses the dictation's seconds and nothing else. Throws only when
+    /// the pass was cancelled meanwhile.
+    private func stepAsideForDictation() async throws {
+        guard RecordingSession.dictationIsLive else { return }
+        let started = Date()
+        passesWaitingForDictation += 1
+        defer { passesWaitingForDictation -= 1 }
+        await slot.stepAside(while: { RecordingSession.dictationIsLive })
+        log.info("Background pass stepped aside for a dictation: \(Int(Date().timeIntervalSince(started) * 1000), privacy: .public) ms")
+        try Task.checkCancellation()
+    }
+
     // MARK: - Transcribe
 
     /// Decode cost profile for a transcription pass. `.lite` trims the
@@ -1275,7 +1351,7 @@ final class WhisperEngine {
     /// (the dictation vocabulary). Default `[]` → no biasing, so meeting
     /// and voice-note passes are byte-identical to before. Only the
     /// dictation final pass populates it (see `Transcriber.runFinalPass`).
-    func transcribe(samples: [Float], language: String?, profile: DecodeProfile = .full, biasTerms: [String] = [], onProgress: (@MainActor (Double) -> Void)? = nil) async throws -> [WhisperSegment] {
+    func transcribe(samples: [Float], language: String?, profile: DecodeProfile = .full, biasTerms: [String] = [], stepsAsideForDictation: Bool = false, onProgress: (@MainActor (Double) -> Void)? = nil) async throws -> [WhisperSegment] {
         // A full pass decodes by speech spans. Started in the first
         // seconds after launch — a queued job — it used to find the
         // speech detector still loading and decode the whole file as one
@@ -1288,6 +1364,10 @@ final class WhisperEngine {
         // and a long pass in progress lets it through between spans.
         try await acquireSlot(priority: profile == .dictationFinal)
         defer { releaseSlot() }
+        // Before a model load or the speech pre-pass, not only between
+        // spans: a job that started during a dictation must not hold the
+        // decoder through either (review 01.12).
+        if stepsAsideForDictation { try await stepAsideForDictation() }
 
         // Cooperative cancellation — bail before any heavy work if the
         // calling task was cancelled while queued behind another pass
@@ -1311,6 +1391,7 @@ final class WhisperEngine {
             profile: profile,
             biasTerms: biasTerms,
             box: box,
+            stepsAsideForDictation: stepsAsideForDictation,
             onProgress: onProgress
         )
     }
@@ -1325,6 +1406,7 @@ final class WhisperEngine {
         modelID requestedModelID: String,
         profile: DecodeProfile = .full,
         biasTerms: [String] = [],
+        stepsAsideForDictation: Bool = false,
         onProgress: (@MainActor (Double) -> Void)? = nil
     ) async throws -> [WhisperSegment] {
         guard Self.runsOnThisMac else { throw WhisperEngineError.unsupportedMac }
@@ -1332,6 +1414,7 @@ final class WhisperEngine {
         if profile == .full { _ = await prepareSpeechDetection() }
         try await acquireSlot()
         defer { releaseSlot() }
+        if stepsAsideForDictation { try await stepAsideForDictation() }
         try Task.checkCancellation()
 
         let box: WhisperKitBox
@@ -1352,6 +1435,7 @@ final class WhisperEngine {
             profile: profile,
             biasTerms: biasTerms,
             box: box,
+            stepsAsideForDictation: stepsAsideForDictation,
             onProgress: onProgress
         )
     }
@@ -1455,6 +1539,9 @@ final class WhisperEngine {
         profile: DecodeProfile,
         biasTerms: [String],
         box: WhisperKitBox,
+        /// A long background pass (stored audio, a final pass): between
+        /// spans it gives the decoder up while someone dictates.
+        stepsAsideForDictation: Bool = false,
         /// The share of `samples` decoded so far, 0…1, after each speech
         /// span — for a progress bar that moves inside a block
         /// (03.10.2026: a 3-minute import said «3 of 3 min» from its
@@ -1586,7 +1673,14 @@ final class WhisperEngine {
         // its CoreML model, or first transcribe of the session) we
         // fall through to the legacy full-buffer Whisper path.
         let vadStart = Date()
-        let speechSpans: [SpeechSpan] = await runVADPrepass(samples: samples)
+        var speechSpans: [SpeechSpan] = await runVADPrepass(samples: samples)
+        if profile == .full, let merge = Self.spanMerge, speechSpans.count > 1, !speechSpans.contains(where: \.isFullBuffer) {
+            speechSpans = Self.mergedSpans(
+                speechSpans.map { (start: $0.startSample, end: $0.endSample) },
+                maxGapSamples: Int(merge.maxGapSeconds * Self.audioSampleRate),
+                maxWindowSamples: Int(merge.maxWindowSeconds * Self.audioSampleRate)
+            ).map { SpeechSpan(startSample: $0.start, endSample: $0.end, isFullBuffer: false) }
+        }
         let vadMs = Int(Date().timeIntervalSince(vadStart) * 1000)
 
         // Run Whisper per speech span (or once on the whole buffer
@@ -1626,6 +1720,7 @@ final class WhisperEngine {
             // A dictation held after a meeting must not wait out that
             // meeting's whole final pass (minutes on a long one).
             await slot.yieldToPriority()
+            if stepsAsideForDictation { try await stepAsideForDictation() }
             let chunk: [Float]
             let offsetSec: Double
             if span.isFullBuffer {
@@ -1643,7 +1738,18 @@ final class WhisperEngine {
             if Double(chunk.count) / Self.audioSampleRate < 0.20 { continue }
             spanRanges.append((offsetSec, offsetSec + Double(chunk.count) / Self.audioSampleRate))
             // Off the main actor — see `WhisperDecoder`.
-            let results = try await box.decoder.transcribe(chunk, options: options)
+            let spanStarted = Date()
+            var spanOptions = options
+            if let cap = Self.shortSpanFallbackCap,
+               Double(chunk.count) / Self.audioSampleRate < cap.underSeconds {
+                spanOptions.temperatureFallbackCount = min(spanOptions.temperatureFallbackCount, cap.count)
+            }
+            let results = try await box.decoder.transcribe(chunk, options: spanOptions)
+            spanObserver?(DecodedSpanStat(
+                seconds: Double(chunk.count) / Self.audioSampleRate,
+                decodeMs: Int(Date().timeIntervalSince(spanStarted) * 1000),
+                fallbacks: results.reduce(0) { $0 + Int($1.timings.totalDecodingFallbacks) },
+                rescue: false))
             for result in results {
                 allRaw.append((offsetSec, result.segments, result.language))
                 if !result.language.isEmpty { heardLanguages.append(result.language) }
@@ -1817,7 +1923,13 @@ final class WhisperEngine {
                         let hi = min(samples.count, Int(e * Self.audioSampleRate))
                         if hi > lo {
                             await slot.yieldToPriority()
+                            if stepsAsideForDictation { try await stepAsideForDictation() }
+                            let pieceStarted = Date()
                             let results = try await box.decoder.transcribe(Array(samples[lo..<hi]), options: rescueOptions)
+                            spanObserver?(DecodedSpanStat(
+                                seconds: Double(hi - lo) / Self.audioSampleRate,
+                                decodeMs: Int(Date().timeIntervalSince(pieceStarted) * 1000),
+                                fallbacks: 0, rescue: true))
                             for result in results { pieces.append((t, result.segments, result.language)) }
                         }
                         t = e

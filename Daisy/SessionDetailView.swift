@@ -165,7 +165,12 @@ struct SessionDetailView: View {
                             stage: finalizeStage,
                             lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
                             hasDraft: transcriptHasSpeech
-                        )
+                        ),
+                        // The queue's job can be stopped and continued
+                        // later from where it got (01.12).
+                        onStop: queueJobIsRunningHere
+                            ? { ImportTranscriptionQueue.shared.stop(sessionID: initialSession.id) }
+                            : nil
                     )
                 }
                 // 2026-05-25 — actionBanner removed in favour of
@@ -1019,10 +1024,25 @@ struct SessionDetailView: View {
                     if state == .audioOnly {
                         if let queued = ImportTranscriptionQueue.shared.job(forSession: session.id) {
                             let isActive = queued.id == ImportTranscriptionQueue.shared.activeJobID
-                            Button(isActive ? String(localized: "Stop transcribing") : String(localized: "Remove from queue")) {
-                                ImportTranscriptionQueue.shared.cancel(sessionID: session.id)
+                            if isActive {
+                                // Stops and keeps what is done (01.12);
+                                // it was removed from the queue before.
+                                Button("Stop transcribing") {
+                                    ImportTranscriptionQueue.shared.stop(sessionID: session.id)
+                                }
+                                .buttonStyle(.bordered)
+                            } else {
+                                if queued.stoppedByUser == true {
+                                    Button("Continue transcribing") {
+                                        ImportTranscriptionQueue.shared.runNow(sessionID: session.id)
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                }
+                                Button("Remove from queue") {
+                                    ImportTranscriptionQueue.shared.cancel(sessionID: session.id)
+                                }
+                                .buttonStyle(.bordered)
                             }
-                            .buttonStyle(.bordered)
                         } else {
                             Button("Transcribe audio") {
                                 showRetranscriptionSheet = true
@@ -1308,13 +1328,28 @@ struct SessionDetailView: View {
                     Text(label)
                         .font(.callout.weight(.medium))
                         .monospacedDigit()
-                    Text("The transcript below is the draft from the meeting; the final one, speakers and summary come next.")
+                    // Stopped: nothing after the transcript runs either.
+                    Text(job.stoppedByUser == true
+                         ? String(localized: "Summary and sending wait for the transcript")
+                         : String(localized: "The transcript below is the draft from the meeting; the final one, speakers and summary come next."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
-                if !isActive {
+                if isActive {
+                    Button("Stop transcribing") {
+                        queue.stop(sessionID: initialSession.id)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                } else if job.stoppedByUser == true {
+                    Button("Continue transcribing") {
+                        queue.runNow(sessionID: initialSession.id)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                } else {
                     Button("Process now") {
                         queue.runNow(sessionID: initialSession.id)
                     }
@@ -2093,7 +2128,21 @@ struct SessionDetailView: View {
             // while the sliced-out transcript body is "" — which used to
             // render a blank 600pt pane (Egor 2026-07-22). Show an explicit
             // empty-recording note instead.
-            if mappedTranscriptText.isEmpty {
+            if mappedTranscriptText.isEmpty, let status = transcriptOnItsWay {
+                // Recorded with live transcription off, its final pass not
+                // done yet: there is no draft, and «nothing was
+                // transcribed» is what Egor read through a 70-minute
+                // meeting's pass (01.12).
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("The transcript will appear here when it’s ready")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                    Text(status)
+                        .font(.callout)
+                        .monospacedDigit()
+                        .foregroundStyle(.tertiary)
+                }
+            } else if mappedTranscriptText.isEmpty {
                 Text("Empty recording — nothing was transcribed")
                     .font(.body)
                     .foregroundStyle(.tertiary)
@@ -2124,6 +2173,30 @@ struct SessionDetailView: View {
                     .clipped()
             }
         }
+    }
+
+    /// The queue's job for this session is the one running now.
+    private var queueJobIsRunningHere: Bool {
+        let queue = ImportTranscriptionQueue.shared
+        guard let job = queue.job(forSession: initialSession.id) else { return false }
+        return job.id == queue.activeJobID
+    }
+
+    /// What is happening to this session's transcript while it has none
+    /// yet, or nil when nothing is: its pass running after Stop, or its
+    /// job in the queue — waiting for a charger, its time, a recording,
+    /// or running.
+    private var transcriptOnItsWay: String? {
+        if let label = ImportTranscriptionQueue.shared.rowLabel(forSession: initialSession.id) {
+            return label
+        }
+        guard processingPlan != nil else { return nil }
+        if case .transcribing(let percent?) = finalizeStage {
+            return String(localized: "Transcribing… \(percent)%")
+        }
+        if case .transcribing = finalizeStage { return String(localized: "Transcribing…") }
+        if finalizeStage == nil { return String(localized: "Transcribing…") }
+        return String(localized: "Finishing…")
     }
 
     /// Show "Name speakers" card whenever the transcript has

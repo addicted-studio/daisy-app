@@ -64,6 +64,18 @@ nonisolated struct ImportTranscriptionJob: Codable, Identifiable, Sendable, Equa
     /// (names, summary, auto-send): the kind of session it was, so the
     /// next run does only the rest. Optional so older queue files decode.
     var finalPassDoneKind: String?
+    /// The share of the final pass last shown, 0…1, while the job waits
+    /// after a stop (a meeting took the Mac, a quit): its line keeps the
+    /// number. The work itself is in the checkpoint beside the recording
+    /// (`FinalPassCheckpoint`). Optional so older queue files decode.
+    var shownProgress: Double?
+    /// The person stopped this job (Egor, 01.12: «хотелось бы иметь
+    /// возможность остановить процесс расшифровки»). It stays in the queue
+    /// with its checkpoint, never starts by itself — not at the next tick,
+    /// not at the next launch — and isn't a failed attempt. «Continue»
+    /// clears it. What comes after the transcript (screen text, summary,
+    /// sending) waits with it. Optional so older queue files decode.
+    var stoppedByUser: Bool?
 
     nonisolated static let maxAttempts = 3
 
@@ -100,7 +112,9 @@ final class ImportTranscriptionQueue {
         fileURL = appSupport
             .appendingPathComponent("Daisy", isDirectory: true)
             .appendingPathComponent("import-queue.json")
-        jobs = Self.load(from: fileURL)
+        // The test host never sees the person's queue (01.12): loaded
+        // there, a `kick()` or an enqueue from a test could run their job.
+        jobs = TestHost.isActive ? [] : Self.load(from: fileURL)
         // A job that was mid-flight when the app quit is not "active"
         // any more; whatever it wrote is in a hidden staging dir that
         // retranscribe discards. Let it run again.
@@ -111,6 +125,10 @@ final class ImportTranscriptionQueue {
     /// Start polling. Idempotent. The first tick runs immediately so a
     /// queue restored at launch doesn't wait a minute.
     func start() {
+        // The test host runs on the real Application Support: started
+        // there, the queue would pick up the person's own jobs and write
+        // a transcript into their meeting from a test run (01.12).
+        guard !TestHost.isActive else { return }
         guard timer == nil else { return }
         // A charger plugged in (or Low Power Mode off) is the moment the
         // waiting jobs may go — don't make them wait for the next poll.
@@ -178,6 +196,10 @@ final class ImportTranscriptionQueue {
         // One job per session: a second drop of the same session (or a
         // re-run of "Transcribe now") replaces the old schedule.
         jobs.removeAll { $0.sessionID == sessionID && $0.id != activeJobID }
+        // A new job: whatever an older pass showed is not its number.
+        if activeJobID == nil || jobs.first(where: { $0.id == activeJobID })?.sessionID != sessionID {
+            SessionAudioProcessing.shared.forgetShownProgress(for: sessionID)
+        }
         jobs.append(ImportTranscriptionJob(
             id: UUID(),
             sessionID: sessionID,
@@ -209,14 +231,40 @@ final class ImportTranscriptionQueue {
         }
         jobs.removeAll { $0.sessionID == sessionID }
         persist()
+        // Nobody will resume it. (A pass still unwinding writes no more
+        // blocks: it stops at its next span.)
+        FinalPassCheckpoint.remove(from: URL(fileURLWithPath: job.directoryPath, isDirectory: true))
+        SessionAudioProcessing.shared.forgetShownProgress(for: sessionID)
     }
 
-    /// «Process now»: drop the power wait and any schedule, move the job
-    /// to the front, and start it if the pipeline is free.
+    /// The pass's share for a job's line: the running pass's own, or the
+    /// one it showed before it was stopped.
+    private func shownProgress(of job: ImportTranscriptionJob) -> Double? {
+        if job.id == activeJobID, let progress = SessionAudioProcessing.shared.progress { return progress }
+        return SessionAudioProcessing.shared.lastShownProgress[job.sessionID] ?? job.shownProgress
+    }
+
+    /// The person stops the job: it ends at its next speech span, keeps
+    /// what it transcribed (the checkpoint) and waits for «Continue».
+    func stop(sessionID: String) {
+        guard let index = jobs.firstIndex(where: { $0.sessionID == sessionID }) else { return }
+        jobs[index].stoppedByUser = true
+        if let progress = SessionAudioProcessing.shared.lastShownProgress[sessionID] {
+            jobs[index].shownProgress = progress
+        }
+        persist()
+        log.info("Import job stopped by the person")
+        if jobs[index].id == activeJobID { runTask?.cancel() }
+    }
+
+    /// «Process now» and «Continue»: drop the stop, the power wait and any
+    /// schedule, move the job to the front, and start it if the pipeline
+    /// is free. A stopped pass goes on from its checkpoint.
     func runNow(sessionID: String) {
         guard let index = jobs.firstIndex(where: { $0.sessionID == sessionID }),
               jobs[index].id != activeJobID else { return }
         var job = jobs.remove(at: index)
+        job.stoppedByUser = nil
         job.waitsForPower = nil
         job.notBefore = nil
         jobs.insert(job, at: 0)
@@ -227,8 +275,22 @@ final class ImportTranscriptionQueue {
     /// Whether a job may start now: its time has come and, if it waits
     /// for power, the Mac is on a charger without Low Power Mode.
     private func isReady(_ job: ImportTranscriptionJob, now: Date) -> Bool {
+        Self.isReady(job, now: now, powerConstrained: PowerState.shared.isConstrained)
+    }
+
+    nonisolated static func isReady(_ job: ImportTranscriptionJob, now: Date, powerConstrained: Bool) -> Bool {
+        guard job.stoppedByUser != true else { return false }
         guard (job.notBefore ?? .distantPast) <= now else { return false }
-        return job.waitsForPower != true || !PowerState.shared.isConstrained
+        return job.waitsForPower != true || !powerConstrained
+    }
+
+    /// A stopped job's line: how far it got.
+    static func stoppedLabel(progress: Double?) -> String {
+        if let progress {
+            let percent = min(100, Int((progress * 100).rounded(.down)))
+            return String(localized: "Stopped at \(percent)%")
+        }
+        return String(localized: "Transcription stopped")
     }
 
     var pendingCount: Int { jobs.count }
@@ -243,16 +305,28 @@ final class ImportTranscriptionQueue {
             // The percent first: the line is cut in the middle when the
             // column is narrow, and the number is what the person looks for.
             if let progress = SessionAudioProcessing.shared.progress {
+                // A dictation has the decoder for a few seconds (01.12).
+                if WhisperEngine.shared.backgroundPassWaitsForDictation {
+                    return "\(Self.paused(.dictation, progress: progress)) · \(head)"
+                }
                 return "\(Int(progress * 100))% · \(head)"
             }
             return inner.isEmpty ? head : "\(head) — \(inner)"
         }
         if SessionAudioProcessing.shared.recordingOrFinalizeIsActive {
+            // The job a recording stopped keeps its place and its number.
+            if let first = jobs.first(where: { $0.stoppedByUser != true }), let progress = shownProgress(of: first) {
+                return "\(Self.paused(.recording, progress: progress)) · \(first.title)"
+            }
             return String(localized: "\(jobs.count) waiting for the recording to finish")
         }
         let now = Date()
+        // Only stopped jobs left: say how far the first got, not «queued».
+        if let stopped = jobs.first, jobs.allSatisfy({ $0.stoppedByUser == true }) {
+            return "\(Self.stoppedLabel(progress: shownProgress(of: stopped))) · \(stopped.title)"
+        }
         let ready = jobs.filter { isReady($0, now: now) }
-        if ready.isEmpty, PowerState.shared.isConstrained, jobs.allSatisfy({ $0.waitsForPower == true }) {
+        if ready.isEmpty, PowerState.shared.isConstrained, jobs.allSatisfy({ $0.waitsForPower == true || $0.stoppedByUser == true }) {
             return String(localized: "\(jobs.count) waiting for a charger")
         }
         if ready.isEmpty, let next = jobs.compactMap(\.notBefore).min() {
@@ -269,9 +343,20 @@ final class ImportTranscriptionQueue {
         guard let job = job(forSession: sessionID) else { return nil }
         if job.id == activeJobID {
             if let progress = SessionAudioProcessing.shared.progress {
+                if WhisperEngine.shared.backgroundPassWaitsForDictation {
+                    return Self.paused(.dictation, progress: progress)
+                }
                 return String(localized: "Transcribing… \(Int(progress * 100))%")
             }
             return String(localized: "Transcribing…")
+        }
+        if job.stoppedByUser == true {
+            return Self.stoppedLabel(progress: shownProgress(of: job))
+        }
+        // Stopped by a meeting or a voice note: it goes on from where it
+        // was once that recording is finished (01.12).
+        if SessionAudioProcessing.shared.recordingOrFinalizeIsActive, isReady(job, now: Date()) {
+            return Self.paused(.recording, progress: shownProgress(of: job))
         }
         if let notBefore = job.notBefore, notBefore > Date() {
             return String(localized: "Transcribes at \(Self.timeFormatter.string(from: notBefore))")
@@ -280,6 +365,19 @@ final class ImportTranscriptionQueue {
             return String(localized: "Processes when the Mac is on a charger")
         }
         return String(localized: "Queued for transcription")
+    }
+
+    enum PauseReason { case recording, dictation }
+
+    /// A pass on hold, with the share it had reached when known.
+    static func paused(_ reason: PauseReason, progress: Double?) -> String {
+        let percent = progress.map { min(100, Int(($0 * 100).rounded(.down))) }
+        switch (reason, percent) {
+        case (.recording, let p?): return String(localized: "Paused for the recording · \(p)%")
+        case (.recording, nil): return String(localized: "Paused for the recording")
+        case (.dictation, let p?): return String(localized: "Paused while you dictate · \(p)%")
+        case (.dictation, nil): return String(localized: "Paused while you dictate")
+        }
     }
 
     /// Main-actor only: DateFormatter is not Sendable.
@@ -402,6 +500,7 @@ final class ImportTranscriptionQueue {
         if finishing, let queued = job.draftBodyHash,
            let now = Self.transcriptBodyHash(in: session.directoryURL), now != queued {
             log.info("Finishing job: transcript was edited while queued — keeping the edit, skipping the final pass")
+            FinalPassCheckpoint.remove(from: session.directoryURL)
             try? FileManager.default.removeItem(
                 at: session.directoryURL.appendingPathComponent(SessionStore.recordingMarkerName))
             await finishRest(job, isMeeting: isMeeting)
@@ -410,6 +509,7 @@ final class ImportTranscriptionQueue {
         }
         guard finishing || (session.transcriptURL == nil && !transcriptOnDisk) else {
             log.info("Import job dropped: session already has a transcript")
+            FinalPassCheckpoint.remove(from: session.directoryURL)
             jobs.removeAll { $0.id == job.id }
             persist()
             return
@@ -431,8 +531,14 @@ final class ImportTranscriptionQueue {
         } catch is CancellationError {
             // Pre-empted by a recording → job stays for the next tick.
             // Removed by the user → cancel(sessionID:) already took it out.
-            let kept = jobs.contains { $0.id == job.id }
-            log.info("Import job stopped: \(kept ? "pre-empted, will retry" : "removed", privacy: .public)")
+            if let index = jobs.firstIndex(where: { $0.id == job.id }) {
+                jobs[index].shownProgress = SessionAudioProcessing.shared.lastShownProgress[job.sessionID]
+                    ?? jobs[index].shownProgress
+                persist()
+                log.info("Import job stopped: \(self.jobs[index].stoppedByUser == true ? "by the person, waits for Continue" : "pre-empted, resumes from its checkpoint", privacy: .public)")
+            } else {
+                log.info("Import job stopped: removed")
+            }
         } catch ProcessingError.busy, ProcessingError.recordingActive, ProcessingError.stillProcessing {
             // Lost the race with a recording that started between the
             // guard and the call. Not an attempt — try again next tick.
@@ -788,6 +894,7 @@ final class ImportTranscriptionQueue {
     // MARK: - Persistence
 
     private func persist() {
+        guard !TestHost.isActive else { return }
         do {
             try FileManager.default.createDirectory(
                 at: fileURL.deletingLastPathComponent(),
@@ -802,7 +909,7 @@ final class ImportTranscriptionQueue {
         }
     }
 
-    nonisolated private static func load(from url: URL) -> [ImportTranscriptionJob] {
+    nonisolated static func load(from url: URL) -> [ImportTranscriptionJob] {
         guard let data = try? Data(contentsOf: url) else { return [] }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
