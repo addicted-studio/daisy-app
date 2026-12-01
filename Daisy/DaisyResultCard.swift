@@ -53,6 +53,11 @@ final class DaisyResultCard {
     @ObservationIgnored private var lastClosedAt: Date?
     /// The field an inserted edit went into: «Вернуть» acts only there.
     @ObservationIgnored private var insertedInto: AXElementBox?
+    /// The Chromium tree that field lives in, held while «Вернуть» may
+    /// still be pressed (`AXTreeLoan`).
+    @ObservationIgnored private var treeLoan: AXTreeLoan? {
+        didSet { if oldValue !== treeLoan { oldValue?.end() } }
+    }
     @ObservationIgnored private var appSwitch: NSObjectProtocol?
 
     /// How long after closing an edit said with nothing selected still
@@ -78,12 +83,13 @@ final class DaisyResultCard {
     /// clipboard alone, which the insert just promised. Otherwise the
     /// text couldn't go anywhere and is copied.
     func show(_ text: String, used: String, original: String? = nil, insertedInto: AXElementBox? = nil,
-              field: VoiceCommandContext.Field = .plain, voice: String? = nil) {
+              field: VoiceCommandContext.Field = .plain, voice: String? = nil, treeLoan: AXTreeLoan? = nil) {
         versions = [text]
         index = 0
         usedLine = used
         self.original = original
         self.insertedInto = insertedInto
+        self.treeLoan = insertedInto != nil ? treeLoan : nil
         editInserted = insertedInto != nil
         self.field = field
         self.voice = voice
@@ -100,6 +106,7 @@ final class DaisyResultCard {
         // would undo something else.
         editInserted = false
         insertedInto = nil
+        treeLoan = nil
         copyCurrent(announce: false)
         present()
     }
@@ -152,6 +159,7 @@ final class DaisyResultCard {
         escape = nil
         if let appSwitch { NSWorkspace.shared.notificationCenter.removeObserver(appSwitch) }
         appSwitch = nil
+        treeLoan = nil
         lastClosedAt = Date()
     }
 

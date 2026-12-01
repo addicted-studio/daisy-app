@@ -199,15 +199,109 @@ struct DaisyKeyCommandTests {
     }
 
     /// Egor 01.11: «помоги мою задачу оформить промпт для агента…» said
-    /// into a field became a note. In a field it runs (`inFieldDefault`);
-    /// outside one, words no rule knows stay a note, as before — «помоги
-    /// маме в субботу» said on the desktop is not sent to a model.
-    @Test func wordsNoRuleKnowsRunOnlyInAField() {
+    /// into a field became a note. Such words follow no rule (`kind` is
+    /// nil); they run by default (`byDefault`).
+    @Test func wordsNoRuleKnowsHaveNoVerbKind() {
         let said = "помоги мою задачу оформить промпт для агента. Пока я проверяю сборку, подготовь мне сообщение"
         #expect(kind(said) == nil)
         #expect(kind("помоги маме в субботу") == nil)
         #expect(kind("обсудили промптинг с командой") == nil)
         #expect(DaisyKeyCommandParser.asksForPrompt(said), "the prompt rulebook is still picked when it runs")
+    }
+
+    private func context(field: Bool = false, selection: String? = nil, secure: Bool = false) -> DaisyKeyContext {
+        var context = DaisyKeyContext()
+        context.accessibilityTrusted = true
+        if field || secure || selection != nil { context.element = AXElementBox(AXUIElementCreateSystemWide()) }
+        context.isEditable = field
+        context.isSecureField = secure
+        context.selection = selection
+        return context
+    }
+
+    /// Egor 01.12: «Нужен промпт для …» held over an app whose field
+    /// Daisy couldn't see was kept as a note. Words no rule knows are a
+    /// command now, in a field and outside one.
+    @Test func wordsNoRuleKnowsRunByDefault() {
+        // No field: the card, when commands can go without a question.
+        #expect(DaisyKeyCommandParser.byDefault(context(), durationSec: 19, providerAgreed: true) == .write)
+        #expect(DaisyKeyCommandParser.byDefault(.empty, durationSec: 5, providerAgreed: true) == .write,
+                "no Accessibility: still a command, to the card")
+        // Text selected on a page: the source, never replaced.
+        #expect(DaisyKeyCommandParser.byDefault(context(selection: "письмо"), durationSec: 5, providerAgreed: true) == .answer)
+        // In a field: at the caret; over a selection, the card.
+        #expect(DaisyKeyCommandParser.byDefault(context(field: true), durationSec: 5, providerAgreed: true) == .write)
+        #expect(DaisyKeyCommandParser.byDefault(context(field: true, selection: "текст"), durationSec: 5, providerAgreed: true) == .answer)
+    }
+
+    @Test func wordsNoRuleKnowsStayANoteWhenTheyCantGo() {
+        // No provider ready, or no yes for it: outside a field nothing is
+        // asked — a note with the offer to run it.
+        #expect(DaisyKeyCommandParser.byDefault(context(), durationSec: 5, providerAgreed: false) == nil)
+        #expect(DaisyKeyCommandParser.byDefault(context(selection: "письмо"), durationSec: 5, providerAgreed: false) == nil)
+        // In a field the command runs and asks for the provider itself (01.11).
+        #expect(DaisyKeyCommandParser.byDefault(context(field: true), durationSec: 5, providerAgreed: false) == .write)
+        // A password field: never.
+        #expect(DaisyKeyCommandParser.byDefault(context(secure: true), durationSec: 5, providerAgreed: true) == nil)
+    }
+
+    /// A minute of thinking aloud is a note, in a field too; a command
+    /// word still runs it (`kind`, checked first).
+    @Test func aLongHoldWithNoCommandWordIsANote() {
+        let limit = DaisyKeyCommandParser.longHoldSeconds
+        #expect(limit == 60)
+        #expect(DaisyKeyCommandParser.byDefault(context(), durationSec: limit - 1, providerAgreed: true) == .write)
+        #expect(DaisyKeyCommandParser.byDefault(context(), durationSec: limit, providerAgreed: true) == nil)
+        #expect(DaisyKeyCommandParser.byDefault(context(field: true), durationSec: limit + 30, providerAgreed: true) == nil)
+        #expect(kind("напиши Ане длинное письмо про всё, что мы обсудили") == .write)
+    }
+
+    /// Requests said without a command verb: new text with nothing
+    /// selected, an answer over a selection — by default, not by growing
+    /// the verb lists (which also decide what a meeting's comment is).
+    @Test func requestsWithoutAVerbGetTheRightKind() {
+        let requests = [
+            "Нужен промпт для чат-джипти. Создать логотип для приложения из двух лепестков",
+            "мне нужно письмо Ане о переносе встречи",
+            "хочу ответить, что согласен на четверг",
+            "создать текст поста про релиз",
+            "написать Пете, что созвон переносится",
+            "I need a prompt for Midjourney: a daisy on a desk",
+            "I want to reply that Thursday works",
+            "create a short post about the release",
+            "need an email to Anna about the move",
+        ]
+        for said in requests {
+            #expect(DaisyKeyIntentParser.parse(said) == .unclear(said), "\(said) is not a note")
+            let command = DaisyKeyCommandParser.kind(of: said, hasSelection: false, selectionEditable: false)
+                ?? DaisyKeyCommandParser.byDefault(context(), durationSec: 10, providerAgreed: true)
+            #expect(command == .write, "\(said): new text with nothing selected")
+            let over = DaisyKeyCommandParser.kind(of: said, hasSelection: true, selectionEditable: true)
+                ?? DaisyKeyCommandParser.byDefault(context(field: true, selection: "входящее письмо"), durationSec: 10, providerAgreed: true)
+            #expect(over == .answer, "\(said): an answer over a selection, never replacing it")
+        }
+        #expect(DaisyKeyCommandParser.asksForPrompt(requests[0]))
+        #expect(DaisyKeyCommandParser.asksForPrompt(requests[5]))
+        // A note asked for in words is still a note.
+        #expect(DaisyKeyIntentParser.parse("Запиши, нужен промпт для логотипа") == .note("нужен промпт для логотипа"))
+        #expect(DaisyKeyIntentParser.parse("Note: need an email to Anna") == .note("need an email to Anna"))
+    }
+
+    @Test func theLogSaysWhetherAFieldWasFoundAndHow() {
+        #expect(DaisyKeyContext.empty.fieldReport == "unknown: no Accessibility permission")
+        #expect(context().fieldReport == "no field: no focused element, as the app gave it")
+        #expect(context(field: true).fieldReport == "field found as the app gave it")
+        var asked = context(field: true, selection: "x")
+        asked.path = .askedForTree(.enhancedUserInterface)
+        #expect(asked.fieldReport == "field found after asking the app for its tree (AXEnhancedUserInterface), with a selection")
+        #expect(context(secure: true).fieldReport == "password field, as the app gave it")
+        var secureInput = DaisyKeyContext.empty
+        secureInput.secureInputOn = true
+        #expect(secureInput.fieldReport == "no field seen, secure input is on")
+        #expect(DaisyKeyCommandParser.byDefault(secureInput, durationSec: 5, providerAgreed: true) == nil,
+                "a password field Daisy can't see: words no rule knows stay a note")
+        #expect(DaisyKeyCommandParser.kind(of: "напиши Пете, что опоздаю", hasSelection: false, selectionEditable: false) == .write,
+                "a command said in words still runs: secure input may be stuck on")
     }
 
     @Test func courtesyBeforeTheCommandIsNotTheCommand() {

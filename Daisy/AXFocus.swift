@@ -243,6 +243,11 @@ enum AXFocus {
             result: result,
             at: now
         )
+        // Asked for good: a Daisy-key press that borrows the same tree
+        // doesn't switch it off when it ends (`AXTreeLoan`).
+        if result == .success {
+            AXTreeLedger.shared.keep(pid: pid, attribute: .manual, launchDate: running.launchDate)
+        }
         forgetDeadProcesses()
         return result
     }

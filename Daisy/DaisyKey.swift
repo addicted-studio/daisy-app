@@ -14,15 +14,15 @@
 //
 //  And one rule: save first, work out what was meant second. Whatever
 //  was said in a hold goes to the Command History (text and audio, kept
-//  as long as dictations) before anything is decided. A hold that isn't
-//  understood becomes a note in the Library — a note is never lost.
+//  as long as dictations) before anything is decided. A command that
+//  can't run becomes a note in the Library — a note is never lost.
 //
 //  K-1 understands without a model: «note / запиши / запомни …» is a
 //  note, «… в проект X» files it; a silent hold over selected text
 //  rewrites it in the person's voice; a silent hold with nothing
-//  selected says so and creates nothing; anything else is kept as a
-//  note («Сохранила как заметку»). Commands that need a model (edit the
-//  selection, write a reply) are K-2.
+//  selected says so and creates nothing. Anything else is a command for
+//  the summary provider (K-2; words no rule knows too, since 01.12 —
+//  `DaisyKeyCommandParser.byDefault`), kept as a note when it can't run.
 //
 //  A hold is a dictation underneath — same capture, same engines, same
 //  side session while the previous recording finishes — whose last step
@@ -34,6 +34,7 @@
 
 import AppKit
 import ApplicationServices
+import Carbon.HIToolbox
 import DaisyCore
 import Foundation
 import Observation
@@ -56,13 +57,62 @@ nonisolated struct DaisyKeyContext: Sendable, Equatable {
     /// The focused field is a password field: nothing is read from it
     /// and nothing will be written into it.
     var isSecureField = false
+    /// No field could be seen, and secure input was on — a password field
+    /// may have the keyboard. System-wide, and known to stay stuck on, so
+    /// it only keeps words no rule knows from running (`byDefault`) and a
+    /// tree from being asked for; a command said in words still runs.
+    var secureInputOn = false
     /// Accessibility was granted when the key went down.
     var accessibilityTrusted = false
     /// The focused element itself, so a result is inserted only where the
     /// person was when the key went down (K-2).
     var element: AXElementBox?
+    /// The tree a Chromium app was asked for at the press, held until the
+    /// press is done (`AXTreeLoan`): its field is gone once it is handed
+    /// back, so the result is inserted before.
+    var treeLoan: AXTreeLoan?
+    /// How the field was looked for, for the log.
+    var path: Path = .direct
+
+    nonisolated enum Path: Equatable, Sendable {
+        /// Read as the app gave it.
+        case direct
+        /// The app showed no field until it was asked for its tree.
+        case askedForTree(AXTreeSwitch)
+    }
 
     static let empty = DaisyKeyContext()
+
+    /// The app in front at the press: whose tree to ask for when it shows
+    /// no field.
+    nonisolated struct FrontApp: Sendable {
+        let pid: pid_t
+        let bundleURL: URL?
+        let launchDate: Date?
+        let voiceOverRunning: Bool
+
+        @MainActor static func current() -> FrontApp? {
+            guard let front = NSWorkspace.shared.frontmostApplication else { return nil }
+            return FrontApp(pid: front.processIdentifier, bundleURL: front.bundleURL, launchDate: front.launchDate,
+                            voiceOverRunning: NSWorkspace.shared.isVoiceOverEnabled)
+        }
+    }
+
+    /// Whether a field was found and by which path — the log's words, with
+    /// no name of the app and nothing of the text.
+    var fieldReport: String {
+        let how: String
+        switch path {
+        case .direct: how = "as the app gave it"
+        case .askedForTree(let attribute): how = "after asking the app for its tree (\(attribute.rawValue))"
+        }
+        if secureInputOn { return "no field seen, secure input is on" }
+        guard accessibilityTrusted else { return "unknown: no Accessibility permission" }
+        if isSecureField { return "password field, \(how)" }
+        guard element != nil else { return "no field: no focused element, \(how)" }
+        guard isEditable else { return "no field: the focused element takes no text, \(how)" }
+        return "field found \(how)\(hasSelection ? ", with a selection" : "")"
+    }
 
     var hasSelection: Bool {
         guard let selection else { return false }
@@ -76,18 +126,73 @@ nonisolated struct DaisyKeyContext: Sendable, Equatable {
         hasSelection || !accessibilityTrusted || !selectionReadable
     }
 
+    /// Whether a press turned out a tap, said by the key-up to the
+    /// context read still running behind it.
+    nonisolated final class PressGate: @unchecked Sendable {
+        private let tap = OSAllocatedUnfairLock(initialState: false)
+        func markTap() { tap.withLock { $0 = true } }
+        var isTap: Bool { tap.withLock { $0 } }
+    }
+
+    /// Reads the focused element; when a Chromium app in front shows no
+    /// field, asks it for its tree and reads again while the key is still
+    /// down. Only once the press is a hold: a tap fixes the layout and needs
+    /// no field, and switching a tree on and off for every tap is what the
+    /// switch costs (`AXTreeLoan`). Chromium builds the tree asynchronously:
+    /// up to `treeWait` is spent on it, inside the hold (the release waits
+    /// for the transcript anyway). Off the main actor. `app` nil: no tree
+    /// is asked for.
+    static func read(in app: FrontApp?, pressedAt: Date = Date(), gate: PressGate? = nil) async -> DaisyKeyContext {
+        var context = readOnce()
+        guard context.accessibilityTrusted, !context.isSecureField, !context.secureInputOn, !context.isEditable,
+              let app, AXTreeSwitch.forApp(at: app.bundleURL) != nil else { return context }
+        let untilHold = DaisyKeyController.tapThreshold - Date().timeIntervalSince(pressedAt)
+        if untilHold > 0 { try? await Task.sleep(for: .seconds(untilHold)) }
+        guard !Task.isCancelled, gate?.isTap != true else { return context }
+        // The focus may have moved meanwhile.
+        context = readOnce()
+        guard !context.isSecureField, !context.secureInputOn, !context.isEditable,
+              let attribute = AXTreeSwitch.forApp(at: app.bundleURL),
+              let loan = AXTreeLedger.shared.borrow(pid: app.pid, attribute: attribute, launchDate: app.launchDate,
+                                                    voiceOverRunning: app.voiceOverRunning) else { return context }
+        // The tree was on already (another press, the layout fixer): what
+        // was read is the answer.
+        guard loan.switchedOn else {
+            context.treeLoan = loan
+            return context
+        }
+        let start = Date()
+        while Date().timeIntervalSince(start) < treeWait, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+            context = readOnce()
+            if context.isEditable || context.isSecureField { break }
+        }
+        context.treeLoan = loan
+        context.path = .askedForTree(attribute)
+        return context
+    }
+
+    /// How long a Chromium app is given to build its tree.
+    static let treeWait: TimeInterval = 0.6
+
     /// Reads the focused element. AX calls can block on an app that
     /// doesn't answer, so this runs off the main actor with the same short
     /// messaging timeout `AXFocus` uses.
-    static func read() -> DaisyKeyContext {
+    static func readOnce() -> DaisyKeyContext {
         var context = DaisyKeyContext()
-        guard AXIsProcessTrusted() else { return context }
+        guard AXIsProcessTrusted() else {
+            context.secureInputOn = IsSecureEventInputEnabled()
+            return context
+        }
         context.accessibilityTrusted = true
         let system = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(system, 0.2)
         var focusedRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(system, kAXFocusedUIElementAttribute as CFString, &focusedRef) == .success,
-              let focusedRef, CFGetTypeID(focusedRef) == AXUIElementGetTypeID() else { return context }
+              let focusedRef, CFGetTypeID(focusedRef) == AXUIElementGetTypeID() else {
+            context.secureInputOn = IsSecureEventInputEnabled()
+            return context
+        }
         let element = focusedRef as! AXUIElement
         AXUIElementSetMessagingTimeout(element, 0.2)
         context.element = AXElementBox(element)
@@ -197,9 +302,9 @@ nonisolated enum DaisyKeyIntent: Equatable, Sendable {
     /// «note / запиши / запомни …» — the rest is the note, possibly
     /// opening with «в проект X».
     case note(String)
-    /// Anything the rules don't know: a command when the key was held in
-    /// a text field (`DaisyKeyCommandParser.inFieldDefault`), else kept as
-    /// a note with a button to run it.
+    /// Anything else: a command — by its verb (`DaisyKeyCommandParser.kind`)
+    /// or by default (`DaisyKeyCommandParser.byDefault`) — or, when it
+    /// can't run, a note with a button to run it.
     case unclear(String)
 }
 
@@ -339,9 +444,9 @@ nonisolated enum DaisyKeyCommandParser {
     }
     static let promptFollowers: Set<String> = ["for", "to", "about", "that", "which", "of", "in", "on", "with", "describing"]
 
-    /// nil when the words aren't a command by these rules — in a text
-    /// field they then run anyway (`inFieldDefault`); elsewhere, and
-    /// during a meeting, they are kept as a note or a comment.
+    /// nil when the words aren't a command by these rules — outside a
+    /// meeting they then run anyway (`byDefault`); during one they are the
+    /// moment's comment.
     static func kind(of text: String, hasSelection: Bool, selectionEditable: Bool) -> DaisyKeyCommandKind? {
         // «переведи на португальский…» before or after its text (03.11).
         if let translation = DaisyKeyTranslateParser.parse(text) {
@@ -382,6 +487,35 @@ nonisolated enum DaisyKeyCommandParser {
     /// field, or in a password field.
     static func inFieldDefault(_ context: DaisyKeyContext) -> DaisyKeyCommandKind? {
         guard context.isEditable, !context.isSecureField, context.element != nil else { return nil }
+        return context.hasSelection ? .answer : .write
+    }
+
+    /// A hold this long or longer with no command word in it is kept as a
+    /// note: a minute of thinking aloud is a note more often than a
+    /// command. Said with a command word («напиши…», «сделай…») a long
+    /// hold still runs.
+    static let longHoldSeconds = 60
+
+    /// What a hold does when its words follow no rule (Egor 01.12.2026,
+    /// replacing «unclear → note» of the 21.10 spec everywhere): it is a
+    /// command. A note is asked for in words («запиши…», «заметка…»).
+    /// Over a selection the selection is the source and the result comes
+    /// in the card; with nothing selected the text goes in at the caret,
+    /// or to the card when there is no field. nil — kept as a note with
+    /// the offer to run it:
+    ///   • a password field, or secure input on with no field seen:
+    ///     nothing said there leaves the Mac by default;
+    ///   • a hold of `longHoldSeconds` or more;
+    ///   • outside a field, when commands can't be sent now
+    ///     (`providerAgreed`: a provider ready for interactive use that is
+    ///     on this Mac or has the person's yes for commands). Outside a
+    ///     field the words may not have been meant for a model, so they
+    ///     never bring up the consent question; the note's button does.
+    ///     In a field the command runs and asks itself, as since 01.11.
+    static func byDefault(_ context: DaisyKeyContext, durationSec: Int, providerAgreed: Bool) -> DaisyKeyCommandKind? {
+        guard !context.isSecureField, !context.secureInputOn, durationSec < longHoldSeconds else { return nil }
+        if let inField = inFieldDefault(context) { return inField }
+        guard providerAgreed else { return nil }
         return context.hasSelection ? .answer : .write
     }
 
@@ -989,7 +1123,10 @@ final class DaisyKeyController {
             let front = NSWorkspace.shared.frontmostApplication
             appName = front?.localizedName
             bundleID = front?.bundleIdentifier
-            context = readsContext ? Task.detached(priority: .userInitiated) { DaisyKeyContext.read() } : nil
+            // No tree asked of an app during a meeting: a hold there waits
+            // up to ten seconds for the live words, and a browser's call tab
+            // would maintain its tree all that time.
+            context = readsContext ? Task.detached(priority: .userInitiated) { await DaisyKeyContext.read(in: nil) } : nil
             frame = Task { [weak session] in
                 try? await Task.sleep(for: .seconds(DaisyKeyController.tapThreshold))
                 guard !Task.isCancelled, let session else { return nil }
@@ -1018,6 +1155,7 @@ final class DaisyKeyController {
         let appName: String?
         let bundleID: String?
         let context: Task<DaisyKeyContext, Never>
+        let gate: DaisyKeyContext.PressGate
         let at: Date
     }
 
@@ -1129,11 +1267,15 @@ final class DaisyKeyController {
         cancelled = cancelled.filter { Date().timeIntervalSince($0.value) < Self.maxHold * 2 }
         endedByChord = endedByChord.filter { Date().timeIntervalSince($0.value) < Self.maxHold * 2 }
         let front = NSWorkspace.shared.frontmostApplication
+        let app = DaisyKeyContext.FrontApp.current()
+        let pressedAt = Date()
+        let gate = DaisyKeyContext.PressGate()
         holds[token] = Hold(
             appName: front?.localizedName,
             bundleID: front?.bundleIdentifier,
-            context: Task.detached(priority: .userInitiated) { DaisyKeyContext.read() },
-            at: Date()
+            context: Task.detached(priority: .userInitiated) { await DaisyKeyContext.read(in: app, pressedAt: pressedAt, gate: gate) },
+            gate: gate,
+            at: pressedAt
         )
         await session.startDictationHotkey(purpose: .daisyKeyHold(token))
     }
@@ -1167,7 +1309,10 @@ final class DaisyKeyController {
             // 10.11.2026 the fix waited for that — the microphone opening
             // and closing — before a letter changed (Konstantin, 09.11:
             // «Дейзи что-то заморачивается»).
-            if isTap { fixLayoutOnTap(settings: session.settings) }
+            if isTap {
+                holds[press.token]?.gate.markTap()
+                fixLayoutOnTap(settings: session.settings)
+            }
             if refusedStarts.remove(press.token) != nil {
                 if isTap {
                     tapCaptureFinished(token: press.token, on: session)
@@ -1304,6 +1449,9 @@ final class DaisyKeyController {
     func holdFinished(token: UUID, transcript raw: String, samples: [Float], durationSec: Int) async {
         defer { DaisyKeyIndicator.shared.settle() }
         let hold = holds.removeValue(forKey: token)
+        // The tree a Chromium app was asked for is handed back once the
+        // hold is done — its result inserted, or its words kept.
+        defer { if let hold { Task { await hold.context.value.treeLoan?.end() } } }
         let chordEnded = endedByChord.removeValue(forKey: token) != nil
         let text = Self.corrected(raw)
         guard let intent = DaisyKeyIntentParser.parse(text) else {
@@ -1374,6 +1522,9 @@ final class DaisyKeyController {
             log.info("Daisy key note saved (\(ask.body.count, privacy: .public) chars, summary asked: \(ask.wantsSummary, privacy: .public))")
         case .unclear(let words):
             let context = await hold?.context.value ?? .empty
+            // `.notice`, so it is still in the log when it is sent: whether
+            // a field was found and how, never the app or the words.
+            log.notice("Daisy key field: \(context.fieldReport, privacy: .public)")
             // The card is open: what is said works on its text. Within five
             // minutes of closing it, an edit said with nothing selected
             // does too (spec 21.10).
@@ -1400,11 +1551,21 @@ final class DaisyKeyController {
             // A password field is never read from or written to: what was
             // said there is a note, whatever it sounds like.
             if !context.isSecureField,
-               let kind = DaisyKeyCommandParser.kind(of: words, hasSelection: context.hasSelection, selectionEditable: context.isEditable)
-                ?? DaisyKeyCommandParser.inFieldDefault(context) {
+               let kind = DaisyKeyCommandParser.kind(of: words, hasSelection: context.hasSelection, selectionEditable: context.isEditable) {
                 ImprovementStats.record(.daisyKeyIntent(Self.intentName(words, kind: kind)))
                 await runCommand(kind, request: words, context: context, bundleID: hold?.bundleID, appName: hold?.appName,
                                  entryID: entryID, samples: samples, durationSec: durationSec, atPress: true)
+                return
+            }
+            // Words no rule knows are a command too (Egor 01.12); the
+            // bubble then offers to keep them as a note instead.
+            let inField = DaisyKeyCommandParser.inFieldDefault(context) != nil
+            // In a field the command asks for the provider and the yes itself.
+            let agreed = inField ? false : await Self.commandsCanBeSent()
+            if let kind = DaisyKeyCommandParser.byDefault(context, durationSec: durationSec, providerAgreed: agreed) {
+                ImprovementStats.record(.daisyKeyIntent(Self.intentName(words, kind: kind)))
+                await runCommand(kind, request: words, context: context, bundleID: hold?.bundleID, appName: hold?.appName,
+                                 entryID: entryID, samples: samples, durationSec: durationSec, atPress: true, byDefault: true)
                 return
             }
             ImprovementStats.record(.daisyKeyIntent(.unclear))
@@ -1497,9 +1658,12 @@ final class DaisyKeyController {
     /// is still the place to insert into (false when run later from a
     /// note's button — the result then goes to the clipboard). Anything
     /// that doesn't work out keeps the words as a note.
+    /// `byDefault`: the words followed no rule and run because the Daisy
+    /// key is a command (`DaisyKeyCommandParser.byDefault`); what comes of
+    /// them says so, with a button that keeps them as a note instead.
     private func runCommand(_ kind: DaisyKeyCommandKind, request: String, context: DaisyKeyContext, bundleID: String?,
                             appName: String? = nil, entryID: UUID, samples: [Float], durationSec: Int,
-                            spokenSeconds: Int? = nil, atPress: Bool, noteKept: Bool = false) async {
+                            spokenSeconds: Int? = nil, atPress: Bool, noteKept: Bool = false, byDefault: Bool = false) async {
         let summarizer = Summarizer.shared
         func fallBack(_ message: String) async {
             if noteKept {
@@ -1638,7 +1802,9 @@ final class DaisyKeyController {
         // it comes back as a skeleton of [?] (Egor 22.10): not a card.
         if role == .none, translation == nil, Self.isHollow(result) {
             DaisyCommandHistory.shared.setOutcome("hollow", for: entryID)
-            tell(String(localized: "Select the message and say it again"))
+            tell(String(localized: "Select the message and say it again"),
+                 action: byDefault ? noteInstead(request, samples: samples, durationSec: durationSec, entryID: entryID) : nil,
+                 opensWindow: false)
             log.info("Daisy key command came back as placeholders only — nothing shown")
             return
         }
@@ -1667,9 +1833,12 @@ final class DaisyKeyController {
             // An edit is a proposal: the card keeps the original, with
             // «Вернуть» and «Показать изменения» (research 21.10).
             if kind == .edit {
+                // «Вернуть» needs the field it went into: a Chromium app
+                // keeps its tree while the card is open.
                 DaisyResultCard.shared.show(result, used: used, original: context.selection, insertedInto: element,
-                                            field: field, voice: voice)
+                                            field: field, voice: voice, treeLoan: context.treeLoan?.share())
             }
+            if byDefault { tellRanAsCommand(request, samples: samples, durationSec: durationSec, entryID: entryID) }
             log.info("Daisy key command inserted (\(result.count, privacy: .public) chars, \(local ? "local" : "cloud", privacy: .public))")
             return
         }
@@ -1682,7 +1851,11 @@ final class DaisyKeyController {
         DaisyResultCard.shared.show(result, used: used, original: kind == .edit ? context.selection : nil,
                                     field: field, voice: voice)
         DaisyCommandHistory.shared.setOutcome("clipboard", for: entryID)
-        log.info("Daisy key command to the card (\(result.count, privacy: .public) chars, kind \(String(describing: kind), privacy: .public))")
+        // Not over «too long» or «press ⌘V»: those say where the text is.
+        if byDefault, !insertable {
+            tellRanAsCommand(request, samples: samples, durationSec: durationSec, entryID: entryID)
+        }
+        log.info("Daisy key command to the card (\(result.count, privacy: .public) chars, kind \(String(describing: kind), privacy: .public), \(context.isEditable ? "field" : "no field", privacy: .public)\(byDefault ? ", by default" : "", privacy: .public))")
     }
 
     /// What a command is counted as: a translation, an edit, new text (a
@@ -1867,6 +2040,39 @@ final class DaisyKeyController {
              action: (String(localized: "Open Settings"), {
                  ContextTips.openSettings(.ai, row: .summaryProvider(for: Summarizer.shared.interactiveProviderKind))
              }))
+    }
+
+    /// A command could be written now without asking anything: the
+    /// interactive provider is ready, and it is on this Mac or has the
+    /// person's yes for commands. The privacy gate for words no rule
+    /// knows: they go only where commands already go.
+    static func commandsCanBeSent() async -> Bool {
+        let summarizer = Summarizer.shared
+        guard await summarizer.isReady(for: .interactive) else { return false }
+        return summarizer.interactiveProviderIsEffectivelyLocal || cloudAllowed(summarizer.interactiveProviderKind)
+    }
+
+    /// «Ran it as a command», with the button that keeps the words as a
+    /// note instead — for words that ran because no rule knew them.
+    private func tellRanAsCommand(_ words: String, samples: [Float], durationSec: Int, entryID: UUID) {
+        tell(String(localized: "Ran it as a command"),
+             action: noteInstead(words, samples: samples, durationSec: durationSec, entryID: entryID),
+             opensWindow: false)
+    }
+
+    /// The button that keeps what was said as a note, with its audio. Once:
+    /// the pill and the toast carry the same button.
+    private func noteInstead(_ words: String, samples: [Float], durationSec: Int,
+                             entryID: UUID) -> (label: String, run: @MainActor () -> Void) {
+        var kept = false
+        return (String(localized: "Save as a note"), { [weak self] in
+            guard !kept else { return }
+            kept = true
+            Task {
+                await self?.keepAsNote(words, samples: samples, durationSec: durationSec, entryID: entryID,
+                                       outcome: "note", message: String(localized: "Saved as a note"), offerToRun: false)
+            }
+        })
     }
 
     /// Whether commands may go to this cloud provider (one yes each).

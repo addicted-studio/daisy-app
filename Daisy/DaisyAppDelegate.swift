@@ -328,6 +328,9 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
     /// quit or a power cut never gets here, which is the point.
     func applicationWillTerminate(_ notification: Notification) {
         ModelLoadGuard.shared.clearOwnMarkersAtTermination()
+        // A tree a Daisy-key press switched on in a Chromium app goes off
+        // with Daisy (`AXTreeLoan`).
+        AXTreeLedger.shared.handBackAll()
     }
 
     /// Quitting while Daisy copies an import or transcribes stored audio
