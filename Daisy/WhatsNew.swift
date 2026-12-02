@@ -26,6 +26,7 @@
 import AppKit
 import Carbon.HIToolbox
 import SwiftUI
+import struct DaisyCore.DaisySubscriptionStatus
 
 // MARK: - When it opens
 

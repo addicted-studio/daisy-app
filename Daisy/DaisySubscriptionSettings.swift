@@ -16,6 +16,7 @@
 
 import AuthenticationServices
 import SwiftUI
+import struct DaisyCore.DaisySubscriptionStatus
 
 struct DaisySubscriptionRows: View {
     @Bindable private var store: DaisyAccountStore

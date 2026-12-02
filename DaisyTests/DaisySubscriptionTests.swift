@@ -14,6 +14,7 @@
 
 import enum DaisyCore.DictationCleanup
 import struct DaisyCore.DictationCleanupContext
+import struct DaisyCore.DaisySubscriptionStatus
 import Foundation
 import Testing
 @testable import Daisy

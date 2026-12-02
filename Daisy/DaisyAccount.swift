@@ -25,6 +25,7 @@
 import AppKit
 import AuthenticationServices
 import CryptoKit
+import struct DaisyCore.DaisySubscriptionStatus
 import Foundation
 import Observation
 import Security
@@ -43,38 +44,8 @@ nonisolated struct DaisyAccountInfo: Codable, Equatable, Sendable {
     }
 }
 
-/// GET /v1/subscription: `{active, sources:[{source, renewsAt, willRenew?, manageUrl?}], trialRemaining}`.
-nonisolated struct DaisySubscriptionStatus: Equatable, Sendable {
-    nonisolated struct Source: Equatable, Sendable {
-        enum Kind: String, Sendable { case appStore = "appstore", web }
-        let kind: Kind
-        let renewsAt: Date?
-        let willRenew: Bool?
-        let manageURL: URL?
-    }
-
-    let active: Bool
-    let sources: [Source]
-    let trialRemaining: Int
-
-    /// Bought on the website: its own page manages it. Otherwise the App Store's.
-    var primary: Source? { sources.first { $0.kind == .web } ?? sources.first }
-
-    static func parse(_ json: [String: Any]?) -> DaisySubscriptionStatus? {
-        guard let json, let active = json["active"] as? Bool else { return nil }
-        let iso = ISO8601DateFormatter()
-        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
-        let sources: [Source] = (json["sources"] as? [[String: Any]] ?? []).compactMap { raw in
-            guard let kind = (raw["source"] as? String).flatMap(Source.Kind.init(rawValue:)) else { return nil }
-            let date = (raw["renewsAt"] as? String).flatMap { iso.date(from: $0) ?? plain.date(from: $0) }
-            let manage = (raw["manageUrl"] as? String).flatMap(URL.init(string:)).flatMap { $0.scheme == "https" ? $0 : nil }
-            return Source(kind: kind, renewsAt: date, willRenew: raw["willRenew"] as? Bool, manageURL: manage)
-        }
-        return DaisySubscriptionStatus(active: active, sources: sources,
-                                       trialRemaining: max(0, json["trialRemaining"] as? Int ?? 0))
-    }
-}
+// `DaisySubscriptionStatus`, what GET /v1/subscription says, lives in
+// DaisyCore (02.12): the iPhone reads it too.
 
 nonisolated enum DaisyAccountFailure: LocalizedError, Equatable, Sendable {
     case unavailable

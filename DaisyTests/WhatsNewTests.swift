@@ -17,6 +17,7 @@ import AppKit
 import Foundation
 import SwiftUI
 import Testing
+import struct DaisyCore.DaisySubscriptionStatus
 @testable import Daisy
 
 /// Its own stub, answering by the session's token and the path: every test
