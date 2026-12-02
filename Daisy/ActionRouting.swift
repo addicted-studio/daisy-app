@@ -264,11 +264,15 @@ struct CarriedQuestion: Identifiable, Hashable, Sendable {
 enum CarriedQuestions {
     /// Sessions of the last two months whose summary carries a question
     /// scheduled for the event with one of these ids (the provider's,
-    /// which both devices share, or this Mac's own).
+    /// which both devices share, or this Mac's own) — any date of it, when
+    /// it repeats: EventKit adds `/RID=<start>` to one date's id and the
+    /// phone may have scheduled the question with or without it, so both
+    /// sides are compared as series (`DaisyMeeting.seriesID(of:)`).
     nonisolated static func find(eventIDs: Set<String>,
                                  in sessions: [(id: String, title: String, date: Date, directory: URL)],
                                  now: Date = Date()) -> [CarriedQuestion] {
-        guard !eventIDs.isEmpty else { return [] }
+        let wanted = Set(eventIDs.compactMap { DaisyMeeting.seriesID(of: $0) })
+        guard !wanted.isEmpty else { return [] }
         struct File: Decodable { let actions: [ActionItem]? }
         let since = now.addingTimeInterval(-60 * 86_400)
         var out: [CarriedQuestion] = []
@@ -277,7 +281,7 @@ enum CarriedQuestions {
                   let actions = (try? JSONDecoder().decode(File.self, from: data))?.actions else { continue }
             for action in actions where action.kind == .question
                 && action.status?.state == .scheduled && action.status?.destination == "nextMeeting"
-                && eventIDs.contains(action.status?.identifier ?? "") {
+                && DaisyMeeting.seriesID(of: action.status?.identifier).map(wanted.contains) == true {
                 out.append(CarriedQuestion(text: action.text, sessionID: session.id,
                                            meetingTitle: session.title, meetingDate: session.date))
             }

@@ -466,11 +466,13 @@ final class PreMeetingBriefStore {
 
     /// Past sessions that plausibly involve the same people as `meeting`,
     /// scored and returned newest-first, capped at `limit`. Only sessions
-    /// strictly before `now` with a real signal (shared attendee email,
-    /// same linked event title, or a strong title match) qualify — we
-    /// never brief off an unrelated session just because it's recent.
-    /// - Parameter requireStrong: when true, ONLY a shared attendee email
-    ///   qualifies a session (used for cloud providers — a title-only match
+    /// strictly before `now` with a real signal (the same calendar event
+    /// or series, a shared attendee email, same linked event title, or a
+    /// strong title match) qualify — we never brief off an unrelated
+    /// session just because it's recent.
+    /// - Parameter requireStrong: when true, ONLY the same event or series
+    ///   or a shared attendee email qualifies a session (used for cloud
+    ///   providers — a title-only match
     ///   is too ambiguous to risk sending another client's history off the
     ///   Mac). When false, weaker linked-title / session-title matches also
     ///   count (safe for a local provider).
@@ -483,6 +485,7 @@ final class PreMeetingBriefStore {
     ) -> [StoredSession] {
         let meetingEmails = Set(meeting.attendeeEmails.map { $0.lowercased() })
         let meetingTitleNorm = normalizeTitle(meeting.title)
+        let meetingSeries = meeting.seriesExternalID
 
         struct Scored { let session: StoredSession; let score: Int }
         var scored: [Scored] = []
@@ -490,8 +493,16 @@ final class PreMeetingBriefStore {
         // The tour's demo meeting is nobody's history.
         for s in sessions where s.startedAt < now && !s.isDemo {
             var score = 0
-            // Strongest — and the ONLY signal allowed for cloud: a shared
-            // attendee email. Unique enough to trust cross-session.
+            // As strong as a shared address, so for cloud too: recorded
+            // from this very calendar event — any date of the series
+            // (`DaisyMeeting.seriesID(of:)`), or linked to it by hand
+            // from the next-meeting block.
+            if let meetingSeries, DaisyMeeting.seriesID(of: s.linkedEventExternalID) == meetingSeries {
+                score += 100
+            }
+            // Strongest, with the event above — and the only other signal
+            // allowed for cloud: a shared attendee email. Unique enough to
+            // trust cross-session.
             if !meetingEmails.isEmpty {
                 let sessionEmails = Set(s.meetingAttendeeEmails.map { $0.lowercased() })
                 if !meetingEmails.isDisjoint(with: sessionEmails) { score += 100 }

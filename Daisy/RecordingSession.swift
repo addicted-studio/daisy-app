@@ -1198,6 +1198,22 @@ final class RecordingSession {
     /// The next start comes from the calendar (auto-start, or its prompt
     /// answered) — for the anonymous counts only (ImprovementStats).
     var nextStartFromCalendar = false
+    /// The next start is the «Start recording?» ask answered after a call
+    /// app launched. Taken by `start()` into `startedFromCallApp`.
+    @ObservationIgnored
+    private var nextStartFromCallApp = false
+    /// This recording was started from that ask — the only way a call
+    /// app's launch starts one (it always asks, since 2026-08-21): it is
+    /// a call, so at Stop it may be bound to a calendar slot with nobody
+    /// in it and no call link (`bindOverlappingMeetingAtStop`).
+    @ObservationIgnored
+    var startedFromCallApp = false
+    /// The calendar as it stood when this recording started, both
+    /// sources (`CalendarService.knownEvents`). Its lists begin at «now»,
+    /// so by Stop a meeting that has ended is gone from them — and
+    /// Google's events are only there.
+    @ObservationIgnored
+    var calendarEventsAtStart: [DaisyMeeting] = []
     /// The back-to-back meeting we've already asked about (its
     /// `localID`), so the 15 s calendar re-tick doesn't re-raise the
     /// «Next meeting — switch recording?» pill every time. Cleared with
@@ -1857,6 +1873,7 @@ final class RecordingSession {
         case .appLaunch:
             // Generic start, same as the Always/Selective app-launch path.
             guard status == .idle || status == .finished || isFailed else { return }
+            nextStartFromCallApp = true
             await start()
         }
     }
@@ -2230,6 +2247,8 @@ final class RecordingSession {
     func start() async {
         let fromCalendar = nextStartFromCalendar
         nextStartFromCalendar = false
+        let fromCallApp = nextStartFromCallApp
+        nextStartFromCallApp = false
         // One microphone, one recording: a meeting can wait the seconds
         // a side dictation takes.
         if let side = sideDictation, side.isDictating {
@@ -2484,6 +2503,10 @@ final class RecordingSession {
         } else {
             currentMode = .meeting
         }
+        // For the binding at Stop (`bindOverlappingMeetingAtStop`); set on
+        // every start, so nothing carries over from the last recording.
+        startedFromCallApp = fromCallApp
+        calendarEventsAtStart = currentMode == .meeting ? CalendarService.shared.knownEvents : []
         // A voice note nobody filed goes to the default notes project
         // (Settings → Projects; Inbox unless set).
         if currentMode == .voiceNote, folder == .inbox, meetingPreparationSnapshot == nil {
@@ -4044,6 +4067,10 @@ final class RecordingSession {
             await finishDictation(durSec: durSec)
             return
         }
+
+        // A meeting nothing bound at its start takes the calendar event
+        // it overlapped most, before transcript.md is first written.
+        bindOverlappingMeetingAtStop(stoppedAt: Date())
 
         // Save markdown next to the audio archive. A failure here means
         // the user just lost their transcript on disk — surface it

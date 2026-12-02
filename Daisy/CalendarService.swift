@@ -95,6 +95,23 @@ struct DaisyMeeting: Identifiable, Hashable, Sendable {
 
     var id: String { localID }
     var isMeeting: Bool { meetingURL != nil }
+
+    /// The id every date of this event shares — the series, for a
+    /// repeating one. See `seriesID(of:)`.
+    nonisolated var seriesExternalID: String? { Self.seriesID(of: externalID) }
+
+    /// An event id without its occurrence: EventKit hands out
+    /// `<iCal UID>/RID=<start>` for a date of a repeating series (seen
+    /// on this Mac 02.12: `…@google.com/RID=817916400`), Google the bare
+    /// iCal UID, and a session keeps whichever it was bound with. «Is
+    /// this the same meeting» compares these; «is this the very same
+    /// date» keeps comparing the whole id. Nil for no id or an empty one.
+    nonisolated static func seriesID(of id: String?) -> String? {
+        guard let id, !id.isEmpty else { return nil }
+        guard let rid = id.range(of: "/RID=", options: .caseInsensitive) else { return id }
+        let series = String(id[..<rid.lowerBound])
+        return series.isEmpty ? nil : series
+    }
 }
 
 // MARK: - Service
@@ -317,6 +334,7 @@ final class CalendarService {
         onMeetingStart = nil
         upcomingMeetings = []
         upcomingEvents = []
+        lastGoogleEvents = []
         firedEventIDs = []
     }
 
@@ -361,12 +379,14 @@ final class CalendarService {
         firedEventIDs = firedEventIDs.intersection(visibleIDs)
 
         // 2. Google async fetch — merge when complete.
+        if !GoogleAccountStore.shared.isConnected { lastGoogleEvents = [] }
         if GoogleAccountStore.shared.isConnected {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 do {
                     let googleEvents = try await GoogleCalendarService.shared
                         .fetchUpcomingEvents(lookaheadHours: self.lookaheadHours)
+                    self.lastGoogleEvents = googleEvents
                     self.mergeGoogleEvents(googleEvents, into: projected)
                 } catch {
                     // Log but don't surface — EventKit results are
@@ -377,6 +397,41 @@ final class CalendarService {
                 }
             }
         }
+    }
+
+    /// Google's events as its last answer gave them. `refresh()` publishes
+    /// EventKit's events first and Google's a round trip later, so for
+    /// that moment `upcomingEvents` holds no Google events at all.
+    private var lastGoogleEvents: [DaisyMeeting] = []
+
+    /// Every event Daisy knows of right now, both sources merged — also
+    /// in the middle of a refresh, when `upcomingEvents` has only
+    /// EventKit's (Google's last answer fills in). For the recording's
+    /// snapshot at its start and the binding at its Stop.
+    var knownEvents: [DaisyMeeting] {
+        Self.merged(google: lastGoogleEvents, into: upcomingEvents)
+    }
+
+    /// Every event that overlaps `start…end`, for binding a recording at
+    /// its Stop: what Daisy knows of now (`knownEvents`, and `extra`, the
+    /// same as it stood at the start) plus a fresh EventKit read of that
+    /// span — the lists begin at «now», so a meeting that has just ended
+    /// is already gone from them. Google's events come only through the
+    /// lists. One event once, the freshest copy.
+    func events(overlapping start: Date, _ end: Date, alsoFrom extra: [DaisyMeeting] = []) -> [DaisyMeeting] {
+        var byID: [String: DaisyMeeting] = [:]
+        var order: [String] = []
+        func add(_ event: DaisyMeeting) {
+            guard event.endDate > start, event.startDate < end else { return }
+            if byID.updateValue(event, forKey: event.localID) == nil { order.append(event.localID) }
+        }
+        extra.forEach(add)
+        knownEvents.forEach(add)
+        if EKEventStore.authorizationStatus(for: .event) == .fullAccess {
+            let predicate = store.predicateForEvents(withStart: start, end: end, calendars: nil)
+            store.events(matching: predicate).compactMap(DaisyMeeting.init(ekEvent:)).forEach(add)
+        }
+        return order.compactMap { byID[$0] }
     }
 
     /// Folder pattern: keep a logger reference for the Google
@@ -393,6 +448,16 @@ final class CalendarService {
     ///     effort fuzzy match for events that don't share an ID
     ///     across providers
     private func mergeGoogleEvents(_ google: [DaisyMeeting], into eventKit: [DaisyMeeting]) {
+        let combined = Self.merged(google: google, into: eventKit)
+        upcomingEvents = combined
+        upcomingMeetings = combined.filter(\.isMeeting)
+    }
+
+    /// The two-pass dedup of `mergeGoogleEvents`, pure: Google's events
+    /// added to `eventKit` unless one of them is already there, sorted
+    /// by start. Merging the same Google list twice adds nothing.
+    nonisolated static func merged(google: [DaisyMeeting], into eventKit: [DaisyMeeting]) -> [DaisyMeeting] {
+        guard !google.isEmpty else { return eventKit }
         // Build dedup sets from the EventKit baseline.
         let knownExternalIDs = Set(eventKit.compactMap(\.externalID))
 
@@ -429,9 +494,7 @@ final class CalendarService {
         }
 
         // Combine + re-sort.
-        let combined = (eventKit + unique).sorted { $0.startDate < $1.startDate }
-        upcomingEvents = combined
-        upcomingMeetings = combined.filter(\.isMeeting)
+        return (eventKit + unique).sorted { $0.startDate < $1.startDate }
     }
 
     // MARK: - "Meeting starting now" tick

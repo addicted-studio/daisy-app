@@ -119,6 +119,14 @@ final class SessionStore {
         Set([activeRecordingDirName, sideRecordingDirName].compactMap { $0 })
     }
 
+    /// Sessions Daisy is still writing: being recorded, or finishing
+    /// after Stop (final pass, summary, the processing queue). Their
+    /// transcript.md is rewritten whole from memory, so an edit on disk
+    /// made meanwhile may not survive — `linkEvent` waits for them.
+    var busySessionIDs: Set<String> {
+        liveRecordingDirNames.union(processingPlans.keys).union(sessionsGenerating)
+    }
+
     /// False when the last scan couldn't open a configured recordings
     /// folder. Distinguishes "the Library is empty" from "the Library
     /// is unreachable" — see the note where it's set.
@@ -842,6 +850,48 @@ final class SessionStore {
             await refresh()
         } catch {
             log.error("Set tag failed: \(error.localizedDescription, privacy: .public)")
+            lastError = error.localizedDescription
+        }
+    }
+
+    /// Link a past recording to a calendar meeting by hand (the
+    /// next-meeting block's «Link a recording»): its transcript.md gets
+    /// the `daisy_event_*` lines a calendar-bound recording carries
+    /// (`CalendarBinding.linkedBinding`). Refused — false — for a session
+    /// Daisy is still recording or finishing (`busySessionIDs`), one with
+    /// no transcript, and one that already names an event: a binding is
+    /// never rewritten. `unlinkEvent` undoes.
+    @discardableResult
+    func linkEvent(_ meeting: DaisyMeeting, to session: StoredSession) async -> Bool {
+        guard !busySessionIDs.contains(session.id), let url = session.transcriptURL else { return false }
+        let ticket = SessionsFolder.acquireAccess(to: session.directoryURL)
+        defer { ticket?.release() }
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            let binding = CalendarBinding.linkedBinding(for: meeting, recordedAt: session.startedAt)
+            guard let linked = CalendarBinding.linking(binding, in: text) else { return false }
+            try linked.write(to: url, atomically: true, encoding: .utf8)
+            await reloadSession(id: session.id)
+            return true
+        } catch {
+            log.error("Link to event failed: \(error.localizedDescription, privacy: .public)")
+            lastError = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Take a hand-made link off again («Undo»): every `daisy_event_*`
+    /// line goes. Only for a session `linkEvent` just linked — it had none.
+    func unlinkEvent(from session: StoredSession) async {
+        guard let url = session.transcriptURL else { return }
+        let ticket = SessionsFolder.acquireAccess(to: session.directoryURL)
+        defer { ticket?.release() }
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            try CalendarBinding.unlinking(text).write(to: url, atomically: true, encoding: .utf8)
+            await reloadSession(id: session.id)
+        } catch {
+            log.error("Unlink from event failed: \(error.localizedDescription, privacy: .public)")
             lastError = error.localizedDescription
         }
     }

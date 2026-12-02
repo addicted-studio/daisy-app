@@ -35,6 +35,7 @@ private struct LookState {
     var brief: PreMeetingBriefCompact.Look?
     var questions: [String] = []
     var plan: LookPlan
+    var noHistory: NextMeetingNoHistory? = nil
 }
 
 @MainActor
@@ -110,6 +111,15 @@ private func states() -> [(String, LookState)] {
                                    people: isRussian ? ["Лев Карпов", "Зоя Миронова"] : ["Leo Karp", "Zoe Miro"]),
                   tasks: [], brief: nil, plan: .absent)
     s.append(("07-today-no-history", m))
+    // 02.12: no past recordings found — the quiet line, with «Link a
+    // recording» when there are recordings to choose from.
+    m.noHistory = NextMeetingNoHistory(hasPeople: true, options: linkOptions())
+    s.append(("12-no-history-link", m))
+    m.noHistory = NextMeetingNoHistory(hasPeople: true, options: [])
+    s.append(("13-no-history-nothing-to-link", m))
+    m.meeting = meeting(L("Созвон", "Catch-up call"), at(12, 25), at(13, 0), people: [])
+    m.noHistory = NextMeetingNoHistory(hasPeople: false, options: linkOptions())
+    s.append(("14-no-history-no-people", m))
     m = base; m.phase = .tomorrow
     m.meeting = meeting(title, at(10, 0, dayOffset: 1), at(11, 0, dayOffset: 1), people: people)
     s.append(("09-tomorrow-first-meeting", m))
@@ -118,6 +128,22 @@ private func states() -> [(String, LookState)] {
     m.phase = .recording
     s.append(("11-recording", m))
     return s
+}
+
+/// Recordings «Link a recording» offers, most likely first.
+@MainActor
+private func linkOptions() -> [NextMeetingLinkOption] {
+    [
+        NextMeetingLinkOption(id: "a", title: L("Знакомство с «Орионом»", "Orion intro"),
+                              startedAt: at(12, 30, dayOffset: -7), durationSec: 2_460),
+        NextMeetingLinkOption(id: "b", title: L("Созвон", "Call"), startedAt: at(23, 0, dayOffset: -2), durationSec: 3_120),
+        NextMeetingLinkOption(id: "c", title: L("Встреча 2026-11-27 16:00", "Meeting 2026-11-27 16:00"),
+                              startedAt: at(16, 0, dayOffset: -5), durationSec: 1_500),
+        NextMeetingLinkOption(id: "d", title: L("Обед с командой", "Team lunch"), startedAt: at(13, 0, dayOffset: -8), durationSec: 640),
+        NextMeetingLinkOption(id: "e", title: L("Разбор заявок", "Support review"), startedAt: at(11, 0, dayOffset: -12), durationSec: 1_830),
+        NextMeetingLinkOption(id: "f", title: L("Планирование спринта", "Sprint planning"), startedAt: at(10, 0, dayOffset: -14), durationSec: 3_600),
+        NextMeetingLinkOption(id: "g", title: L("Ретро", "Retro"), startedAt: at(17, 0, dayOffset: -16), durationSec: 2_700),
+    ]
 }
 
 /// The block's real card, drawn from a state instead of the stores.
@@ -135,6 +161,7 @@ private struct LookCard: View {
         NextMeetingCard(
             meeting: state.meeting, phase: state.phase, now: lookNow, tasks: state.tasks,
             showsBrief: state.brief != nil,
+            noHistory: state.noHistory,
             brief: {
                 if let look = state.brief { PreMeetingBriefCompact(look: look, questions: state.questions) }
             },
@@ -160,23 +187,23 @@ struct NextMeetingLookTests {
         ProcessInfo.processInfo.environment["DAISY_LOOK_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
 
-    private func write<V: View>(_ view: V, name: String, scheme: ColorScheme) throws {
+    private func write<V: View>(_ view: V, name: String, scheme: ColorScheme, width: CGFloat = NextMeetingLookTests.width) throws {
         guard let directory = outputDirectory else { return }
         let language = Locale.current.language.languageCode?.identifier ?? "en"
         let root = view
             .padding(16)
-            .frame(width: Self.width + 32)
+            .frame(width: width + 32)
             .fixedSize(horizontal: false, vertical: true)
             .background(Color.daisyBgPrimary)
             .tint(Color.daisyTextPrimary)
             .environment(\.colorScheme, scheme)
         let hosting = NSHostingView(rootView: root)
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: Self.width + 32, height: 800),
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: width + 32, height: 800),
                               styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
         window.contentView = hosting
         let fitting = hosting.fittingSize
-        hosting.frame = CGRect(origin: .zero, size: CGSize(width: Self.width + 32, height: fitting.height))
+        hosting.frame = CGRect(origin: .zero, size: CGSize(width: width + 32, height: fitting.height))
         window.setContentSize(hosting.frame.size)
         hosting.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
@@ -193,6 +220,11 @@ struct NextMeetingLookTests {
             for scheme in [ColorScheme.light, .dark] {
                 try write(LookCard(state: state), name: name, scheme: scheme)
             }
+        }
+        // The list «Link a recording» opens, as its popover holds it.
+        for scheme in [ColorScheme.light, .dark] {
+            try write(NextMeetingLinkList(options: linkOptions()).background(Color.daisyBgElevated),
+                      name: "15-link-list", scheme: scheme, width: 324)
         }
     }
 }

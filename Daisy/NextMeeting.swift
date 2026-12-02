@@ -101,8 +101,10 @@ enum NextMeeting {
     /// hung one meeting's tasks under another because the two series
     /// shared one attendee (eb8b2ff), and here the tasks sit right under
     /// the meeting's name. A past session counts when it was recorded
-    /// from the same calendar event (a repeating series shares one iCal
-    /// UID), or with exactly the same people, or with someone in common
+    /// from the same calendar event — any date of a repeating series:
+    /// EventKit adds `/RID=<start>` to a date's id, so the ids are
+    /// compared without it (`DaisyMeeting.seriesID(of:)`) — or with
+    /// exactly the same people, or with someone in common
     /// AND the same title — compared whole, without dropping «sync», «call»
     /// or «meeting» as the brief does, so two clients' «Weekly sync» with
     /// one shared colleague stay apart. A title alone or one shared address
@@ -114,10 +116,10 @@ enum NextMeeting {
     ) -> Set<String> {
         let emails = normalizedEmails(meeting.attendeeEmails)
         let title = exactTitle(meeting.title)
-        let eventID = meeting.externalID.flatMap { $0.isEmpty ? nil : $0 }
+        let series = meeting.seriesExternalID
         var ids = Set<String>()
         for session in sessions where session.startedAt < now && !session.isDemo {
-            if let eventID, session.linkedEventExternalID == eventID {
+            if let series, DaisyMeeting.seriesID(of: session.linkedEventExternalID) == series {
                 ids.insert(session.id)
                 continue
             }
@@ -152,6 +154,68 @@ enum NextMeeting {
             guard let doneAt = item.doneAt else { return true }
             return calendar.isDate(doneAt, inSameDayAs: now)
         }
+    }
+
+    // MARK: - Linking a past recording by hand
+
+    /// How far back the block offers recordings to link.
+    static let linkWindow: TimeInterval = 30 * 86_400
+
+    /// Whether linking a recording to `meeting` would make the rules above
+    /// find it: the link writes the event's series and people into the
+    /// session, so the meeting needs one of the two.
+    static func canLink(_ meeting: DaisyMeeting) -> Bool {
+        meeting.seriesExternalID != nil || !normalizedEmails(meeting.attendeeEmails).isEmpty
+    }
+
+    /// Recordings the person may link to `meeting` as a past date of it,
+    /// most likely first: meetings of the last 30 days with no calendar
+    /// event of their own (a bound one is never rewritten), not today's
+    /// (a recording of the meeting's own day would read as «already
+    /// recorded»), with a transcript to write the link into, and not one
+    /// Daisy is still recording or finishing (`live`: the store's
+    /// `busySessionIDs` — its file is rewritten whole). Likely means
+    /// the same weekday and a start near the meeting's time, then words
+    /// of the title in common; then newest first.
+    static func linkCandidates(
+        for meeting: DaisyMeeting,
+        in sessions: [StoredSession],
+        now: Date,
+        excluding live: Set<String> = [],
+        calendar: Calendar = .current
+    ) -> [StoredSession] {
+        let since = now.addingTimeInterval(-linkWindow)
+        let titleWords = Set(PreMeetingBriefStore.normalizeTitle(meeting.title).split(separator: " "))
+        let weekday = calendar.component(.weekday, from: meeting.startDate)
+        let minuteOfDay = { (date: Date) -> Int in
+            let c = calendar.dateComponents([.hour, .minute], from: date)
+            return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        }
+        let meetingMinute = minuteOfDay(meeting.startDate)
+        func score(_ session: StoredSession) -> Int {
+            var score = 0
+            if calendar.component(.weekday, from: session.startedAt) == weekday { score += 2 }
+            let apart = abs(minuteOfDay(session.startedAt) - meetingMinute)
+            if min(apart, 24 * 60 - apart) <= 90 { score += 2 }
+            let words = Set(PreMeetingBriefStore.normalizeTitle(session.title).split(separator: " "))
+            score += 3 * min(2, words.intersection(titleWords).count)
+            return score
+        }
+        return sessions
+            .filter { session in
+                session.startedAt < now && session.startedAt >= since
+                    && !calendar.isDate(session.startedAt, inSameDayAs: meeting.startDate)
+                    && session.kind == .recording && !session.isVoiceNote && !session.isDemo
+                    && session.transcriptURL != nil && !session.cloudEvicted
+                    && session.linkedEventExternalID == nil && session.linkedEventTitle == nil
+                    && !live.contains(session.id)
+            }
+            .map { (session: $0, score: score($0)) }
+            .sorted { a, b in
+                if a.score != b.score { return a.score > b.score }
+                return a.session.startedAt > b.session.startedAt
+            }
+            .map(\.session)
     }
 
     /// Whether «Record» can start this meeting now: not while another

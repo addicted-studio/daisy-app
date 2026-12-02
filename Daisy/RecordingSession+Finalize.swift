@@ -923,6 +923,13 @@ extension RecordingSession {
             log.info("post-stop: adopting the kind written while finalizing")
             persistedKindOverride = theirKind
         }
+        // A calendar event linked by hand while this pass ran: the render
+        // writes `daisy_event_*` from `boundMeeting`, so without this the
+        // link would be gone. One bound at the start or at Stop stays.
+        if self.boundMeeting == nil, let event = persisted.event {
+            log.info("post-stop: adopting the calendar event linked while finalizing")
+            self.boundMeeting = DaisyMeeting(binding: event)
+        }
 
         // The final pass's words may name a project the live ones missed.
         fileNoteBySpokenProject(final: true)
@@ -1298,6 +1305,11 @@ extension RecordingSession {
         var folderSlug: String?
         var tag: String?
         var kind: String?
+        /// The calendar event the `daisy_event_*` lines name — written by
+        /// the next-meeting block's «Link a recording» (`SessionStore
+        /// .linkEvent`, which refuses a session still finishing; this is
+        /// the second guard).
+        var event: MeetingBinding?
     }
 
     /// Read those fields back from `transcript.md`. One pass over the
@@ -1326,6 +1338,7 @@ extension RecordingSession {
             default:                  break
             }
         }
+        fields.event = MeetingBinding.parse(SessionDocument.parseFrontmatter(in: text))
         return fields
     }
 

@@ -82,6 +82,7 @@ struct NextMeetingBlock: View {
             onOpen: { onOpenMeeting(meeting) },
             onToggleTask: { item in actionItems.setDone(item, done: !item.isDone) },
             showsBrief: showsBrief,
+            noHistory: noHistory(for: choice, history: history, now: now),
             brief: {
                 PreMeetingBriefSummary(
                     meeting: meeting,
@@ -95,6 +96,49 @@ struct NextMeetingBlock: View {
             }
         )
         .id(PreMeetingBriefStore.key(for: meeting))
+    }
+
+    /// The quiet line for a meeting with no past recordings found — by
+    /// the tasks' rule or the brief's — with «Link a recording» when a
+    /// link would make those rules find one (Egor 02.12: the 30.11 call
+    /// with the same person was recorded with no calendar event).
+    /// Not while this meeting is being recorded: that recording is its
+    /// history from now on.
+    private func noHistory(for choice: NextMeeting.Choice, history: [StoredSession], now: Date) -> NextMeetingNoHistory? {
+        let meeting = choice.meeting
+        guard choice.phase != .recording, history.isEmpty,
+              NextMeeting.sameMeetingSessionIDs(for: meeting, in: sessions.sessions, now: now).isEmpty
+        else { return nil }
+        let options = NextMeeting.canLink(meeting)
+            ? NextMeeting.linkCandidates(
+                for: meeting, in: sessions.sessions, now: now, excluding: sessions.busySessionIDs
+            ).prefix(20).map(NextMeetingLinkOption.init(session:))
+            : []
+        return NextMeetingNoHistory(
+            hasPeople: !NextMeetingCard<EmptyView, EmptyView>.people(of: meeting).isEmpty,
+            options: Array(options),
+            onLink: { link($0, to: meeting) }
+        )
+    }
+
+    /// Writes the meeting's calendar identity into the chosen recording,
+    /// with «Undo» for a slip of the hand.
+    private func link(_ sessionID: String, to meeting: DaisyMeeting) {
+        guard let session = sessions.sessions.first(where: { $0.id == sessionID }) else { return }
+        Task {
+            guard await sessions.linkEvent(meeting, to: session) else {
+                ToastCenter.shared.show(String(localized: "Couldn’t link the recording"), style: .warning)
+                return
+            }
+            ToastCenter.shared.showAction(
+                String(localized: "Recording linked to “\(meeting.title)”"),
+                actionLabel: String(localized: "Undo"),
+                duration: .seconds(10)
+            ) {
+                guard let linked = SessionStore.shared.sessions.first(where: { $0.id == sessionID }) else { return }
+                Task { await SessionStore.shared.unlinkEvent(from: linked) }
+            }
+        }
     }
 
     private func record(_ meeting: DaisyMeeting) {
@@ -142,6 +186,9 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
     var onToggleTask: (TrackedActionItem) -> Void = { _ in }
     /// False when there is no history with these people: no brief section.
     var showsBrief = true
+    /// The line that says no past recordings were found, and lets the
+    /// person link one; nil when there are some.
+    var noHistory: NextMeetingNoHistory? = nil
     @ViewBuilder let brief: () -> Brief
     @ViewBuilder let plan: () -> Plan
 
@@ -155,6 +202,10 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             if !people.isEmpty { participants }
+            if let noHistory {
+                divider
+                noHistory
+            }
             if !tasks.isEmpty {
                 divider
                 taskList
@@ -251,7 +302,10 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
         return formatter.string(from: TimeInterval(minutes * 60)) ?? "\(minutes)"
     }
 
-    private var people: [String] {
+    private var people: [String] { Self.people(of: meeting) }
+
+    /// Names, or the addresses when the invitation has no names.
+    static func people(of meeting: DaisyMeeting) -> [String] {
         let names = meeting.attendees.filter { !$0.isEmpty }
         return names.isEmpty ? meeting.attendeeEmails.filter { !$0.isEmpty } : names
     }
@@ -331,6 +385,115 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
                     .lineLimit(1)
             }
         }
+    }
+}
+
+// MARK: - No past recordings
+
+/// A recording the person may link to the meeting, as the list shows it.
+struct NextMeetingLinkOption: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let startedAt: Date
+    let durationSec: Int
+
+    init(id: String, title: String, startedAt: Date, durationSec: Int) {
+        self.id = id
+        self.title = title
+        self.startedAt = startedAt
+        self.durationSec = durationSec
+    }
+
+    init(session: StoredSession) {
+        self.init(id: session.id, title: session.title, startedAt: session.startedAt, durationSec: session.durationSec)
+    }
+}
+
+/// «No recordings with them yet» and, when there are recordings to
+/// choose from, «Link a recording»: a list of the last 30 days' meetings
+/// recorded with no calendar event, most likely first
+/// (`NextMeeting.linkCandidates`).
+struct NextMeetingNoHistory: View {
+    let hasPeople: Bool
+    let options: [NextMeetingLinkOption]
+    var onLink: (String) -> Void = { _ in }
+
+    @State private var choosing = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(width: NextMeetingCard<EmptyView, EmptyView>.glyphColumn)
+            Text(hasPeople ? LocalizedStringKey("No recordings with them yet") : "No recordings of this meeting yet")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+            Spacer(minLength: 8)
+            if !options.isEmpty {
+                NextMeetingLinkButton(title: "Link a recording") { choosing = true }
+                    .help("Choose a past recording of this meeting")
+                    .popover(isPresented: $choosing, arrowEdge: .bottom) {
+                        NextMeetingLinkList(options: options) { id in
+                            choosing = false
+                            onLink(id)
+                        }
+                    }
+            }
+        }
+    }
+}
+
+/// The list «Link a recording» opens — the preparation window's project
+/// list, with the date and length under each title.
+struct NextMeetingLinkList: View {
+    let options: [NextMeetingLinkOption]
+    var onPick: (String) -> Void = { _ in }
+
+    private static let rowHeight: CGFloat = 44
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            NextMeetingSectionLabel(title: "Last 30 days")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(options) { option in
+                        Button {
+                            onPick(option.id)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.title)
+                                    .font(.callout)
+                                    .foregroundStyle(Color.daisyTextPrimary)
+                                    .lineLimit(1)
+                                Text(Self.caption(option))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .frame(height: min(CGFloat(options.count), 6) * Self.rowHeight)
+        }
+        .frame(width: 300)
+        .padding(12)
+    }
+
+    /// «Mon, 30 Nov, 23:00 · 52 min».
+    static func caption(_ option: NextMeetingLinkOption) -> String {
+        let when = option.startedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+        guard option.durationSec > 0 else { return when }
+        let length = NextMeetingCard<EmptyView, EmptyView>.duration(
+            from: option.startedAt, to: option.startedAt.addingTimeInterval(TimeInterval(option.durationSec))
+        )
+        return "\(when) · \(length)"
     }
 }
 

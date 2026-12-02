@@ -230,6 +230,19 @@ final class MeetingPreparationStore {
             saved.eventStart = meeting.startDate
             return saved
         }
+        // A date of a repeating series EventKit gives its own id
+        // (`<UID>/RID=<start>`), so its key is its own: the series'
+        // project and tag come from the newest draft of another date.
+        if let series = meeting.seriesExternalID,
+           let sibling = preparations.values
+            .filter({ DaisyMeeting.seriesID(of: $0.eventExternalID) == series })
+            .max(by: { $0.updatedAt < $1.updatedAt }) {
+            return MeetingPreparation(
+                meeting: meeting,
+                projectSlug: sibling.projectSlug,
+                tag: sibling.tag
+            )
+        }
         return MeetingPreparation(
             meeting: meeting,
             projectSlug: defaultProjectSlug,
