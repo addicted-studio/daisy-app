@@ -382,9 +382,9 @@ extension RecordingSession {
         // Words lost to the engine: the pill already says so — not also
         // «nothing was transcribed», which reads as silence.
         if !couldNotTranscribe {
-            // The drop lands with the words — not over a recording, whose
+            // The text-sent cue lands with the words — not over a recording, whose
             // mic would hear it, and not for an empty dictation.
-            let playsDrop = settings.recordingSoundsEnabled && !dictatesOverLiveRecording
+            let playsCue = settings.recordingSoundsEnabled && !dictatesOverLiveRecording
                 && !transcriptText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             // This dictation's own microphone, read here: over a live
             // recording `RecordingSession.current` is that recording, and
@@ -396,7 +396,7 @@ extension RecordingSession {
             // press of the key would be dropped.
             Task {
                 await DictationPaste.shared.handle(transcript: transcriptText, micSawDigitalSilence: micSawDigitalSilence)
-                if playsDrop { SoundEffects.playDictationDone() }
+                if playsCue { SoundEffects.playDictationDone() }
             }
         }
         if let dir = sessionDirectory {

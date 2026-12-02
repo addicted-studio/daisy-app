@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
-# Generates Daisy's cues «Капля» (Daisy/Resources/Sounds/DaisyDropStart.wav, DaisyDropDone.wav).
+# Generates Daisy's cues «Капля» (DaisyDropStart.wav, DaisyDropDone.wav). Since 02.12.2026 only
+# DaisyDropDone.wav ships (a meeting's finish); the start and text-sent cues are Egor's own sounds.
 # Run: python3 scripts/sounds/drop.py <scratch-dir>  (needs numpy; the shipped files are the approved drafts, see below)
 # 01.11 (Egor: the bell H3 was «писклявый и системный», wanted softer and alive): K2, a water
 # drop — a bubble's resonance, one sine whose pitch rises fast as the bubble closes
