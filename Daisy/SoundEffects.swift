@@ -88,11 +88,21 @@ enum SoundEffects {
     // and leaks into the recording no more than the drop did; raise the
     // volume here, not in the files. Loaded once.
     // Later on 02.12 Egor swapped them («которые сейчас при отправке
-    // поставим при старте»): the bundled files were renamed to their new
-    // roles, so his daisy-text-sent is now DaisyRecordStart.wav (RMS -19.0,
-    // at 0.21) and his daisy-record-start is DaisyTextSent.wav (-18.4, at
-    // 0.18); each volume stays with its sound.
-    static let recordStart = Cue(sound: bundledSound("DaisyRecordStart"), volume: 0.21)
+    // поставим при старте»), so his daisy-record-start is DaisyTextSent.wav.
+    //
+    // 03.12: the start then made no sound on a MacBook's speakers. That
+    // file was almost all sub-bass (centroid 63 Hz, nothing above 300 Hz),
+    // which laptop speakers don't reproduce, and its volume had been matched
+    // by RMS, which the bass dominates. The start is now Egor's
+    // «WHSH-fast_woosh» (ElevenLabs, 03.12) played backwards, so it swells
+    // and opens instead of fading (Egor: «инверсия… для раскрытия»),
+    // mastered by scripts/sounds/master_cue.py --reverse: trimmed to
+    // 0.34 s, rolled off below 100 Hz (gentle 2nd order), and its loudness
+    // above 200 Hz (what laptop speakers play, LUFS) matched to the
+    // text-sent cue's. So both play at
+    // the same volume and sound about equally loud on a MacBook; in
+    // headphones the text-sent cue, mostly bass, is about 4 dB louder.
+    static let recordStart = Cue(sound: bundledSound("DaisyRecordStart"), volume: 0.18)
     static let textSent = Cue(sound: bundledSound("DaisyTextSent"), volume: 0.18)
 
     // «Капля» (31.10, Egor: «маленький, тонкий, приятный, вообще слегка
