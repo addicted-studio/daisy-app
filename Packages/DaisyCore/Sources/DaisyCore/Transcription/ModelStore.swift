@@ -35,7 +35,7 @@ public final class ModelStore {
 
     /// Approximate download size for the UI ("Model not downloaded — 626 MB").
     public nonisolated static let approximateBytes: Int64 = 626 * 1_000_000
-    public nonisolated static let folderName = WhisperEngine.variantFolderName
+    public nonisolated static let folderName = WhisperModel.variantFolderName
 
     public private(set) var state: State = .missing
     /// Bytes on disk right now (0 when missing).
@@ -132,11 +132,11 @@ public final class ModelStore {
     /// presence check alone decides.
     public nonisolated static func verify(at directory: URL) -> Bool {
         let fm = FileManager.default
-        for item in WhisperEngine.requiredModelItems {
+        for item in WhisperModel.requiredModelItems {
             guard fm.fileExists(atPath: directory.appendingPathComponent(item).path) else { return false }
         }
-        let tokenizer = directory.appendingPathComponent(WhisperEngine.tokenizerRelativePath, isDirectory: true)
-        for file in WhisperEngine.tokenizerFiles {
+        let tokenizer = directory.appendingPathComponent(WhisperModel.tokenizerRelativePath, isDirectory: true)
+        for file in WhisperModel.tokenizerFiles {
             guard fm.fileExists(atPath: tokenizer.appendingPathComponent(file).path) else { return false }
         }
         guard let data = try? Data(contentsOf: directory.appendingPathComponent(manifestName)),
@@ -160,7 +160,7 @@ public final class ModelStore {
         for name in entries where name != manifestName && !name.hasPrefix(".") {
             files[name] = itemSize(at: directory.appendingPathComponent(name))
         }
-        let manifest = Manifest(version: WhisperEngine.modelID, bytes: files.values.reduce(0, +), files: files)
+        let manifest = Manifest(version: WhisperModel.modelID, bytes: files.values.reduce(0, +), files: files)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try? encoder.encode(manifest).write(to: directory.appendingPathComponent(manifestName), options: .atomic)

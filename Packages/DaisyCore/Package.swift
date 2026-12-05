@@ -5,9 +5,10 @@ import PackageDescription
 
 // DaisyCore — platform-free heart of Daisy for iPhone: the session
 // format contract (writer / reader / classifier), audio resampling and
-// the on-device Whisper engine (backlog 6 F-1: the SAME WhisperKit model
-// the Mac transcribes with, so a phone session re-transcribed on the Mac
-// reads the same). No UIKit, no AppKit, no `#if os(...)`.
+// the Whisper model's names. No UIKit, no AppKit, no `#if os(...)`.
+// The on-device Whisper engine (backlog 6 F-1) is its own target,
+// DaisyWhisper, since 05.12: the iPhone runs Parakeet only (03.12), so
+// DaisyCore no longer links WhisperKit and neither does the phone.
 // Lives in daisy-app (public) and is referenced by DaisyLite (private)
 // as `../Daisy/Packages/DaisyCore` — the public repository must build
 // from a clone on its own.
@@ -37,6 +38,7 @@ let package = Package(
         .library(name: "DaisyDesign", targets: ["DaisyDesign"]),
         .library(name: "DaisyLink", targets: ["DaisyLink"]),
         .library(name: "DaisyDiarization", targets: ["DaisyDiarization"]),
+        .library(name: "DaisyWhisper", targets: ["DaisyWhisper"]),
     ],
     dependencies: [
         // WhisperKit 1.1.0 — the same pin as daisy-app
@@ -63,7 +65,17 @@ let package = Package(
     targets: [
         .target(
             name: "DaisyCore",
+            swiftSettings: [
+                .defaultIsolation(MainActor.self),
+                .enableUpcomingFeature("MemberImportVisibility"),
+            ]
+        ),
+        // 05.12: WhisperKit lives here only. Nothing in the iPhone app
+        // links this; the probes and one opt-in test do.
+        .target(
+            name: "DaisyWhisper",
             dependencies: [
+                "DaisyCore",
                 .product(name: "WhisperKit", package: "argmax-oss-swift"),
             ],
             swiftSettings: [
@@ -129,14 +141,14 @@ let package = Package(
         // 10 ms, the spike placed on the audio. Run by hand.
         .executableTarget(
             name: "DecodeProbe",
-            dependencies: ["DaisyCore"],
+            dependencies: ["DaisyCore", "DaisyWhisper"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]
         ),
         .testTarget(
             name: "DaisyCoreTests",
-            dependencies: ["DaisyCore", "DaisyPalette", "DaisyDesign", "DaisyLink"],
+            dependencies: ["DaisyCore", "DaisyPalette", "DaisyDesign", "DaisyLink", "DaisyWhisper"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
             ]

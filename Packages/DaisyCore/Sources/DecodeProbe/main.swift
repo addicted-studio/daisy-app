@@ -14,6 +14,7 @@
 //
 
 import DaisyCore
+import DaisyWhisper
 import Darwin
 import Foundation
 

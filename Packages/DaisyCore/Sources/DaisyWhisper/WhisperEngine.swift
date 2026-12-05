@@ -2,7 +2,7 @@
 // Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
 //
 //  WhisperEngine.swift
-//  DaisyCore
+//  DaisyWhisper
 //
 //  backlog 6 F-1: the phone's ONE transcription engine — WhisperKit with
 //  `large-v3-v20240930_626MB`, the exact model id the Mac defaults to
@@ -29,6 +29,11 @@
 //  load time (`download: false`); a missing file is a load failure, not
 //  a surprise network call.
 //
+//  05.12: its own target, DaisyWhisper, so that DaisyCore (and the
+//  iPhone, which runs Parakeet only since 03.12) no longer links
+//  WhisperKit. The model's names and the segment post-filter, which
+//  need no WhisperKit, stay in DaisyCore as `WhisperModel`.
+//
 
 import Foundation
 import Observation
@@ -36,6 +41,8 @@ import os
 // CoreML: only for `MLComputeUnits` in WhisperKit's compute options —
 // platform-free, and WhisperKit already stands on it.
 import CoreML
+import DaisyCore
+import struct DaisyCore.WordTiming
 import WhisperKit
 
 /// `WhisperKit` is a non-Sendable class; the decode runs off the main
@@ -58,18 +65,16 @@ public final class WhisperEngine: Transcribing {
 
     /// What `daisy_transcription_model` says — the Mac's
     /// `WhisperEngine.defaultModelID`, character for character.
-    public nonisolated static let modelID = "large-v3-v20240930_626MB"
+    public nonisolated static let modelID = WhisperModel.modelID
     /// The variant folder in `argmaxinc/whisperkit-coreml`.
-    public nonisolated static let modelRepo = "argmaxinc/whisperkit-coreml"
-    public nonisolated static let variantFolderName = "openai_whisper-large-v3-v20240930_626MB"
+    public nonisolated static let modelRepo = WhisperModel.modelRepo
+    public nonisolated static let variantFolderName = WhisperModel.variantFolderName
     /// The tokenizer repo WhisperKit resolves for a large-v3 variant, and
     /// the relative folder it looks in under the model directory.
-    public nonisolated static let tokenizerRepo = "openai/whisper-large-v3"
-    public nonisolated static let tokenizerRelativePath = "models/openai/whisper-large-v3"
-    public nonisolated static let tokenizerFiles: Set<String> = ["config.json", "tokenizer.json", "tokenizer_config.json"]
-    public nonisolated static let requiredModelItems: Set<String> = [
-        "MelSpectrogram.mlmodelc", "AudioEncoder.mlmodelc", "TextDecoder.mlmodelc",
-    ]
+    public nonisolated static let tokenizerRepo = WhisperModel.tokenizerRepo
+    public nonisolated static let tokenizerRelativePath = WhisperModel.tokenizerRelativePath
+    public nonisolated static let tokenizerFiles = WhisperModel.tokenizerFiles
+    public nonisolated static let requiredModelItems = WhisperModel.requiredModelItems
 
     public private(set) var state: LoadState = .idle {
         didSet { if case .failed = state { lastFailureAt = Date() } }
@@ -477,20 +482,7 @@ public final class WhisperEngine: Transcribing {
 
     // MARK: - Segments
 
-    public nonisolated struct RawSegment: Sendable, Equatable {
-        public var start: TimeInterval
-        public var end: TimeInterval
-        public var text: String
-        /// The language of the window this segment came from — pinned or
-        /// detected. Decides the Chinese punctuation fix.
-        public var language: String?
-        public init(start: TimeInterval, end: TimeInterval, text: String, language: String? = nil) {
-            self.start = start
-            self.end = end
-            self.text = text
-            self.language = language
-        }
-    }
+    public typealias RawSegment = WhisperModel.RawSegment
 
     private nonisolated struct RawPass: Sendable {
         var segments: [RawSegment]
@@ -499,32 +491,9 @@ public final class WhisperEngine: Transcribing {
         var fallbacks = 0
     }
 
-    /// WhisperKit segments → transcript segments. Sorted by start; empty
-    /// text, an exact repeat of the previous segment and a line that is
-    /// one phrase repeating (`RepetitionLoop.isLoop`) are dropped — the
-    /// post-filter rules from the Mac that one pass can judge. Loops
-    /// spread over several lines are the caller's, where blocks join.
-    /// Chinese lines get full-width punctuation (`ChinesePunctuation`).
+    /// `WhisperModel.segments` — kept here so callers read the same.
     public nonisolated static func segments(from raw: [RawSegment], origin: Date) -> [TranscriptSegment] {
-        var out: [TranscriptSegment] = []
-        var previous: String?
-        for s in raw.sorted(by: { $0.start < $1.start }) {
-            let text = ChinesePunctuation.fullWidth(
-                s.text.trimmingCharacters(in: .whitespacesAndNewlines), language: s.language)
-            guard !text.isEmpty else { continue }
-            if let previous, previous == text { continue }
-            // One phrase going round («я знаю, что я знаю…»): the shape
-            // silence makes, whatever the words (Mac incident, 23.09).
-            if RepetitionLoop.isLoop(text) { continue }
-            previous = text
-            out.append(TranscriptSegment(
-                startedAt: origin.addingTimeInterval(s.start),
-                text: text,
-                startSec: s.start,
-                endSec: max(s.end, s.start)
-            ))
-        }
-        return out
+        WhisperModel.segments(from: raw, origin: origin)
     }
 }
 

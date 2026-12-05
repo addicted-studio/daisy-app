@@ -58,18 +58,18 @@ struct ResamplerTests {
 
     @Test func whisperSegmentsAreSortedTrimmedAndDeduplicated() {
         let origin = Date()
-        let raw: [WhisperEngine.RawSegment] = [
+        let raw: [WhisperModel.RawSegment] = [
             .init(start: 3.0, end: 3.6, text: " Next one"),
             .init(start: 0.5, end: 1.4, text: " Hello world "),
             .init(start: 1.5, end: 1.6, text: "   "),
             .init(start: 3.7, end: 4.0, text: "Next one"),   // Whisper's loop — dropped
         ]
-        let segs = WhisperEngine.segments(from: raw, origin: origin)
+        let segs = WhisperModel.segments(from: raw, origin: origin)
         #expect(segs.map(\.text) == ["Hello world", "Next one"])
         #expect(segs[0].startSec == 0.5 && segs[0].endSec == 1.4)
         #expect(segs[1].startSec == 3.0)
         #expect(segs[0].startedAt == origin.addingTimeInterval(0.5))
-        #expect(WhisperEngine.segments(from: [], origin: origin).isEmpty)
+        #expect(WhisperModel.segments(from: [], origin: origin).isEmpty)
     }
 }
 

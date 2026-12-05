@@ -43,7 +43,7 @@ struct ChinesePunctuationTests {
     /// The phone's engine applies it to the window's language.
     @Test func thePhoneEngineFixesChineseSegmentsOnly() {
         let origin = Date(timeIntervalSince1970: 0)
-        let out = WhisperEngine.segments(from: [
+        let out = WhisperModel.segments(from: [
             .init(start: 0, end: 3, text: " 大家好,今天开会。", language: "zh"),
             .init(start: 4, end: 6, text: " 東京,大阪", language: "ja"),
         ], origin: origin).map(\.text)

@@ -18,6 +18,7 @@
 import Testing
 import Foundation
 @testable import DaisyCore
+import DaisyWhisper
 
 @Suite("Whisper real audio")
 struct WhisperRealAudioTests {

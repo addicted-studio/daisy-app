@@ -215,11 +215,11 @@ struct PhoneLoopFilterTests {
     /// One pass: a line that loops on its own never leaves the engine.
     @Test func theEngineDropsALineThatLoops() {
         let raw = [
-            WhisperEngine.RawSegment(start: 0, end: 3, text: " Ок."),
-            WhisperEngine.RawSegment(start: 4, end: 30, text: String(repeating: "я знаю, что ", count: 14) + "я знаю."),
-            WhisperEngine.RawSegment(start: 31, end: 34, text: " Да, были рады познакомиться."),
+            WhisperModel.RawSegment(start: 0, end: 3, text: " Ок."),
+            WhisperModel.RawSegment(start: 4, end: 30, text: String(repeating: "я знаю, что ", count: 14) + "я знаю."),
+            WhisperModel.RawSegment(start: 31, end: 34, text: " Да, были рады познакомиться."),
         ]
-        let out = WhisperEngine.segments(from: raw, origin: origin).map(\.text)
+        let out = WhisperModel.segments(from: raw, origin: origin).map(\.text)
         #expect(out == ["Ок.", "Да, были рады познакомиться."])
     }
 
