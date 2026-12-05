@@ -7,8 +7,12 @@
 //  "Help make Daisy better" (Egor, 2026-10-18). With the person's yes, once
 //  a day Daisy sends the developer how many times its features ran and where
 //  they failed — numbers only. No text, titles, names, paths, device names
-//  and no identifier: two reports from one Mac cannot be told apart from two
-//  reports from two Macs. Off until the person agrees; asked once, after
+//  and no identifier: two reports from one Mac cannot be linked to each
+//  other. Since 05.12 a report also says whether it is this Mac's first of
+//  its week and of its month, and roughly how long ago the previous one
+//  was — so the server can count weekly and monthly active Macs and
+//  returning ones (Egor: «те же люди каждый день заходят или другие?»)
+//  without telling one Mac from another. Off until the person agrees; asked once, after
 //  first run, and switchable in Settings → Privacy (About until 24.10).
 //
 //  Every event Daisy can count is in `Event` below — the whole list, here
@@ -48,6 +52,13 @@ nonisolated enum ImprovementStats {
     static let notNowAtKey = "daisy.improvementStats.notNowAt"
     /// «Later» means later: the row comes back this long after a «Not Now».
     static let askAgainAfter: TimeInterval = 3 * 24 * 3600
+    /// The UTC day of the last report the server took (05.12): what the
+    /// next report's week, month and gap are worked out from. A date only.
+    static let lastSentDayKey = "daisy.improvementStats.lastSentDay"
+    /// Set when the person says yes in a build that keeps `lastSentDayKey`:
+    /// the first report after it is a new Mac's. Without it (a yes from an
+    /// older build) the first report's gap is "unknown".
+    static let startedFreshKey = "daisy.improvementStats.startedFresh"
 
     /// Whether the «Help make Daisy better» row is offered (Home's
     /// checklist, onboarding) — decided by Egor 21.10: not to someone who
@@ -86,9 +97,18 @@ nonisolated enum ImprovementStats {
     static var mode: Mode {
         get { Mode(rawValue: UserDefaults.standard.string(forKey: modeKey) ?? "") ?? .unasked }
         set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: modeKey)
-            // Turned off: what was counted and not yet sent goes too.
-            if newValue != .on { store.clear() }
+            let defaults = UserDefaults.standard
+            let was = Mode(rawValue: defaults.string(forKey: modeKey) ?? "") ?? .unasked
+            defaults.set(newValue.rawValue, forKey: modeKey)
+            // Turned off: what was counted and not yet sent goes too, and
+            // so does the day of the last report.
+            if newValue != .on {
+                store.clear()
+                defaults.removeObject(forKey: lastSentDayKey)
+                defaults.removeObject(forKey: startedFreshKey)
+            } else if was != .on {
+                defaults.set(true, forKey: startedFreshKey)
+            }
         }
     }
 
@@ -318,13 +338,48 @@ nonisolated enum ImprovementStats {
         var language: String
         var sync: Bool
         var counts: [String: Int]
+        /// This Mac's first report of the report's ISO week / calendar
+        /// month (UTC), and how long ago its previous one was. Optional
+        /// so an encoder leaves them out only if a caller does.
+        var weekFirst: Bool?
+        var monthFirst: Bool?
+        var gap: String?
+    }
+
+    /// What a report says about the one before it: no identifier, only
+    /// whether `day` opens a new ISO week and month for this Mac and how
+    /// many days back its last report was, bucketed. `lastSent` nil: none
+    /// sent yet — "new" if the person said yes in this build, otherwise
+    /// "unknown" (they said yes before, and that day was not kept).
+    static func seen(day: String, lastSent: String?, startedFresh: Bool) -> (weekFirst: Bool, monthFirst: Bool, gap: String) {
+        guard let lastSent, let now = utcDate(day), let then = utcDate(lastSent) else {
+            return (true, true, startedFresh && lastSent == nil ? "new" : "unknown")
+        }
+        let days = Int((now.timeIntervalSince(then) / 86_400).rounded())
+        guard days > 0 else { return (false, false, "unknown") }
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let week = { (d: Date) in calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: d) }
+        let gap = days == 1 ? "1" : days <= 7 ? "2_7" : days <= 30 ? "8_30" : "31plus"
+        return (week(now) != week(then), day.prefix(7) != lastSent.prefix(7), gap)
+    }
+
+    private static func utcDate(_ day: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.date(from: day)
     }
 
     /// A day's report as it would go out, with this Mac's version, macOS,
     /// language and channel — what "See what's sent" shows.
-    static func report(day: String, counts: [String: Int]) -> Report {
+    static func report(day: String, counts: [String: Int],
+                       defaults: UserDefaults = .standard) -> Report {
         let info = Bundle.main.infoDictionary
         let language = Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)).lowercased() } ?? "en"
+        let flags = Self.seen(day: day, lastSent: defaults.string(forKey: lastSentDayKey),
+                              startedFresh: defaults.bool(forKey: startedFreshKey))
         return Report(day: day,
                       version: info?["CFBundleShortVersionString"] as? String ?? "0.0",
                       build: Int(info?["CFBundleVersion"] as? String ?? "") ?? 1,
@@ -332,7 +387,10 @@ nonisolated enum ImprovementStats {
                       os: String(ProcessInfo.processInfo.operatingSystemVersion.majorVersion),
                       language: language,
                       sync: ICloudSwitch.isOn,
-                      counts: counts)
+                      counts: counts,
+                      weekFirst: flags.weekFirst,
+                      monthFirst: flags.monthFirst,
+                      gap: flags.gap)
     }
 
     /// The example shown before the person decides, and the report being
@@ -367,6 +425,11 @@ nonisolated enum ImprovementStats {
                   let status = (response as? HTTPURLResponse)?.statusCode else { return }
             if (200..<300).contains(status) || status == 400 || status == 413 {
                 store.remove(day: day)
+                // Only a report the server took counts as this Mac's last.
+                if (200..<300).contains(status), mode == .on {
+                    UserDefaults.standard.set(day, forKey: lastSentDayKey)
+                    UserDefaults.standard.removeObject(forKey: startedFreshKey)
+                }
                 log.info("Improvement stats for \(day, privacy: .public): \(status, privacy: .public)")
             } else {
                 return
@@ -386,7 +449,7 @@ nonisolated enum ImprovementStats {
     static func showPreview() {
         let alert = NSAlert()
         alert.messageText = String(localized: "What Daisy sends")
-        alert.informativeText = String(localized: "Once a day, one report like this — counts for the day before, the app and macOS versions, the interface language, the update channel and whether sync is on. Nothing else.")
+        alert.informativeText = String(localized: "Once a day, one report like this — counts for the day before, the app and macOS versions, the interface language, the update channel, whether sync is on, and whether this Mac already sent one this week and this month and how long ago. Nothing else.")
         let text = NSTextView(frame: NSRect(x: 0, y: 0, width: 420, height: 220))
         text.string = preview()
         text.isEditable = false

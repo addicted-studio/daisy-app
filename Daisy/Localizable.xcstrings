@@ -25894,12 +25894,12 @@
         }
       }
     },
-    "Once a day, one report like this — counts for the day before, the app and macOS versions, the interface language, the update channel and whether sync is on. Nothing else." : {
+    "Once a day, one report like this — counts for the day before, the app and macOS versions, the interface language, the update channel, whether sync is on, and whether this Mac already sent one this week and this month and how long ago. Nothing else." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раз в день — одна такая сводка: счётчики за прошлый день, версии приложения и macOS, язык интерфейса, канал обновлений и включена ли синхронизация. Больше ничего."
+            "value" : "Раз в день — одна такая сводка: счётчики за прошлый день, версии приложения и macOS, язык интерфейса, канал обновлений, включена ли синхронизация, а также присылал ли этот Mac сводку на этой неделе и в этом месяце и как давно. Больше ничего."
           }
         }
       }

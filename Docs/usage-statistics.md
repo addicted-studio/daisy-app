@@ -27,13 +27,30 @@ Once a day Daisy sends one report for the previous UTC day to
     "summary.anthropic" : 2
   },
   "day" : "2026-10-17",
+  "gap" : "1",
   "language" : "en",
+  "monthFirst" : false,
   "os" : "26",
   "schema" : 1,
   "sync" : false,
-  "version" : "1.0.8.33"
+  "version" : "1.0.8.33",
+  "weekFirst" : false
 }
 ```
+
+**Is this Mac back?** Three fields (from December 2026) let the developer
+see how many different Macs used Daisy in a week or a month, and how many
+come back, without telling one Mac from another:
+- `weekFirst` — this is the Mac's first report of that week (Monday to
+  Sunday, UTC);
+- `monthFirst` — its first report of that calendar month;
+- `gap` — how long ago its previous report was: `1` (the day before),
+  `2_7`, `8_30` or `31plus` days; `new` for the very first report after you
+  said yes, `unknown` when that is not known (you said yes in an older
+  version).
+
+For this the Mac keeps the date of its last report that the server took —
+a date, nothing else. Turning the switch off forgets it.
 
 **What What's sent shows.** In Settings → About, What's sent shows the report
 being gathered today, exactly as it will go out.
@@ -42,7 +59,8 @@ being gathered today, exactly as it will go out.
 - meeting text, titles, names, file paths or device names;
 - an identifier of any kind.
 
-So two reports from one Mac look the same as two reports from two Macs.
+So two reports from one Mac cannot be linked to each other: the server
+only learns, for instance, that some Mac sent its first report of the week.
 
 **What the server does with a report.** The server (`daisy-api`,
 `src/usage.ts`):

@@ -47,9 +47,28 @@ struct ImprovementStatsTests {
     @Test func aReportCarriesCountsAndVersionsOnly() throws {
         let report = ImprovementStats.report(day: "2026-10-17", counts: ["recording.saved": 2])
         let json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(report)) as? [String: Any])
-        #expect(Set(json.keys) == ["schema", "day", "app", "version", "build", "channel", "os", "language", "sync", "counts"])
+        #expect(Set(json.keys) == ["schema", "day", "app", "version", "build", "channel", "os", "language", "sync", "counts",
+                                   "weekFirst", "monthFirst", "gap"])
         #expect(report.channel == "beta" || report.channel == "stable")
         #expect(report.language.count == 2)
+    }
+
+    /// 05.12: week, month and gap from the last report the server took —
+    /// a date only, never an identifier. 30.11.2026 is a Monday.
+    @Test func aReportSaysOnlyWhetherItOpensAWeekOrMonthAndHowLongAgo() {
+        func seen(_ day: String, _ last: String?, fresh: Bool = false) -> [String] {
+            let s = ImprovementStats.seen(day: day, lastSent: last, startedFresh: fresh)
+            return [String(s.weekFirst), String(s.monthFirst), s.gap]
+        }
+        #expect(seen("2026-12-05", nil, fresh: true) == ["true", "true", "new"])
+        #expect(seen("2026-12-05", nil) == ["true", "true", "unknown"])
+        #expect(seen("2026-12-05", "2026-12-04") == ["false", "false", "1"])
+        #expect(seen("2026-12-01", "2026-11-30") == ["false", "true", "1"])
+        #expect(seen("2026-11-30", "2026-11-29") == ["true", "false", "1"])
+        #expect(seen("2026-12-05", "2026-11-30") == ["false", "true", "2_7"])
+        #expect(seen("2026-12-05", "2026-11-20") == ["true", "true", "8_30"])
+        #expect(seen("2026-12-05", "2026-10-01") == ["true", "true", "31plus"])
+        #expect(seen("2026-12-05", "2026-12-05") == ["false", "false", "unknown"])
     }
 
     @Test func daysAreUTCAndTheStoreAddsAndForgets() throws {
