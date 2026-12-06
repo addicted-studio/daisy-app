@@ -1,0 +1,133 @@
+42 phrases × 1 on daisySubscription, terms: synthetic (40 sent), deadline none
+ru-abbr-01	1929 ms	unchanged
+  raw:     Мне надо заполнить ННГРНП.
+  cleaned: Мне надо заполнить ННГРНП.
+ru-abbr-02	1030 ms	unchanged
+  raw:     Пришли, пожалуйста, КПП и Биг Банка.
+  cleaned: Пришли, пожалуйста, КПП и Биг Банка.
+ru-abbr-03	1029 ms	unchanged
+  raw:     Мы на УСН, поэтому НДС не платим.
+  cleaned: Мы на УСН, поэтому НДС не платим.
+ru-abbr-04	1459 ms	rejected: truncated
+  raw:     Скинь номер снился. Бухгалтер просит.
+  cleaned: Скинь номер снился. Бухгалтер просит.
+ru-abbr-05	1143 ms	applied
+  raw:     Проверю опыт в выписы из Егрюл.
+  cleaned: Проверю опыт в выписке из ЕГРЮЛ.
+ru-abbr-06	1062 ms	unchanged
+  raw:     Счет выставь на ОО, а не на Ип.
+  cleaned: Счет выставь на ОО, а не на ИП.
+ru-abbr-07	983 ms	unchanged
+  raw:     Для платежки нужны кбэка и оптма.
+  cleaned: Для платежки нужны кбэка и оптма.
+ru-abbr-08	1066 ms	unchanged
+  raw:     Зарплата не может быть ниже мрота, плюс НДФЛ.
+  cleaned: Зарплата не может быть ниже МРОТа, плюс НДФЛ.
+ru-abbr-09	1054 ms	unchanged
+  raw:     Подпиши акт через Эйда, бумажный не нужен.
+  cleaned: Подпиши акт через Эйда, бумажный не нужен.
+ru-abbr-10	1261 ms	unchanged
+  raw:     Отправь клиенту к п и ТЗ до пятницы.
+  cleaned: Отправь клиенту к п и ТЗ до пятницы.
+ru-abbr-11	1047 ms	unchanged
+  raw:     Укажи НН, КПП и расчетный счет в договоре.
+  cleaned: Укажи ИНН, КПП и расчетный счет в договоре.
+ru-abbr-12	1045 ms	unchanged
+  raw:     Акции Пао мы не покупаем.
+  cleaned: Акции ПАО мы не покупаем.
+ru-abbr-13	1191 ms	applied
+  raw:     Нужна справка 2 НДФЛ за прошлый год.
+  cleaned: Нужна справка 2-НДФЛ за прошлый год.
+ru-abbr-14	1027 ms	unchanged
+  raw:     Регистрируй П, жду АГРН и П из налоговой.
+  cleaned: Регистрируй П, жду ОГРН и П из налоговой.
+ru-abbr-15	1746 ms	rejected: truncated
+  raw:     Бесснился и анне оформить не получится.
+  cleaned: Бесснился и анне оформить не получится.
+ru-brand-01	1015 ms	unchanged
+  raw:     Скинь макет фигме, я посмотрю вечером.
+  cleaned: Скинь макет Figma, я посмотрю вечером.
+ru-brand-02	1042 ms	unchanged
+  raw:     Созвонимся в Зуме или в Гугл Мит.
+  cleaned: Созвонимся в Zoom или в Google Мит.
+ru-brand-03	1148 ms	applied
+  raw:     Задачу я завел в наушение, ссылку кинул в слаг.
+  cleaned: Задачу я завел в Notion, ссылку кинул в Slack.
+ru-brand-04	1325 ms	applied
+  raw:     Кот лежит на гитхабе, пул реквист уже открыт.
+  cleaned: Кот лежит на GitHub, пул реквест уже открыт.
+ru-brand-05	1443 ms	unchanged
+  raw:     Напиши мне в телеграм, в ватсап я редко захожу.
+  cleaned: Напиши мне в Telegram, в WhatsApp я редко захожу.
+ru-brand-06	1186 ms	applied
+  raw:     Отчет в игру в Excel, а презентацию сделай в Пауэрпоинте.
+  cleaned: Отчет в Excel, а презентацию сделай в PowerPoint.
+ru-brand-07	986 ms	rejected: reply
+  raw:     Сохрани договор в ТВ и положи в Google Драйв.
+  cleaned: Сохрани договор в ТВ и положи в Google Драйв.
+ru-brand-08	1792 ms	applied
+  raw:     Диплой на верселе упал. Посмотри, логи.
+  cleaned: Деплой на Vercel упал. Посмотри логи.
+ru-brand-09	1124 ms	unchanged
+  raw:     Оплату подключим через страйп, а не через PayPal.
+  cleaned: Оплату подключим через Stripe, а не через PayPal.
+ru-brand-10	1293 ms	applied
+  raw:     Спроси у чат GPT или у Клода.
+  cleaned: Спроси у ChatGPT или у Claude.
+ru-brand-11	1076 ms	unchanged
+  raw:     Добавь события в Гугл календарь на завтра.
+  cleaned: Добавь события в Google календарь на завтра.
+ru-brand-12	1216 ms	unchanged
+  raw:     В App Store новая версия вышла вчера.
+  cleaned: В App Store новая версия вышла вчера.
+ru-name-01	1140 ms	applied
+  raw:     Передайся занову, что встреча переносится.
+  cleaned: Передай снова, что встреча переносится.
+ru-name-02	1031 ms	unchanged
+  raw:     Маша и Костя будут в Белиссе в среду.
+  cleaned: Маша и Костя будут в Белиссе в среду.
+ru-name-03	1173 ms	applied
+  raw:     Позвони мне стеровую бигбоеву по поводу аренды.
+  cleaned: Позвони мне Стеровой, Бигбоеву по поводу аренды.
+ru-name-04	1109 ms	unchanged
+  raw:     Инна просила прислать расписание на неделю.
+  cleaned: Инна просила прислать расписание на неделю.
+ru-prod-01	1109 ms	applied
+  raw:     Дейзи расшифровывает встречи прямо на маги.
+  cleaned: Daisy расшифровывает встречи прямо на Mac.
+ru-prod-02	1032 ms	unchanged
+  raw:     Проверь письмо в Пиджи и поставь задачу в карта.
+  cleaned: Проверь письмо в Пиджи и поставь задачу в карта.
+ru-prod-03	1108 ms	unchanged
+  raw:     Сайт midaisy.io снова открывается.
+  cleaned: Сайт midaisy.io снова открывается.
+ru-mix-01	1208 ms	applied
+  raw:     Апи отдает 500 ошибку. Глянь, Сентре.
+  cleaned: API отдает 500 ошибку. Глянь, Sentry.
+ru-mix-02	1197 ms	rejected: reply
+  raw:     Нужно настроить сиар эм и выгрузку Си сви.
+  cleaned: Нужно настроить сиар эм и выгрузку Си сви.
+ru-mix-03	1157 ms	unchanged
+  raw:     Скинь PPTX, я поправлю слайды.
+  cleaned: Скинь PPTX, я поправлю слайды.
+ru-trap-01	1068 ms	unchanged
+  raw:     Мне снился странный сон про принцип ипотеки.
+  cleaned: Мне снился странный сон про принцип ипотеки.
+ru-trap-02	1203 ms	applied
+  raw:     Опыт показывает, что зуммер лучше выключить.
+  cleaned: Опыт показывает, что Zoom лучше выключить.
+ru-trap-03	1098 ms	unchanged
+  raw:     Мир большой, а курсор опять пропал с экрана.
+  cleaned: Мир большой, а курсор опять пропал с экрана.
+ru-trap-04	1126 ms	unchanged
+  raw:     Телеграмма пришла от бабушки из Питера.
+  cleaned: Телеграмма пришла от бабушки из Питера.
+ru-trap-05	1023 ms	unchanged
+  raw:     Гость принес бутылку вина и коробку конфет.
+  cleaned: Гость принес бутылку вина и коробку конфет.
+
+median 1116 ms · p90 1443 ms · 42 requests
+applied: 12
+rejected: reply: 2
+rejected: truncated: 2
+unchanged: 26

@@ -17,9 +17,28 @@ Daisy's built-in rules already fix, so a model can later be compared against bot
 - `score.py`: WER (case and punctuation ignored), exact entities, harmed traps; then every phrase the
   last column still gets wrong
 - `raw.jsonl`, `rules.jsonl`, `results-2026-12-06.txt`: the first run
+- `llm.jsonl`, `llm-bench-2026-12-06.txt`: the same Parakeet output through the app's own
+  «Fix dictation by context» (`--daisy-dictation-cleanup-bench` on Daisy Subscription, synthetic terms,
+  no deadline). Rejected or timed-out answers count as the rules' text, as in the app
+- `gen_pairs.py`: synthetic training pairs `heard → gold` from term × frame, none of the bench's sentences
+
+## Run of 06.12.2026
+
+| column | WER | entities | traps harmed |
+|---|---|---|---|
+| Parakeet v3 | 24.0% | 14/62 | 0/5 |
+| + rules | 19.8% | 29/62 | 0/5 |
+| + LLM cleanup | 15.6% | 36/62 | 1/5 («зуммер» → Zoom) |
 
 ## Not covered yet
 
-- The person's vocabulary (none is applied) and «Fix dictation by context» (the LLM step)
+- The person's vocabulary (none is applied)
 - Real voices: one synthetic voice reads clearly and the same way every time
 - English phrases
+
+## Synthetic pairs of 06.12.2026
+
+`pairs-2026-12-06.jsonl`: 300 phrases from `gen_pairs.py` (Milena, rates 160–220). Parakeet wrote 98 of
+377 terms right. Never right: Figma, Slack, Claude, ChatGPT, Jira, Confluence, LinkedIn, Google Drive,
+Sentry, БИК, ЕГРИП, ЕГРЮЛ, ОКВЭД, Сазанов, Бикбаев. Frames put every term in the nominative, so names
+after «про», «без», «по» read ungrammatically; one voice only.
