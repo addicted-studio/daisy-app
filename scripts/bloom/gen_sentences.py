@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
+"""Varied sentences for Bloom v1, written by Daisy's local model (Qwen3.5-4B, mlx-lm).
+
+    python -I gen_sentences.py OUT.jsonl [PER_TERM] [PLAIN_BATCHES]
+
+v0 learned 16 frames by heart and wrote them back over real speech. Here every sentence is
+different: for each term in gen_pairs.TERMS the model writes PER_TERM sentences that contain it
+exactly as written, and PLAIN_BATCHES batches of ordinary sentences with no term at all
+(copy examples: the model must learn to leave text alone). Output lines:
+{"say","gold","ents"}; `say` has the term in its spoken form, ready for gen_pairs.voice().
+"""
+import json, os, random, re, sys
+from mlx_lm import generate, load
+from mlx_lm.sample_utils import make_sampler
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gen_pairs import TERMS  # noqa: E402
+
+PLAIN_TOPICS = ["работа и созвоны", "дом и семья", "покупки", "поездки", "здоровье и спорт",
+                "еда", "погода", "учёба", "машина и ремонт", "друзья и выходные",
+                "техника, которая сломалась", "кухня и бытовые приборы", "животные", "сны и настроение"]
+
+def ask(model, tok, sampler, text, n=200):
+    p = tok.apply_chat_template([{"role": "user", "content": text}], add_generation_prompt=True,
+                                tokenize=False, enable_thinking=False)
+    out = generate(model, tok, p, max_tokens=n, sampler=sampler)
+    lines = [re.sub(r"^\s*(\d+[.)]|[-•*])\s*", "", x).strip() for x in out.splitlines()]
+    return [x for x in lines if 15 <= len(x) <= 140 and not x.endswith(":")]
+
+def main():
+    dst = sys.argv[1]
+    per = int(sys.argv[2]) if len(sys.argv) > 2 else 12
+    plain_batches = int(sys.argv[3]) if len(sys.argv) > 3 else 40
+    model, tok = load("mlx-community/Qwen3.5-4B-MLX-4bit")
+    sampler = make_sampler(temp=0.9, top_p=0.95)
+    rnd = random.Random(7122026)
+    with open(dst, "w") as out:
+        for spoken, written, kind in TERMS:
+            how = "как есть, без склонения" if kind != "name" else "в именительном падеже"
+            got = set()
+            for _ in range(3):
+                for s in ask(model, tok, sampler,
+                             f"Напиши {per // 2 + 2} разных коротких фраз, которые человек мог бы надиктовать "
+                             f"голосом в мессенджер или заметку. В каждой есть «{written}» ({how}). Разные темы, "
+                             f"длина от 4 до 20 слов, обычная разговорная речь. По одной на строку, без нумерации."):
+                    if re.search(r"(?<!\w)" + re.escape(written) + r"(?!\w)", s):
+                        got.add(s)
+                if len(got) >= per:
+                    break
+            for s in list(got)[:per]:
+                say = re.sub(r"(?<!\w)" + re.escape(written) + r"(?!\w)", spoken, s)
+                out.write(json.dumps({"say": say, "gold": s, "ents": [written]}, ensure_ascii=False) + "\n")
+            out.flush()
+        for i in range(plain_batches):
+            topic = rnd.choice(PLAIN_TOPICS)
+            for s in ask(model, tok, sampler,
+                         f"Напиши 8 разных коротких фраз, которые человек мог бы надиктовать голосом: тема «{topic}». "
+                         "Без названий компаний, программ и сокращений. Длина от 4 до 20 слов. "
+                         "По одной на строку, без нумерации."):
+                out.write(json.dumps({"say": s, "gold": s, "ents": []}, ensure_ascii=False) + "\n")
+            out.flush()
+
+if __name__ == "__main__":
+    main()

@@ -2,7 +2,7 @@
 # Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
 """Synthetic training pairs for Bloom: what Parakeet heard → how it is written.
 
-    python3 -I gen_pairs.py OUT_DIR FLUIDAUDIOCLI [N] [SEED]
+    python3 -I gen_pairs.py OUT_DIR FLUIDAUDIOCLI [N] [SEED] [START]
 
 Builds N phrases from the terms and frames below (none of the bench's own sentences),
 voices each with `say` at a random rate, transcribes it with Parakeet v3 and writes
@@ -36,6 +36,21 @@ TERMS = [
     ("Батуми", "Батуми", "name"), ("Кутаиси", "Кутаиси", "name"),
 ]
 
+# Ordinary sentences with words that look like a term or a brand. A pair with no term teaches the
+# model to leave text alone. None of them is a bench trap.
+PLAIN = [
+    "Зуммер на кухне опять пищит без причины.", "Мир тесен, мы снова встретились в аэропорту.",
+    "Курсор мыши дёргается, наверное, батарейка села.", "Гость опоздал на полчаса, но принёс торт.",
+    "Опыт у неё большой, но зарплату просит скромную.", "Мне снилось, что я опоздал на поезд.",
+    "Принцип простой: сначала думаем, потом делаем.", "Слаксы лучше погладить перед встречей.",
+    "Канва для вышивки лежит в верхнем ящике.", "Асана в йоге называется поза горы.",
+    "Хром на смесителе потускнел от воды.", "Питон в зоопарке спал весь день.",
+    "Инна обещала перезвонить после обеда.", "Бик у быка, а у нас был обычный вторник.",
+    "Зум на камере сломался, снимаю как есть.", "Сон был странный, но запомнился надолго.",
+    "Ипотеку одобрили, переезжаем весной.", "Телеграмму дедушке отправили ещё утром.",
+    "Редиску посадили рано, и она взошла.", "Карта лежит в бардачке, возьми её.",
+]
+
 # {t} is a term in the nominative. Frames are deliberately not the bench's sentences.
 FRAMES = [
     "Уточни, пожалуйста, {t} у клиента.", "Я не нашёл {t} в документах.",
@@ -52,6 +67,7 @@ def main():
     out_dir, cli = sys.argv[1], sys.argv[2]
     n = int(sys.argv[3]) if len(sys.argv) > 3 else 300
     rnd = random.Random(int(sys.argv[4]) if len(sys.argv) > 4 else 6122026)
+    start = int(sys.argv[5]) if len(sys.argv) > 5 else 0
     os.makedirs(f"{out_dir}/wav", exist_ok=True)
     path = f"{out_dir}/pairs.jsonl"
     done = {json.loads(l)["id"] for l in open(path)} if os.path.exists(path) else set()
@@ -60,12 +76,16 @@ def main():
             frame = rnd.choice(FRAMES)
             t, u = rnd.sample(TERMS, 2)
             rate = rnd.choice([160, 180, 200, 220])
-            pid = f"syn-{i:04d}"
+            pid = f"syn-{start + i:04d}"
             if pid in done:
                 continue
-            say = frame.format(t=t[0], u=u[0])
-            gold = frame.format(t=t[1], u=u[1])
-            ents = [t[1]] + ([u[1]] if "{u}" in frame else [])
+            if start and rnd.random() < 0.15:
+                say = gold = rnd.choice(PLAIN)
+                ents = []
+            else:
+                say = frame.format(t=t[0], u=u[0])
+                gold = frame.format(t=t[1], u=u[1])
+                ents = [t[1]] + ([u[1]] if "{u}" in frame else [])
             wav = f"{out_dir}/wav/{pid}.wav"
             subprocess.run(["say", "-v", "Milena", "-r", str(rate), "-o", wav,
                             "--data-format=LEI16@16000", say], check=True)

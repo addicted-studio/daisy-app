@@ -42,3 +42,27 @@ Daisy's built-in rules already fix, so a model can later be compared against bot
 377 terms right. Never right: Figma, Slack, Claude, ChatGPT, Jira, Confluence, LinkedIn, Google Drive,
 Sentry, БИК, ЕГРИП, ЕГРЮЛ, ОКВЭД, Сазанов, Бикбаев. Frames put every term in the nominative, so names
 after «про», «без», «по» read ungrammatically; one voice only.
+
+## Bloom v0 and v1 (07.12.2026)
+
+A LoRA adapter (8M parameters, 16 layers) on `mlx-community/Qwen3.5-4B-MLX-4bit`, the local model
+Daisy already ships (`ModelsManifest.json`). It sits after the rules: input is `rules.jsonl`. Trained
+with `mlx_lm lora` on this Mac; adapters are in `adapters-v0/`, `adapters-v1/` (gitignored, 31 MB each).
+Run: `python -I bloom_infer.py adapters-v1 rules.jsonl out.jsonl` (needs mlx-lm).
+
+| column | WER | entities | traps harmed | where |
+|---|---|---|---|---|
+| Parakeet v3 | 24.0% | 14/62 | 0/5 | Mac |
+| + rules | 19.8% | 29/62 | 0/5 | Mac |
+| + LLM cleanup (Daisy Subscription) | 15.6% | 36/62 | 1/5 | cloud, ~1.1 s |
+| + Bloom v0 | 45.5% | 40/62 | 4/5 | Mac, ~0.9 s |
+| + Bloom v1 | **13.5%** | **46/62** | 2/5 | Mac, ~0.8 s |
+
+- **v0**: 1500 pairs from `gen_pairs.py`, 16 frames. It learned the frames by heart and wrote them over
+  real speech («Мы на УСН…» → «Мы не успеем, а НДС подождёт»). Templates are the wrong data
+- **v1**: 948 varied sentences written by the same local Qwen (`gen_sentences.py`, a third with no term
+  at all), voiced by `voice_pairs.py`, plus 150 v0 pairs. lr 5e-5, 400 steps, batch 2 × 2
+- v1's traps: «Опыт показывает» → «ОКВЭД показывает» (a real false substitution); «принес» → «принёс»
+  (only ё). Other inventions: «сиар эм» → «Slack, ЭДО», «Регистрируй П» → «Регистрирую ЕГРЮЛ»
+- Caveats: one synthetic voice for training and bench; the bench's surnames are among the training
+  terms; 42 phrases is a small bench
