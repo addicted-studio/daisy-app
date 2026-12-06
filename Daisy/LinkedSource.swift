@@ -6,7 +6,7 @@
 //
 //  Backlog 41: Daisy as a source for other apps under the open contract
 //  Linked Sources 1 (Daisy-web `flow/docs/linked-sources.md`). One file,
-//  `<base>/Daisy/.linked-source.json`, tells a reader such as Flow where
+//  `<base>/Daisy/.linked-source.json`, tells a reader such as Karto where
 //  the sessions are, which frontmatter fields mean what, and which
 //  projects exist under ids that survive a rename. The session format
 //  itself does not change (`Docs/session-format.md` §8).
@@ -29,7 +29,7 @@ import os
 nonisolated enum LinkedSourceManifest {
     static let fileName = ".linked-source.json"
     static let spec = "linked-source/1"
-    /// The app's reverse-DNS name as the contract and Flow's built-in
+    /// The app's reverse-DNS name as the contract and Karto's built-in
     /// Daisy profile know it (not the bundle identifier).
     static let app = "io.mydaisy.Daisy"
 

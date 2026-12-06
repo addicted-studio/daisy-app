@@ -7,7 +7,7 @@
 //  A Mac voice note in the session format, and the rule its summary
 //  follows (Egor 07.11.2026).
 //
-//  Flow reads the library as files and wants a voice note in its inbox as
+//  Karto reads the library as files and wants a voice note in its inbox as
 //  a note (a task when an action was named), so a voice note says what it
 //  is: `daisy_voice_note: true`, right after `daisy_kind: note`, written by
 //  `MarkdownExporter` at Stop and at the final pass (session-format.md

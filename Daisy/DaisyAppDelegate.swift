@@ -66,7 +66,7 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
         // with sync on; off, it stays in this Mac's defaults.
         FolderRegistryBridge.shared.start()
         VocabularyBridge.shared.start()
-        // Backlog 41: `.linked-source.json` for readers such as Flow.
+        // Backlog 41: `.linked-source.json` for readers such as Karto.
         Task { @MainActor in await LinkedSourcePublisher.shared.start() }
         // The Daisy account (27.11): signing in or out, or the subscription
         // changing, asks the summary provider again.

@@ -177,7 +177,7 @@ enum MarkdownExporter {
     }
 
     /// `daisy_kind:`, and right after it a voice note's key (Egor 07.11,
-    /// session-format.md §3.4): Flow takes a voice note into its inbox as
+    /// session-format.md §3.4): Karto takes a voice note into its inbox as
     /// a note, a task when an action was named. Both renders — at Stop and
     /// at the final pass — go through here, so the key is there whichever
     /// wrote the file last. Never beside a kind other than `note`.

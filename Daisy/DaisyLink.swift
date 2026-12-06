@@ -6,7 +6,7 @@
 //
 //  Backlog 41: `daisy://session/<ID>` opens a meeting and
 //  `daisy://project/<id>` a project in the Library — the URL templates
-//  `.linked-source.json` gives readers such as Flow (LinkedSource.swift).
+//  `.linked-source.json` gives readers such as Karto (LinkedSource.swift).
 //  A session's ID is its directory name (session-format.md §1.1); a
 //  project's is its stable id, `inbox` or `notes` (`SessionFolder.linkID`),
 //  or — for a reader with no registry — its slug.

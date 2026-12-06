@@ -1015,7 +1015,7 @@ next time the file is read.
 ## 10. `.linked-source.json`: the library for other apps
 
 `<base>/Daisy/.linked-source.json`, beside `Sessions/`, describes the
-library to apps that read it — Flow first — under the open contract
+library to apps that read it — Karto first — under the open contract
 Linked Sources 1 (`linked-source/1`). It changes nothing in the session
 folders: it tells a reader where sessions are and which frontmatter field
 means what, and lists the projects under ids that survive a rename.
