@@ -4,7 +4,7 @@
 //  VoiceNoteSummaryTests.swift
 //  DaisyTests
 //
-//  Mac voice notes (Egor 07.11.2026): the `daisy_voice_note` key Flow reads,
+//  Mac voice notes (Egor 07.11.2026): the `daisy_voice_note` key Karto reads,
 //  the gate that decides whether a voice note is summarized without being
 //  asked, and the one-voice prompt its summary is written with (DaisyCore's
 //  words — `OneVoiceSummaryRules`; `Daisy.` names the app's own types where

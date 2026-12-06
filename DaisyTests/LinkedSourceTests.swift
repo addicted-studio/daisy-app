@@ -4,7 +4,7 @@
 //  LinkedSourceTests.swift
 //  DaisyTests
 //
-//  Backlog 41: the library's manifest for readers such as Flow
+//  Backlog 41: the library's manifest for readers such as Karto
 //  (`.linked-source.json`), projects' stable ids and `daisy://` links.
 //
 

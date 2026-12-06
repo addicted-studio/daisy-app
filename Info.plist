@@ -47,7 +47,7 @@
 
     <!-- Backlog 41: daisy://session/<ID> opens a meeting, daisy://project/<id>
          a project in the Library — the links `.linked-source.json` gives
-         readers such as Flow. -->
+         readers such as Karto. -->
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
