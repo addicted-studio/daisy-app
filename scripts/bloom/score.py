@@ -8,7 +8,9 @@ Each hypothesis file: one JSON object per line {"id","text"}.
 Per column:
   WER      word error rate, case and punctuation ignored
   ents     share of expected entities written exactly (case-sensitive, whole token)
-  harmed   trap phrases (no entities) that the column changed vs raw
+  harmed   trap phrases (no entities) whose words the column changed vs raw (case, punctuation, ё ignored)
+  false    terms the column wrote that the gold phrase doesn't have: a Latin word, or a word in
+           capitals, more often than in gold (false substitutions, over every phrase)
 """
 import json, re, sys
 
@@ -33,18 +35,34 @@ for path in sys.argv[2:]:
                  {r["id"]: r["text"] for r in map(json.loads, open(path))}))
 raw = cols[0][1]
 
-print(f"{'column':10} {'WER':>6} {'ents':>9} {'harmed':>7}")
+def terms(text):
+    return [w for w in re.findall(r"[\w.]+", text) if re.search(r"[A-Za-z]", w) or (len(w) > 1 and w.isupper())]
+
+def false_subs(h, g):
+    have = {}
+    for w in terms(g):
+        have[w] = have.get(w, 0) + 1
+    n = 0
+    for w in terms(h):
+        if have.get(w, 0):
+            have[w] -= 1
+        else:
+            n += 1
+    return n
+
+print(f"{'column':18} {'WER':>6} {'ents':>9} {'harmed':>7} {'false':>6}")
 for name, hyp in cols:
-    err = tot = ok = n = harm = traps = 0
+    err = tot = ok = n = harm = traps = fs = 0
     for r in corpus:
         h = hyp.get(r["id"], "")
         g = words(r["gold"])
         err += edits(g, words(h)); tot += len(g)
+        fs += false_subs(h, r["gold"])
         for e in r["ents"]:
             n += 1; ok += has(h, e)
         if not r["ents"]:
-            traps += 1; harm += h != raw.get(r["id"], "")
-    print(f"{name:10} {err/tot:6.1%} {ok:4}/{n:<4} {harm:3}/{traps}")
+            traps += 1; harm += words(h) != words(raw.get(r["id"], ""))
+    print(f"{name:18} {err/tot:6.1%} {ok:4}/{n:<4} {harm:3}/{traps:<3} {fs:5}")
 
 if True:  # phrases the last column still gets wrong, and every trap
     print()

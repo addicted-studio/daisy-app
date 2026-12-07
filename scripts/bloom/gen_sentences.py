@@ -2,7 +2,10 @@
 # Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
 """Varied sentences for Bloom v1, written by Daisy's local model (Qwen3.5-4B, mlx-lm).
 
-    python -I gen_sentences.py OUT.jsonl [PER_TERM] [PLAIN_BATCHES]
+    python -I gen_sentences.py OUT.jsonl [PER_TERM] [PLAIN_BATCHES] [v2]
+
+With v2: the terms of terms_v2.py, and for every look-alike word there a batch of sentences with it
+and no term (ents empty).
 
 v0 learned 16 frames by heart and wrote them back over real speech. Here every sentence is
 different: for each term in gen_pairs.TERMS the model writes PER_TERM sentences that contain it
@@ -32,11 +35,16 @@ def main():
     dst = sys.argv[1]
     per = int(sys.argv[2]) if len(sys.argv) > 2 else 12
     plain_batches = int(sys.argv[3]) if len(sys.argv) > 3 else 40
+    v2 = len(sys.argv) > 4 and sys.argv[4] == "v2"
+    terms = TERMS
+    if v2:
+        from terms_v2 import LOOKALIKES, TERMS as T2
+        terms = T2
     model, tok = load("mlx-community/Qwen3.5-4B-MLX-4bit")
     sampler = make_sampler(temp=0.9, top_p=0.95)
     rnd = random.Random(7122026)
     with open(dst, "w") as out:
-        for spoken, written, kind in TERMS:
+        for spoken, written, kind in terms:
             how = "как есть, без склонения" if kind != "name" else "в именительном падеже"
             got = set()
             for _ in range(3):
@@ -51,6 +59,13 @@ def main():
             for s in list(got)[:per]:
                 say = re.sub(r"(?<!\w)" + re.escape(written) + r"(?!\w)", spoken, s)
                 out.write(json.dumps({"say": say, "gold": s, "ents": [written]}, ensure_ascii=False) + "\n")
+            out.flush()
+        for word in (LOOKALIKES if v2 else []):
+            for s in ask(model, tok, sampler,
+                         f"Напиши 8 разных коротких фраз на русском, которые человек мог бы надиктовать голосом. "
+                         f"В каждой есть обычное слово «{word}» (в любой форме) в его бытовом значении. "
+                         "Без названий компаний, программ и сокращений. По одной на строку, без нумерации."):
+                out.write(json.dumps({"say": s, "gold": s, "ents": []}, ensure_ascii=False) + "\n")
             out.flush()
         for i in range(plain_batches):
             topic = rnd.choice(PLAIN_TOPICS)

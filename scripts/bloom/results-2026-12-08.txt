@@ -1,0 +1,24 @@
+# main bench
+column                WER      ents  harmed  false
+raw                 24.0%   14/62     0/5       7
+rules               19.8%   29/62     0/5       6
+llm                 15.6%   36/62     1/5       6
+bloom-v1            13.5%   46/62     1/5      15
+bloom-v1-guard      14.9%   41/62     0/5      11
+main-boost          20.8%   28/62     1/5      11
+main-boost-guard-rules  19.1%   34/62     0/5       8
+main-boost-rules-bloomv1-guard  14.9%   43/62     0/5      10
+
+
+# held-out bench
+column                WER      ents  harmed  false
+raw                 20.6%    8/38     0/10      4
+rules               17.3%   19/38     0/10      6
+llm                 13.2%   24/38     0/10      6
+bloom-v1            16.9%   20/38     3/10     12
+bloom-v1-guard      16.5%   19/38     1/10      8
+heldout-boost-default-thresholds  25.9%   22/38     7/10     32
+heldout-boost       17.7%   21/38     2/10     10
+heldout-boost-guard-rules  16.5%   22/38     0/10      7
+heldout-boost-rules-bloomv1-guard  16.5%   19/38     1/10      9
+
