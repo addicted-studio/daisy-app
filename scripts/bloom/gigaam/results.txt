@@ -1,0 +1,18 @@
+# main bench
+column                WER      ents  harmed  false
+raw                 24.0%   14/62     0/5       7
+rules               19.8%   29/62     0/5       6
+g_main_v3_e2e_rnnt  20.5%   26/62     1/5      15
+g_main_v3_e2e_rnnt_rules  18.8%   31/62     1/5      15
+g_main_v4_rnnt      23.3%   21/62     0/5      10
+g_main_v4_rnnt_rules  19.4%   31/62     0/5      10
+# held-out
+column                WER      ents  harmed  false
+raw                 20.6%    8/38     0/10      4
+rules               17.3%   19/38     0/10      6
+g_ho_v3_e2e_rnnt    19.3%   14/38     2/10      5
+g_ho_v3_e2e_rnnt_rules  18.5%   16/38     2/10      5
+g_ho_v4_rnnt        21.4%   12/38     2/10      2
+g_ho_v4_rnnt_rules  18.9%   18/38     2/10      2
+
+CPU (torch), median per clip: v3_e2e_rnnt 117 ms, v4_rnnt 107 ms. Same Milena clips as Parakeet.
