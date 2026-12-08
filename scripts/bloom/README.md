@@ -95,3 +95,19 @@ candidates skips the model. A new term needs a dictionary line, not retraining.
   ФСС → ФНС; «КПИ» → «КП и»
 - Speed: ~1.5 s median per phrase with candidates on this Mac (2.8 s under memory pressure)
 - Caveats: 4.8k pairs, not the planned 20–50k; one synthetic voice; small benches
+
+## Case endings and Bloom v4 (09.12.2026)
+
+`candidates.py` now gives the term the ending the speaker said («Горбунову», «ОКВЭДы», «МРОТа»; not
+for letter-spelled abbreviations, where «кбэка» ends in a letter name) and drops a term the text
+already has, so «Шевчуку и» no longer offers Шевчук and eats the «и». Bloom v3 with it
+(`bloom-v3-inflect.jsonl`): main 12.5% / 49 of 62, held-out 14.4% / 26 of 38. Names now keep their
+case; the held-out drop is two phrases where v3 answers differently run to run (Trello, ОСНО).
+
+**v4 did not work.** `build_v4.py` grew the set to 20k: the 4.3k voiced pairs plus 15.7k text
+pairs, each a voiced sentence with another term of the same kind swapped in, written the way
+Parakeet heard that term. v4 (1200 steps) and v4b (hearings that swallowed a neighbour word
+filtered out, 800 steps) were both worse than v3: main 13.2–15.3%, held-out 14.0–15.2%, and new
+false substitutions («Телеграмма» → Telegram, «Слаксы» → Slack, ЭДО → Notion). A swapped term
+often makes no sense in its sentence («выполнять Canva»), so the model learns to take the
+candidate regardless of meaning. Kept: Bloom v3. More data has to be real sentences, not swaps.

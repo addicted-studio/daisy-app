@@ -1,0 +1,15 @@
+# 09.12: candidates with case endings; Bloom v4 / v4b (20k examples, 15.7k of them text swaps)
+## main bench
+e_adapters-v3_main  12.5%   49/62     0/5       7
+e_adapters-v3_main_g  12.5%   45/62     0/5       4
+e_ck4_0400_main     13.5%   50/62     1/5       9
+e_ck4_1200_main     15.3%   49/62     1/5       8
+e_ck4b_0400_main    13.9%   48/62     1/5       9
+e_ck4b_0800_main    13.2%   47/62     1/5       8
+## held-out bench
+e_adapters-v3_ho    14.4%   26/38     1/10      7
+e_adapters-v3_ho_g  14.4%   25/38     1/10      5
+e_ck4_0400_ho       14.0%   27/38     1/10      6
+e_ck4_1200_ho       14.8%   27/38     1/10      6
+e_ck4b_0400_ho      14.8%   27/38     2/10      8
+e_ck4b_0800_ho      15.2%   27/38     2/10      7

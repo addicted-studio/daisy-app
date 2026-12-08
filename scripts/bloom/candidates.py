@@ -78,17 +78,38 @@ def inside(needle, hay):
         prev = cur
     return min(prev)
 
+def inflect(span, written, spoken=""):
+    """Give the term the case ending the speaker said: «Горбунову» → Горбунову, not Горбунов;
+    «ОКВЭДы» → ОКВЭДы. Only for a Cyrillic term ending in a consonant (or an abbreviation), and only
+    when the span without the ending sounds closer to the term than the span with it."""
+    last = span.split()[-1]
+    term_last = written.split()[-1]
+    if not re.fullmatch(r"[А-ЯЁа-яё-]+", term_last) or term_last[-1].lower() in "аеёиоуыэюяйь":
+        return written
+    if term_last.isupper() and (not spoken or spoken[-1] in "аеёиоуыэюя"):
+        return written                  # «ка бэ ка»: the «а» of «кбэка» is a letter name, not a case
+    low = last.lower()
+    for e in ENDINGS:
+        if e != "ь" and len(low) - len(e) >= 2 and low.endswith(e) and not term_last.lower().endswith(e):
+            tk = key(term_last.lower())
+            if dist(key(low[: -len(e)]), tk) < dist(key(low), tk):
+                return written + e
+            return written
+    return written
+
 class Dictionary:
     def __init__(self, entries):
         self.forms = []                       # (sound key, written)
+        self.spoken = {}
         for spoken, written in entries:
+            self.spoken.setdefault(written, spoken)
             for form in {spoken, written}:
                 k = key(form)
                 if len(k) >= 2:
                     self.forms.append((k, written))
 
     def candidates(self, text, min_score=0.72, limit=6):
-        words = re.findall(r"[\w.-]+", text)
+        words = [w.rstrip(".-") for w in re.findall(r"[\w.-]+", text) if w.rstrip(".-")]
         best = {}
         for n in (1, 2, 3):
             for i in range(len(words) - n + 1):
@@ -114,7 +135,16 @@ class Dictionary:
                         if score >= min_score and best.get((w, written), 0) < score:
                             best[(w, written)] = score
         # a term already written as it should be is no candidate
-        out = [(sp, wr, round(sc, 2)) for (sp, wr), sc in best.items() if sp != wr]
+        out = [(sp, inflect(sp, wr, self.spoken.get(wr, "")), round(sc, 2)) for (sp, wr), sc in best.items() if sp != wr]
+        out = [c for c in out if c[0] != c[1]]
+        # a term the text already has (maybe with a case ending) needs no candidate: a longer span
+        # around it («Шевчуку и» → Шевчук) would only teach Bloom to eat the neighbour word
+        have = set()
+        for w in re.findall(r"\w+", text):
+            have.add(w)
+            have.update(w[: -len(e)] for e in ENDINGS if w.endswith(e) and len(w) - len(e) >= 3)
+        out = [c for c in out if c[1].split()[-1] not in have
+               and not re.search(r"(?<!\w)" + re.escape(c[1]) + r"(?!\w)", text)]
         out.sort(key=lambda c: -c[2])
         seen, res = set(), []
         for c in out:
