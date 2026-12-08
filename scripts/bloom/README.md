@@ -102,7 +102,7 @@ candidates skips the model. A new term needs a dictionary line, not retraining.
 for letter-spelled abbreviations, where «кбэка» ends in a letter name) and drops a term the text
 already has, so «Шевчуку и» no longer offers Шевчук and eats the «и». Bloom v3 with it
 (`bloom-v3-inflect.jsonl`): main 12.5% / 49 of 62, held-out 14.4% / 26 of 38. Names now keep their
-case; the held-out drop is two phrases where v3 answers differently run to run (Trello, ОСНО).
+case; the held-out drop is two phrases (Trello, ОСНО) where the shorter candidate span changed v3's answer.
 
 **v4 did not work.** `build_v4.py` grew the set to 20k: the 4.3k voiced pairs plus 15.7k text
 pairs, each a voiced sentence with another term of the same kind swapped in, written the way
