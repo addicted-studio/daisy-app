@@ -17159,6 +17159,23 @@
         }
       }
     },
+    "modelload.preparing.recordable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing speech recognition — you can already record"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готовлю распознавание речи — записывать уже можно"
+          }
+        }
+      }
+    },
     "Models ready." : {
       "localizations" : {
         "ru" : {

@@ -1423,6 +1423,9 @@ final class RecordingSession {
             // megabytes resident on machines that never record
             // (audit 2026-09-01).
             MemoryPressureWatch.start()
+            // The models come back by themselves after a wake and after
+            // pressure eases, not on the next Record press (`ModelRewarm`).
+            ModelRewarm.install { [weak self] reason in self?.rewarmModels(reason: reason) }
         }
 
         // 1.0.5.1 hotfix: REMOVED recorder.prewarm() — calling
@@ -2605,6 +2608,18 @@ final class RecordingSession {
             switch await dictationModelPlan() {
             case .none:
                 needsWhisper = false
+            case .loadParakeet where WhisperEngine.runsOnThisMac:
+                // Parakeet is whole on disk, only not in memory: the
+                // microphone opens now and the load runs beside it (Egor
+                // 08.12 — the first words of a dictation shouldn't wait
+                // for a model). The key's release finds it loaded, or
+                // `ParakeetEngine.transcribe` waits the rest of the load;
+                // a load that fails falls back to Whisper there, as a
+                // Parakeet error always has. On an Intel Mac Parakeet is
+                // the only engine, so there the start still waits below.
+                log.info("Dictation starts while Parakeet loads (\(String(describing: ParakeetEngine.shared.state), privacy: .public))")
+                Task { await ParakeetEngine.shared.ensureLoaded() }
+                needsWhisper = false
             case .loadParakeet:
                 guard await awaitStartStep({ await ParakeetEngine.shared.ensureLoaded() }, whisper: false) else {
                     await abandonDictationStart(waitedForWhisper: false)
@@ -2639,31 +2654,29 @@ final class RecordingSession {
             return
         }
 
+        // A meeting or a voice note doesn't hold the microphone for Whisper
+        // (Egor 08.12, user report: «Подготовка модели» on Record after a
+        // launch or an update — a cold Neural Engine compile is minutes).
+        // The audio goes to the archive from the first second; the live
+        // transcript starts once the model is in (`Transcriber` skips its
+        // windows until `isReady`); the final pass reads the whole archive
+        // and waits for the model itself (`WhisperEngine.transcribe` →
+        // `ensureLoaded`). Only a load under way or not begun is left to the
+        // background — a model that already failed keeps the wait, retry and
+        // refusal below, so a broken model still points at the repair screen
+        // rather than recording sessions that can't be transcribed.
+        if needsWhisper, Self.recordsWhileWhisperLoads(mode: currentMode, whisper: WhisperEngine.shared.state) {
+            log.info("Recording starts without waiting for Whisper (\(String(describing: WhisperEngine.shared.state), privacy: .public)) — it loads in the background")
+            Task { await WhisperEngine.shared.ensureLoaded() }
+            needsWhisper = false
+        }
+
         if needsWhisper {
-            // First-record explainer toast.
-            //
-            // If Whisper isn't yet `.ready`, the user is about to wait
-            // 1-3 minutes while the 626 MB model downloads + CoreML loads.
-            // The widget centre + tooltip surface the live progress, but
-            // a one-shot toast at the moment of click gives the user a
-            // concrete "how long" so they don't think the app is hung.
-            // Skip the toast when prewarm has already finished — most
-            // sessions land in `.ready` here, and a "model is loading"
-            // toast on a sub-second startup would be noise. A dictation
-            // gets the caption over the widget instead (`awaitStartStep`):
-            // it's started from another app, where a window toast is
-            // invisible.
-            if currentMode != .dictation {
-                switch WhisperEngine.shared.state {
-                case .notLoaded, .downloading, .loading:
-                    ToastCenter.shared.show(
-                        String(localized: "Setting up transcription model — first run only, about 1–3 minutes"),
-                        style: .info
-                    )
-                case .ready, .failed:
-                    break
-                }
-            }
+            // Only a dictation, or a model that failed, waits here: a
+            // meeting or a voice note on a model still on its way has
+            // already gone on without it (`recordsWhileWhisperLoads`), so
+            // the old «first run only, about 1–3 minutes» toast is gone.
+            // A dictation gets the caption over the widget (`awaitStartStep`).
 
             // Make sure Whisper is ready before we tap the mic — otherwise the
             // user sees "Recording…" with nothing happening. A failure exits
@@ -4476,6 +4489,60 @@ final class RecordingSession {
     /// While a dictation waits, the caption over the widget says what
     /// for and how far along (`DictationModelGate.waitCaption`) — after a
     /// short delay, so a warm engine answering at once flashes nothing.
+    /// Puts back in memory, quietly, what launch preloads — Parakeet when
+    /// it dictates, then Whisper — after a wake or after memory pressure
+    /// released them (`ModelRewarm`). Never a download: only a model whole
+    /// on disk and not in memory, never a failed or held one, and nothing
+    /// while a recording, a transcription or a preparation runs (the next
+    /// Record press or the preparation loads what it needs itself).
+    func rewarmModels(reason: ModelRewarm.Reason) {
+        guard settings.hasShownFirstRun, !isDictationSidecar else { return }
+        guard !Self.isCapturingOrTranscribing, !SessionAudioProcessing.shared.isRunning,
+              ModelPreparation.activePreparations == 0 else {
+            log.info("Model rewarm (\(reason.rawValue, privacy: .public)) skipped — a recording, transcription or preparation is running")
+            return
+        }
+        let loadGuard = ModelLoadGuard.shared
+        let steps = DictationModelGate.launchPreload(
+            engine: settings.dictationEngine,
+            hasCompleteParakeet: ParakeetEngine.hasCompleteModel(),
+            skip: loadGuard.skipsLaunchPreload,
+            held: loadGuard.held
+        ).filter { step in
+            switch step {
+            case .parakeet:
+                return ParakeetEngine.shared.state == .notLoaded
+            case .whisper:
+                return WhisperEngine.runsOnThisMac
+                    && WhisperEngine.shared.state == .notLoaded
+                    && WhisperEngine.cachedModelFolder(variant: WhisperEngine.shared.modelID) != nil
+            }
+        }
+        guard !steps.isEmpty else { return }
+        log.notice("Model rewarm (\(reason.rawValue, privacy: .public)): \(steps.map { "\($0)" }.joined(separator: ", "), privacy: .public)")
+        Task {
+            await DictationModelGate.runLaunchPreload(steps, isDownloading: { _ in false }, load: { step in
+                switch step {
+                case .parakeet: await ParakeetEngine.shared.ensureLoaded()
+                case .whisper: await WhisperEngine.shared.ensureLoaded()
+                }
+            })
+        }
+    }
+
+    /// Whether this start opens the microphone while Whisper is still on
+    /// its way (see `start()`): a meeting or a voice note, with the model
+    /// not loaded yet, downloading or loading. A dictation still waits —
+    /// its text is pasted the moment the key comes up — and a failed model
+    /// keeps the refusal that points at the repair screen.
+    nonisolated static func recordsWhileWhisperLoads(mode: RecordingMode, whisper: WhisperEngine.LoadState) -> Bool {
+        guard mode != .dictation else { return false }
+        switch whisper {
+        case .notLoaded, .downloading, .loading: return true
+        case .ready, .failed: return false
+        }
+    }
+
     private func awaitStartStep(
         _ step: @escaping @MainActor () async -> Void,
         whisper: Bool = true

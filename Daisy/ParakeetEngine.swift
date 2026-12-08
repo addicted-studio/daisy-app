@@ -157,7 +157,7 @@ final class ParakeetEngine {
         // reports after that is compiling, not downloading.
         let fetchedByUs = Flag()
         state = alreadyCached ? .loading : .downloading(progress: 0)
-        log.info("Parakeet: \(alreadyCached ? "loading" : "downloading") v3 (int8)…")
+        log.notice("Parakeet: \(alreadyCached ? "loading" : "downloading") v3 (int8)…")
         do {
             // v3 = multilingual (incl. RU/UK). Default encoder precision is
             // int8; models cache on disk after the first download. The
@@ -237,7 +237,7 @@ final class ParakeetEngine {
             // actor reports `isAvailable == true` immediately after.
             self.manager = AsrManager(config: .default, models: models)
             state = .ready
-            log.info("Parakeet ASR ready (v3)")
+            log.notice("Parakeet ASR ready (v3)")
         } catch {
             self.manager = nil
             // Cancel (user pressed Stop) → clean .notLoaded, not .failed.
@@ -310,7 +310,7 @@ final class ParakeetEngine {
         guard manager != nil else { return }
         manager = nil
         state = .notLoaded
-        log.info("Memory pressure: released Parakeet")
+        log.notice("Memory pressure: released Parakeet")
         #endif
     }
 

@@ -86,6 +86,19 @@ final class WhisperEngine {
     private(set) var loadProgress: Double = 0
     /// Wall-clock start of the CoreML load phase, retained for diagnostics.
     private(set) var loadStartedAt: Date?
+    /// A Core ML load past this many seconds is a cold Neural Engine
+    /// compile (after an app update, or a cache the system cleared), not
+    /// the few seconds a warm one takes. Below it nothing is shown.
+    nonisolated static let slowLoadSeconds: TimeInterval = 8
+
+    /// The load has run past `slowLoadSeconds`. Reads `loadProgress`, which
+    /// the load clock moves every 250 ms, so a view reading this redraws
+    /// when the threshold passes.
+    var isSlowLoad: Bool {
+        _ = loadProgress
+        guard case .loading = state, let loadStartedAt else { return false }
+        return Date().timeIntervalSince(loadStartedAt) >= Self.slowLoadSeconds
+    }
 
     /// Disk/download size (MB) of the currently selected model — powers the
     /// "X / Y MB" download label. Falls back to the recommended default's
@@ -489,6 +502,7 @@ final class WhisperEngine {
         // problem than this prewarm-doubling fix.
         let loadStart = Date()
         loadStartedAt = loadStart
+        log.notice("Whisper CoreML load starting — model \(variant, privacy: .public), last load \(Self.lastLoadSummary ?? "none", privacy: .public)")
         startLoadProgressClock(startedAt: loadStart, variant: variant)
         do {
             // Marked on disk while it runs: a launch that finds the mark
@@ -503,7 +517,10 @@ final class WhisperEngine {
             finishLoadProgressClock(successfulDuration: loadSec, variant: variant)
             self.state = .ready
             loadStartedAt = nil
-            log.info("WhisperKit ready — model \(variant, privacy: .public) — CoreML load \(String(format: "%.1f", loadSec), privacy: .public)s")
+            // Notice, not info: info never reaches the persisted log, so a
+            // log report sent later had no trace of a load (user log 08.12).
+            log.notice("WhisperKit ready — model \(variant, privacy: .public) — CoreML load \(String(format: "%.1f", loadSec), privacy: .public)s")
+            Self.recordLastLoad(seconds: loadSec, variant: variant)
         } catch {
             finishLoadProgressClock(successfulDuration: nil, variant: variant)
             loadStartedAt = nil
@@ -524,6 +541,26 @@ final class WhisperEngine {
         // for dictation that cost lands on the user's first hotkey
         // release. Pay it here instead, against 1 s of silence.
         didWarmUp = true
+    }
+
+    private nonisolated static let lastLoadKey = "daisy.whisper.lastLoad"
+
+    /// The last successful Core ML load, for the log report's header:
+    /// «71.3 s on 08.12 09:44, 1.0.8.72 (189), large-v3-…». A load of a
+    /// minute or more right after a new build is a cold Neural Engine
+    /// compile; seconds is a warm one.
+    nonisolated static var lastLoadSummary: String? {
+        UserDefaults.standard.string(forKey: lastLoadKey)
+    }
+
+    private nonisolated static func recordLastLoad(seconds: TimeInterval, variant: String) {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        let stamp = Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false))
+        UserDefaults.standard.set(
+            String(format: "%.1f s at %@, %@ (%@), %@", seconds, stamp, version, build, variant),
+            forKey: lastLoadKey)
     }
 
     /// Starts the UI-only estimate for CoreML loading. `WhisperKit` and
@@ -1481,7 +1518,7 @@ final class WhisperEngine {
         alternateKitBox = nil
         alternateModelID = nil
         state = .notLoaded
-        log.info("Memory pressure: released Whisper model(s)")
+        log.notice("Memory pressure: released Whisper model(s)")
     }
 
     /// Drop a large alternate CoreML graph as soon as the batch job ends.

@@ -45,18 +45,32 @@ enum MemoryPressureWatch {
         subsystem: "app.essazanov.Daisy", category: "MemoryPressure"
     )
     private static var source: DispatchSourceMemoryPressure?
+    /// The last critical event released the models; the next `.normal`
+    /// brings them back.
+    private static var releasedModels = false
 
     /// Idempotent — a second call is a no-op, so wiring can call it
     /// freely on settings changes.
     static func start() {
         guard source == nil else { return }
         let source = DispatchSource.makeMemoryPressureSource(
-            eventMask: .critical,
+            // `.normal` too: the way back from pressure is when the models
+            // can come back (`ModelRewarm`), not the next Record press.
+            eventMask: [.normal, .critical],
             queue: .main
         )
         source.setEventHandler {
             MainActor.assumeIsolated {
                 let event = source.data
+                if !event.contains(.critical) {
+                    if releasedModels {
+                        releasedModels = false
+                        log.notice("System memory pressure back to normal — models come back in the background")
+                        ModelRewarm.memoryPressureEased()
+                    }
+                    return
+                }
+                releasedModels = true
                 log.warning("System memory pressure: \(event.rawValue, privacy: .public) — asking the ML engines to release")
                 WhisperEngine.shared.releaseModelsUnderMemoryPressure()
                 DiarizationEngine.shared.releaseUnderMemoryPressure()

@@ -1208,7 +1208,13 @@ enum ModelLoadActivity: Equatable {
         switch WhisperEngine.shared.state {
         case .downloading(let progress): return classify(progress, totalMB: WhisperEngine.shared.activeModelSizeMB)
         case .loading:
-            return .loading(estimatedProgress: WhisperEngine.shared.loadProgress)
+            // Nobody waits on this load any more — a recording starts
+            // without it (`RecordingSession.recordsWhileWhisperLoads`) —
+            // so a warm one (seconds) shows nothing at all, and a long one
+            // gets an honest line with no percentage: Core ML publishes no
+            // progress, and the old estimate sat at «about 98%» for
+            // minutes (user report 08.12).
+            if WhisperEngine.shared.isSlowLoad { return .loading(estimatedProgress: nil) }
         case .notLoaded, .ready, .failed: break
         }
         if settings.dictationUseParakeet {
@@ -1293,7 +1299,8 @@ struct ModelDownloadPill: View {
             let percent = Int((min(max(progress, 0), 1) * 100).rounded())
             return String(localized: "Preparing model… about \(percent)%")
         }
-        return String(localized: "Loading model…")
+        return String(localized: "modelload.preparing.recordable",
+                      defaultValue: "Preparing speech recognition — you can already record")
     }
 
     /// Banner-family chip — cinnamon accent (informational, not a
