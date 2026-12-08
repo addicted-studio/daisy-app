@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
+//
+//  BrandCorrectionsMoneyTests.swift
+//  DaisyCoreTests
+//
+//  Egor, 05.12.2026: dictation doesn't know currencies and crypto —
+//  «USDT, BTC, эфириум или там ETH, чтоб понимал». The spoken forms here
+//  are guesses at what the recognisers write, not recorded clips yet.
+//
+
+import Foundation
+import Testing
+@testable import DaisyCore
+
+@Suite("Brand corrections: currencies and crypto")
+struct BrandCorrectionsMoneyTests {
+
+    private func fixed(_ text: String, triggers: Set<String> = []) -> String {
+        BrandCorrections.apply(to: text, userTriggers: triggers).text
+    }
+
+    @Test("Tickers said letter by letter come out as tickers")
+    func tickers() {
+        #expect(fixed("скинь сто юсдт на кошелёк") == "скинь сто USDT на кошелёк")
+        #expect(fixed("перевёл ю эс ди ти и пятьсот ю эс ди") == "перевёл USDT и пятьсот USD")
+        #expect(fixed("курс би ти си упал") == "курс BTC упал")
+        #expect(fixed("продал и ти эйч") == "продал ETH")
+        #expect(fixed("оплата в юэсдиси") == "оплата в USDC")
+    }
+
+    @Test("Coin and exchange names, inflected forms included")
+    func names() {
+        #expect(fixed("эфириум вырос") == "Ethereum вырос")
+        #expect(fixed("купил два биткоина на бинансе") == "купил два Bitcoin на Binance")
+        #expect(fixed("пополни через байбит в тезере") == "пополни через Bybit в Tether")
+        #expect(fixed("кошелёк в метамаске") == "кошелёк в MetaMask")
+    }
+
+    @Test("File formats, the reported «Ипп т, X» included")
+    func fileFormats() {
+        #expect(fixed("Ипп т, X не надо делать") == "PPTX не надо делать")
+        #expect(fixed("сделай только пи ди эф") == "сделай только PDF")
+        #expect(fixed("скинь в пдф и сиэсви") == "скинь в PDF и CSV")
+        #expect(fixed("файл докикс и икс эл эс икс") == "файл DOCX и XLSX")
+    }
+
+    @Test("Egor's products: Pidgo and Karto, not «карта»")
+    func ownProducts() {
+        #expect(fixed("выложим в пиджо и в карто") == "выложим в Pidgo и в Karto")
+        #expect(fixed("фотки лежали в пидго") == "фотки лежали в Pidgo")
+        #expect(fixed("на карте и картой, картою, картошка, картон") == "на карте и картой, картою, картошка, картон")
+    }
+
+    @Test("Daisy's own address, as said and as misheard")
+    func ownDomains() {
+        // What Egor's dictation produced on 05.12.2026.
+        #expect(fixed("зайди на api.daimydy.io") == "зайди на api.mydaisy.io")
+        #expect(fixed("или там api.mydzi.io, вот") == "или там api.mydaisy.io, вот")
+        // Said with «точка».
+        #expect(fixed("апи точка май дейзи точка ио") == "api.mydaisy.io")
+        #expect(fixed("открой май дейзи точка ио.") == "открой mydaisy.io.")
+        #expect(fixed("моделс точка mydaisy точка io") == "models.mydaisy.io")
+        // «дот» and a lost «my», after a subdomain only.
+        #expect(fixed("Апи дот Daisy дот ио") == "api.mydaisy.io")
+        #expect(fixed("апи дот дейзи точка ио") == "api.mydaisy.io")
+        #expect(fixed("daisy.io чужой") == "daisy.io чужой")
+        // Not an address without the «.io».
+        // The cut-off attempt of 05.12: no «.io», nothing to build.
+        #expect(fixed("Апи дот Daisy") == "Апи дот Daisy")
+        #expect(fixed("my daisy is great") == "my daisy is great")
+        #expect(fixed("api.mydaisy.io уже верно") == "api.mydaisy.io уже верно")
+    }
+
+    @Test("Ordinary words that look close stay as they are")
+    func ordinaryWords() {
+        #expect(fixed("прямой эфир в семь") == "прямой эфир в семь")
+        #expect(fixed("тетерев сидел на ветке") == "тетерев сидел на ветке")
+        #expect(fixed("сто долларов и двести евро") == "сто долларов и двести евро")
+        #expect(fixed("ETH и USDT уже латиницей") == "ETH и USDT уже латиницей")
+    }
+
+    @Test("The person's own rule wins over the built-in entry")
+    func userRuleWins() {
+        #expect(fixed("эфириум", triggers: ["эфириум"]) == "эфириум")
+    }
+}

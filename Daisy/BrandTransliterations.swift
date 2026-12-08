@@ -44,6 +44,9 @@ nonisolated enum BrandCorrections {
     struct Entry {
         let latin: String
         let stems: [String]
+        /// False for a name that doesn't decline and whose stem plus a
+        /// case ending is a Russian word: «карто» + «ю» is «картою».
+        var inflects: Bool = true
     }
 
     /// Curated table. Stems are lowercase, WITHOUT case endings.
@@ -52,6 +55,8 @@ nonisolated enum BrandCorrections {
         Entry(latin: "FigJam",     stems: ["фигджем", "фигджам"]),
         Entry(latin: "Zoom",       stems: ["зум"]),
         Entry(latin: "Daisy",      stems: ["дейзи", "дэйзи"]),
+        Entry(latin: "Pidgo",      stems: ["пидго", "пиджо", "пидгоу", "пиджоу"]),
+        Entry(latin: "Karto",      stems: ["карто", "картоу"], inflects: false),
         Entry(latin: "Slack",      stems: ["слак", "слэк"]),
         Entry(latin: "Notion",     stems: ["ноушн", "ноушен"]),
         Entry(latin: "GitHub",     stems: ["гитхаб", "гитхап"]),
@@ -176,6 +181,44 @@ nonisolated enum BrandCorrections {
         Entry(latin: "Threads",    stems: ["тредс"]),
         Entry(latin: "Oracle",     stems: ["оракл"]),
         Entry(latin: "Salesforce", stems: ["сейлсфорс", "сэйлсфорс"]),
+        // ── 2026-12-05, money (Egor: «валюты, криптовалюты… USDT, BTC,
+        // эфириум или ETH, чтоб понимал»). Tickers said letter by letter
+        // («ю эс ди ти», «би ти си») and coin/exchange names, back to how
+        // they are written. Same curation bar. Deliberately absent: «эфир»
+        // (прямой эфир — only «эфириум» maps), TON («тон»), Tron («трон»),
+        // Polygon («полигон»), «тетер» («тетерев», «тетеря»); fiat said as
+        // a Russian word («доллар», «евро», «рубль», «дирхам») stays as is.
+        Entry(latin: "USDT",       stems: ["ю эс ди ти", "юэсдити", "юэсдэти", "юсдт", "юэсдт", "усдт"]),
+        Entry(latin: "USDC",       stems: ["ю эс ди си", "юэсдиси", "юсдс", "юэсдс"]),
+        Entry(latin: "USD",        stems: ["ю эс ди", "юэсди"]),
+        Entry(latin: "BTC",        stems: ["би ти си", "битиси"]),
+        Entry(latin: "ETH",        stems: ["и ти эйч", "итиэйч"]),
+        Entry(latin: "XRP",        stems: ["икс ар пи", "иксарпи"]),
+        Entry(latin: "NFT",        stems: ["эн эф ти", "энэфти"]),
+        Entry(latin: "Bitcoin",    stems: ["биткоин", "биткойн"]),
+        Entry(latin: "Ethereum",   stems: ["эфириум", "эфереум", "этериум"]),
+        Entry(latin: "Tether",     stems: ["тезер"]),
+        Entry(latin: "Solana",     stems: ["солан"]),
+        Entry(latin: "Toncoin",    stems: ["тонкоин", "тонкойн"]),
+        Entry(latin: "Dogecoin",   stems: ["доджкоин", "доджкойн", "догикоин"]),
+        Entry(latin: "Litecoin",   stems: ["лайткоин", "лайткойн"]),
+        Entry(latin: "Ripple",     stems: ["рипл"]),
+        Entry(latin: "Cardano",    stems: ["кардано"]),
+        Entry(latin: "Arbitrum",   stems: ["арбитрум"]),
+        Entry(latin: "Binance",    stems: ["бинанс"]),
+        Entry(latin: "Bybit",      stems: ["байбит"]),
+        Entry(latin: "Coinbase",   stems: ["коинбейс", "койнбейс"]),
+        Entry(latin: "MetaMask",   stems: ["метамаск"]),
+        Entry(latin: "DeFi",       stems: ["дефай"]),
+        // ── 2026-12-05, file formats (Egor dictated «PPTX» and got
+        // «Ипп т, X»; that exact output is kept as a stem). Letter names
+        // as Russian speech says them. Deliberately absent: «докс» (Google
+        // Docs, «доксы»), «пдф» alone is fine — no Russian word.
+        Entry(latin: "PPTX",       stems: ["ипп т, x", "пи пи ти икс", "пипитиикс", "пэ пэ тэ икс"]),
+        Entry(latin: "PDF",        stems: ["пи ди эф", "пидиэф", "пэ дэ эф", "пэдээф", "пдф"]),
+        Entry(latin: "DOCX",       stems: ["док икс", "докикс", "ди о си икс"]),
+        Entry(latin: "XLSX",       stems: ["икс эл эс икс", "иксэлэсикс"]),
+        Entry(latin: "CSV",        stems: ["си эс ви", "сиэсви", "цэ эс вэ"]),
         // ── 2026-07-25, Russian brands (Egor): here the fix is
         // NORMALIZATION — proper casing/hyphenation of the canonical
         // Cyrillic name («т банк» → «Т-Банк»), or the Latin name where
@@ -257,7 +300,7 @@ nonisolated enum BrandCorrections {
             guard let canonical = key(for: entry.latin) else { continue }
             for stem in entry.stems where singleToken(stem) {
                 folds[stem] = canonical
-                for ending in caseEndings {
+                for ending in caseEndings where entry.inflects {
                     folds[stem + ending] = canonical
                 }
             }
@@ -279,7 +322,7 @@ nonisolated enum BrandCorrections {
             let alternation = entry.stems
                 .map { NSRegularExpression.escapedPattern(for: $0) }
                 .joined(separator: "|")
-            let pattern = "(?<![а-яё])(?:\(alternation))\(endings)(?![а-яё])"
+            let pattern = "(?<![а-яё])(?:\(alternation))\(entry.inflects ? endings : "")(?![а-яё])"
             guard let regex = try? NSRegularExpression(
                 pattern: pattern, options: [.caseInsensitive]
             ) else { return nil }
@@ -311,7 +354,49 @@ nonisolated enum BrandCorrections {
             )
             fixes += matches
         }
-        return (result, fixes)
+        let domains = normalizeOwnDomains(in: result)
+        return (domains.text, fixes + domains.fixes)
+    }
+
+    // MARK: - Daisy's own addresses
+
+    /// «апи точка май дейзи точка ио» and what recognisers make of it
+    /// («api.daimydy.io», «api.mydzi.io», Egor 05.12.2026) → api.mydaisy.io.
+    /// Only with the «.io» at the end: «my Daisy» alone is a phrase, not
+    /// an address. Subdomains: api and models, the two Daisy serves.
+    private static let ownDomainRegex: NSRegularExpression? = {
+        let separator = #"(?:\s*\.\s*|\s+(?:точка|дот|dot)\s+)"#
+        let subdomain = #"(api|апи|эй\s?пи\s?ай|models|моделс|моделз)"#
+        let name = #"(?:(?:m[ya]i?|май|мой)\s?(?:daisy|deisy|daizy|deizy|dzi|дейзи|дэйзи)|mydzi|daimydy)"#
+        let tld = #"(?:io|ио|ай\s?о|ай-о)"#
+        // With a subdomain in front the «my» may be lost: «апи дот дейзи
+        // дот ио» is still Daisy's api. Alone, «daisy.io» is somebody else's.
+        let bare = #"(?:daisy|дейзи|дэйзи)"#
+        let pattern = #"(?<![\w.])(?:"# + subdomain + separator + "(?:" + name + "|" + bare + ")|" + name + ")"
+            + separator + tld + #"(?!\w)"#
+        return try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+    }()
+
+    static func normalizeOwnDomains(in text: String) -> (text: String, fixes: Int) {
+        guard let regex = ownDomainRegex else { return (text, 0) }
+        let ns = text as NSString
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        guard !matches.isEmpty else { return (text, 0) }
+        let result = NSMutableString(string: text)
+        var fixes = 0
+        for match in matches.reversed() {
+            var prefix = ""
+            let sub = match.range(at: 1)
+            if sub.location != NSNotFound {
+                let first = ns.substring(with: sub).lowercased().first
+                prefix = (first == "m" || first == "м") ? "models." : "api."
+            }
+            let replacement = prefix + "mydaisy.io"
+            guard ns.substring(with: match.range) != replacement else { continue }
+            result.replaceCharacters(in: match.range, with: replacement)
+            fixes += 1
+        }
+        return (result as String, fixes)
     }
 
     /// Post-rewrite brand-restoration detector (auto-suggest layer).
