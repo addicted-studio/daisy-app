@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
+"""Sound-alike candidates: which dictionary terms a piece of recognised text might be.
+
+Bloom v1 learned its 63 terms by heart and nothing else. The fix is to hand it the candidates, so
+it decides between «what was heard» and «a term that sounds like it» instead of remembering terms:
+then a term the person adds to their dictionary works without retraining.
+
+    from candidates import Dictionary
+    d = Dictionary([("фигма", "Figma"), ("и эн эн", "ИНН"), ...])   # (spoken, written)
+    d.candidates("Скинь макет в фидме")  →  [("фидме", "Figma", 0.83)]
+
+How text is compared: both sides become a rough sound key (Russian letters, voiced = voiceless,
+unstressed vowels merged, soft and hard signs dropped, doubles collapsed). A run of capitals the
+recogniser wrote («ННГРНП») is read as letter names («эн эн гэ эр эн пэ»), the way it was said.
+A span of 1–3 words is compared with every spoken form of every term; the word's case ending is
+cut first («в фигме» ~ «фигма»). Score = 1 − edit distance / length. A glued run («ННГРНП») is
+also searched for each term inside it.
+
+    python3 -I candidates.py DICT.tsv COLUMN.jsonl OUT.jsonl [MIN_SCORE]
+DICT.tsv: spoken<TAB>written per line. OUT adds "cands": [[span, term, score], ...].
+"""
+import json, re, sys
+
+LETTERS = {"а": "а", "б": "бэ", "в": "вэ", "г": "гэ", "д": "дэ", "е": "е", "ё": "ё", "ж": "жэ", "з": "зэ",
+           "и": "и", "й": "й", "к": "ка", "л": "эль", "м": "эм", "н": "эн", "о": "о", "п": "пэ", "р": "эр",
+           "с": "эс", "т": "тэ", "у": "у", "ф": "эф", "х": "ха", "ц": "цэ", "ч": "чэ", "ш": "ша", "щ": "ща",
+           "ъ": "", "ы": "ы", "ь": "", "э": "э", "ю": "ю", "я": "я"}
+LATIN = {"a": "а", "b": "б", "c": "к", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "х", "i": "и", "j": "дж",
+         "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "q": "к", "r": "р", "s": "с", "t": "т",
+         "u": "у", "v": "в", "w": "в", "x": "кс", "y": "й", "z": "з"}
+LATIN_LETTERS = {"a": "эй", "b": "би", "c": "си", "d": "ди", "e": "и", "f": "эф", "g": "джи", "h": "эйч",
+                 "i": "ай", "j": "джей", "k": "кей", "l": "эл", "m": "эм", "n": "эн", "o": "оу", "p": "пи",
+                 "q": "кью", "r": "ар", "s": "эс", "t": "ти", "u": "ю", "v": "ви", "w": "дабл ю", "x": "экс",
+                 "y": "уай", "z": "зед"}
+ENDINGS = sorted(["ами", "ями", "ого", "его", "ому", "ему", "ой", "ей", "ом", "ем", "ам", "ям", "ах", "ях",
+                  "ов", "ев", "у", "ю", "е", "и", "ы", "а", "я", "ь"], key=len, reverse=True)
+VOICE = str.maketrans({"б": "п", "в": "ф", "г": "к", "д": "т", "ж": "ш", "з": "с"})
+VOWEL = str.maketrans({"о": "а", "я": "а", "ё": "е", "э": "е", "ю": "у", "ы": "и", "е": "и"})
+
+def key(text):
+    """Rough sound key of a spoken form or a recognised word."""
+    out = []
+    for w in re.findall(r"[\w]+", text):
+        if len(w) > 1 and w.isupper() and re.fullmatch(r"[А-ЯЁ]+", w):
+            w = "".join(LETTERS[c] for c in w.lower())          # «ННГРНП» → «энэнгээрэнпэ»
+        elif len(w) > 1 and w.isupper() and re.fullmatch(r"[A-Z0-9]+", w):
+            w = "".join(LATIN_LETTERS.get(c, c) for c in w.lower())
+        else:
+            w = "".join(LATIN.get(c, c) for c in w.lower())
+        out.append(w)
+    s = "".join(out).replace("ь", "").replace("ъ", "").replace("й", "и")
+    s = s.translate(VOICE).translate(VOWEL)
+    return re.sub(r"(.)\1+", r"\1", s)
+
+def stem(word):
+    w = word.lower()
+    for e in ENDINGS:
+        if len(w) - len(e) >= 3 and w.endswith(e):
+            return w[: -len(e)]
+    return w
+
+def dist(a, b):
+    d = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        p, d[0] = d[0], i
+        for j in range(1, len(b) + 1):
+            p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] != b[j - 1]))
+    return d[len(b)]
+
+def inside(needle, hay):
+    """Best edit distance of needle against any substring of hay (semi-global)."""
+    prev = [0] * (len(hay) + 1)
+    for i in range(1, len(needle) + 1):
+        cur = [i] + [0] * len(hay)
+        for j in range(1, len(hay) + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (needle[i - 1] != hay[j - 1]))
+        prev = cur
+    return min(prev)
+
+class Dictionary:
+    def __init__(self, entries):
+        self.forms = []                       # (sound key, written)
+        for spoken, written in entries:
+            for form in {spoken, written}:
+                k = key(form)
+                if len(k) >= 2:
+                    self.forms.append((k, written))
+
+    def candidates(self, text, min_score=0.72, limit=6):
+        words = re.findall(r"[\w.-]+", text)
+        best = {}
+        for n in (1, 2, 3):
+            for i in range(len(words) - n + 1):
+                span = words[i:i + n]
+                keys = {key(" ".join(span)), key(" ".join(span[:-1] + [stem(span[-1])]))}
+                for k in keys:
+                    if len(k) < 2:
+                        continue
+                    for fk, written in self.forms:
+                        if abs(len(fk) - len(k)) > max(2, len(fk) // 2):
+                            continue
+                        score = 1 - dist(k, fk) / max(len(k), len(fk))
+                        if score >= min_score:
+                            sp = " ".join(span)
+                            if best.get((sp, written), 0) < score:
+                                best[(sp, written)] = score
+        for w in words:                         # glued capitals: «ННГРНП» holds ИНН and ОГРНИП
+            if len(w) >= 4 and w.isupper():
+                hk = key(w)
+                for fk, written in self.forms:
+                    if len(fk) >= 4 and len(fk) < len(hk):
+                        score = 1 - inside(fk, hk) / len(fk)
+                        if score >= min_score and best.get((w, written), 0) < score:
+                            best[(w, written)] = score
+        # a term already written as it should be is no candidate
+        out = [(sp, wr, round(sc, 2)) for (sp, wr), sc in best.items() if sp != wr]
+        out.sort(key=lambda c: -c[2])
+        seen, res = set(), []
+        for c in out:
+            if c[1] in seen:
+                continue
+            seen.add(c[1]); res.append(c)
+        return res[:limit]
+
+def main():
+    dict_path, src, dst = sys.argv[1:4]
+    min_score = float(sys.argv[4]) if len(sys.argv) > 4 else 0.72
+    entries = [tuple(l.rstrip("\n").split("\t")) for l in open(dict_path) if "\t" in l]
+    d = Dictionary(entries)
+    with open(dst, "w") as out:
+        for line in open(src):
+            r = json.loads(line)
+            r["cands"] = [list(c) for c in d.candidates(r["text"], min_score)]
+            out.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+if __name__ == "__main__":
+    main()

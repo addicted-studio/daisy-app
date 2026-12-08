@@ -66,3 +66,32 @@ Run: `python -I bloom_infer.py adapters-v1 rules.jsonl out.jsonl` (needs mlx-lm)
   (only ё). Other inventions: «сиар эм» → «Slack, ЭДО», «Регистрируй П» → «Регистрирую ЕГРЮЛ»
 - Caveats: one synthetic voice for training and bench; the bench's surnames are among the training
   terms; 42 phrases is a small bench
+
+## Bloom v3: candidates by sound (08.12.2026)
+
+Bloom no longer guesses terms from memory. `candidates.py` matches every 1–3-word span (and glued
+capitals) against a dictionary by a sound key: Cyrillic letter names for capitals, Latin
+transliteration, voiced → voiceless, merged vowels, word stems for Russian endings. The prompt lists
+the candidates («НДС и → НДС; …»), and Bloom only decides whether one fits. A phrase with no
+candidates skips the model. A new term needs a dictionary line, not retraining.
+
+- Dictionary: `bloom-dict.tsv` (spoken form, written form; 220 entries incl. the held-out terms)
+- Data: `pairs-v3-train-2026-12-08.jsonl` / `-valid-` (4.6k + 192 voiced pairs, 51% teach "change nothing",
+  incl. lookalikes such as «карта», «зуммер»)
+- Training: lr 5e-5, batch 2 × 2, 600 steps; checkpoint 200 is kept in `adapters-v3/` (gitignored).
+  Steps 400 and 600 were no better (`results-2026-12-08.txt`)
+- Run: `python -I bloom3_infer.py adapters-v3 bloom-dict.tsv rules.jsonl out.jsonl`
+
+| column | main WER | main entities | held-out WER | held-out entities | traps harmed | false subst. |
+|---|---|---|---|---|---|---|
+| + rules | 19.8% | 29/62 | 17.3% | 19/38 | 0 / 0 | 6 |
+| + LLM cleanup (cloud) | 15.6% | 36/62 | 13.2% | 24/38 | 1 / 0 | 6 / 6 |
+| + Bloom v1 | 13.5% | 46/62 | 16.9% | 20/38 | 1 / 3 | 15 / 12 |
+| + Bloom v3 | **12.5%** | **48/62** | **12.8%** | **27/38** | 0 / 1 | 7 / 4 |
+| + Bloom v3 + guard | 12.5% | 44/62 | 13.6% | 25/38 | 0 / 1 | 5 / 3 |
+
+- v3 is the first local column that beats the cloud LLM on terms it never saw in training
+- Left: «Карта» → Karto (the trap it still fails); surnames lose their case («Горбунову» → «Горбунов»);
+  ФСС → ФНС; «КПИ» → «КП и»
+- Speed: ~1.5 s median per phrase with candidates on this Mac (2.8 s under memory pressure)
+- Caveats: 4.8k pairs, not the planned 20–50k; one synthetic voice; small benches
