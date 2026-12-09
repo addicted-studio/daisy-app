@@ -130,3 +130,24 @@ Checkpoint 400 is in `adapters-v5/` (gitignored). The scripts on the M1 live in 
 Twice the voiced data is a tie with v3: every difference is one to three phrases. The benches
 (42 + 36 phrases, one synthetic voice) can no longer tell these models apart. Before more training,
 the bench needs real voices: phrases Egor reads himself, or recordings from Daisy with his consent.
+
+## Live voice (09.12.2026)
+
+Egor read 50 bench phrases (`live/phrases.jsonl`: 36 held-out incl. 10 traps, 14 from the main
+bench) on `live/index.html` (served by `live/server.py`; recordings stay in `live/rec/`, gitignored).
+`live/eval_live.sh` runs the rest on the M1. Results in `results-live-2026-12-09.txt`:
+
+| column | WER | entities |
+|---|---|---|
+| Parakeet v3 | 20.7% | 7/53 |
+| + rules | 19.2% | 27/53 |
+| + Bloom v3 | 12.4% | 42/53 |
+| + Bloom v5 | **10.9%** | **46/53** |
+
+- On a real voice v5 is clearly ahead of v3, unlike on the synthetic benches. It also keeps «Карта»
+  (v3 writes Karto). v5's one real harm: «облез» heard as «об лес» was dropped
+- The «harmed» column counts any word change on a trap phrase, including fixes («зумер» → «зуммер»)
+- The spelling guard hurts on live speech (v5 46 → 38 entities): it reverts right fixes whose
+  heard form is a Russian word. Leave it off
+- Left: «Ннн» for ИНН (no candidate), «горниб» for ОГРНИП, «Джипяти» for ChatGPT, «Амацрм» for amoCRM,
+  «в центре» for Sentry; НКО → РКО (both are candidates, Bloom picked the wrong one)

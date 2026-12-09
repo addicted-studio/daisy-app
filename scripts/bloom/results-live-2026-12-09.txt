@@ -1,0 +1,9 @@
+# live voice (Egor, 50 phrases, 09.12), Parakeet v3 on the M1
+column                WER      ents  harmed  false
+raw                 20.7%    7/53     0/15      0
+rules               19.2%   27/53     0/15      4
+bloom-v3            12.4%   42/53     3/15      6
+bloom-v3-guard      14.5%   36/53     3/15      5
+bloom-v5            10.9%   46/53     4/15      6
+bloom-v5-guard      14.5%   38/53     3/15      6
+
