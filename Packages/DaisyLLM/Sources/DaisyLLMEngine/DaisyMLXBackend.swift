@@ -28,6 +28,9 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
         let path: String
         let container: ModelContainer
         var grammarTokenizer: GrammarTokenizer?
+        /// Bloom's LoRA, while requests name it (`adapterDirectory`).
+        var adapterPath: String?
+        var adapter: (any ModelAdapter)?
     }
 
     private struct Outcome: Sendable {
@@ -61,6 +64,7 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
         Memory.memoryLimit = request.limits.memoryLimitBytes ?? defaultLimit
         let wasLoaded = loaded?.path == request.modelDirectory
         let container = try await container(for: request.modelDirectory, progress: progress)
+        try await setAdapter(request.adapterDirectory, on: container)
         let loadSeconds = wasLoaded ? 0 : Self.seconds(since: started)
         var grammarTokenizer: GrammarTokenizer?
         if request.jsonSchema != nil {
@@ -114,6 +118,27 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
         }
     }
 
+    /// Puts the request's adapter on the loaded model, or takes the last
+    /// one off: a summary never runs through Bloom's LoRA.
+    private func setAdapter(_ path: String?, on container: ModelContainer) async throws {
+        guard loaded?.adapterPath != path else { return }
+        if let old = loaded?.adapter {
+            await container.perform { context in context.model.unload(adapter: old) }
+            loaded?.adapter = nil
+            loaded?.adapterPath = nil
+        }
+        guard let path else { return }
+        let adapter: any ModelAdapter
+        do {
+            adapter = try LoRAContainer.from(directory: URL(fileURLWithPath: path, isDirectory: true))
+        } catch {
+            throw DaisyLLMFailure.modelUnreadable(detail: "adapter: \(error)")
+        }
+        try await container.perform { context in try context.model.load(adapter: adapter) }
+        loaded?.adapter = adapter
+        loaded?.adapterPath = path
+    }
+
     /// Built once per loaded model: it walks the whole vocabulary.
     private func grammarTokenizer(for container: ModelContainer) async throws -> GrammarTokenizer {
         if let cached = loaded?.grammarTokenizer { return cached }
@@ -133,6 +158,9 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
         grammarTokenizer: GrammarTokenizer?,
         progress: @escaping @Sendable (DaisyLLMProgress.Stage) -> Void
     ) async throws -> Outcome {
+        if request.completion == true {
+            return try await complete(request: request, context: context, progress: progress)
+        }
         // Qwen 3.5 thinks first unless the template is told not to; Daisy
         // wants the summary straight away (spike: the answer opens with JSON).
         let input = try await context.processor.prepare(input: UserInput(
@@ -211,6 +239,55 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
             text: text, promptTokens: promptTokens, outputTokens: outputTokens,
             // Up to the first piece of the answer: reading plus one token.
             promptSeconds: seconds(firstAt - start), generateSeconds: seconds(end - firstAt))
+    }
+
+    /// Bloom's way (`completion`): the prompt as it is, no template, the
+    /// most likely token each step, and only the first line of the answer
+    /// — what `mlx_lm.generate` did in scripts/bloom/bloom3_infer.py.
+    private static func complete(
+        request: DaisyLLMRequest,
+        context: ModelContext,
+        progress: @escaping @Sendable (DaisyLLMProgress.Stage) -> Void
+    ) async throws -> Outcome {
+        let tokens = context.tokenizer.encode(text: request.userPrompt, addSpecialTokens: false)
+        if let limit = request.limits.maxPromptTokens, tokens.count > limit {
+            throw DaisyLLMFailure.promptTooLong(tokens: tokens.count, limit: limit)
+        }
+        progress(.reading(processed: 0, total: tokens.count))
+        let input = LMInput(tokens: MLXArray(tokens))
+        let parameters = GenerateParameters(maxTokens: request.limits.maxOutputTokens, temperature: 0)
+        let stream = try MLXLMCommon.generate(input: input, parameters: parameters, context: context)
+        var text = ""
+        var pieces = 0
+        var info: GenerateCompletionInfo?
+        let clock = ContinuousClock()
+        let start = clock.now
+        var firstAt: ContinuousClock.Instant?
+        for await item in stream {
+            switch item {
+            case .chunk(let piece):
+                if firstAt == nil {
+                    firstAt = clock.now
+                    progress(.reading(processed: tokens.count, total: tokens.count))
+                }
+                text += piece
+                pieces += 1
+            case .info(let completion):
+                info = completion
+            default:
+                break
+            }
+            if text.contains("\n") { break }
+        }
+        try Task.checkCancellation()
+        let end = clock.now
+        let line = text.split(separator: "\n", omittingEmptySubsequences: false).first.map(String.init) ?? text
+        return Outcome(
+            text: line.trimmingCharacters(in: .whitespaces),
+            promptTokens: info?.promptTokenCount ?? tokens.count,
+            outputTokens: info?.generationTokenCount ?? pieces,
+            promptSeconds: seconds((firstAt ?? end) - start),
+            generateSeconds: seconds(end - (firstAt ?? end)))
     }
 
     /// Without a schema: the spike's sampling, temperature 0.4.

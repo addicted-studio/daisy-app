@@ -5,7 +5,8 @@
     python3 -I voice_pairs.py IN.jsonl OUT_DIR FLUIDAUDIOCLI [WORKER] [WORKERS]
 
 Each worker takes every WORKERS-th line starting at WORKER and appends to OUT_DIR/pairs-WORKER.jsonl.
-Resumable. Rate of speech is random per line, as in gen_pairs.py.
+Resumable. Rate of speech is random per line, as in gen_pairs.py. BLOOM_VOICES="A|B|C" picks a voice
+per line (English has many); default Milena, the only Russian one.
 """
 import json, os, random, subprocess, sys
 
@@ -23,8 +24,9 @@ def main():
             r = json.loads(line)
             pid = f"s-{i:05d}"
             rate = random.Random(i).choice([160, 180, 200, 220])
+            voice = random.Random(i * 7 + 1).choice(os.environ.get("BLOOM_VOICES", "Milena").split("|"))
             wav = f"{out_dir}/wav/{pid}.wav"
-            subprocess.run(["say", "-v", "Milena", "-r", str(rate), "-o", wav,
+            subprocess.run(["say", "-v", voice, "-r", str(rate), "-o", wav,
                             "--data-format=LEI16@16000", r["say"]], check=True)
             p = subprocess.run(["nice", "-n", "19", cli, "transcribe", wav, "--model-version", "v3"],
                                capture_output=True, text=True)
@@ -32,7 +34,7 @@ def main():
             os.remove(wav)
             if p.returncode or not lines:
                 continue
-            out.write(json.dumps({"id": pid, **r, "heard": lines[-1].strip(), "rate": rate},
+            out.write(json.dumps({"id": pid, **r, "heard": lines[-1].strip(), "rate": rate, "voice": voice},
                                  ensure_ascii=False) + "\n")
             out.flush()
 

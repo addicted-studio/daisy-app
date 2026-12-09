@@ -16,7 +16,9 @@ import Foundation
 public enum DaisyLLMWire {
     /// The XPC service's bundle identifier inside Daisy.app.
     public static let serviceName = "app.essazanov.Daisy.LLM"
-    public static let protocolVersion = 1
+    /// 2 (09.12.2026): `adapterDirectory` and `completion`, for Bloom. A
+    /// helper of version 1 would ignore them and answer as a chat.
+    public static let protocolVersion = 2
 
     public static func encode<T: Encodable>(_ value: T) throws -> Data {
         try JSONEncoder().encode(value)
@@ -45,6 +47,16 @@ public struct DaisyLLMRequest: Codable, Sendable, Equatable {
     /// leave the schema or trail text after the object.
     public var jsonSchema: String?
     public var limits: DaisyLLMLimits
+    /// A LoRA adapter folder in mlx_lm's layout (`adapter_config.json`,
+    /// `adapters.safetensors`) to run the model with — Bloom's. The helper
+    /// keeps it on the loaded model while requests name it and takes it
+    /// off for one that doesn't.
+    public var adapterDirectory: String?
+    /// true — `userPrompt` is read as it is, with no chat template and no
+    /// system prompt, and the answer is greedy and ends at its first line:
+    /// the way Bloom was trained («…\nИсправлено:» → the text). nil or
+    /// false — a chat, as before.
+    public var completion: Bool?
 
     public init(
         id: UUID = UUID(),
@@ -53,7 +65,9 @@ public struct DaisyLLMRequest: Codable, Sendable, Equatable {
         userPrompt: String,
         language: String? = nil,
         jsonSchema: String? = nil,
-        limits: DaisyLLMLimits = DaisyLLMLimits()
+        limits: DaisyLLMLimits = DaisyLLMLimits(),
+        adapterDirectory: String? = nil,
+        completion: Bool? = nil
     ) {
         self.id = id
         self.protocolVersion = DaisyLLMWire.protocolVersion
@@ -63,6 +77,8 @@ public struct DaisyLLMRequest: Codable, Sendable, Equatable {
         self.language = language
         self.jsonSchema = jsonSchema
         self.limits = limits
+        self.adapterDirectory = adapterDirectory
+        self.completion = completion
     }
 }
 
