@@ -38,10 +38,18 @@ def main():
     model, tok = load("mlx-community/Qwen3.5-4B-MLX-4bit")
     sampler = make_sampler(temp=0.9, top_p=0.95)
     rnd = random.Random(9122026 + held)
-    with open(dst, "w") as out:
+    # Resumable: terms that already have sentences in DST are skipped, and new lines are appended.
+    done = {}
+    if os.path.exists(dst):
+        for line in open(dst):
+            for e in json.loads(line)["ents"]:
+                done[e] = done.get(e, 0) + 1
+    with open(dst, "a") as out:
         def put(s, ents):
             out.write(json.dumps({"say": s, "gold": s, "ents": ents}, ensure_ascii=False) + "\n")
         for spoken, written, kind in terms:
+            if done.get(written, 0) >= per // 2:
+                continue
             pat = r"(?<![\w.])" + re.escape(written) + (r"(?:'s)?" if kind == "name" else "") + r"(?![\w])"
             got = set()
             for _ in range(3):

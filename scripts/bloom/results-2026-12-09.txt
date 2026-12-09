@@ -26,3 +26,18 @@ e_ck5_0200_ho       17.3%   25/38     1/10      4
 e_ck5_0400_ho       13.6%   29/38     1/10      6
 e_ck5_0600_ho       13.6%   26/38     1/10      4
 e_ck5_0400_ho_g     14.4%   27/38     1/10      6
+
+# 09.12 night: one adapter for ru + en (M1). v5 step 400 trained on 400 more steps of data5 + data_en (2.8k English
+# voiced pairs, 13 voices; answers = merge.py(heard, gold), so only offered fixes are taught). English bench: 152 voiced
+# sentences on 24 terms never trained (terms_en.HELDOUT) + look-alikes, dictionary bloom-dict-en.tsv.
+rules               19.8%   29/62     0/5       6
+m_mix0200_main      16.7%   44/62     3/5      18
+m_mix0400_main      12.5%   46/62     0/5       7      (v5: 13.5% 49/62)
+m_mix0200_ho        17.3%   26/38     3/10     14
+m_mix0400_ho        14.4%   24/38     1/10      7      (v5: 13.6% 29/38)
+en-ho-rules          4.9%   32/92     0/60     94
+m_mix0200_en         3.8%   78/92    12/60     67
+m_mix0200_en_m       2.8%   76/92     8/60     63
+m_mix0400_en         3.4%   71/92     5/60     53
+m_mix0400_en_m       3.3%   69/92     2/60     53     (+ merge.py)
+# Mixing cost Russian held-out terms (29 → 24 of 38). Ship per language: v5 for Russian, mix step 400 for English.
