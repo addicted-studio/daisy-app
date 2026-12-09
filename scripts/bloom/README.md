@@ -111,3 +111,22 @@ filtered out, 800 steps) were both worse than v3: main 13.2–15.3%, held-out 14
 false substitutions («Телеграмма» → Telegram, «Слаксы» → Slack, ЭДО → Notion). A swapped term
 often makes no sense in its sentence («выполнять Canva»), so the model learns to take the
 candidate regardless of meaning. Kept: Bloom v3. More data has to be real sentences, not swaps.
+
+## Bloom v5: more voiced pairs, on the second Mac (09.12.2026)
+
+The second Mac (M1, 8 GB, `egor@Egors-MacBook-Air.local`, Remote Login with this Mac's key) did all
+of it: the local Qwen wrote 3,836 new whole sentences (`gen_sentences.py … v3`: names and word-like
+abbreviations in any case, «ЕГРЮЛа», «ОКВЭДом»; 1,069 with no term), Milena read them, Parakeet
+heard them (`pairs-v5-2026-12-09.jsonl`). `build_v5.py` is v3's recipe on all 8.2k voiced pairs.
+LoRA training fits on the M1 with batch 1 × 4 and grad checkpointing (~10 min per 100 steps).
+Checkpoint 400 is in `adapters-v5/` (gitignored). The scripts on the M1 live in `~/bloom`.
+
+| column (run on the M1) | main WER | main entities | held-out WER | held-out entities | traps | false subst. |
+|---|---|---|---|---|---|---|
+| Bloom v3 | 12.2% | 50/62 | 14.0% | 26/38 | 0 / 1 | 6 / 7 |
+| Bloom v5, step 400 | 13.5% | 49/62 | 13.6% | **29/38** | 0 / 1 | 5 / 6 |
+| Bloom v5, step 600 | 12.2% | 47/62 | 13.6% | 26/38 | 0 / 1 | 6 / 4 |
+
+Twice the voiced data is a tie with v3: every difference is one to three phrases. The benches
+(42 + 36 phrases, one synthetic voice) can no longer tell these models apart. Before more training,
+the bench needs real voices: phrases Egor reads himself, or recordings from Daisy with his consent.

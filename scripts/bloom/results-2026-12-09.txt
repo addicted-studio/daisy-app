@@ -13,3 +13,16 @@ e_ck4_0400_ho       14.0%   27/38     1/10      6
 e_ck4_1200_ho       14.8%   27/38     1/10      6
 e_ck4b_0400_ho      14.8%   27/38     2/10      8
 e_ck4b_0800_ho      15.2%   27/38     2/10      7
+# 09.12 evening: Bloom v5 on 8.2k voiced pairs (4.3k old + 3.8k new, names and abbreviations in any case), trained and run on the M1
+## main bench
+e_v3_main           12.2%   50/62     0/5       6
+e_ck5_0200_main     13.9%   47/62     2/5      10
+e_ck5_0400_main     13.5%   49/62     0/5       5
+e_ck5_0600_main     12.2%   47/62     0/5       6
+e_ck5_0400_main_g   15.3%   44/62     0/5       4
+## held-out bench
+e_v3_ho             14.0%   26/38     1/10      7
+e_ck5_0200_ho       17.3%   25/38     1/10      4
+e_ck5_0400_ho       13.6%   29/38     1/10      6
+e_ck5_0600_ho       13.6%   26/38     1/10      4
+e_ck5_0400_ho_g     14.4%   27/38     1/10      6
