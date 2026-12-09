@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Bloom: фразы вслух</title>
+<style>
+  body { font: 17px -apple-system, system-ui, sans-serif; margin: 0; display: grid; place-items: center;
+         min-height: 100vh; background: #faf9f7; color: #222; }
+  @media (prefers-color-scheme: dark) { body { background: #1c1c1e; color: #eee; } }
+  main { max-width: 760px; padding: 32px; text-align: center; }
+  #count { opacity: .55; margin-bottom: 28px; }
+  #phrase { font-size: 34px; line-height: 1.35; min-height: 2.8em; margin-bottom: 36px; }
+  button { font: inherit; padding: 12px 22px; border-radius: 12px; border: 1px solid #8884;
+           background: transparent; color: inherit; cursor: pointer; margin: 0 6px; }
+  #rec { background: #d33; color: #fff; border: none; min-width: 220px; }
+  #rec.on { background: #444; }
+  #hint { opacity: .55; margin-top: 22px; font-size: 15px; }
+  #level { height: 6px; width: 220px; margin: 18px auto 0; background: #8883; border-radius: 3px; overflow: hidden; }
+  #bar { height: 100%; width: 0; background: #3a3; }
+</style>
+</head>
+<body>
+<main>
+  <div id="count"></div>
+  <div id="phrase">Загружаю…</div>
+  <button id="back">Назад</button>
+  <button id="rec">Записать</button>
+  <button id="skip">Пропустить</button>
+  <div id="level"><div id="bar"></div></div>
+  <div id="hint">Пробел — начать и закончить запись. Читай как обычно говоришь, без старания.</div>
+</main>
+<script>
+let phrases = [], i = 0, done = new Set(), ctx, src, proc, chunks = [], recording = false, stream;
+const $ = id => document.getElementById(id);
+
+async function init() {
+  const text = await (await fetch("phrases.jsonl")).text();
+  phrases = text.trim().split("\n").map(l => JSON.parse(l));
+  (await (await fetch("done")).json()).forEach(id => done.add(id));
+  i = phrases.findIndex(p => !done.has(p.id)); if (i < 0) i = phrases.length;
+  show();
+}
+function show() {
+  if (i >= phrases.length) {
+    $("phrase").textContent = "Готово, спасибо! Можно закрыть страницу.";
+    $("count").textContent = `${done.size} из ${phrases.length} записано`;
+    $("rec").disabled = true; return;
+  }
+  $("rec").disabled = false;
+  $("count").textContent = `${i + 1} из ${phrases.length}` + (done.has(phrases[i].id) ? " · уже записана, можно перезаписать" : "");
+  $("phrase").textContent = phrases[i].gold;
+}
+async function start() {
+  stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  ctx = ctx || new AudioContext();
+  src = ctx.createMediaStreamSource(stream);
+  proc = ctx.createScriptProcessor(4096, 1, 1);
+  chunks = [];
+  proc.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+    let m = 0; for (const v of d) m = Math.max(m, Math.abs(v));
+    $("bar").style.width = Math.min(100, m * 140) + "%";
+  };
+  src.connect(proc); proc.connect(ctx.destination);
+  recording = true; $("rec").textContent = "Готово, дальше"; $("rec").classList.add("on");
+}
+async function stop() {
+  recording = false; src.disconnect(); proc.disconnect(); $("bar").style.width = 0;
+  $("rec").textContent = "Записать"; $("rec").classList.remove("on");
+  const wav = encode(chunks, ctx.sampleRate);
+  await fetch("save/" + phrases[i].id, { method: "POST", body: wav });
+  done.add(phrases[i].id); i++; show();
+}
+function encode(parts, rate) {
+  const n = parts.reduce((a, p) => a + p.length, 0), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const s = (o, t) => [...t].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+  s(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); s(8, "WAVE"); s(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  s(36, "data"); v.setUint32(40, n * 2, true);
+  let o = 44; for (const p of parts) for (const x of p) { v.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2; }
+  return new Blob([buf], { type: "audio/wav" });
+}
+$("rec").onclick = () => recording ? stop() : start();
+$("back").onclick = () => { if (!recording && i > 0) { i--; show(); } };
+$("skip").onclick = () => { if (!recording && i < phrases.length) { i++; show(); } };
+document.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); $("rec").click(); } });
+init();
+</script>
+</body>
+</html>
