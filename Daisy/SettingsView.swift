@@ -1907,9 +1907,10 @@ struct SettingsView: View {
                 // where the text goes; turning it on asks first.
                 DictationCleanupRow(settings: settings, summarizer: summarizer)
 
-                // Bloom (09.12.2026): off by default, and only shown once
-                // the local model is on this Mac (DictationBloom).
-                if LocalSummaryModel.isInstalled && DaisyLLMClient.runsOnThisMac {
+                // Bloom (09.12.2026): off by default, and shown only where
+                // the local model and Bloom's adapter are on this Mac
+                // (DictationBloom). The adapter isn't delivered yet.
+                if DictationBloom.isAvailable {
                     DictationBloomRow()
                 }
 
@@ -4985,14 +4986,11 @@ private struct DictationBloomRow: View {
     var body: some View {
         Toggle(isOn: $enabled) {
             Text("Fix names and abbreviations")
-            Text(DictationBloom.adapterInstalled
-                 ? String(localized: "The local model puts back names and abbreviations heard wrong. On this device, Russian and English")
-                 : String(localized: "Needs the Bloom adapter next to the local model"))
+            Text("The local model puts back names and abbreviations heard wrong. On this device, Russian and English")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .disabled(!DictationBloom.adapterInstalled)
     }
 }
 
