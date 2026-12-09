@@ -244,6 +244,8 @@ extension RecordingSession {
     /// History entry). On release, the transcript is copied to
     /// the clipboard and a toast prompts ⌘V. Wispr-Flow-lite.
     func startDictationHotkey(purpose: DictationPurpose = .paste) async {
+        // Bloom's model loads while the person speaks (DictationBloom).
+        if purpose == .paste { DictationBloom.warm() }
         // No readiness gate here. `start()` owns that: it refuses an
         // unfinished onboarding, refuses a model that cannot load, and
         // WAITS for one that merely hasn't loaded yet. A gate at this

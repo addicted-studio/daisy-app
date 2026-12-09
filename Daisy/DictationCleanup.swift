@@ -766,6 +766,9 @@ struct DictationSteps {
     /// (`DictationOrder.isInFlight`).
     var began: (UUID) -> Void = { _ in }
     var landed: (UUID) -> Void = { _ in }
+    /// Bloom: the misheard terms put right on this Mac
+    /// (`DictationBloom`), before the cleanup by context.
+    var bloom: (String) async -> String = { $0 }
 
     /// The text is in the history and the corpus BEFORE the answer is
     /// awaited: quitting, or a crash, during those seconds must not take
@@ -774,10 +777,15 @@ struct DictationSteps {
     /// history's entry is replaced when the corrected text is what lands,
     /// because a re-paste puts back what was pasted.
     func run(_ transcript: String) async {
-        let corrected = correct(transcript)
-        let entry = recordHistory(corrected)
+        let heard = correct(transcript)
+        let entry = recordHistory(heard)
         if let entry { began(entry) }
-        appendCorpus(corrected)
+        appendCorpus(heard)
+        let corrected = await bloom(heard)
+        if corrected != heard {
+            if let entry { replaceHistory(entry, corrected) }
+            countCleanup()
+        }
         let cleaned = await clean(corrected)
         var pasted = corrected
         if cleaned.outcome == .applied {

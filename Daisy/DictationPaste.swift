@@ -271,7 +271,8 @@ final class DictationPaste {
             countCleanup: { UsageStats.shared.recordFixes(polished: 1) },
             deliver: { [self] text, moved in await deliver(text, context: .freshDictation, targetMoved: moved) },
             began: { [order] in order.began($0) },
-            landed: { [order] in order.landed($0) })
+            landed: { [order] in order.landed($0) },
+            bloom: { await DictationBloom.fix($0) })
     }
 
     // MARK: - Cleanup by context

@@ -1907,6 +1907,12 @@ struct SettingsView: View {
                 // where the text goes; turning it on asks first.
                 DictationCleanupRow(settings: settings, summarizer: summarizer)
 
+                // Bloom (09.12.2026): off by default, and only shown once
+                // the local model is on this Mac (DictationBloom).
+                if LocalSummaryModel.isInstalled && DaisyLLMClient.runsOnThisMac {
+                    DictationBloomRow()
+                }
+
                 // Off by default (Egor 2026-09-18): dictation must never
                 // replace what the person has copied. Typed key events do
                 // that; the clipboard route is kept for apps whose
@@ -4973,6 +4979,23 @@ private struct CloudPermissionRows: View {
 /// address where it has one; a provider chosen later has no yes of its
 /// own, so the row says nothing is sent and offers «Allow sending to …».
 /// The yeses given are listed under it, each with a way to take it back.
+private struct DictationBloomRow: View {
+    @AppStorage(DictationBloom.enabledKey) private var enabled = false
+
+    var body: some View {
+        Toggle(isOn: $enabled) {
+            Text("Fix names and abbreviations")
+            Text(DictationBloom.adapterInstalled
+                 ? String(localized: "The local model puts back names and abbreviations heard wrong. On this device, Russian and English")
+                 : String(localized: "Needs the Bloom adapter next to the local model"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .disabled(!DictationBloom.adapterInstalled)
+    }
+}
+
 private struct DictationCleanupRow: View {
     @Bindable var settings: AppSettings
     @Bindable var summarizer: Summarizer

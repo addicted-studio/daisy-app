@@ -23,8 +23,8 @@ struct BloomCandidatesTests {
         .deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent("scripts/bloom")
 
-    private static func dictionary() throws -> BloomCandidates {
-        let text = try String(contentsOf: bloom.appendingPathComponent("bloom-dict.tsv"), encoding: .utf8)
+    private static func dictionary(_ file: String = "bloom-dict.tsv") throws -> BloomCandidates {
+        let text = try String(contentsOf: bloom.appendingPathComponent(file), encoding: .utf8)
         let entries = text.split(separator: "\n").compactMap { line -> (spoken: String, written: String)? in
             let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
             return parts.count == 2 ? (String(parts[0]), String(parts[1])) : nil
@@ -47,6 +47,23 @@ struct BloomCandidatesTests {
             if got != want { mismatches.append("\(text)\n  python: \(want)\n  swift:  \(got)") }
         }
         #expect(mismatches.isEmpty, "\(mismatches.count) differ:\n\(mismatches.prefix(5).joined(separator: "\n"))")
+    }
+
+    @Test("English: same offers as the Python, on the 152 phrases of the English bench")
+    func matchesPythonEnglish() throws {
+        let d = try Self.dictionary("bloom-dict-en.tsv")
+        let lines = try String(contentsOf: Self.bloom.appendingPathComponent("fixtures/candidates-en.jsonl"), encoding: .utf8)
+            .split(separator: "\n")
+        var mismatches: [String] = []
+        for line in lines {
+            let row = try JSONSerialization.jsonObject(with: Data(line.utf8)) as! [String: Any]
+            let text = row["text"] as! String
+            let want = (row["cands"] as! [[Any]]).map { "\($0[0] as! String) → \($0[1] as! String)" }
+            let got = d.candidates(in: text).map { "\($0.span) → \($0.term)" }
+            if got != want { mismatches.append("\(text)\n  python: \(want)\n  swift:  \(got)") }
+        }
+        #expect(lines.count == 152)
+        #expect(mismatches.isEmpty, "\(mismatches.count) differ:\n\(mismatches.prefix(6).joined(separator: "\n"))")
     }
 
     @Test("Keeps the same part of the model's answer as merge.py")

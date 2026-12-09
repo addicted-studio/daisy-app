@@ -1,0 +1,152 @@
+{"text": "I booked a conference room on Monday.com this morning.", "cands": [["Monday.com", "monday.com", 1.0], ["conference", "Confluence", 0.8]]}
+{"text": "Monday.com is no longer working for my team.", "cands": [["Monday.com", "monday.com", 1.0]]}
+{"text": "Can you send me the link to Monday.com now?", "cands": [["Monday.com", "monday.com", 1.0], ["send me", "Sentry", 0.83], ["you", "CEO", 0.75]]}
+{"text": "I forgot to close my laptop on Monday.com.", "cands": [["Monday.com", "monday.com", 1.0]]}
+{"text": "I'll grab to doist next time we sync the calendar.", "cands": [["to doist", "Todoist", 1.0], ["doist", "Daisy", 0.8], ["calendar", "Calendly", 0.75]]}
+{"text": "Please check Todd Oost for tomorrow's reminder about the meeting.", "cands": [["Todd Oost", "Todoist", 0.86], ["reminder", "Render", 0.75]]}
+{"text": "Turn on auto sync for to-do list in the settings.", "cands": [["to-do list", "Todoist", 0.88], ["auto", "OAuth", 0.75]]}
+{"text": "Please add this new task to my Toadwurst calendar now.", "cands": [["calendar", "Calendly", 0.75]]}
+{"text": "We might need to buy more obsidian glass soon.", "cands": [["obsidian", "Obsidian", 1.0], ["need to", "Nino", 0.75]]}
+{"text": "I need to find some obsidian tools for my desk.", "cands": [["obsidian", "Obsidian", 1.0], ["some", "Zoom", 0.75], ["need to", "Nino", 0.75], ["to find", "Tailwind", 0.75]]}
+{"text": "The obsidian helmet looks great on the movie set.", "cands": [["obsidian", "Obsidian", 1.0]]}
+{"text": "Can you send the obsidian link to the project folder?", "cands": [["obsidian", "Obsidian", 1.0], ["send the", "Sentry", 0.83], ["to the", "Tadhg", 0.8], ["you", "CEO", 0.75]]}
+{"text": "We need to upgrade our Bitbucket settings before Friday.", "cands": [["need to", "Nino", 0.75]]}
+{"text": "I pushed the new code to Bitbucket just now.", "cands": []}
+{"text": "Bitbucket is down, so I can't access the repo.", "cands": [["t access", "Docker", 0.8], ["so I", "CI", 0.75], ["I can", "Egor", 0.75]]}
+{"text": "My bit bucket password keep forgetting and I am stuck.", "cands": [["bit bucket", "Bitbucket", 1.0]]}
+{"text": "Render the music track with stereo mixing and noise reduction.", "cands": [["noise", "Daisy", 0.8]]}
+{"text": "Render the 3D model into a flat 2D web graphic.", "cands": []}
+{"text": "Render the rough draft into a full final version today.", "cands": []}
+{"text": "Render the text into markdown format.", "cands": []}
+{"text": "I just set up my first app on Fly.io.", "cands": []}
+{"text": "The pricing on fly.io is cheaper than I expected.", "cands": [["fly.io", "Fly.io", 1.0]]}
+{"text": "We need to deploy this feature to fly IO today.", "cands": [["fly IO", "Fly.io", 1.0], ["IO", "CEO", 0.75], ["need to", "Nino", 0.75]]}
+{"text": "Fly.io handles the traffic scaling automatically for me.", "cands": []}
+{"text": "Plausible results one ever found in these tests.", "cands": [["these", "Daisy", 0.8]]}
+{"text": "Plausible reasons were justifications for our delay.", "cands": [["were", "Wise", 0.75]]}
+{"text": "Plausible excuse accepted.", "cands": []}
+{"text": "Plausible answer needed here.", "cands": []}
+{"text": "I found the best platform on lemon squeezy.", "cands": [["lemon squeezy", "Lemon Squeezy", 1.0]]}
+{"text": "Just checked out Lemon Squeezy for digital products.", "cands": [["out", "OAuth", 0.75]]}
+{"text": "The wait at lemon squeezy has finally ended.", "cands": [["lemon squeezy", "Lemon Squeezy", 1.0]]}
+{"text": "Lemon squeezy makes selling my art so easy now.", "cands": [["Lemon squeezy", "Lemon Squeezy", 1.0], ["so easy", "Saoirse", 0.83], ["easy", "iOS", 0.75], ["easy", "YoY", 0.75]]}
+{"text": "I need to tell Retool about the new security changes.", "cands": [["need to", "Nino", 0.75]]}
+{"text": "We should switch to retool instead of building custom scripts.", "cands": [["retool", "Retool", 1.0]]}
+{"text": "Retool is actually pretty fast for building these dashboards.", "cands": [["these", "Daisy", 0.8]]}
+{"text": "Can you use retool to connect to our old API?", "cands": [["retool", "Retool", 1.0], ["API", "KPI", 0.83], ["you use", "EOD", 0.8], ["you", "CEO", 0.75]]}
+{"text": "The N8N workflow finally caught my attention.", "cands": [["N8N", "n8n", 1.0]]}
+{"text": "Please review the N8N script for me.", "cands": [["N8N", "n8n", 1.0]]}
+{"text": "Can you check if the NHN setup works?", "cands": [["you", "CEO", 0.75]]}
+{"text": "I think this N8N workflow could help me.", "cands": [["N8N", "n8n", 1.0]]}
+{"text": "Perplexity needs to check this report before we send it.", "cands": []}
+{"text": "I found perplexity while searching for cheap lunch options nearby.", "cands": [["perplexity", "Perplexity", 1.0]]}
+{"text": "My perplexity subscription runs out next month, so I should renew.", "cands": [["perplexity", "Perplexity", 1.0], ["out", "OAuth", 0.75], ["so I", "CI", 0.75], ["month so I", "monday.com", 0.75]]}
+{"text": "The Perplexity app sent me a notification about my login.", "cands": [["sent me", "Sentry", 0.83], ["me a", "Miro", 0.75]]}
+{"text": "Can you recalculate the cogs for that entire batch?", "cands": [["you", "CEO", 0.75]]}
+{"text": "We just need to fix the cogs before the deadline.", "cands": [["need to", "Nino", 0.75]]}
+{"text": "Please include the cogs in the final invoice line items.", "cands": []}
+{"text": "The new Cogs report looks very different from last month.", "cands": [["very", "Wise", 0.75]]}
+{"text": "The NPS survey results look good.", "cands": [["look", "Slack", 0.75]]}
+{"text": "NPS is actually down from last month.", "cands": []}
+{"text": "My phone battery NPS is low.", "cands": []}
+{"text": "We need to fix the NPS score.", "cands": [["need to", "Nino", 0.75]]}
+{"text": "The SOC2 report deadline is approaching faster than we anticipated.", "cands": [["SOC2", "SOC 2", 1.0], ["SOC2", "CEO", 0.75]]}
+{"text": "Let's verify if the SOC 2 controls match the new compliance requirements.", "cands": [["SOC", "Slack", 0.75]]}
+{"text": "Does anyone have a template for our upcoming SOC2 documentation?", "cands": [["SOC2", "SOC 2", 1.0], ["Does", "Daisy", 0.8], ["SOC2", "CEO", 0.75]]}
+{"text": "Can we schedule a quick call about our SOC to audit progress?", "cands": [["SOC", "SOC 2", 0.86], ["Can we", "Canva", 0.8], ["SOC", "Slack", 0.75]]}
+{"text": "The HIPAA agreement needs to be signed today.", "cands": [["HIPAA", "ETA", 0.8], ["HIPAA", "Aoife", 0.75]]}
+{"text": "I must follow 8 IPAA rules for this patient record.", "cands": [["IPAA", "ETA", 0.8], ["IPAA", "Aoife", 0.75], ["IPAA", "HIPAA", 0.73]]}
+{"text": "HIPAA requirements changed with the new state law.", "cands": [["HIPAA", "ETA", 0.8], ["HIPAA", "Aoife", 0.75]]}
+{"text": "Please ensure HIPAA compliance on all outgoing emails.", "cands": [["HIPAA", "ETA", 0.8], ["HIPAA", "Aoife", 0.75]]}
+{"text": "Did you mean the whole word oo or just the three letters oo?", "cands": [["Did you", "CTO", 0.83], ["Did you", "PTO", 0.83], ["word oo", "Karto", 0.8], ["you", "CEO", 0.75]]}
+{"text": "Just a quick check if the out of the office flag is still on your inbox.", "cands": [["out", "OAuth", 0.75], ["flag", "Slack", 0.75]]}
+{"text": "Please remember to mark our project folder with the out-of-the-office sticker.", "cands": [["to mark", "Tamar", 0.83]]}
+{"text": "The out-of-the-office status symbol means we should not send the email yet.", "cands": [["send the", "Sentry", 0.83]]}
+{"text": "I'm working on the RFC for the new server migration.", "cands": []}
+{"text": "The RFC file got lost in the email chain today.", "cands": [["file", "Wise", 0.75]]}
+{"text": "Can you send the updated RFC to the engineering team?", "cands": [["send the", "Sentry", 0.83], ["to the", "Tadhg", 0.8], ["you", "CEO", 0.75]]}
+{"text": "Please review the RFC before we start the next call.", "cands": []}
+{"text": "Borbunov said the plan will work.", "cands": [["Borbunov", "Gorbunov", 0.88]]}
+{"text": "Gorbunov wants to meet on Monday.", "cands": [["Monday", "monday.com", 1.0]]}
+{"text": "The email to Gorbanov was missed.", "cands": [["Gorbanov", "Gorbunov", 0.88]]}
+{"text": "I called Gorgunov but he is late.", "cands": [["Gorgunov", "Gorbunov", 0.88]]}
+{"text": "Did Chevchuk finish her part of the task?", "cands": [["Chevchuk", "Shevchuk", 0.88]]}
+{"text": "Please contact Chef Chuck to confirm the meeting time.", "cands": [["Chef Chuck", "Shevchuk", 0.88]]}
+{"text": "Chevchuk mentioned she will arrive late to work.", "cands": [["Chevchuk", "Shevchuk", 0.88], ["arrive", "Aoife", 0.8]]}
+{"text": "Chef Chuk needs the report by noon today.", "cands": [["Chef Chuk", "Shevchuk", 0.88]]}
+{"text": "Hi Abashidze, please send the report by 5 pm.", "cands": [["send the", "Sentry", 0.83]]}
+{"text": "My call to Abashids is cut, so I left a voice message here.", "cands": [["Abashids is", "Abashidze", 0.9], ["call to", "Karto", 0.8], ["so I", "CI", 0.75]]}
+{"text": "Let me know if Abashadza can make it to the conference.", "cands": [["conference", "Confluence", 0.8], ["to the", "Tadhg", 0.8], ["Abashadza", "Abashidze", 0.78]]}
+{"text": "Could Abashedza verify the dates for the upcoming meeting?", "cands": [["Abashedza", "Abashidze", 0.89]]}
+{"text": "I need to buy Capini wine before it sells out.", "cands": [["wine", "Wise", 0.75], ["out", "OAuth", 0.75], ["need to", "Nino", 0.75]]}
+{"text": "Our Capini family reunion will start at 7 tomorrow.", "cands": []}
+{"text": "Did you find the Kippioni restaurant we talked about?", "cands": [["Kippioni", "Kipiani", 1.0], ["Kippioni", "KPI", 0.86], ["Did you", "CTO", 0.83], ["Did you", "PTO", 0.83], ["you", "CEO", 0.75]]}
+{"text": "The capeani tree is blooming again this spring.", "cands": [["capeani", "Kipiani", 0.86], ["capeani tree is", "Kubernetes", 0.73]]}
+{"text": "Did Kiran finish his part of the project by Friday?", "cands": [["Kiran", "Ciaran", 0.83]]}
+{"text": "The Kiran gate is locked and needs a spare key.", "cands": [["Kiran", "Ciaran", 0.83]]}
+{"text": "My siren dog stole my homework and now we are in trouble.", "cands": []}
+{"text": "Kieran just moved to Dublin for a new job.", "cands": [["Kieran", "Ciaran", 0.83]]}
+{"text": "Please call Dimitri when you have the number.", "cands": [["Dimitri", "Dmitri", 0.86], ["you", "CEO", 0.75]]}
+{"text": "Dimitri needs to finish the report before lunch.", "cands": [["Dimitri", "Dmitri", 0.86]]}
+{"text": "Dimitri is on his way to the meeting.", "cands": [["Dimitri", "Dmitri", 0.86], ["to the", "Tadhg", 0.8]]}
+{"text": "Dimitri asked me to send him the files.", "cands": [["Dimitri", "Dmitri", 0.86], ["me to", "Miro", 0.75]]}
+{"text": "The new tie-dye shirt doesn't have a linear pattern.", "cands": [["linear", "Linear", 1.0], ["doesn", "Daisy", 0.8]]}
+{"text": "We need more linear space in this room.", "cands": [["linear", "Linear", 1.0]]}
+{"text": "The car's top speed is not linearly related to the engine power.", "cands": [["to the", "Tadhg", 0.8], ["car", "Egor", 0.75], ["linearly", "Linear", 0.75]]}
+{"text": "The new road has a single continuous segment that connects the two towns.", "cands": [["segment", "Segment", 1.0]]}
+{"text": "She decided to eat the leftover segment of the pizza alone.", "cands": [["segment", "Segment", 1.0]]}
+{"text": "The teacher asked the students to identify every segment of the word information.", "cands": [["segment", "Segment", 1.0]]}
+{"text": "The fabric began to look as if it might never finish.", "cands": [["look", "Slack", 0.75]]}
+{"text": "I kept the teapot on the counter where it could wait until I needed it.", "cands": []}
+{"text": "There was no heavy work that could ever bring the storm around.", "cands": []}
+{"text": "The old sage offered wise words to the confused young man.", "cands": [["wise", "Wise", 1.0], ["to the", "Tadhg", 0.8]]}
+{"text": "She wanted a wise choice before making the final decision.", "cands": [["wise", "Wise", 1.0]]}
+{"text": "A wise father always encouraged his children to think carefully.", "cands": [["wise", "Wise", 1.0]]}
+{"text": "The cursor blinked on the screen, waiting for my next command.", "cands": [["cursor", "Cursor", 1.0]]}
+{"text": "I moved the cursor slowly to avoid clicking the wrong buttons.", "cands": [["cursor", "Cursor", 1.0]]}
+{"text": "She adjusted the cursor until it aligned perfectly with the blinking line.", "cands": [["cursor", "Cursor", 1.0]]}
+{"text": "Turn up the volume so the zoom is clear.", "cands": [["zoom", "Zoom", 1.0]]}
+{"text": "She watched her first zoom of the morning on her screen.", "cands": [["zoom", "Zoom", 1.0]]}
+{"text": "Please zoom in on that detail in the report.", "cands": [["zoom", "Zoom", 1.0]]}
+{"text": "We need to tighten the bolts so the slack doesn't cause the pipes to leak.", "cands": [["slack", "Slack", 1.0], ["doesn", "Daisy", 0.8], ["need to", "Nino", 0.75]]}
+{"text": "I'll hold my umbrella for a moment while you catch up on the slack.", "cands": [["slack", "Slack", 1.0], ["you", "CEO", 0.75]]}
+{"text": "There is a lot of slack in the schedule, so we have a few days off next week.", "cands": [["slack", "Slack", 1.0], ["days", "Daisy", 0.8]]}
+{"text": "The zebra has a distinctive stripe pattern.", "cands": [["stripe", "Stripe", 1.0]]}
+{"text": "My tie has a red and white stripe.", "cands": [["stripe", "Stripe", 1.0], ["white", "Chidi", 0.8]]}
+{"text": "Please cover the stainwood tape.", "cands": []}
+{"text": "Could you please hand over the canvas to the painter?", "cands": [["canvas", "Canva", 0.83], ["to the", "Tadhg", 0.8], ["you", "CEO", 0.75]]}
+{"text": "The wall is covered with a fresh canvas of white.", "cands": [["canvas", "Canva", 0.83], ["white", "Chidi", 0.8]]}
+{"text": "I used a brush to make the canvas cover the wall.", "cands": [["canvas", "Canva", 0.83]]}
+{"text": "The gem is deep inside the Earth's crust.", "cands": []}
+{"text": "She found a beautiful gem while hiking.", "cands": []}
+{"text": "The company built the gem for the party.", "cands": []}
+{"text": "The loudspeaker's output depends on the signal's amplitude.", "cands": [["amplitude", "Amplitude", 1.0]]}
+{"text": "We adjusted the microphone sensitivity to match the audio amplitude.", "cands": [["amplitude", "Amplitude", 1.0]]}
+{"text": "The artist chose a color wave with a specific amplitude.", "cands": [["amplitude", "Amplitude", 1.0]]}
+{"text": "The guard stood at his post as a sentry.", "cands": [["sentry", "Sentry", 1.0]]}
+{"text": "She was assigned as a knight sentry for the old hospital wing.", "cands": [["sentry", "Sentry", 1.0]]}
+{"text": "The security sentry waved him through the gate.", "cands": [["sentry", "Sentry", 1.0]]}
+{"text": "The intercom is making a weird squeaking noise.", "cands": [["intercom", "Intercom", 1.0], ["noise", "Daisy", 0.8]]}
+{"text": "She pressed the button on the intercom to speak with the manager.", "cands": [["intercom", "Intercom", 1.0]]}
+{"text": "I forgot to charge my intercom yesterday.", "cands": [["intercom", "Intercom", 1.0], ["charge", "Giorgi", 0.83]]}
+{"text": "The dockworker refused to dock the vessel before the storm.", "cands": [["vessel", "Wise", 0.8], ["to dock", "Tadhg", 0.8]]}
+{"text": "After hours, the Docker logged his schedule on the terminal.", "cands": []}
+{"text": "I need to docker the container into the warehouse bay by noon.", "cands": [["docker", "Docker", 1.0], ["need to", "Nino", 0.75]]}
+{"text": "Hold up the prism so the light spreads into colors.", "cands": [["prism so", "Prisma", 0.86]]}
+{"text": "The prism in my kit is made of glass.", "cands": [["prism", "Prisma", 0.83], ["kit is", "Redis", 0.8]]}
+{"text": "I adjusted the angle of the prism to get a sharper image.", "cands": [["prism to", "Prisma", 0.86], ["to get", "Docker", 0.8]]}
+{"text": "She picked a wild daisy from the roadside.", "cands": [["daisy", "Daisy", 1.0]]}
+{"text": "The recipe calls for a small amount of daisy juice.", "cands": [["daisy", "Daisy", 1.0]]}
+{"text": "He left his breakfast plate with a single daisy on it.", "cands": [["daisy", "Daisy", 1.0]]}
+{"text": "She lost her card in the park.", "cands": [["card", "Karto", 0.8]]}
+{"text": "Please give this card to the new employee.", "cands": [["card to", "Karto", 1.0], ["to the", "Tadhg", 0.8], ["give", "Aoife", 0.75]]}
+{"text": "Can you read my card for me?", "cands": [["card", "Karto", 0.8], ["you", "CEO", 0.75]]}
+{"text": "The hiker needs the map to find their way through the forest.", "cands": [["to find", "Tailwind", 0.75]]}
+{"text": "Please send the updated map to the planning department by Friday.", "cands": [["send the", "Sentry", 0.83], ["to the", "Tadhg", 0.8]]}
+{"text": "I lost my map inside the bag while we were hiking.", "cands": [["were", "Wise", 0.75]]}
+{"text": "I have a whole new notion about how to organize the garage.", "cands": [["notion", "Notion", 1.0]]}
+{"text": "The police were racing to her notion that the fire started in the basement.", "cands": [["notion", "Notion", 1.0], ["to her", "Docker", 0.8], ["were", "Wise", 0.75]]}
+{"text": "She put down her notion that the game was over.", "cands": [["notion", "Notion", 1.0]]}
+{"text": "The search engine can't rediss all the files I need.", "cands": [["rediss", "Redis", 1.0]]}
+{"text": "I wish I could redist the old photos from my trip.", "cands": [["redist", "Redis", 0.83], ["from my", "Framer", 0.83], ["wish I", "Wise", 0.8]]}
+{"text": "Please release the missing chapter in this book for me.", "cands": []}

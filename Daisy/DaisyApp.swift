@@ -36,6 +36,7 @@ struct DaisyApp: App {
         // `--daisy-dictation-cleanup-bench`: time «Fix dictation by
         // context» on a file of phrases and exit, likewise.
         DictationCleanupBench.runIfRequested()
+        DictationBloom.runBenchIfRequested()
 
         // A write to a pipe whose reader has gone (a Codex app server or an
         // agent CLI that exited) raises SIGPIPE, and its default action ends
