@@ -52,3 +52,13 @@ v6_0400_en           4.5%   74/92    11/60     89
 live 16.3% 39/53 1/15 8 · main 14.2% 45/62 0/5 6 · ho 14.8% 27/38 2/10 7 · en 2.8% 75/92 1/60 50
 # Three times faster, better on English, clearly worse on Russian live voice: not shipped.
 # Scoring each single swap with v5 in one batch instead of writing: 1.5 s median, live 13.3% 44/53. Dropped.
+
+# 10.12: Bloom on Qwen 3.5 2B (4-bit), v5 recipe on data_mix (ru + en), lr 1e-4, trained on the M1; + merge.py.
+# Times are the M1's (4B on the M1: ~1.5 s). Columns: WER, entities, traps harmed, false subst.
+b2_0400_live_m      16.6%   38/53     1/15      8      ~0.7 s
+b2_0600_live_m      13.6%   43/53     1/15      7      ~0.66 s   (4B v5 + merge: 10.9% 47/53 3/15)
+b2_0800_live_m      13.6%   39/53     0/15      6
+b2_0600_main_m      14.6%   40/62     1/5       6
+b2_0600_ho_m        15.2%   24/38     0/10      6
+b2_0600_en_m         3.4%   61/92     1/60     68      (4B mix + merge: 3.3% 69/92)
+# 2B step 600: 2.3 times faster, 4 terms of 53 fewer on Egor's voice, fewer phrases spoiled. adapters-2b/ (gitignored).
