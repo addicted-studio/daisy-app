@@ -198,6 +198,53 @@ struct ArchiveOriginTests {
         #expect(abs(Double(written) - expected) <= 2)
     }
 
+    /// 10.12: a resume whose tap waited for sound — a minute here — places
+    /// its first frame on the recording's timeline, not 5 s after the
+    /// resume (the pad's cap for a stop/start latency).
+    @MainActor
+    @Test func aResumeThatWaitedForSoundPadsTheWholeWait() throws {
+        let url = archiveURL()
+        defer {
+            try? FileManager.default.removeItem(at: url)
+            ArchiveOrigin.arm()
+        }
+        let t0 = mach_absolute_time()
+        ArchiveOrigin.mark(now: t0)
+        let lastEnd = host(t0, Self.bufferSeconds)
+        // Paused right after the last frame, resumed 10 s later, sound 60 s
+        // after the resume: 60 s of silence before the next frame.
+        ArchiveOrigin.markPause(now: lastEnd)
+        ArchiveOrigin.markResume(now: host(lastEnd, 10))
+        let written = SystemAudioCapture().archiveForTesting(steps: [
+            .buffer(try buffer(), hostTime: t0),
+            .resumeWaitingForSound,
+            .buffer(try buffer(), hostTime: host(lastEnd, 70)),
+        ], into: url)
+        let expected = 2 * Double(Self.frames) + 60 * Self.rate
+        #expect(abs(Double(written) - expected) <= 2)
+    }
+
+    @MainActor
+    @Test func anOrdinaryResumeStillCapsItsPad() throws {
+        let url = archiveURL()
+        defer {
+            try? FileManager.default.removeItem(at: url)
+            ArchiveOrigin.arm()
+        }
+        let t0 = mach_absolute_time()
+        ArchiveOrigin.mark(now: t0)
+        let lastEnd = host(t0, Self.bufferSeconds)
+        ArchiveOrigin.markPause(now: lastEnd)
+        ArchiveOrigin.markResume(now: host(lastEnd, 10))
+        let written = SystemAudioCapture().archiveForTesting(steps: [
+            .buffer(try buffer(), hostTime: t0),
+            .resume,
+            .buffer(try buffer(), hostTime: host(lastEnd, 70)),
+        ], into: url)
+        let expected = 2 * Double(Self.frames) + 5 * Self.rate
+        #expect(abs(Double(written) - expected) <= 2)
+    }
+
     @Test func resumePadEqualisesThePauseCut() {
         let base: UInt64 = 5_000_000_000
         func host(_ seconds: Double) -> UInt64 { base &+ AVAudioTime.hostTime(forSeconds: seconds) }

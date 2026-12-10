@@ -160,6 +160,33 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// Stalled-tap rebuilds this capture; two, then the silence monitor
     /// and its announcements take over.
     private var tapStallRebuilds = 0
+    /// One «nothing is playing yet» log line per capture, not one per 3 s.
+    private var loggedQuietTap = false
+    /// 10.12 (`TapSoundWait`): the recording's process tap is not built
+    /// until something plays through the default output. While this is
+    /// true the capture is `.capturing` with no engine, and the silence
+    /// monitors say nothing.
+    private(set) var isWaitingForSound = false
+    /// Nothing has played through the output for this whole recording:
+    /// it waited for sound from its first second and the tap was never
+    /// built. The stop-time «no system audio» toast reads it — an
+    /// in-person meeting with nothing playing is not a capture fault.
+    private(set) var outputNeverPlayed = false
+    /// Sound started and the settle before the build is counting down.
+    private var soundSettling = false
+    /// The waited tap is being built: tap still nil, no longer waiting.
+    /// `pause()` must still see a capture to pause.
+    private var buildingAfterWait = false
+    private var waitStartedAt: Date?
+    private var soundPollTask: Task<Void, Never>?
+    /// The `DeviceIsRunningSomewhere` listener and the device it is on —
+    /// the default output, re-pointed when that changes.
+    private var runningWatchedDevice: AudioObjectID = kAudioObjectUnknown
+    private var runningListenerBlock: AudioObjectPropertyListenerBlock?
+    /// The next archived frame follows a wait for sound: it is placed on
+    /// the recording's timeline, not by the 5 s-capped resume pad.
+    /// Touched on `outputQueue` only.
+    nonisolated(unsafe) private var archiveWaitedForSound = false
     /// The last output-route change the tap rode out (B-1, 19.10): a
     /// headset flipping to call mode and back keeps the same device and
     /// a live host, so nothing used to happen — and a tap that went
@@ -326,6 +353,8 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         case pause
         /// What `resume()` does to it.
         case resume
+        /// A resume whose tap waits for sound (10.12).
+        case resumeWaitingForSound
     }
 
     /// Tests: run `steps` against an archive at `url` and return the frames
@@ -340,6 +369,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             archiveLastFrameEnd = 0
             archiveResumePending = false
             archiveRebuildGapLimit = nil
+            archiveWaitedForSound = false
         }
         for step in steps {
             switch step {
@@ -351,6 +381,9 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
                 forgetArchiveRebuildGap()
             case .resume:
                 prepareArchiveForResume()
+            case .resumeWaitingForSound:
+                prepareArchiveForResume()
+                outputQueue.sync { archiveWaitedForSound = true }
             }
         }
         return outputQueue.sync {
@@ -584,6 +617,8 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             gaveUpNoticeShown = false
             probingAfterSilentTap = false
             tapStallRebuilds = 0
+            loggedQuietTap = false
+            outputNeverPlayed = false
             lastRouteChangeAt = nil
             routeFlipRebuilds = 0
             routeFlipGaveUpOn = nil
@@ -612,6 +647,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
                 archiveResumePending = false
                 archiveRebuildGapLimit = nil
                 archiveConverter = nil
+                archiveWaitedForSound = false
             }
             // Backend, tap scope and tap host are all fresh-start
             // decisions (see `backend` / `tapScope`).
@@ -662,40 +698,50 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         log.notice("Output route at setup: \(routeAtSetup.description, privacy: .public) (backend=\(self.backend.rawValue, privacy: .public))\(quietDiagnostics ? " — Settings meter" : "")")
         installOutputDeviceListener()
 
-        var engine: Engine
-        do {
-            engine = try await makeEngine()
-        } catch where backend == .processTap && isFreshStart {
-            // The tap is the default, ScreenCaptureKit the fallback: a tap
-            // that won't start must not cost the meeting its other side.
-            log.error("Process tap failed to start (\(error.localizedDescription, privacy: .public)) — falling back to ScreenCaptureKit")
-            backend = .screenCaptureKit
-            if !quietDiagnostics { ProcessTapDebugFlag.lastActiveBackend = backend.rawValue }
+        // 10.12: a recording's tap waits for sound (`TapSoundWait`).
+        let waitsForSound = TapSoundWait.defersBuild(processTap: backend == .processTap,
+                                                     settingsMeter: quietDiagnostics,
+                                                     outputRunning: Self.outputIsRunningSomewhere())
+        if !waitsForSound {
+            var engine: Engine
             do {
                 engine = try await makeEngine()
+            } catch where backend == .processTap && isFreshStart {
+                // The tap is the default, ScreenCaptureKit the fallback: a tap
+                // that won't start must not cost the meeting its other side.
+                log.error("Process tap failed to start (\(error.localizedDescription, privacy: .public)) — falling back to ScreenCaptureKit")
+                backend = .screenCaptureKit
+                if !quietDiagnostics { ProcessTapDebugFlag.lastActiveBackend = backend.rawValue }
+                do {
+                    engine = try await makeEngine()
+                } catch {
+                    state = .idle
+                    lastError = error.localizedDescription
+                    removeOutputDeviceListener()
+                    throw error
+                }
             } catch {
                 state = .idle
                 lastError = error.localizedDescription
                 removeOutputDeviceListener()
                 throw error
             }
-        } catch {
-            state = .idle
-            lastError = error.localizedDescription
-            removeOutputDeviceListener()
-            throw error
-        }
 
-        adopt(engine)
+            adopt(engine)
+        }
         state = .capturing
         captureStartedAt = Date()
         if !quietDiagnostics {
             startSilenceMonitor()
         }
-        let routeNow = Self.outputRoute()
-        if routeChangedDuringSetup || routeNow != routeAtSetup {
-            log.notice("Output route changed during setup (\(routeAtSetup.description, privacy: .public) → \(routeNow.description, privacy: .public)) — rebuilding")
-            Task { @MainActor [weak self] in await self?.rebuildAfterSetupRouteChange() }
+        if waitsForSound {
+            beginWaitingForSound(freshStart: isFreshStart)
+        } else {
+            let routeNow = Self.outputRoute()
+            if routeChangedDuringSetup || routeNow != routeAtSetup {
+                log.notice("Output route changed during setup (\(routeAtSetup.description, privacy: .public) → \(routeNow.description, privacy: .public)) — rebuilding")
+                Task { @MainActor [weak self] in await self?.rebuildAfterSetupRouteChange() }
+            }
         }
 
         // NO eager placeholder file. (Removed 2026-05-31 — root cause of
@@ -1250,6 +1296,25 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         }
     }
 
+    /// Whether any process is playing through the default output right
+    /// now (`kAudioDevicePropertyDeviceIsRunningSomewhere`). A failed
+    /// query answers true: then the tap watch behaves as before.
+    nonisolated static func outputIsRunningSomewhere() -> Bool {
+        var deviceID = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &deviceID) == noErr,
+              deviceID != kAudioObjectUnknown else { return true }
+        var running: UInt32 = 1
+        size = UInt32(MemoryLayout<UInt32>.size)
+        address.mSelector = kAudioDevicePropertyDeviceIsRunningSomewhere
+        guard AudioObjectGetPropertyData(deviceID, &address, 0, nil, &size, &running) == noErr else { return true }
+        return running != 0
+    }
+
     nonisolated static func outputRoute() -> OutputRoute {
         var deviceID = AudioObjectID(kAudioObjectUnknown)
         var size = UInt32(MemoryLayout<AudioObjectID>.size)
@@ -1410,13 +1475,27 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// flip worked. A route change on a live host is not a reason to
     /// rebuild; a tap that has handed over nothing three seconds after it
     /// started is.
-    private func watchTapDelivery(_ t: ProcessTapAudioCapture) {
+    private func watchTapDelivery(_ t: ProcessTapAudioCapture, rearmed: Bool = false) {
         let generation = captureGeneration
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(3))
             guard let self, generation == captureGeneration, tap === t, state == .capturing else { return }
-            log.info("Tap after 3 s: \(t.diagnosticsLine, privacy: .public)")
+            if !rearmed { log.info("Tap after 3 s: \(t.diagnosticsLine, privacy: .public)") }
             guard t.buffersDelivered == 0, !outputRestartInFlight, tapStallRebuilds < 2 else { return }
+            // 10.12 (user log, Zoom join hung while Daisy recorded): a tap
+            // that has not cycled once while nothing plays is not stalled —
+            // every log shows cycles=0 until some app makes a sound. The
+            // rebuilds this used to fire landed exactly while Zoom was
+            // bringing its audio up on the same speakers. Wait for sound.
+            if TapStallCheck.isQuietNotStalled(cycles: t.cyclesSeen,
+                                               outputRunning: Self.outputIsRunningSomewhere()) {
+                if !loggedQuietTap {
+                    loggedQuietTap = true
+                    log.notice("Tap idle: nothing is playing yet — not a stall, no rebuild; checking again")
+                }
+                watchTapDelivery(t, rearmed: true)
+                return
+            }
             tapStallRebuilds += 1
             log.warning("Process tap delivered nothing in 3 s (\(t.diagnosticsLine, privacy: .public)) — fresh build")
             outputRestartInFlight = true
@@ -1436,6 +1515,155 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// tick for the whole capture; `TapHoleWatch` says when to rebuild, on
     /// which host, and when to stop trying. The log says how much and for
     /// how long, never what was said.
+    // MARK: - Waiting for sound (10.12, `TapSoundWait`)
+
+    /// The capture is up with no engine: listen for sound on the default
+    /// output (a property listener, and a poll beside it in case a fire is
+    /// missed) and build the tap once something plays.
+    private func beginWaitingForSound(freshStart: Bool) {
+        isWaitingForSound = true
+        soundSettling = false
+        waitStartedAt = Date()
+        if freshStart { outputNeverPlayed = true }
+        outputQueue.sync { archiveWaitedForSound = true }
+        watchOutputRunning()
+        let generation = captureGeneration
+        soundPollTask?.cancel()
+        soundPollTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(TapSoundWait.pollInterval))
+                guard let self, generation == self.captureGeneration, self.isWaitingForSound else { return }
+                self.checkSoundWhileWaiting(source: "poll")
+            }
+        }
+        log.notice("Process tap waits for sound: nothing is playing through \(Self.outputRoute().description, privacy: .public) — the tap is built once something plays\(freshStart ? "" : " (resume)", privacy: .public)")
+    }
+
+    /// Release the listener and the poll. Idempotent; leaves the archive's
+    /// `archiveWaitedForSound` for the first frame to consume.
+    private func stopWaitingForSound() {
+        isWaitingForSound = false
+        soundSettling = false
+        waitStartedAt = nil
+        soundPollTask?.cancel()
+        soundPollTask = nil
+        unwatchOutputRunning()
+    }
+
+    /// Point the `DeviceIsRunningSomewhere` listener at the current default
+    /// output. Returns whether it moved.
+    @discardableResult
+    private func watchOutputRunning() -> Bool {
+        let device = Self.outputRoute().deviceID
+        guard device != runningWatchedDevice else { return false }
+        unwatchOutputRunning()
+        guard device != kAudioObjectUnknown else { return true }
+        let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            Task { @MainActor [weak self] in self?.checkSoundWhileWaiting(source: "listener") }
+        }
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain)
+        let status = AudioObjectAddPropertyListenerBlock(device, &address, DispatchQueue.global(qos: .userInitiated), block)
+        if status == noErr {
+            runningWatchedDevice = device
+            runningListenerBlock = block
+        } else {
+            // The poll still runs.
+            log.error("Failed to listen for sound on the default output: status=\(status, privacy: .public)")
+        }
+        return true
+    }
+
+    private func unwatchOutputRunning() {
+        guard runningWatchedDevice != kAudioObjectUnknown, let block = runningListenerBlock else { return }
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain)
+        AudioObjectRemovePropertyListenerBlock(runningWatchedDevice, &address, DispatchQueue.global(qos: .userInitiated), block)
+        runningWatchedDevice = kAudioObjectUnknown
+        runningListenerBlock = nil
+    }
+
+    /// A listener fire, a poll or a route change while waiting.
+    private func checkSoundWhileWaiting(source: String) {
+        guard isWaitingForSound, state == .capturing else { return }
+        switch TapSoundWait.step(outputRunning: Self.outputIsRunningSomewhere(), settling: soundSettling) {
+        case .keepWaiting, .alreadySettling:
+            return
+        case .settle:
+            soundSettling = true
+            let waited = waitStartedAt.map { Date().timeIntervalSince($0) } ?? 0
+            log.notice("Sound started (\(source, privacy: .public)) after \(String(format: "%.1f", waited), privacy: .public) s of waiting — building the process tap after \(String(format: "%.0f", TapSoundWait.settle), privacy: .public) s")
+            let generation = captureGeneration
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(TapSoundWait.settle))
+                guard let self, generation == self.captureGeneration, self.isWaitingForSound,
+                      self.state == .capturing else { return }
+                self.soundSettling = false
+                guard TapSoundWait.buildsAfterSettle(outputRunning: Self.outputIsRunningSomewhere()) else {
+                    log.notice("Sound stopped during the settle — still waiting for sound")
+                    return
+                }
+                // A manual restart in flight: the poll tries again.
+                guard !self.outputRestartInFlight else { return }
+                await self.buildTapAfterWaiting()
+            }
+        }
+    }
+
+    /// Build the waited tap. Fails over to ScreenCaptureKit the way a
+    /// fresh start does; if that fails too, the capture is given up on
+    /// with the same messaging and slow retries as a dead one.
+    private func buildTapAfterWaiting() async {
+        let generation = captureGeneration
+        stopWaitingForSound()
+        buildingAfterWait = true
+        outputRestartInFlight = true
+        defer {
+            buildingAfterWait = false
+            outputRestartInFlight = false
+            lastOutputRestartAt = Date()
+        }
+        let engine: Engine
+        do {
+            engine = try await makeEngine()
+        } catch {
+            guard generation == captureGeneration else { return }
+            log.error("Process tap failed to start after the wait for sound (\(error.localizedDescription, privacy: .public)) — falling back to ScreenCaptureKit")
+            backend = .screenCaptureKit
+            if !quietDiagnostics { ProcessTapDebugFlag.lastActiveBackend = backend.rawValue }
+            do {
+                engine = try await makeEngine()
+            } catch {
+                guard generation == captureGeneration else { return }
+                log.error("ScreenCaptureKit failed to start too: \(error.localizedDescription, privacy: .public)")
+                lastError = error.localizedDescription
+                state = .stopped
+                onCaptureGaveUp?()
+                armDisplayReturnRecovery()
+                announceCaptureLoss()
+                startSlowRetries()
+                return
+            }
+        }
+        // Did Stop/Pause land while we were building?
+        guard generation == captureGeneration, state == .capturing else {
+            log.info("Tap built after the wait for sound, but the capture ended meanwhile — discarding")
+            await discard(engine)
+            return
+        }
+        adopt(engine)
+        outputNeverPlayed = false
+        captureStartedAt = Date()
+        lastSampleAt = nil
+        silenceWarningFired = false
+        let host = tap.map { " hosted on \($0.hostDeviceName)" } ?? ""
+        log.notice("System audio capture built after the wait for sound (backend=\(self.backend.rawValue, privacy: .public))\(host, privacy: .public)")
+    }
+
     private func checkTapHoles(now: Date) {
         guard backend == .processTap, !quietDiagnostics, let t = tap, !outputRestartInFlight else { return }
         guard let event = holeWatch.note(now: now.timeIntervalSinceReferenceDate, counts: t.shapeCounts) else { return }
@@ -1614,6 +1842,14 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             return
         }
         guard state == .capturing else { return }
+        if isWaitingForSound {
+            // No tap to rebuild: listen for sound on the new default output.
+            if watchOutputRunning() {
+                log.notice("Output route changed while waiting for sound: \(Self.outputRoute().description, privacy: .public) — listening there")
+            }
+            checkSoundWhileWaiting(source: "route change")
+            return
+        }
         if let started = captureStartedAt {
             log.notice("Output route changed \(String(format: "%.1f", Date().timeIntervalSince(started)), privacy: .public) s into capture: \(Self.outputRoute().description, privacy: .public)")
         }
@@ -2193,6 +2429,8 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
     /// the widget refactor (#168) — this is the audible warning.
     private func checkForSilentCapture() {
         guard state == .capturing else { return }
+        // Waiting for sound: no engine, nothing to hear, nothing to say.
+        guard !isWaitingForSound, !buildingAfterWait else { return }
         let now = Date()
         checkTapHoles(now: now)
 
@@ -2220,7 +2458,10 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             } else {
                 silentDuration = 0
             }
-            if silentDuration >= Self.silentCaptureTimeoutSec {
+            if silentDuration >= Self.silentCaptureTimeoutSec,
+               !(backend == .processTap && !hasReceivedAudio
+                 && TapStallCheck.isQuietNotStalled(cycles: tap?.cyclesSeen ?? 1,
+                                                    outputRunning: Self.outputIsRunningSomewhere())) {
                 silenceWarningFired = true
                 let neverGotAudio = !hasReceivedAudio
                 let msg = neverGotAudio
@@ -2290,6 +2531,7 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         captureGeneration &+= 1   // strand any rebuild in flight
         disarmDisplayReturnRecovery()
         stopSilenceMonitor()
+        stopWaitingForSound()
         removeOutputDeviceListener()
         captureStartedAt = nil
         peakLevelDB = -160
@@ -2347,9 +2589,10 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
             displayReturnPausedBySession = true
             return
         }
-        guard state == .capturing, stream != nil || tap != nil else { return }
+        guard state == .capturing, stream != nil || tap != nil || isWaitingForSound || buildingAfterWait else { return }
         captureGeneration &+= 1   // strand any rebuild in flight
         stopSilenceMonitor()
+        stopWaitingForSound()
         removeOutputDeviceListener()
         peakLevelDB = -160
         await teardownEngine(reason: "pause")
@@ -2518,7 +2761,14 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
                 archiveResumePending = false
                 // Silence up to the recording's origin, so the system track
                 // starts where it really did next to the microphone's.
-                pendingLeadingSilence += ArchiveOrigin.leadForFirstFrame(at: chunk.time.hostTime)
+                var lead = ArchiveOrigin.leadForFirstFrame(at: chunk.time.hostTime)
+                // After a wait for sound that a pause may have crossed: the
+                // timeline leaves the pauses out, the raw lead does not.
+                if archiveWaitedForSound {
+                    archiveWaitedForSound = false
+                    lead = ArchiveOrigin.timelineSeconds(now: chunk.time.hostTime) ?? lead
+                }
+                pendingLeadingSilence += lead
             }
             do {
                 archiveWriter = try AVAudioFile(
@@ -2585,7 +2835,16 @@ final class SystemAudioCapture: NSObject, SCStreamDelegate, SCStreamOutput {
         // First frame after a resume: the same cut as the microphone's.
         if archiveResumePending, let writer = archiveWriter {
             archiveResumePending = false
-            let pad = ArchiveOrigin.resumePad(lastFrameEnd: archiveLastFrameEnd, firstFrame: chunk.time.hostTime)
+            var pad = ArchiveOrigin.resumePad(lastFrameEnd: archiveLastFrameEnd, firstFrame: chunk.time.hostTime)
+            // A resume that waited for sound (10.12): the wait can be
+            // minutes, past the pad's cap — place the frame on the timeline.
+            if archiveWaitedForSound, let timeline = ArchiveOrigin.timelineSeconds(now: chunk.time.hostTime) {
+                pad = TapSoundWait.padAfterWaiting(
+                    timelineAtFirstFrame: timeline,
+                    archivedSeconds: Double(archiveFramesWritten) / writer.processingFormat.sampleRate)
+                log.notice("System audio archive: \(String(format: "%.2f", pad), privacy: .public) s of silence for the wait for sound after a resume")
+            }
+            archiveWaitedForSound = false
             if pad > 0 { writeArchiveSilence(seconds: pad, to: writer) }
         }
         do {
@@ -2885,5 +3144,16 @@ nonisolated enum TapBlame {
         }
         let next = streak + 1
         return Outcome(blame: true, setAsideForWeek: next >= streakForWeek, streak: next)
+    }
+}
+
+/// 10.12: when a process tap that has handed over nothing is a quiet room
+/// rather than a stalled tap. Pure, for the tests.
+nonisolated enum TapStallCheck {
+    /// Not one IO cycle and nothing playing through the default output:
+    /// the tap has nothing to tap yet. Any cycle, or sound playing, and a
+    /// tap with no buffers is what the stall rebuild is for.
+    static func isQuietNotStalled(cycles: UInt64, outputRunning: Bool) -> Bool {
+        cycles == 0 && !outputRunning
     }
 }

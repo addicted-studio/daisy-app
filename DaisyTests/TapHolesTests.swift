@@ -359,4 +359,18 @@ struct TapHolesTests {
         #expect(RouteFlipCheck.decide(changedAt: changed, lastAudibleAt: heard, rebuilds: RouteFlipCheck.maxRebuilds,
                                       clockChanged: false, contentHoled: true) == .giveUp)
     }
+
+    // MARK: - Quiet room vs stalled tap (10.12, Zoom join hung)
+
+    @Test func aTapWithNoCyclesWhileNothingPlaysIsNotStalled() {
+        #expect(TapStallCheck.isQuietNotStalled(cycles: 0, outputRunning: false))
+    }
+
+    @Test func aTapWithNoCyclesWhileSoundPlaysIsStalled() {
+        #expect(!TapStallCheck.isQuietNotStalled(cycles: 0, outputRunning: true))
+    }
+
+    @Test func aTapThatCycledButDeliveredNothingIsStalled() {
+        #expect(!TapStallCheck.isQuietNotStalled(cycles: 12, outputRunning: false))
+    }
 }

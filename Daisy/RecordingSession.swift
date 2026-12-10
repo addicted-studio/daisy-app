@@ -3754,7 +3754,10 @@ final class RecordingSession {
         if settings.captureSystemAudio,
            currentMode == .meeting,
            elapsed > 60,
-           !systemAudio.hasReceivedAudio {
+           !systemAudio.hasReceivedAudio,
+           // 10.12: the tap waited for sound the whole recording and
+           // nothing ever played — an in-person meeting, not a fault.
+           !systemAudio.outputNeverPlayed {
             // Two well-understood causes: Bluetooth output (macOS
             // refuses to loop BT audio through ScreenCaptureKit), and
             // a ScreenCaptureKit regression on macOS 26.0.x (early
