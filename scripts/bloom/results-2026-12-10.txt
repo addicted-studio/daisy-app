@@ -11,3 +11,11 @@ r_2b_all_0800_main_m 15.6%   37/62     0/5       6
 r_2b_all_0800_ho_m   16.5%   21/38     1/10      7
 r_2b_all_0800_en_m    3.4%   59/92     2/60     63
 # Neither beats the first 2B (b2_0600: live 13.6% 43/53 1/15). 4B v5: 10.9% 47/53.
+
+# 10.12: 2B on sentences written by Fable (fable_sentences.py; 4040: 2880 with terms, 1160 plain) + data_en, M1.
+r_2b_f_0400_live_m  13.3%   43/53     5/15      6
+r_2b_f_0800_live_m  13.9%   37/53     3/15      2
+r_2b_f_0400_main_m  15.3%   41/62     1/5       8
+r_2b_f_0800_ho_m    13.6%   26/38     1/10      6
+r_2b_f_0600_en_m     3.5%   61/92     3/60     64
+# Same level as the Qwen-written data (b2_0600 13.6% 43/53 1/15); no gain on its own. Next: both together.
