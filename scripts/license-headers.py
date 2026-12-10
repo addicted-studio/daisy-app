@@ -54,7 +54,10 @@ INTERPRETERS = {"sh", "bash", "zsh", "python", "python3"}
 # AboutLegalTests reads the names between the braces: keep them plain
 # double-quoted strings.
 SKIPPED_FOLDERS = {"build", "DerivedData", "SourcePackages", "checkouts", "Pods", "Carthage",
-                   "node_modules", "vendor", "Vendor", "ThirdParty", "third_party", "__pycache__"}
+                   "node_modules", "vendor", "Vendor", "ThirdParty", "third_party", "__pycache__",
+                   "work"}
+# "work": scripts/bloom/work, Bloom's git-ignored scratch with clones of
+# mlx-swift-lm and its own runner (11.12: the release's tests stopped on it).
 
 SHEBANG = re.compile(rb"#!\s*(\S+)(?:\s+(\S+))?")
 # PEP 263, as Python itself reads it: on line 1, or on line 2 under a line
