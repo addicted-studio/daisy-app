@@ -1,0 +1,13 @@
+# 10.12: two more 2B attempts (train_eval.sh). Columns: WER, entities, traps harmed, false subst.
+# 2b_ru: Russian data only (data5), 16 layers rank 8, M1, ~0.65 s
+r_2b_ru_0400_live_m  15.7%   40/53     3/15      9
+r_2b_ru_0800_live_m  14.2%   40/53     4/15      6
+r_2b_ru_0800_main_m  14.2%   42/62     0/5       4
+r_2b_ru_0800_ho_m    14.4%   27/38     2/10      7
+r_2b_ru_0600_en_m     3.6%   59/92     2/60     63
+# 2b_all: ru + en, all 24 layers rank 16, main Mac, ~0.4 s
+r_2b_all_0800_live_m 14.5%   39/53     2/15      4
+r_2b_all_0800_main_m 15.6%   37/62     0/5       6
+r_2b_all_0800_ho_m   16.5%   21/38     1/10      7
+r_2b_all_0800_en_m    3.4%   59/92     2/60     63
+# Neither beats the first 2B (b2_0600: live 13.6% 43/53 1/15). 4B v5: 10.9% 47/53.
