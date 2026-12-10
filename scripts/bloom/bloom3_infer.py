@@ -23,7 +23,7 @@ def prompt(x, c):
 def main():
     adapter, dict_path, src, dst = sys.argv[1:5]
     d = Dictionary([tuple(l.rstrip("\n").split("\t")) for l in open(dict_path) if "\t" in l])
-    model, tok = load("mlx-community/Qwen3.5-4B-MLX-4bit", adapter_path=adapter)
+    model, tok = load(os.environ.get("BLOOM_MODEL", "mlx-community/Qwen3.5-4B-MLX-4bit"), adapter_path=adapter)
     greedy = make_sampler(temp=0.0)
     times, sent = [], 0
     with open(dst, "w") as out:

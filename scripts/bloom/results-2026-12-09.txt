@@ -41,3 +41,14 @@ m_mix0200_en_m       2.8%   76/92     8/60     63
 m_mix0400_en         3.4%   71/92     5/60     53
 m_mix0400_en_m       3.3%   69/92     2/60     53     (+ merge.py)
 # Mixing cost Russian held-out terms (29 → 24 of 38). Ship per language: v5 for Russian, mix step 400 for English.
+
+# 10.12: Bloom v6 — the answer is the numbers of the candidates that fit (build_v6.py, prompt masked), trained on the
+# main Mac on data5 + data_en (8.1k rows with candidates), step 400; columns: WER, entities, traps harmed, false subst.
+v6_0400_live        21.9%   38/53     9/15     30      median 587 ms (v5 + merge: 10.9% 47/53, ~1.5 s)
+v6_0400_main        16.7%   42/62     2/5      15
+v6_0400_ho          21.0%   27/38     6/10     20
+v6_0400_en           4.5%   74/92    11/60     89
+# with a pick only when P(«нет») < 0.05:
+live 16.3% 39/53 1/15 8 · main 14.2% 45/62 0/5 6 · ho 14.8% 27/38 2/10 7 · en 2.8% 75/92 1/60 50
+# Three times faster, better on English, clearly worse on Russian live voice: not shipped.
+# Scoring each single swap with v5 in one batch instead of writing: 1.5 s median, live 13.3% 44/53. Dropped.
