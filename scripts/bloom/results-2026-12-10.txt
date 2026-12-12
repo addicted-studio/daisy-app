@@ -245,3 +245,12 @@ c_e5s_ho_0.5        13.2%   29/38     0/10      4
 c_e5s_en_0.5         2.9%   77/92     1/60     47
 # Against Qwen 2B + LoRA in the app: live 10.9% 45/53 3/15; en 72/92. The classifier spoils fewer phrases and wins
 # on English; it loses 3 terms on Egor's voice and the WER Qwen gains from rewriting other words.
+
+# 12.12: our own polish. Daisy's cleanup prompt, Qwen + LoRA on polish_data.py (9.3k ru+en pairs, rank 8, lr 5e-5,
+# batch 1, mask-prompt). Input: live rules output; ptc_ = after the e5s classifier. Haiku = Daisy's cloud polish now.
+cloud-polish        16.0%   33/53     1/15      9   Haiku 5.5 via api.mydaisy.io, ~1.1 s
+po_Qwen3.5-4B       17.2%   33/53     3/15     10   no training
+pt_4b_800           16.0%   35/53     0/15      8   1.5 s on the main Mac
+pt_4b_1600          16.6%   34/53     0/15      9
+pt_2b_1200          17.8%   31/53     0/15      7   M1, 1.25 s
+ptc_4b_800          13.3%   43/53     1/15      9   classifier, then our 4B polish: the best yet without Qwen in the app
