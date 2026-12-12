@@ -226,3 +226,9 @@ r_2b_r16a_1600_main_m  13.5%   44/62     0/5       5
 r_2b_r16a_1600_ho_m  13.6%   27/38     1/10      6
 r_2b_r16a_1600_en_m   2.7%   73/92     4/60     47
 # Plateau: 4B 44–48/53, 2B 43–46/53 across settings; differences of ±2 terms are within the noise of a 53-term bench. Balanced 2B: 2b_r16a step 1300 (24 layers, rank 16, lr 3e-5): 44/53, main 48/62, traps 3/15, en 73/92.
+
+# 12.12: Bloom 2B in the app (Debug build, --daisy-bloom-bench), adapter 2b_r16a step 1300, one for ru and en.
+app-live (4B v5)     10.1%   48/53     3/15      5   median 1.69 s, 9 of 50 over 2.5 s
+app2b-live           10.9%   45/53     3/15      5   median 0.61 s, 1 of 50 over 2.5 s
+app-en (4B mix)       3.2%   70/92     2/60     52
+app2b-en              2.9%   72/92     2/60     46   median 0.57 s, 0 of 152 over 2.5 s

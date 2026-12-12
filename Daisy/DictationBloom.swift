@@ -12,19 +12,22 @@
 //  and only those changes are kept (`BloomCandidates.merge`). A term the
 //  person adds to the vocabulary works at once.
 //
-//  Russian with the v5 adapter (`bloom/ru`), English with the ru+en one
-//  (`bloom/en`): mixing cost Russian terms it had never seen (29 → 24 of
-//  38), so each language gets the adapter that is best at it.
+//  Bloom runs on its own small model, Qwen 3.5 2B (4-bit), with one LoRA
+//  adapter for Russian and English (12.12: rank 16, all 24 layers, lr
+//  3e-5, step 1300, on the Qwen- and Fable-written sentences plus English).
+//  The 4B local model was a little more accurate (48 of 53 terms against
+//  44) but twice as slow, and a dictation feels the wait more than a term.
 //
-//  Off by default, and only with the local model downloaded and the
-//  adapter in `~/Library/Application Support/Daisy/Models/llm/bloom/ru`.
+//  Off by default, and only with the model and the adapter in
+//  `~/Library/Application Support/Daisy/Models/llm/bloom/{model,adapter}`.
 //  Nothing leaves the Mac. A dictation never waits on it for long: the
 //  model is warmed when dictation starts (`warm`), and an answer later
 //  than the deadline is dropped. Most dictations have no candidate and
-//  never reach the model.
+//  never reach the model. The helper holds one model at a time, so a
+//  meeting summary on the 4B in between costs the next dictation a reload.
 //
-//  Live voice, Egor's 50 phrases of 09.12: rules alone 19.2% WER and
-//  27 of 53 terms; with Bloom 10.9% and 47 of 53.
+//  Live voice, Egor's 50 phrases: rules alone 19.2% WER and 27 of 53
+//  terms; with Bloom 2B 11.5% and 44 of 53 (scripts/bloom, 12.12).
 //
 //  The log carries times and counts only, never a word said.
 //
@@ -42,25 +45,27 @@ nonisolated enum DictationBloom {
     /// ~0.3–0.6 s a phrase on an M-series Mac.
     static let deadline: Duration = .milliseconds(2500)
 
-    /// `.../Daisy/Models/llm/bloom/<language>`: adapter_config.json and
-    /// adapters.safetensors, as mlx_lm writes them.
-    static func adapterDirectory(language: String = "ru") -> URL? {
+    /// `.../Daisy/Models/llm/bloom`: `model` (Qwen3.5-2B-MLX-4bit, as on
+    /// Hugging Face) and `adapter` (adapter_config.json and
+    /// adapters.safetensors, as mlx_lm writes them).
+    static var directory: URL? {
         LocalSummaryModel.directory?.deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("bloom/\(language)", isDirectory: true)
+            .appendingPathComponent("bloom", isDirectory: true)
     }
 
-    static var adapterInstalled: Bool { adapterInstalled(language: "ru") }
+    static var modelDirectory: URL? { directory?.appendingPathComponent("model", isDirectory: true) }
+    static var adapterDirectory: URL? { directory?.appendingPathComponent("adapter", isDirectory: true) }
 
-    static func adapterInstalled(language: String) -> Bool {
-        guard let dir = adapterDirectory(language: language) else { return false }
+    static var isInstalled: Bool {
+        guard let model = modelDirectory, let adapter = adapterDirectory else { return false }
         let fm = FileManager.default
-        return fm.fileExists(atPath: dir.appendingPathComponent("adapter_config.json").path)
-            && fm.fileExists(atPath: dir.appendingPathComponent("adapters.safetensors").path)
+        return fm.fileExists(atPath: model.appendingPathComponent("model.safetensors").path)
+            && fm.fileExists(atPath: model.appendingPathComponent("tokenizer.json").path)
+            && fm.fileExists(atPath: adapter.appendingPathComponent("adapter_config.json").path)
+            && fm.fileExists(atPath: adapter.appendingPathComponent("adapters.safetensors").path)
     }
 
-    static var isAvailable: Bool {
-        DaisyLLMClient.runsOnThisMac && LocalSummaryModel.isInstalled && adapterInstalled
-    }
+    static var isAvailable: Bool { DaisyLLMClient.runsOnThisMac && isInstalled }
 
     static var isEnabled: Bool {
         UserDefaults.standard.bool(forKey: enabledKey) && isAvailable
@@ -119,8 +124,7 @@ nonisolated enum DictationBloom {
     }
 
     private static func request(prompt: String, language: String, maxTokens: Int) -> DaisyLLMRequest? {
-        guard let model = LocalSummaryModel.directory, adapterInstalled(language: language),
-              let adapter = adapterDirectory(language: language) else { return nil }
+        guard isInstalled, let model = modelDirectory, let adapter = adapterDirectory else { return nil }
         return DaisyLLMRequest(
             modelDirectory: model.path, systemPrompt: "", userPrompt: prompt, language: language,
             limits: DaisyLLMLimits(maxOutputTokens: maxTokens, maxPromptTokens: 2048, prefillStepSize: 512),
@@ -178,7 +182,7 @@ nonisolated enum DictationBloom {
         guard let index = arguments.firstIndex(of: benchFlag), arguments.count > index + 2 else { return }
         let src = arguments[index + 1], dst = arguments[index + 2]
         Task.detached {
-            guard isAvailable else { print("Bloom is not available: local model or adapter missing"); exit(78) }
+            guard isAvailable else { print("Bloom is not available: its model or adapter is missing"); exit(78) }
             guard let text = try? String(contentsOfFile: src, encoding: .utf8) else { exit(66) }
             FileManager.default.createFile(atPath: dst, contents: nil)
             guard let out = FileHandle(forWritingAtPath: dst) else { exit(73) }
