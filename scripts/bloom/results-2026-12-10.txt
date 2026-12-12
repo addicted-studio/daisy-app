@@ -232,3 +232,16 @@ app-live (4B v5)     10.1%   48/53     3/15      5   median 1.69 s, 9 of 50 over
 app2b-live           10.9%   45/53     3/15      5   median 0.61 s, 1 of 50 over 2.5 s
 app-en (4B mix)       3.2%   70/92     2/60     52
 app2b-en              2.9%   72/92     2/60     46   median 0.57 s, 0 of 152 over 2.5 s
+
+# 12.12: Bloom as a classifier (cls_data.py, cls_train.py, cls_infer.py): an encoder says yes/no per candidate,
+# best yes per span swapped in. 17k candidates from data_all, 5 epochs on the main Mac (MPS). CPU timing.
+c_tiny2_live_0.3    15.1%   40/53     1/15      8   rubert-tiny2, 29M params, 114 MB fp32, 3 ms, 2 min training
+c_tiny2_main_0.5    12.2%   48/62     0/5       4
+c_tiny2_ho_0.5      13.6%   29/38     1/10      6
+c_tiny2_en_0.5       3.5%   70/92     2/60     56
+c_e5s_live_0.5      14.8%   42/53     1/15      9   multilingual-e5-small, 118M params (96M of them vocabulary), 6 ms, 15 min
+c_e5s_main_0.5      12.5%   47/62     0/5       6
+c_e5s_ho_0.5        13.2%   29/38     0/10      4
+c_e5s_en_0.5         2.9%   77/92     1/60     47
+# Against Qwen 2B + LoRA in the app: live 10.9% 45/53 3/15; en 72/92. The classifier spoils fewer phrases and wins
+# on English; it loses 3 terms on Egor's voice and the WER Qwen gains from rewriting other words.
