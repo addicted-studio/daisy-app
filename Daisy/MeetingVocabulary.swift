@@ -102,6 +102,10 @@ nonisolated enum MeetingVocabulary {
                 text = abbreviations.text
                 abbreviationFixes += abbreviations.fixes
             }
+            // Addresses said aloud: «GitHub дотком» → GitHub.com.
+            let domains = SpokenDomains.apply(to: text)
+            text = domains.text
+            abbreviationFixes += domains.fixes
 
             if text != original { replacements[segment.id] = text }
         }

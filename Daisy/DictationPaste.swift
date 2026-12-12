@@ -168,6 +168,11 @@ final class DictationPaste {
         let abbreviations = SpokenAbbreviations.apply(to: transcript, userOwned: ownedWords())
         transcript = abbreviations.text
         dictionaryFixes += abbreviations.fixes
+        // A site's address said aloud (Egor 12.12.2026: «GitHub дотком»):
+        // after the brand layer, which spells the name.
+        let domains = SpokenDomains.apply(to: transcript)
+        transcript = domains.text
+        dictionaryFixes += domains.fixes
         // Feed the Home "fixes made by Daisy" widget.
         if counting { UsageStats.shared.recordFixes(dictionary: dictionaryFixes) }
         return transcript
@@ -200,6 +205,9 @@ final class DictationPaste {
         let owned = ownedWords()
         if SpokenAbbreviations.apply(to: corrected, userOwned: owned).text == corrected {
             text = SpokenAbbreviations.apply(to: text, userOwned: owned).text
+        }
+        if SpokenDomains.apply(to: corrected).text == corrected {
+            text = SpokenDomains.apply(to: text).text
         }
         return text
     }

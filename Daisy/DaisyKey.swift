@@ -2269,8 +2269,9 @@ final class DaisyKeyController {
             let triggers = Set(DictationDictionary.shared.replacements.map { $0.from.lowercased() })
             text = BrandCorrections.apply(to: text, userTriggers: triggers).text
         }
-        return SpokenAbbreviations.apply(
+        text = SpokenAbbreviations.apply(
             to: text, userOwned: DictationDictionary.ownedWords(DictationDictionary.shared.replacements)).text
+        return SpokenDomains.apply(to: text).text
     }
 }
 
