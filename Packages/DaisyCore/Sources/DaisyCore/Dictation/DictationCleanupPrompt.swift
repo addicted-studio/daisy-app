@@ -58,7 +58,7 @@ public nonisolated enum DictationCleanupPrompt {
             terms.append(term)
             used += cost
         }
-        let termsLine = terms.isEmpty ? "" : "\nSpell these terms exactly when they are meant: \(terms.joined(separator: ", "))"
+        let termsLine = terms.isEmpty ? "" : "\nSpell these terms exactly when they are meant: \(terms.joined(separator: ", ")). Put one in only where the recognizer mangled that very term. Any other word the person said, a name, a short word or an interjection, stays as said even if it sounds a little like a term (Си Джей, йоу stay; they don't become Daisy)."
         let reply = plainText
             ? "Reply with the corrected text only: no quotes, no comments."
             : "The corrected text is all you write: no quotes, no comments."
