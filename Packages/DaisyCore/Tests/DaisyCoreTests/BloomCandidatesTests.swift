@@ -66,6 +66,55 @@ struct BloomCandidatesTests {
         #expect(mismatches.isEmpty, "\(mismatches.count) differ:\n\(mismatches.prefix(6).joined(separator: "\n"))")
     }
 
+    @Test("Ten more languages: same offers as the Python, on each one's held-out phrases (13.12)")
+    func matchesPythonTenLanguages() throws {
+        let lines = try String(contentsOf: Self.bloom.appendingPathComponent("fixtures/candidates-ml.jsonl"), encoding: .utf8)
+            .split(separator: "\n")
+        var dictionaries: [String: BloomCandidates] = [:]
+        var mismatches: [String] = []
+        for line in lines {
+            let row = try JSONSerialization.jsonObject(with: Data(line.utf8)) as! [String: Any]
+            let lang = row["lang"] as! String, text = row["text"] as! String
+            if dictionaries[lang] == nil {
+                let tsv = try String(contentsOf: Self.bloom.appendingPathComponent("ml/\(lang)/dict.tsv"), encoding: .utf8)
+                let entries = tsv.split(separator: "\n").compactMap { line -> (spoken: String, written: String)? in
+                    let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
+                    return parts.count == 2 ? (String(parts[0]), String(parts[1])) : nil
+                }
+                dictionaries[lang] = BloomCandidates(entries: entries, script: .init(language: lang))
+            }
+            let want = (row["cands"] as! [[Any]]).map { ($0[0] as! String, $0[1] as! String, ($0[2] as! NSNumber).doubleValue) }
+            let got = dictionaries[lang]!.candidates(in: text).map { ($0.span, $0.term, $0.score) }
+            // Python orders equal scores as its set happened to: compare
+            // what is above the last score whole, and the rest as a set
+            // when the list wasn't cut at 6.
+            let cut = want.count == 6 ? want.last!.2 : -1
+            func key(_ c: (String, String, Double)) -> String { "\(c.0) → \(c.1) \(c.2)" }
+            let a = Set(want.filter { $0.2 > cut }.map(key)), b = Set(got.filter { $0.2 > cut }.map(key))
+            if a != b || want.count != got.count {
+                mismatches.append("\(lang) \(text)\n  python: \(want.map(key))\n  swift:  \(got.map(key))")
+            }
+        }
+        #expect(lines.count > 800)
+        #expect(mismatches.isEmpty, "\(mismatches.count) differ:\n\(mismatches.prefix(6).joined(separator: "\n"))")
+    }
+
+    @Test("Romanized as PyICU did it, accents folded")
+    func romanizeAndFold() {
+        #expect(BloomCandidates.romanize("カーソル") == "kasoru")
+        #expect(BloomCandidates.romanize("리니어") == "linieo")
+        #expect(BloomCandidates.romanize("吉特哈布") == "ji te ha bu")
+        #expect(BloomCandidates.fold("Їжак") == "Ижак")
+        #expect(BloomCandidates.fold("Świnoujście Straße") == "Swinoujscie Straссe")
+    }
+
+    @Test("The span is bracketed where it first occurs, and replaced once")
+    func markAndApply() {
+        #expect(BloomCandidates.mark("Скинь в фигму и фигму", span: "фигму") == "Скинь в [фигму] и фигму")
+        #expect(BloomCandidates.apply([("фигму", "Figma")], to: "Скинь в фигму", script: .alphabetic) == "Скинь в Figma")
+        #expect(BloomCandidates.apply([("吉特哈布", "GitHub")], to: "吉特哈布今天好像又挂了", script: .chinese) == "GitHub今天好像又挂了")
+    }
+
     @Test("Keeps the same part of the model's answer as merge.py")
     func mergeMatchesPython() throws {
         let d = try Self.dictionary()

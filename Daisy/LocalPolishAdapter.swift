@@ -15,6 +15,7 @@
 //  doesn't correct dictation, as before.
 //
 
+import DaisyLLMKit
 import Foundation
 
 nonisolated enum LocalPolishAdapter {
@@ -24,7 +25,20 @@ nonisolated enum LocalPolishAdapter {
             .appendingPathComponent("Daisy/Models/llm/daisy/polish-qwen3.5-4b", isDirectory: true)
     }
 
+    /// Its name on our mirror (models.mydaisy.io/daisy/…): ours, with no
+    /// upstream to fall back to.
+    static let repo = "daisy/polish-qwen3.5-4b"
     static let files = ["adapter_config.json", "adapters.safetensors"]
+
+    /// For a Mac that downloaded the local model before the adapter
+    /// existed: fetched once the model is there, quietly (31 MB). A failure
+    /// leaves dictation as it was, and the next launch tries again.
+    static func fetchIfMissing() {
+        guard DaisyLLMClient.runsOnThisMac, LocalSummaryModel.isInstalled, !isInstalled else { return }
+        Task.detached(priority: .utility) {
+            try? await MacModelHosting.fetch(.polishAdapter)
+        }
+    }
 
     /// The adapter is there, and so is the model it was trained on.
     static var isInstalled: Bool {

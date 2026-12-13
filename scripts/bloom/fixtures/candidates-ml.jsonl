@@ -1,0 +1,910 @@
+{"lang": "de", "text": "Von Nitsche stammt der Satz mit dem Abgrund.", "cands": [["Nitsche", "Nietzsche", 1.0], ["Satz", "SaaS", 0.75]]}
+{"lang": "de", "text": "In dem Dorf gibt es nicht mal einen Bäcker.", "cands": [["Bäcker", "Docker", 0.8], ["In dem", "NDA", 0.8], ["gibt", "GoBD", 0.75], ["gibt", "KPI", 0.75]]}
+{"lang": "de", "text": "Wir fahren im Sommer nach Schleswig-Holstein an die Ostsee.", "cands": []}
+{"lang": "de", "text": "Ist der Song frei von GEMA oder kostet das etwas?", "cands": [["Ist der", "ELSTER", 0.83], ["das", "Daisy", 0.75], ["GEMA", "UG", 0.75]]}
+{"lang": "de", "text": "Hast du gewusst, dass Leibniz auch Jurist war?", "cands": [["dass", "Daisy", 0.75]]}
+{"lang": "de", "text": "Na klar, das mache ich gern für dich.", "cands": [["klar", "Claude", 0.75], ["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Ist das Formular überhaupt konform mit der DSG VO?", "cands": [["DSG VO", "DSGVO", 1.0], ["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Als eV brauchen wir mindestens sieben Mitglieder.", "cands": [["eV", "e.V.", 1.0]]}
+{"lang": "de", "text": "Ohne VPN komme ich nicht auf das Laufwerk.", "cands": [["komme", "KPI", 0.75], ["komme", "KG", 0.75], ["komme", "Goethe", 0.75], ["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Die Götter der Griechen kennt fast jedes Kind.", "cands": [["Götter", "Goethe", 0.8], ["Götter", "Kaeser", 0.8], ["fast", "Voigt", 0.75]]}
+{"lang": "de", "text": "Unser Steuerberater arbeitet nur mit Dativ.", "cands": [["Dativ", "DATEV", 1.0]]}
+{"lang": "de", "text": "Bei Lieferando gibt es den Laden leider nicht.", "cands": [["gibt", "GoBD", 0.75], ["gibt", "KPI", 0.75]]}
+{"lang": "de", "text": "Kommst du morgen zum Termin nach Duisburg?", "cands": [["zum", "Zoom", 1.0]]}
+{"lang": "de", "text": "Der Pass von Groß war wieder perfekt.", "cands": [["Groß", "Kroos", 1.0]]}
+{"lang": "de", "text": "Wie weit ist es von hier nach Quanten?", "cands": [["Quanten", "Xanten", 0.86], ["hier", "HR", 0.75]]}
+{"lang": "de", "text": "Kennst du dich mit den Rechten in Eschu aus?", "cands": []}
+{"lang": "de", "text": "Wann liefern Sie den Schrank, den wir bestellt haben?", "cands": []}
+{"lang": "de", "text": "Auf Bücher gilt der ermäßigte Satz von 7% MWS.", "cands": [["MWS", "AWS", 0.9], ["gilt", "Sylt", 0.75], ["Satz", "SaaS", 0.75], ["MWS", "MwSt", 0.75]]}
+{"lang": "de", "text": "Nutzt euer Team Asana oder etwas anderes?", "cands": [["euer", "EÜR", 1.0]]}
+{"lang": "de", "text": "Unser Shop für B2B geht nächste Woche online.", "cands": []}
+{"lang": "de", "text": "Unter welcher URL finde ich das Formular?", "cands": [["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Der Lieferant kommt heute erst am Nachmittag.", "cands": [["Lieferant", "Lieferando", 0.89], ["kommt", "GoBD", 0.75]]}
+{"lang": "de", "text": "Ivan kommt heute nicht zum Training.", "cands": [["zum", "Zoom", 1.0], ["Ivan", "IBAN", 0.75], ["Ivan", "e.V.", 0.75], ["kommt", "GoBD", 0.75]]}
+{"lang": "de", "text": "Die Altstadt von Quetlinburg ist wirklich sehenswert.", "cands": [["Quetlinburg", "Quedlinburg", 1.0]]}
+{"lang": "de", "text": "Warst du schon mal auf dem Weihnachtsmarkt in Quetlinburg?", "cands": [["Quetlinburg", "Quedlinburg", 1.0]]}
+{"lang": "de", "text": "Im Podcast erzählt Groß von seiner Zeit in Madrid.", "cands": [["Groß", "Kroos", 1.0], ["Zeit", "Sylt", 0.75]]}
+{"lang": "de", "text": "Auf der Autobahn bei Bad Önhausen ist wieder Stau.", "cands": [["Bad Önhausen", "Bad Oeynhausen", 0.92]]}
+{"lang": "de", "text": "Bist du gerade auf Slack erreichbar?", "cands": []}
+{"lang": "de", "text": "In TypeScript fällt so ein Fehler sofort auf.", "cands": [["fällt", "Voigt", 0.75]]}
+{"lang": "de", "text": "Ich teile den Ordner über Dropbox mit dir.", "cands": []}
+{"lang": "de", "text": "Das Haus ist ein Erbe von ihrer Großmutter.", "cands": [["Erbe", "ERP", 1.0], ["Das", "Daisy", 0.75], ["Erbe", "API", 0.75]]}
+{"lang": "de", "text": "Der Link zu Calendly steht in meiner Signatur.", "cands": []}
+{"lang": "de", "text": "Wir machen einen Ausflug nach Quedlinburg im Harz.", "cands": [["Harz", "Moers", 0.75]]}
+{"lang": "de", "text": "Die Messe ist dieses Jahr in Chemnitz.", "cands": [["Messe", "ICE", 0.75]]}
+{"lang": "de", "text": "OpenII hat gestern ein neues Modell vorgestellt.", "cands": [["OpenII", "OpenAI", 1.0], ["neues", "Neuss", 0.8]]}
+{"lang": "de", "text": "Die Kalkulation habe ich in Excel gebaut.", "cands": [["habe", "KPI", 0.75], ["habe", "API", 0.75]]}
+{"lang": "de", "text": "Das Geschäft hat seine Nische gefunden.", "cands": [["Nische", "Nietzsche", 0.86], ["Das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Seit ich Picho nutze, ist mein Posteingang leer.", "cands": [["Seit", "Sylt", 0.75]]}
+{"lang": "de", "text": "Die Lieferung geht an das Werk in Trostdorf.", "cands": [["Trostdorf", "Troisdorf", 0.89], ["Werk in", "Vercel", 0.83], ["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Der Schrank passt genau in die Nische neben der Tür.", "cands": [["Nische", "Nietzsche", 0.86], ["in die", "NDA", 0.8]]}
+{"lang": "de", "text": "Die Kinder wollen heute Nachmittag im Seebaden.", "cands": []}
+{"lang": "de", "text": "Sie hat die Entscheidung bis heute nie bereut.", "cands": [["bereut", "Bayreuth", 1.0], ["hat die", "Goethe", 0.75]]}
+{"lang": "de", "text": "In Miro kann jeder gleichzeitig Zettel kleben.", "cands": []}
+{"lang": "de", "text": "Am Wochenende sind wir auf der Kirmes in Soest.", "cands": [["sind", "Sylt", 0.75]]}
+{"lang": "de", "text": "Ich schicke dir die Liste als Excel-Datei.", "cands": [["Liste", "USt", 0.8]]}
+{"lang": "de", "text": "Das Ticket in Shira ist noch offen.", "cands": [["offen", "BaFin", 0.8], ["Das", "Daisy", 0.75], ["offen", "AWS", 0.75], ["Ticket in", "LinkedIn", 0.75]]}
+{"lang": "de", "text": "Am Samstag gehen wir in der Stadt Scholen.", "cands": [["in der", "NDA", 0.8]]}
+{"lang": "de", "text": "Durch die A versinkt der Gewinn in diesem Jahr deutlich.", "cands": []}
+{"lang": "de", "text": "Die Katze ist noch sehr scheu.", "cands": [["Katze", "Goethe", 0.8]]}
+{"lang": "de", "text": "In Schleswig-Holstein sind die Ferien schon vorbei.", "cands": [["sind die", "Sentry", 0.83], ["vorbei", "ERP", 0.8], ["sind", "Sylt", 0.75]]}
+{"lang": "de", "text": "Ich habe ihn vor ein paar Tagen auf Ding gefunden.", "cands": [["Tagen", "Docker", 0.8], ["habe", "KPI", 0.75], ["habe", "API", 0.75]]}
+{"lang": "de", "text": "Mehr ist so warm, mach bitte das Fenster auf.", "cands": [["bitte", "PDF", 0.8], ["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Auf der Höhe wird die Luft langsam dünn.", "cands": []}
+{"lang": "de", "text": "Claude hat den Fehler im Code sofort gefunden.", "cands": [["Code", "Goethe", 1.0], ["Code", "KPI", 0.75], ["Code", "KG", 0.75]]}
+{"lang": "de", "text": "Die Kage gehört seit Generationen derselben Familie.", "cands": [["Kage", "KG", 1.0], ["Kage", "AG", 0.75], ["Kage", "KPI", 0.75], ["Kage", "Goethe", 0.75], ["seit", "Sylt", 0.75]]}
+{"lang": "de", "text": "Auf dem Dach sitzt schon wieder die Elster und schimpft.", "cands": [["Elster", "ELSTER", 1.0]]}
+{"lang": "de", "text": "Lade die Fotos bitte in Google Drive hoch.", "cands": [["bitte", "PDF", 0.8], ["Google", "KG", 0.8], ["Lade", "Goethe", 0.75]]}
+{"lang": "de", "text": "Wegen der Gobede dürfen wir Rechnungen nicht einfach überschreiben.", "cands": [["Gobede", "GoBD", 1.0]]}
+{"lang": "de", "text": "Seit dem Börsengang ist die Firma eine Arge.", "cands": [["Firma", "Figma", 0.8], ["Seit dem", "CRM", 0.8], ["ist die", "USt", 0.8], ["Seit", "Sylt", 0.75], ["Arge", "AG", 0.75], ["ist die", "ICE", 0.75]]}
+{"lang": "de", "text": "Sollen wir für die Marke auch TikTok bespielen?", "cands": []}
+{"lang": "de", "text": "Bring bitte Käse und Brot vom Markt mit.", "cands": [["bitte", "PDF", 0.8], ["Käse", "Kaeser", 0.8], ["Käse", "KPI", 0.75], ["Käse", "KG", 0.75], ["Käse", "Daisy", 0.75], ["Käse", "Goethe", 0.75]]}
+{"lang": "de", "text": "Der Punkt geht eindeutig an dich.", "cands": []}
+{"lang": "de", "text": "Hast du den Deal in HubSpot aktualisiert?", "cands": [["Deal", "DeepL", 0.75]]}
+{"lang": "de", "text": "Kommen die Zahlen direkt aus Shopify?", "cands": [["Kommen die", "Calendly", 0.75]]}
+{"lang": "de", "text": "Mit LexOffice dauert die Voranmeldung nur ein paar Minuten.", "cands": [["LexOffice", "Lexoffice", 1.0]]}
+{"lang": "de", "text": "Die Rechnung muss noch in S-Ape gebucht werden.", "cands": [["in S-Ape", "SAP", 0.83], ["S-Ape", "KPI", 0.75], ["S-Ape", "API", 0.75], ["noch in", "Notion", 0.75]]}
+{"lang": "de", "text": "Sonst noch etwas, das ich mitbringen soll?", "cands": [["Sonst", "Soest", 0.8], ["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Ich habe sie über LinkedIn angeschrieben.", "cands": [["habe", "KPI", 0.75], ["habe", "API", 0.75], ["Ich habe sie", "Shopify", 0.75]]}
+{"lang": "de", "text": "Hast du das Konto in Picho schon verbunden?", "cands": [["Konto", "Karto", 0.8], ["Konto", "Canva", 0.8], ["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Kannst du gut genug TypeScript für das Projekt?", "cands": [["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Fahrt ihr dieses Jahr wieder nach Sylt?", "cands": []}
+{"lang": "de", "text": "Ich fahre morgen früh mit dem Zug nach Chemnitz.", "cands": []}
+{"lang": "de", "text": "Der Vermieter will eine Auskunft von der Schaufahr sehen.", "cands": []}
+{"lang": "de", "text": "DURL in der Mail führt ins Leere.", "cands": [["DURL", "EÜR", 1.0], ["DURL", "URL", 1.0], ["in der", "NDA", 0.8]]}
+{"lang": "de", "text": "Die Rechnung geht an die Gebär von den beiden Architekten.", "cands": [["Gebär", "GbR", 0.8], ["beiden", "PDF", 0.8], ["den beiden", "LinkedIn", 0.75]]}
+{"lang": "de", "text": "Atme einmal tief durch und fang dann an.", "cands": []}
+{"lang": "de", "text": "Mit Docker läuft die Datenbank in einer Minute.", "cands": [["einer", "EÜR", 0.75]]}
+{"lang": "de", "text": "Das Foto vom Strand hängt jetzt im Flur.", "cands": [["Das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Der Kunde aus Cottbus hat sich wieder gemeldet.", "cands": []}
+{"lang": "de", "text": "Im Konto bei Streit sehe ich eine Rückbuchung.", "cands": [["Konto", "Karto", 0.8], ["Konto", "Canva", 0.8], ["Streit", "Stripe", 0.8]]}
+{"lang": "de", "text": "Hast du das Abo für Spotify gekündigt?", "cands": [["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "In PowerPoint verrutschen ständig die Bilder.", "cands": []}
+{"lang": "de", "text": "Auf dem MacBook läuft das Programm deutlich schneller.", "cands": [["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "In Nuschen finde ich die Aufgabenliste nicht mehr.", "cands": [["Nuschen", "Notion", 0.88]]}
+{"lang": "de", "text": "In der BWA fehlt noch die Abschreibung für die Maschinen.", "cands": [["BWA", "AWS", 0.8], ["In der", "NDA", 0.8]]}
+{"lang": "de", "text": "DeepL übersetzt das besser als erwartet.", "cands": [["das", "Daisy", 0.75]]}
+{"lang": "de", "text": "Der Fahrer von Lieferando steht unten vor der Tür.", "cands": []}
+{"lang": "de", "text": "Die Lohnabrechnung kommt direkt aus Datif.", "cands": [["Datif", "DATEV", 1.0], ["kommt", "GoBD", 0.75]]}
+{"lang": "de", "text": "Am Ende da hinten ist noch ein Platz frei.", "cands": [["Ende da", "NDA", 0.83], ["noch ein", "Notion", 0.75]]}
+{"lang": "de", "text": "Ich diktiere meine Notizen inzwischen nur noch mit Dessy.", "cands": [["Dessy", "Daisy", 0.8], ["Dessy", "ICE", 0.75]]}
+{"lang": "uk", "text": "Ломоченко офіційно оголосив про завершення кар'єри.", "cands": [["Ломоченко", "Ломаченко", 1.0], ["про", "ПрАТ", 0.75]]}
+{"lang": "uk", "text": "Зроби вибір до вечора, бо квитки розберуть.", "cands": [["вибір", "Viber", 1.0], ["вибір", "ВПО", 0.8], ["вибір", "ДБР", 0.8], ["вибір", "VPN", 0.8], ["квитки", "КВЕДи", 0.8]]}
+{"lang": "uk", "text": "Вантаж їде в Запоріжжя, буде післязавтра.", "cands": [["їде в", "PDF", 0.8], ["їде", "ЄДР", 0.75]]}
+{"lang": "uk", "text": "Кому мені передати ключі від кабінету?", "cands": [["Кому", "КМУ", 0.8], ["від", "КВЕД", 0.75]]}
+{"lang": "uk", "text": "Новий керівник нашого проєкту <unk> Оксана Дем'янчук.", "cands": []}
+{"lang": "uk", "text": "Скопію ібанни з застосунку, не набирай вручно.", "cands": [["ібанни", "IBAN", 1.0], ["ібанни", "iPhone", 0.83], ["Скопію", "KPI", 0.8], ["ібанни", "ІПН", 0.75]]}
+{"lang": "uk", "text": "Увімкни Дейзі перед дзвінком, щоб потім мати розшифровку.", "cands": [["Дейзі", "Daisy", 1.0]]}
+{"lang": "uk", "text": "Вона вступила до медичного й переїжджає в Тернополь.", "cands": [["Тернополь", "Тернопіль", 1.0]]}
+{"lang": "uk", "text": "Рекрутерка написала мені в Лінкедін щодо вакансії.", "cands": [["Лінкедін", "LinkedIn", 1.0]]}
+{"lang": "uk", "text": "Мої родичі не хочуть залишати слов'янськ.", "cands": [["слов янськ", "Слов'янськ", 1.0], ["слов", "Slack", 0.75]]}
+{"lang": "uk", "text": "Ми плануємо публікації на місяць у трило.", "cands": [["трило", "Trello", 1.0]]}
+{"lang": "uk", "text": "Маршрут пролягає через Полтаву і Кременшого.", "cands": []}
+{"lang": "uk", "text": "Лев Колотяненко був автором акта проголошення незалежності.", "cands": []}
+{"lang": "uk", "text": "Результати НМТ обіцяють оприлюднити наприкінці червня.", "cands": []}
+{"lang": "uk", "text": "Багато компаній перевезли офіси на Закарпаття.", "cands": [["офіси", "АЗСи", 0.75]]}
+{"lang": "uk", "text": "Наступного тижня в програмі Коцюбинський прочитайте новелу.", "cands": []}
+{"lang": "uk", "text": "Від нових черевиків у мене мозоль на п'яті.", "cands": [["Від", "КВЕД", 0.75], ["на п", "ЦНАП", 0.75], ["на п", "НАБУ", 0.75]]}
+{"lang": "uk", "text": "Компоненти для нової сторінки вже лежать у фігма.", "cands": [["фігма", "Figma", 1.0]]}
+{"lang": "uk", "text": "Формула вексел шомусь рахує неправильно.", "cands": [["вексел", "Excel", 0.83], ["вексел", "Vercel", 0.83]]}
+{"lang": "uk", "text": "Напиши в чат, коли вийдеш із дому.", "cands": [["коли", "KPI", 0.75]]}
+{"lang": "uk", "text": "Карка не пройшла, спробуй ще раз прикласти.", "cands": [["Карка", "Karto", 0.8]]}
+{"lang": "uk", "text": "Зустріч узом перенесли на третю годину.", "cands": [["узом", "Zoom", 0.75]]}
+{"lang": "uk", "text": "Друскавець найбільше відомий своєю мінеральною водою.", "cands": [["Друскавець", "Трускавець", 1.0]]}
+{"lang": "uk", "text": "Мій ВІПН відвалюється кожні півгодини, це нормально.", "cands": [["ВІПН", "ІПН", 1.0], ["ВІПН", "VPN", 0.8], ["ВІПН", "IBAN", 0.75]]}
+{"lang": "uk", "text": "Раніше про приїзд заздалегідь попереджали телеграмою.", "cands": [["телеграмою", "Telegram", 0.89], ["про", "ПрАТ", 0.75]]}
+{"lang": "uk", "text": "Кам'яне серце - це не про неї.", "cands": [["про", "ПрАТ", 0.75], ["Кам яне", "Кам'янське", 0.75]]}
+{"lang": "uk", "text": "Одягне піджак, там буде офіційна вечеря.", "cands": [["піджак", "Pidgo", 0.83], ["вечеря", "Viber", 0.8]]}
+{"lang": "uk", "text": "За твоєю версією подію все було інакше.", "cands": [["версією", "Vercel", 0.83]]}
+{"lang": "uk", "text": "Мій макбук тримає заряд цілий робочий день.", "cands": [["макбук", "MacBook", 1.0]]}
+{"lang": "uk", "text": "Підключи MacBook до монітора, так буде зручніше.", "cands": []}
+{"lang": "uk", "text": "Справи кепські, але ми якось впораємося.", "cands": []}
+{"lang": "uk", "text": "Вони нарешті відкрили АП і для сторонніх розробників.", "cands": [["АП і", "API", 0.75]]}
+{"lang": "uk", "text": "Дай мені доступ до сторінки в ноушн, бо пише, що закрито.", "cands": [["ноушн", "Notion", 1.0]]}
+{"lang": "uk", "text": "Закарпаття славиться вином і термальними водами.", "cands": []}
+{"lang": "uk", "text": "Усередов мене відрядження в Житомир.", "cands": []}
+{"lang": "uk", "text": "Апі повертає помилку 500 на кожен другий запит.", "cands": [["Апі", "API", 1.0], ["Апі", "KPI", 0.75]]}
+{"lang": "uk", "text": "Запоріжжя знову обстріляли вночі, є поранені.", "cands": [["знову", "ЗНО", 0.75]]}
+{"lang": "uk", "text": "Який сьогодні офіційний курс НБУ на долар?", "cands": [["НБУ", "НАБУ", 0.83], ["НБУ", "СБУ", 0.8]]}
+{"lang": "uk", "text": "Клод моны писав ти сами лилии десятки разів.", "cands": [["Клод", "Claude", 1.0], ["моны", "МОНы", 1.0], ["сами", "Zoom", 1.0]]}
+{"lang": "uk", "text": "Канва просить оплатити підписку за ці шрифти.", "cands": [["Канва", "Canva", 1.0]]}
+{"lang": "uk", "text": "Михайло Коцюбинський написав ціні забутих предків.", "cands": []}
+{"lang": "uk", "text": "Буковель цього року дорожчий, ніж закордонні курорти.", "cands": [["закордонні", "Сагайдачний", 0.8]]}
+{"lang": "uk", "text": "Ця дія не має зворотного ефекту, будь зуважний.", "cands": [["дія не", "ТОВ", 0.8]]}
+{"lang": "uk", "text": "Скинь голосовий в телеграм, якщо незручно писати.", "cands": [["телеграм", "Telegram", 1.0]]}
+{"lang": "uk", "text": "Конференція цього року переїхала в Івано-Франківськ.", "cands": []}
+{"lang": "uk", "text": "У Сентрі видно, що все падає на старих версіях.", "cands": [["Сентрі", "Sentry", 1.0], ["версіях", "Vercel", 0.83]]}
+{"lang": "uk", "text": "Вимкне блютоз, він сильно садить батарею.", "cands": [["блютоз", "Bluetooth", 0.83], ["сильно", "ЗНО", 0.8]]}
+{"lang": "uk", "text": "Оптичний зум краще зацифровий, якість не падає.", "cands": [["зум", "Zoom", 1.0]]}
+{"lang": "uk", "text": "Ти дивився, як усік переміг у реванші.", "cands": [["усік", "Усик", 1.0], ["усік", "МСЕК", 0.75]]}
+{"lang": "uk", "text": "Михайло Грушевський був головою Центральної Ради.", "cands": [["Ради", "ПрАТи", 0.75]]}
+{"lang": "uk", "text": "Не довіряй сліпо, тому що каже Чат ГПТ, перевіряй факти.", "cands": [["Чат ГПТ", "ChatGPT", 1.0], ["каже", "KPI", 0.75]]}
+{"lang": "uk", "text": "Накладно зареєстровали в ЕРПНИЗ запізненням на два дні.", "cands": [["ЕРПНИЗ", "ЄРПН", 1.0], ["ЕРПНИЗ", "ІПН", 0.75], ["ЕРПНИЗ", "ЄДР", 0.75]]}
+{"lang": "uk", "text": "Экспортуй дани в джейсон, мы не так срочнейшие.", "cands": [["джейсон", "JSON", 1.0]]}
+{"lang": "uk", "text": "Роутер раздає Wi-Fi навик на балкон.", "cands": []}
+{"lang": "uk", "text": "Клієнт просить ТТН одразу після оплати.", "cands": []}
+{"lang": "uk", "text": "Підемо разом на каву після наради.", "cands": [["Підемо", "ПДФО", 0.83]]}
+{"lang": "uk", "text": "На городі вже зійшла ридиска і кріп.", "cands": [["кріп", "КЕП", 0.75]]}
+{"lang": "uk", "text": "Слов'янськ здавна відомий своїми солоними озерами.", "cands": [["Слов", "Slack", 0.75], ["озерами", "АЗСами", 0.75]]}
+{"lang": "uk", "text": "Я відкрив документ у Google Docs. Можеш редагувати.", "cands": []}
+{"lang": "uk", "text": "Перевір останні чотири цифри є банк перед оплатою.", "cands": [["є банк", "IBAN", 0.8]]}
+{"lang": "uk", "text": "Вся пошта в мене тепер опіджо, зручно.", "cands": [["тепер", "ДБР", 1.0], ["опіджо", "Pidgo", 0.83], ["тепер", "ДПС", 0.8], ["тепер", "Viber", 0.8]]}
+{"lang": "uk", "text": "На прозоро видно, хто виграв за купівлю і за скільки.", "cands": [["прозоро", "Prozorro", 1.0]]}
+{"lang": "uk", "text": "Чи є ще вільні номери на боковий налютий?", "cands": []}
+{"lang": "uk", "text": "Експортуй контакти з CRM у таблицю.", "cands": []}
+{"lang": "uk", "text": "Ми заїдемо в Чернівце дорогою до Румунії.", "cands": [["Чернівце", "Чернівці", 1.0]]}
+{"lang": "uk", "text": "Додай ще один квед, бо ми починаємо продавати товари.", "cands": [["квед", "КВЕД", 1.0]]}
+{"lang": "uk", "text": "Реєстрацію місця проживання зробили в ЦНАП за півгодини.", "cands": [["ЦНАП", "ФОП", 0.8], ["ЦНАП", "ЗНО", 0.75], ["ЦНАП", "НАБУ", 0.75]]}
+{"lang": "uk", "text": "Хлопець із сусіднього відділу допоміг мені спринтером.", "cands": []}
+{"lang": "uk", "text": "Мені подобається, як клод пояснює складні речі.", "cands": [["клод", "Claude", 1.0]]}
+{"lang": "uk", "text": "Крови пасуться залогом біля річки.", "cands": [["залогом", "Slack", 0.8]]}
+{"lang": "uk", "text": "Без єдре пообух галтерія платіж не проведе, це точно.", "cands": [["єдре", "ЄДР", 0.75]]}
+{"lang": "uk", "text": "КМ уводілив кошти на відновлення мосту.", "cands": [["КМ", "КМУ", 0.8], ["мосту", "МОЗу", 0.75]]}
+{"lang": "uk", "text": "Вона веде інстаграм кав'ярню і сама знімає відео.", "cands": [["інстаграм", "Instagram", 1.0], ["сама", "Zoom", 1.0], ["відео", "ВПО", 0.8], ["веде", "Wi-Fi", 0.75], ["веде", "КВЕДе", 0.75]]}
+{"lang": "uk", "text": "Проект уже заведений у карто, додавай свої задачі.", "cands": [["карто", "Karto", 1.0]]}
+{"lang": "uk", "text": "Я продала стару шафу на ОЛГ за один день.", "cands": []}
+{"lang": "uk", "text": "Кіт такий товстий, що ледве стрибає на диван.", "cands": [["стрибає", "Stripe", 0.86], ["на диван", "Notion", 0.86], ["диван", "iPhone", 0.8], ["Кіт", "КВЕД", 0.75]]}
+{"lang": "uk", "text": "Страйп заморозив виплату до перевірки документів.", "cands": [["Страйп", "Stripe", 1.0]]}
+{"lang": "uk", "text": "Навіть презентацію можна зібрати в Canva без дизайнера.", "cands": [["можна", "МОНа", 0.75], ["дизайнера", "ДСНСа", 0.75]]}
+{"lang": "uk", "text": "У виписці вказаний основний квед, решта йдуть як додаткові.", "cands": [["квед", "КВЕД", 1.0]]}
+{"lang": "uk", "text": "Аналітик має добре знати сіквел, без цього ніяк.", "cands": [["сіквел", "SQL", 1.0], ["знати", "ЗНО", 0.75]]}
+{"lang": "uk", "text": "Він об'їздив весь світ, але повернувся додому.", "cands": [["світ", "КВЕД", 0.75]]}
+{"lang": "uk", "text": "Про зміни в управлінні розповів Сырский після нарады.", "cands": [["Сырский", "Сирський", 1.0], ["Про", "ПрАТ", 0.75]]}
+{"lang": "uk", "text": "Урахунку помилка Вайбан, платіж повернувся.", "cands": [["Вайбан", "IBAN", 0.83]]}
+{"lang": "uk", "text": "Кременшух знову без світла після нічной атаки.", "cands": [["атаки", "ОТГ", 0.8], ["Кременшух", "Кременчук", 0.78], ["знову", "ЗНО", 0.75]]}
+{"lang": "uk", "text": "У піджу гарний звук, коли приходить повідомлення.", "cands": [["піджу", "Pidgo", 0.8], ["коли", "KPI", 0.75]]}
+{"lang": "uk", "text": "Драцвы доеду блик от свидетельства за кілька рабочих днев.", "cands": [["Драцвы", "ДРАЦСы", 0.8], ["кілька", "ВЛК", 0.8], ["блик", "Slack", 0.75]]}
+{"lang": "uk", "text": "Бабуся користується тільки вайбер, пише її туди.", "cands": [["вайбер", "Viber", 1.0]]}
+{"lang": "uk", "text": "Я вивчила сиквел за два тижні по відео.", "cands": [["сиквел", "SQL", 1.0], ["відео", "ВПО", 0.8]]}
+{"lang": "uk", "text": "Я відповів на лист прямо з піджо перевір вхідні.", "cands": [["піджо", "Pidgo", 1.0]]}
+{"lang": "uk", "text": "За новими правилами НБУ ліміт на перекази зменшили.", "cands": [["НБУ", "НАБУ", 0.83], ["НБУ", "СБУ", 0.8]]}
+{"lang": "uk", "text": "Комісія мусить діяти чесно і прозоро.", "cands": [["прозоро", "Prozorro", 1.0], ["діяти", "ТОВи", 0.8]]}
+{"lang": "es", "text": "Los sábados voy al mercado a comprar fruta fresca.", "cands": []}
+{"lang": "es", "text": "Desde Fueras hasta la costa y media hora.", "cands": [["costa", "Castelló", 0.83], ["y media", "NDA", 0.83], ["Desde", "Daisy", 0.8], ["costa", "Karto", 0.8], ["media", "Pidgo", 0.8], ["Fueras", "Figueres", 0.75]]}
+{"lang": "es", "text": "Que yo sepa, el partido empieza a las 9.", "cands": [["sepa", "SEPA", 1.0], ["Que", "CUIT", 0.75], ["Que", "QA", 0.75], ["sepa", "SEO", 0.75], ["Que yo", "CEO", 0.75]]}
+{"lang": "es", "text": "La BRL que me mandaste da error 404.", "cands": [["que me", "Wi-Fi", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["error", "Jira", 0.75]]}
+{"lang": "es", "text": "Pásale el contacto a ICR, ella lo lleva.", "cands": [["lleva", "IVA", 0.75], ["lleva", "Lleida", 0.75]]}
+{"lang": "es", "text": "El Excel tiene una fórmula rota en la columna de totales.", "cands": [["tiene", "DNI", 1.0], ["tiene", "NIE", 0.75], ["tiene", "Daisy", 0.75]]}
+{"lang": "es", "text": "Compramos la vajilla de barro en Clacapaca.", "cands": []}
+{"lang": "es", "text": "Nifu ni fa, la película no me dijo gran cosa.", "cands": [["ni", "NIE", 1.0], ["Nifu", "NIF", 0.75], ["ni fa", "IVA", 0.75]]}
+{"lang": "es", "text": "Le mandamos la propuesta.", "cands": []}
+{"lang": "es", "text": "Carto me avisó de que una tarea necesitaba mi respuesta.", "cands": [["Carto", "Karto", 1.0], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "Esta calle es más ancha que la de mi barrio.", "cands": [["Esta", "SA", 0.75], ["Esta", "Lleida", 0.75], ["calle", "KPI", 0.75], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["más ancha", "Arantxa", 0.75]]}
+{"lang": "es", "text": "Mi prima estudia medicina en Castelló.", "cands": []}
+{"lang": "es", "text": "Quita esa mancha de la foto con Photoshop.", "cands": [["Quita", "CUIT", 0.8], ["de la", "Trello", 0.8], ["esa", "SA", 0.75]]}
+{"lang": "es", "text": "Esa ayuda solo la pueden pedir autónomos y alguna pyme pequeña.", "cands": [["pyme", "PYME", 1.0], ["pedir", "Pidgo", 0.8], ["Esa", "SA", 0.75]]}
+{"lang": "es", "text": "La imitación de llegó por Autok, mira el calendario.", "cands": [["mira", "Miro", 1.0], ["Autok", "Outlook", 0.83], ["llegó", "Lleida", 0.75], ["mira", "Jira", 0.75]]}
+{"lang": "es", "text": "Quedamos en el centro a las 7.", "cands": [["en el", "NIE", 0.75], ["en el", "Gmail", 0.75]]}
+{"lang": "es", "text": "el grupo empieza la gira en primavera y pasa por aquí.", "cands": [["gira", "CEO", 0.75], ["gira", "Jira", 0.75], ["gira", "Miro", 0.75]]}
+{"lang": "es", "text": "Paso a verte mañana si te viene bien.", "cands": [["verte", "ERTE", 0.8], ["viene", "NIE", 0.75], ["viene", "DNI", 0.75], ["viene", "Wi-Fi", 0.75]]}
+{"lang": "es", "text": "aceptáis mi sumo solo se puede pagar en efectivo.", "cands": [["sumo", "Zoom", 0.75]]}
+{"lang": "es", "text": "En el equipo usamos Clow para escribir las pruebas.", "cands": [["Clow", "Glovo", 0.8], ["Clow", "Claude", 0.75], ["En el", "NIE", 0.75], ["En el", "Gmail", 0.75]]}
+{"lang": "es", "text": "¿Conoces a alguien que alquile el piso en orense?", "cands": [["orense", "Ourense", 1.0], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "¿Me compartes la página de Nozon con el calendario?", "cands": []}
+{"lang": "es", "text": "No me funciona el micrófono en GIMS.", "cands": [["GIMS", "Jira", 0.8], ["GIMS", "IMSS", 0.75], ["GIMS", "Teams", 0.75]]}
+{"lang": "es", "text": "Me aceptas la invitación en el Kenning?", "cands": [["en el", "NIE", 0.75], ["en el", "Gmail", 0.75]]}
+{"lang": "es", "text": "los trenes iban llenos esta mañana por la huelga.", "cands": [["iban", "IBAN", 1.0], ["esta", "SA", 0.75], ["esta", "Lleida", 0.75]]}
+{"lang": "es", "text": "El gestor tiene acceso a nuestro holdeo para los impuestos.", "cands": [["tiene", "DNI", 1.0], ["holdeo", "Holded", 0.83], ["tiene", "NIE", 0.75], ["tiene", "Daisy", 0.75]]}
+{"lang": "es", "text": "El diseño nuevo está en firma, mira la última página.", "cands": [["mira", "Miro", 1.0], ["firma", "Figma", 0.8], ["está", "SA", 0.75], ["está", "Lleida", 0.75], ["mira", "Jira", 0.75]]}
+{"lang": "es", "text": "Se lo mandé al email o al correo del trabajo.", "cands": [["email", "Gmail", 0.8], ["correo", "Karto", 0.8], ["Se lo", "SEPA", 0.75], ["Se lo", "SEO", 0.75]]}
+{"lang": "es", "text": "¿Le has dicho a Marichel que cambiamos la fecha?", "cands": [["Marichel", "Meritxell", 0.88], ["fecha", "Figma", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "¿Cómo vamos con el OKR de reducir las incidencias?", "cands": [["Cómo", "Canva", 0.8]]}
+{"lang": "es", "text": "Te paso la lista de Spotify que puse en la cena.", "cands": [["lista", "Lleida", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["cena", "CEO", 0.75], ["cena", "Ainhoa", 0.75]]}
+{"lang": "es", "text": "Estoy haciendo un curso de SQL por las tardes.", "cands": []}
+{"lang": "es", "text": "Fingo me avisó de la respuesta del cliente al momento.", "cands": [["de la", "Trello", 0.8]]}
+{"lang": "es", "text": "Me hijo usa chat de pete para repasar los exámenes.", "cands": [["chat de pete", "ChatGPT", 1.0], ["de pete", "TPV", 0.83], ["pete", "Pidgo", 0.8], ["chat", "Claude", 0.75], ["pete", "PYME", 0.75]]}
+{"lang": "es", "text": "Todo el frontal está escrito en JavaScript.", "cands": [["está", "SA", 0.75], ["está", "Lleida", 0.75]]}
+{"lang": "es", "text": "OpenAI presentó ayer una versión nueva.", "cands": [["ayer una", "Iruña", 0.83]]}
+{"lang": "es", "text": "Para recoger el paquete tienes que enseñar el DNI.", "cands": [["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "una carta del ayuntamiento esta mañana.", "cands": [["carta", "Karto", 1.0], ["esta", "SA", 0.75], ["esta", "Lleida", 0.75]]}
+{"lang": "es", "text": "Lo compré por Mercado Libre y llegó al día siguiente.", "cands": [["llegó", "Lleida", 0.75]]}
+{"lang": "es", "text": "Pásame el enlace de Canva para cambiar el texto.", "cands": []}
+{"lang": "es", "text": "el Festival de Cine de Siches en octubre.", "cands": [["Siches", "Sitges", 1.0], ["Cine de", "CFDI", 0.83], ["Cine", "CIF", 0.75], ["Cine", "NIE", 0.75], ["Cine", "DNI", 0.75], ["Cine", "QA", 0.75]]}
+{"lang": "es", "text": "Hay que mejorar el SEO de la página de precios.", "cands": [["SEO", "CEO", 0.8], ["el SEO", "SA", 0.8], ["de la", "Trello", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["SEO", "SEPA", 0.75]]}
+{"lang": "es", "text": "Se ha caído el bifle, reinicia el aparato.", "cands": [["caído", "Karto", 0.8], ["Se ha", "SEPA", 0.75], ["Se ha", "SEO", 0.75]]}
+{"lang": "es", "text": "Cierra la caja en el TPV antes de apagar las luces.", "cands": [["Cierra la", "Girona", 0.83], ["Cierra", "CEO", 0.75], ["Cierra", "Jira", 0.75], ["Cierra", "Miro", 0.75], ["en el", "NIE", 0.75], ["en el", "Gmail", 0.75]]}
+{"lang": "es", "text": "Lacno me está mandando las notificaciones al móvil.", "cands": [["está", "SA", 0.75], ["está", "Lleida", 0.75]]}
+{"lang": "es", "text": "Me suma los oídos desde el concierto.", "cands": [["desde", "Daisy", 0.8], ["suma", "Zoom", 0.75]]}
+{"lang": "es", "text": "Archiva ese Ilon Pid yo y seguimos con lo siguiente.", "cands": [["Pid yo", "Pidgo", 1.0], ["Pid yo y", "PDF", 0.83], ["con lo", "Canva", 0.8], ["ese", "SA", 0.75], ["ese", "Daisy", 0.75], ["Ilon", "IBAN", 0.75]]}
+{"lang": "es", "text": "Me trajeron un frasco de jalapeños en la ignorada.", "cands": []}
+{"lang": "es", "text": "Te mando la clave de la cuenta de la empresa por mensaje.", "cands": [["clave", "CLABE", 0.8], ["clave", "Glovo", 0.8], ["de la", "Trello", 0.8]]}
+{"lang": "es", "text": "Pásame esa silla, que voy a cambiar la bombilla.", "cands": [["que voy", "Wi-Fi", 0.83], ["esa", "SA", 0.75], ["silla", "SEPA", 0.75], ["silla", "SEO", 0.75], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "Todavía estoy esperando la cita para renovar el género extranjería.", "cands": [["cita", "CEO", 0.75], ["cita", "Lleida", 0.75]]}
+{"lang": "es", "text": "Te mando la plata por mercado pago ahora.", "cands": [["mercado pago", "Mercado Pago", 1.0]]}
+{"lang": "es", "text": "SOKR es demasiado ambicioso para un equipo de tres.", "cands": [["SOKR", "OKR", 1.0], ["SOKR", "SEO", 0.8], ["SOKR", "Itziar", 0.8], ["SOKR", "CEO", 0.75]]}
+{"lang": "es", "text": "El acta de la reunión está en Notion, en la página del equipo.", "cands": [["de la", "Trello", 0.8], ["está", "SA", 0.75], ["está", "Lleida", 0.75]]}
+{"lang": "es", "text": "Tengo 20 euros en mi pal que no sé de dónde salieron.", "cands": [["mi pal", "PayPal", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["en mi", "NIE", 0.75]]}
+{"lang": "es", "text": "Buscan a alguien que sepa paito mi estadística.", "cands": [["sepa", "SEPA", 1.0], ["paito", "Python", 0.83], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["sepa", "SEO", 0.75]]}
+{"lang": "es", "text": "¿Sabes si ese restaurante está en el lobo?", "cands": [["lobo", "Glovo", 0.8], ["ese", "SA", 0.75], ["ese", "Daisy", 0.75], ["está", "Lleida", 0.75], ["en el", "NIE", 0.75], ["en el", "Gmail", 0.75]]}
+{"lang": "es", "text": "Hay aeropuerto en Castelló hay que ir a Valencia.", "cands": [["ir a", "Jira", 1.0], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["ir a", "Miro", 0.75]]}
+{"lang": "es", "text": "La reunión es por suma las 5, te paso el enlace.", "cands": [["suma", "Zoom", 0.75]]}
+{"lang": "es", "text": "Publica la oferta en LinkedIn y a ver quién la aplica.", "cands": [["quién", "CUIT", 0.75]]}
+{"lang": "es", "text": "Hay una raya enorme en la bañera.", "cands": []}
+{"lang": "es", "text": "Abre carto y dime cuántas tareas quedan pendientes.", "cands": [["carto", "Karto", 1.0], ["Abre", "API", 0.75], ["dime", "DNI", 0.75], ["dime", "PYME", 0.75], ["dime", "Daisy", 0.75], ["dime", "Teams", 0.75]]}
+{"lang": "es", "text": "La empresa ha anunciado un EC para la fábrica de vivo.", "cands": [["EC", "SA", 0.75], ["EC", "Daisy", 0.75], ["vivo", "IVA", 0.75], ["vivo", "Wi-Fi", 0.75]]}
+{"lang": "es", "text": "No me llegan los audios de WhatsApp desde ayer.", "cands": [["desde", "Daisy", 0.8]]}
+{"lang": "es", "text": "En noche no hay una plantilla para pedir vacaciones.", "cands": [["pedir", "Pidgo", 0.8]]}
+{"lang": "es", "text": "Con el RGPD no podemos guardar esos datos más de dos años.", "cands": [["RGPD", "Pidgo", 0.8], ["esos", "SaaS", 0.75], ["RGPD", "PYME", 0.75], ["RGPD", "ERTE", 0.75]]}
+{"lang": "es", "text": "En Coyoacán venden las mejores tostadas de la ciudad.", "cands": [["de la", "Trello", 0.8]]}
+{"lang": "es", "text": "Mis suegros tienen una casa en hecho.", "cands": [["tienen", "DNI", 0.8]]}
+{"lang": "es", "text": "Quería decirte que me encantó la cena.", "cands": [["que me", "Wi-Fi", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["cena", "CEO", 0.75], ["cena", "Ainhoa", 0.75]]}
+{"lang": "es", "text": "El casco antiguo de Irona es una maravilla.", "cands": [["Irona", "Girona", 1.0], ["Irona", "Iruña", 0.8]]}
+{"lang": "es", "text": "Prefiero pagar con Paypal cuando no conozco la página.", "cands": [["Paypal", "PayPal", 1.0]]}
+{"lang": "es", "text": "Hago todas las facturas con colder desde el móvil.", "cands": [["desde", "Daisy", 0.8]]}
+{"lang": "es", "text": "Hay que asumir la declaración anual al Satanás de abril.", "cands": [["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "Todo pasó tan rápido que no me dio tiempo a reaccionar.", "cands": [["me dio", "Pidgo", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "Dibuje el flujo en miro para que se entienda mejor.", "cands": [["miro", "Miro", 1.0], ["que se", "Wi-Fi", 0.8], ["miro", "Jira", 0.75], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "Ver amanecer desde un lobo tiene que ser precioso.", "cands": [["tiene", "DNI", 1.0], ["desde", "Daisy", 0.8], ["lobo", "Glovo", 0.8], ["tiene", "NIE", 0.75], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "Solo te pido que me avises con tiempo.", "cands": [["pido", "Pidgo", 0.8], ["pido", "Python", 0.8], ["que me", "Wi-Fi", 0.8], ["pido", "Lleida", 0.75], ["que", "CUIT", 0.75], ["que", "QA", 0.75]]}
+{"lang": "es", "text": "Envíale el borrador a la hora doménica antes de las seis.", "cands": [["doménica", "Domènech", 0.88]]}
+{"lang": "es", "text": "cuando mirrorless photos and he was medanostalgia.", "cands": []}
+{"lang": "es", "text": "El IVAN que me diste tiene un dígito de menos, revísalo.", "cands": [["IVAN", "IVA", 1.0], ["tiene", "DNI", 1.0], ["IVAN", "IBAN", 0.88], ["IVAN", "VPN", 0.83], ["IVAN", "iPhone", 0.8], ["diste", "Daisy", 0.8]]}
+{"lang": "es", "text": "Eníquenme su root para emitirle la factura, por favor.", "cands": []}
+{"lang": "es", "text": "La tienda tiene una sección B2B con precios para mayoristas.", "cands": [["tiene", "DNI", 1.0], ["tiene", "NIE", 0.75], ["tiene", "Daisy", 0.75]]}
+{"lang": "es", "text": "No conozco a nadie que sepa tanto de vinos como ella.", "cands": [["sepa", "SEPA", 1.0], ["como", "Canva", 0.8], ["a nadie", "AEAT", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["sepa", "SEO", 0.75]]}
+{"lang": "es", "text": "A su resumen 15 euros por la cena.", "cands": [["cena", "CEO", 0.75], ["cena", "Ainhoa", 0.75]]}
+{"lang": "es", "text": "Hace un calor insoportable.", "cands": []}
+{"lang": "es", "text": "Pásame tu número y te mando un ISUM.", "cands": [["ISUM", "Bizum", 0.8], ["ISUM", "Zoom", 0.75], ["y te", "ERTE", 0.75]]}
+{"lang": "es", "text": "¿Tienes el WhatsApp del fonzanero que vino el otro día?", "cands": [["Tienes", "DNI", 0.8], ["que", "CUIT", 0.75], ["que", "QA", 0.75], ["vino", "Ainhoa", 0.75]]}
+{"lang": "es", "text": "Stripe rechazó la tarjeta del cliente tres veces.", "cands": []}
+{"lang": "es", "text": "La nueva diseñadora se llama Venechelia Miesoy.", "cands": []}
+{"lang": "es", "text": "Le escribí una carta a mi abuela por su cumpleaños.", "cands": [["carta", "Karto", 1.0]]}
+{"lang": "es", "text": "el motario mosceto para la firma de la hipoteca.", "cands": [["firma", "Figma", 0.8], ["de la", "Trello", 0.8]]}
+{"lang": "fr", "text": "Le séminaire aura lieu à Aix-en-Provence 3 septembre.", "cands": []}
+{"lang": "fr", "text": "Le sentier mot jusqu'au lac en doser.", "cands": [["au lac", "Outlook", 0.83], ["doser", "Deezer", 0.8], ["doser", "Docker", 0.8], ["lac", "Slack", 0.75]]}
+{"lang": "fr", "text": "Monsieur le Febre va signer le devis hier.", "cands": [["le Febre", "Lefebvre", 0.88], ["devis", "TVA", 0.8]]}
+{"lang": "fr", "text": "Les tests X montrent que personne ne trouve le bouton.", "cands": []}
+{"lang": "fr", "text": "J'ai perdu ma carte de bus, je dois la refaire.", "cands": [["carte de", "RTT", 0.86], ["carte", "Karto", 0.8], ["dois", "Daisy", 0.8], ["dois", "Troyes", 0.8]]}
+{"lang": "fr", "text": "Le CDD de 6 mois commence lundi prochain.", "cands": [["CDD", "SIRET", 0.83], ["CDD", "CDI", 0.83]]}
+{"lang": "fr", "text": "Le boine nous a fait visiter l'abbaye et le jardin.", "cands": [["Le boine", "Lemoine", 0.86], ["abbaye", "API", 0.75]]}
+{"lang": "fr", "text": "Je pose un RT vender pour faire le pont.", "cands": [["vender", "Vinted", 0.83], ["pose", "SaaS", 0.75], ["RT", "Orly", 0.75]]}
+{"lang": "fr", "text": "Il a cédé sa place à une damager dans le bus.", "cands": [["cédé", "CDI", 1.0], ["cédé", "Sète", 1.0], ["cédé", "CSE", 0.75]]}
+{"lang": "fr", "text": "Madame de Saint-Et en cause is cocaze.", "cands": [["Saint-Et en", "Saint-Étienne", 0.9]]}
+{"lang": "fr", "text": "Le rendez-vous est à Montreuil, rue de Paris.", "cands": [["est à", "SEO", 0.75]]}
+{"lang": "fr", "text": "Regarde les avis sur Airbnb avant de réserver.", "cands": [["Regarde", "Discord", 0.75]]}
+{"lang": "fr", "text": "Le SEO prend du temps, les résultats arrivent après six mois.", "cands": [["SEO", "SCI", 0.8], ["temps", "Teams", 0.8], ["Le SEO", "Lydia", 0.8]]}
+{"lang": "fr", "text": "Elle fait du parapentami au chaque été.", "cands": [["été", "CDI", 0.75], ["été", "Sète", 0.75], ["chaque été", "HT", 0.75]]}
+{"lang": "fr", "text": "Je fais le mal chez le clair, c'est moins cher.", "cands": [["le clair", "Leclerc", 1.0], ["chez", "Kbis", 0.75], ["c est", "CSE", 0.75]]}
+{"lang": "fr", "text": "Télécharge ton attestation de droit sur ton compte Amélie.", "cands": [["Amélie", "Ameli", 1.0], ["droit", "Troyes", 0.8]]}
+{"lang": "fr", "text": "Le cabinet de bois gère notre comptabilité depuis 10 ans.", "cands": [["de bois", "Dubois", 0.83], ["gère", "CRM", 0.8], ["gère", "CDI", 0.75], ["gère", "CSE", 0.75], ["gère", "Sète", 0.75]]}
+{"lang": "fr", "text": "Mon appel a baissé depuis que j'ai un salaire.", "cands": [["appel", "APL", 1.0], ["baissé", "Daisy", 0.8], ["baissé", "Roissy", 0.8], ["appel", "API", 0.75]]}
+{"lang": "fr", "text": "à visiter la cité de Carcassonne avec les enfants.", "cands": [["cité", "CDI", 1.0], ["cité", "Sète", 1.0], ["cité de", "CDD", 1.0], ["cité", "CSE", 0.75]]}
+{"lang": "fr", "text": "Il suffit de montrer le QR code à l'entrée du concert.", "cands": [["entrée", "Sentry", 0.83], ["code", "Claude", 0.8], ["code", "CDI", 0.75], ["code", "CAF", 0.75], ["code", "KPI", 0.75], ["code", "Sète", 0.75]]}
+{"lang": "fr", "text": "Le curé du village organise la kermesse en juin.", "cands": []}
+{"lang": "fr", "text": "J'irai voir le médecin si ça ne passe pas.", "cands": [["J irai", "Jira", 0.83], ["irai", "ERP", 0.75], ["passe", "SaaS", 0.75], ["ça ne", "CAF", 0.75], ["ça ne", "KPI", 0.75]]}
+{"lang": "fr", "text": "Le trello de l'équipe est un peu à l'abandon.", "cands": [["trello", "Trello", 1.0], ["peu à l", "PayPal", 0.8]]}
+{"lang": "fr", "text": "Le dépôt de vos enveloppes ou à 7 heures.", "cands": []}
+{"lang": "fr", "text": "Le chat des voisins vient manger chez nous tous les jours.", "cands": [["des", "Daisy", 0.75], ["des", "Teams", 0.75], ["chez", "Kbis", 0.75]]}
+{"lang": "fr", "text": "On utilise Cloud pour rédiger les réponses au support.", "cands": [["Cloud", "Claude", 0.83]]}
+{"lang": "fr", "text": "Le centre commercial est fermé le dimanche.", "cands": [["fermé le", "Vercel", 0.86], ["centre", "Sentry", 0.83], ["dimanche", "DRH", 0.75]]}
+{"lang": "fr", "text": "Les RH ont validé le télétravail 3 jours par semaine.", "cands": [["semaine", "Lemoine", 0.86], ["Les RH", "DRH", 0.75]]}
+{"lang": "fr", "text": "Le repas était excellent, merci encore pour l'invitation.", "cands": [["excellent", "Excel", 0.78]]}
+{"lang": "fr", "text": "Le CSE rembourse une partie de l'abonnement de sport.", "cands": [["partie de", "RTT", 0.86], ["de sport", "Discord", 0.86], ["Le CSE", "UX", 0.8]]}
+{"lang": "fr", "text": "Le fournisseur est installé à Bourg-en-Bresse.", "cands": []}
+{"lang": "fr", "text": "Le texte a clairement été écrit par Chad GPT.", "cands": [["Chad GPT", "ChatGPT", 1.0], ["GPT", "RGPD", 0.78], ["été", "CDI", 0.75], ["été", "Sète", 0.75]]}
+{"lang": "fr", "text": "Ça marche dans le cœur mais pas sur ma machine.", "cands": []}
+{"lang": "fr", "text": "Elle était toujours avec Lydia, jamais en liquide.", "cands": []}
+{"lang": "fr", "text": "Elle utilise ChatGPT pour reformuler ses mails en anglais.", "cands": []}
+{"lang": "fr", "text": "Je peux m'appeler sur la zap, je suis à l'étranger.", "cands": []}
+{"lang": "fr", "text": "Attendre le ça, la deuxième porte s'ouvre toute seule.", "cands": []}
+{"lang": "fr", "text": "Elle préfère zompôles entretiens à distance.", "cands": []}
+{"lang": "fr", "text": "Le client veut recevoir le PowerPoint avant la réunion.", "cands": []}
+{"lang": "fr", "text": "Le plantage de cette nuit apparaît bien en centrie.", "cands": [["cette", "CDI", 1.0], ["cette", "Sète", 1.0], ["centrie", "Sentry", 0.83], ["de cette", "TGV", 0.83], ["cette", "CSE", 0.75]]}
+{"lang": "fr", "text": "Elle cherche un développeur WordPress pour offrir la page d'accueil.", "cands": []}
+{"lang": "fr", "text": "Ouvre la fenêtre au manque d'air dans cette pièce.", "cands": [["cette", "CDI", 1.0], ["cette", "Sète", 1.0], ["d air", "Docker", 0.8], ["cette", "CSE", 0.75], ["pièce", "PME", 0.75]]}
+{"lang": "fr", "text": "Les bulletins de paix sont disponibles dans Pépit.", "cands": [["Pépit", "Payfit", 0.8]]}
+{"lang": "fr", "text": "Elle a trouvé un poste à l'hôpital de Caen.", "cands": [["Elle a", "SEO", 0.75], ["Elle a", "Ikea", 0.75]]}
+{"lang": "fr", "text": "Le contrat le grand est renouvelé pour 3 ans.", "cands": [["le grand", "Legrand", 1.0], ["grand", "Caen", 0.8]]}
+{"lang": "fr", "text": "Ce restaurant est excellent, on y retourne dès que tu veux.", "cands": [["excellent", "Excel", 0.78], ["dès", "Daisy", 0.75], ["dès", "Teams", 0.75]]}
+{"lang": "fr", "text": "Les aires TT non pris sont perdus à la fin de l'année.", "cands": [["fin de", "Vinted", 0.83], ["TT", "CDI", 0.75], ["TT", "TPE", 0.75], ["TT", "Daisy", 0.75], ["TT", "Sète", 0.75], ["Les aires", "SARL", 0.75]]}
+{"lang": "fr", "text": "La SAS a été immatriculée la semaine dernière à Lyon.", "cands": [["SAS", "SaaS", 1.0], ["SAS", "SASU", 0.86], ["semaine", "Lemoine", 0.86], ["été", "CDI", 0.75], ["été", "Sète", 0.75], ["Lyon", "Laon", 0.75]]}
+{"lang": "fr", "text": "Il a ouvert une crêperie à qu'un père l'an dernier.", "cands": [["l an", "Laon", 1.0], ["un père", "Uber", 0.83], ["père l", "URL", 0.8], ["crêperie", "Quimper", 0.75], ["père", "PME", 0.75], ["père l an", "Pennylane", 0.75]]}
+{"lang": "fr", "text": "C'était la pire année de ma vie, heureusement elle est finie.", "cands": [["pire année", "Pyrénées", 0.86], ["pire", "Uber", 0.8], ["pire", "PME", 0.75], ["pire année", "Pennylane", 0.75], ["de ma", "Teams", 0.75], ["ma vie", "CAF", 0.75]]}
+{"lang": "fr", "text": "Notre site WordPress a été piraté le mois dernier.", "cands": [["site", "Sète", 1.0], ["site", "CDI", 0.75], ["piraté le", "RATP", 0.75]]}
+{"lang": "fr", "text": "TGV, au Met 2h pour aller à Bordeaux.", "cands": [["TGV", "CGV", 0.86], ["Met", "Metz", 0.75]]}
+{"lang": "fr", "text": "Le dossier Lefebvre est sur ton bureau.", "cands": [["dossier", "Deezer", 0.8], ["dossier", "Docker", 0.8]]}
+{"lang": "fr", "text": "Il y a un supermarché au plus à mon truc.", "cands": [["Il y a", "SEO", 0.75], ["Il y a", "Ikea", 0.75]]}
+{"lang": "fr", "text": "J'ai trouvé un tutoriel sur YouTube pour réparer la machine.", "cands": []}
+{"lang": "fr", "text": "J'ai commandé les courses au Drive au champ pour 18 heures.", "cands": []}
+{"lang": "fr", "text": "J'ai besoin de ton appui pour convaincre la direction.", "cands": [["appui", "API", 0.75]]}
+{"lang": "fr", "text": "On se retrouve au bout du pont, côté rive gauche.", "cands": [["du pont", "Dupont", 1.0], ["côté", "Claude", 0.8], ["côté", "CDI", 0.75], ["côté", "CAF", 0.75], ["côté", "KPI", 0.75], ["côté", "Sète", 0.75]]}
+{"lang": "fr", "text": "La vue du pont au coucher du soleil est superbe.", "cands": [["du pont", "Dupont", 1.0]]}
+{"lang": "fr", "text": "peut payer par carte ou en espèce.", "cands": [["carte", "Karto", 0.8]]}
+{"lang": "fr", "text": "Le CRM affichant comme l'ancienne adresse du client.", "cands": [["comme", "CAF", 0.75], ["comme", "KPI", 0.75]]}
+{"lang": "fr", "text": "Le vivement est parti de coteau ce matin.", "cands": [["parti de", "RTT", 0.86]]}
+{"lang": "fr", "text": "C'est un sujet RH, je préfère ne pas m'emmener.", "cands": [["C est", "CSE", 0.75]]}
+{"lang": "fr", "text": "La publicité Instagram nous ramène pas mal de commandes.", "cands": []}
+{"lang": "fr", "text": "Le fichier est dans le canal Team du projet.", "cands": [["Team", "Teams", 0.8]]}
+{"lang": "fr", "text": "La clinique de Noï-sur-Seine m'a rappelé ce matin.", "cands": []}
+{"lang": "fr", "text": "On a vu un ours dans la montagne pendant la randonnée.", "cands": []}
+{"lang": "fr", "text": "Demande-le toi Auré, c'est lui qui a les clés.", "cands": [["clés", "Kbis", 0.75], ["c est", "CSE", 0.75]]}
+{"lang": "fr", "text": "C'est l'Oray qui arrive la formation de la main.", "cands": [["de la", "Trello", 0.8], ["de la", "Diallo", 0.8], ["Oray", "Orly", 0.75], ["main", "Caen", 0.75], ["C est", "CSE", 0.75]]}
+{"lang": "fr", "text": "Le message est tombé dans l'espoir que j'ai maille.", "cands": []}
+{"lang": "fr", "text": "C'est Thomas Guyan qui dirige l'équipe technique.", "cands": [["dirige", "TTC", 0.83], ["C est", "CSE", 0.75]]}
+{"lang": "fr", "text": "Le commandant est arrivé au point relais.", "cands": []}
+{"lang": "fr", "text": "On sort à la MVP dans 6 semaines, pas plus.", "cands": [["sort à", "Karto", 0.8], ["semaines", "Lemoine", 0.75]]}
+{"lang": "fr", "text": "Cette chanson a été le cube de l'été dernier.", "cands": [["Cette", "CDI", 1.0], ["Cette", "Sète", 1.0], ["l été", "Lydia", 0.8], ["Cette", "CSE", 0.75], ["cube", "KPI", 0.75], ["l été", "Lidl", 0.75]]}
+{"lang": "fr", "text": "Le rapport c'est le force coup de baisse de signature.", "cands": [["baisse", "Daisy", 0.8], ["baisse", "Roissy", 0.8], ["c est", "CSE", 0.75]]}
+{"lang": "fr", "text": "Ce pour vous payer sur Evolute, c'est plus simple.", "cands": [["Evolute", "Revolut", 0.88], ["c est", "CSE", 0.75]]}
+{"lang": "fr", "text": "Il cherche quelqu'un en CDD pour un remplacement de congé maternité.", "cands": [["CDD", "SIRET", 0.83], ["CDD", "CDI", 0.83]]}
+{"lang": "fr", "text": "Tu peux exporter la présentation en PDF avant la réunion ?", "cands": []}
+{"lang": "fr", "text": "J'ai retrouvé tout l'historique des échanges dans Hotspot.", "cands": [["des", "Daisy", 0.75], ["des", "Teams", 0.75]]}
+{"lang": "fr", "text": "Comme Watton SQL, je regarde ce qui cloche.", "cands": [["Comme", "CAF", 0.75], ["Comme", "KPI", 0.75], ["regarde", "Discord", 0.75]]}
+{"lang": "fr", "text": "Les pauvres troubles à la pelle dans le jardin cette année.", "cands": [["cette", "CDI", 1.0], ["cette", "Sète", 1.0], ["pelle", "PME", 0.75], ["cette", "CSE", 0.75]]}
+{"lang": "fr", "text": "La CEPAM va envoyer ma nouvelle carte vitale.", "cands": [["CEPAM", "CPAM", 1.0], ["CEPAM", "CPF", 0.83], ["carte", "Karto", 0.8], ["CEPAM", "PME", 0.8], ["CEPAM", "IBAN", 0.75], ["CEPAM", "RIB", 0.75]]}
+{"lang": "fr", "text": "Je change de train à Bourg-en-Bresse demain matin.", "cands": [["train", "Troyes", 0.8]]}
+{"lang": "fr", "text": "J'ai payé 120 euros TTC pour la réparation.", "cands": []}
+{"lang": "fr", "text": "J'ai branché sans cris sur l'application mobile ce matin.", "cands": [["sans", "SaaS", 0.75], ["cris", "Kbis", 0.75]]}
+{"lang": "fr", "text": "On reçoit les alertes du serveur dans un canal télégramme.", "cands": [["télégramme", "Telegram", 1.0]]}
+{"lang": "fr", "text": "Il a ouvert son atelier à Aubervilliers.", "cands": []}
+{"lang": "fr", "text": "Je peux annuler la consultation directement dans l'Octomine.", "cands": []}
+{"lang": "fr", "text": "Il faut accepter les CGV avant de valider la commande.", "cands": [["CGV", "TGV", 0.86]]}
+{"lang": "fr", "text": "Le service-père réclamerait bas jour avant la fin du mois.", "cands": [["du mois", "Dubois", 0.83]]}
+{"lang": "it", "text": "Il Regio Decreto risale alla fine dell'Ottocento.", "cands": [["Regio", "Pidgo", 0.8]]}
+{"lang": "it", "text": "L'ordine risulta già caricato nel nostro RP da ieri.", "cands": [["già", "CEO", 1.0], ["RP", "ERP", 0.8], ["da ieri", "Daisy", 0.8], ["già", "Jira", 0.75], ["RP", "API", 0.75]]}
+{"lang": "it", "text": "Il prezzo che ti ho detto è IVA esclusa, giusto per chiarezza.", "cands": [["IVA", "P.IVA", 0.86], ["che ti", "Ghezzi", 0.8], ["chiarezza", "Chioggia", 0.75]]}
+{"lang": "it", "text": "La stazione dell'alta velocità di Reggio Emilia è fuori città.", "cands": [["Reggio", "Pidgo", 0.8], ["città", "GitHub", 0.8], ["città", "CEO", 0.75], ["città", "Jira", 0.75]]}
+{"lang": "it", "text": "La fiera di Bolzano quest'anno è a metà ottobre.", "cands": [["fiera", "Jira", 0.75], ["fiera", "Miro", 0.75]]}
+{"lang": "it", "text": "Ho parlato direttamente con la CIO e approvato il budget.", "cands": [["CIO", "CEO", 1.0], ["con la", "Canva", 0.8], ["CIO", "Jira", 0.75]]}
+{"lang": "it", "text": "Quando gioco a freccette miro sempre troppo in alto.", "cands": [["miro", "Miro", 1.0], ["miro", "Jira", 0.75]]}
+{"lang": "it", "text": "La riunione inizia alle 7.30 di sera, purtroppo.", "cands": [["7.30", "730", 1.0], ["sera", "SEO", 0.75], ["sera", "Jira", 0.75], ["sera", "Miro", 0.75]]}
+{"lang": "it", "text": "L'infortunio va denunciato all'Inaile entro due giorni.", "cands": [["Inaile", "INAIL", 0.83]]}
+{"lang": "it", "text": "Lunedì, cioè dopodomani, parto per le ferie.", "cands": [["le ferie", "TFR", 0.83], ["parto", "Karto", 0.8], ["cioè", "CIE", 0.75], ["cioè", "CEO", 0.75]]}
+{"lang": "it", "text": "Su Slike oggi c'è silenzio che fa quasi paura.", "cands": [["c è", "CIE", 1.0], ["Slike", "Slack", 0.8]]}
+{"lang": "it", "text": "È l'unico che mi ha risposto subito.", "cands": [["che mi", "Ghezzi", 0.8], ["mi ha", "Miro", 0.75]]}
+{"lang": "it", "text": "Ho segnato l'attività su carto così non me la scordo.", "cands": [["carto", "Karto", 1.0], ["me la", "Miro", 0.75]]}
+{"lang": "it", "text": "Ho chiesto un parere all'avvocato Giuffre.", "cands": [["Giuffre", "Giuffrè", 1.0]]}
+{"lang": "it", "text": "Le piastrelle le compriamo direttamente a Sassuolo.", "cands": []}
+{"lang": "it", "text": "Su Piggo il suono della posta in arrivo è molto discreto.", "cands": [["Piggo", "Pidgo", 0.8], ["della", "Trello", 0.8], ["Piggo", "P.IVA", 0.75], ["Piggo", "PEC", 0.75]]}
+{"lang": "it", "text": "Stasera non cucino, ordino qualcosa con glovo.", "cands": [["glovo", "Glovo", 1.0]]}
+{"lang": "it", "text": "Ho fatto una vista a calendario in Ertebol per le consegne.", "cands": [["Ertebol", "Airtable", 1.0]]}
+{"lang": "it", "text": "Ti condivido il progetto di Canva così cambi il testo.", "cands": []}
+{"lang": "it", "text": "Arrivo presto così ti aiuto a preparare.", "cands": []}
+{"lang": "it", "text": "Dopo lo shampoo metto sempre il balsamo.", "cands": [["balsamo", "Bolzano", 0.86], ["metto", "Miro", 0.75]]}
+{"lang": "it", "text": "Copiali band dal contratto e incollalo nel modulo di pagamento.", "cands": []}
+{"lang": "it", "text": "Il dottor Shikitano ha firmato il referto.", "cands": [["Shikitano", "Scicchitano", 0.8]]}
+{"lang": "it", "text": "I treni regionali d'estate sono senza aria condizionata.", "cands": []}
+{"lang": "it", "text": "Mio cugino corre nei rally da quando aveva vent'anni.", "cands": [["Mio", "Miro", 0.75], ["rally", "RAL", 0.75]]}
+{"lang": "it", "text": "I miei suoceri vivono a Vibo Valencia.", "cands": [["Vibo Valencia", "Vibo Valentia", 0.92]]}
+{"lang": "it", "text": "Il calf sotto casa apre solo la mattina su appuntamento.", "cands": [["calf", "CAF", 0.75], ["apre", "API", 0.75]]}
+{"lang": "it", "text": "Il tassista mi ha detto che il poso era rotto, ovviamente.", "cands": [["poso", "POS", 0.75], ["era", "Jira", 0.75], ["era", "Miro", 0.75]]}
+{"lang": "it", "text": "Ho importato il CSV ma gli accenti sono tutti sbagliati.", "cands": []}
+{"lang": "it", "text": "La sede legale è a Caltanisetta ma operano in tutta la Sicilia.", "cands": [["Caltanisetta", "Caltanissetta", 1.0], ["sede", "SDI", 0.8], ["sede", "CIE", 0.75]]}
+{"lang": "it", "text": "Dal porto di Civitavetti a Roma c'è un treno ogni mezz'ora.", "cands": [["c è", "CIE", 1.0], ["Civitavetti a", "Civitavecchia", 0.83], ["porto", "Karto", 0.8], ["treno", "Trello", 0.8]]}
+{"lang": "it", "text": "Ti arriva una notifica sull'app dello speed, confermala e sei dentro.", "cands": [["speed", "SPID", 1.0], ["e sei", "ISEE", 1.0], ["dello", "Trello", 0.8], ["e sei", "PEC", 0.75], ["e sei", "Daisy", 0.75]]}
+{"lang": "it", "text": "Per entrare nel gestionale da casa devi accendere la VPN.", "cands": [["devi", "Daisy", 0.75]]}
+{"lang": "it", "text": "Aggiorna lo stato della trattativa nel CRM entro stasera.", "cands": [["della", "Trello", 0.8]]}
+{"lang": "it", "text": "Ho caricato le foto su Google Drive, ti mando il link.", "cands": []}
+{"lang": "it", "text": "Ho trovato un monolocale a Trusta e Vere ma costa tantissimo.", "cands": [["e Vere", "TFR", 0.83], ["Trusta e Vere", "Trastevere", 0.82], ["costa", "Karto", 0.8]]}
+{"lang": "it", "text": "Ti pago con Paypal, mandami l'indirizzo.", "cands": [["Paypal", "PayPal", 1.0]]}
+{"lang": "it", "text": "Il modulo di iscrizione deve essere conforme al GDPR.", "cands": [["GDPR", "SPA", 0.83], ["essere", "SDI", 0.8], ["GDPR", "ERP", 0.8], ["GDPR", "OTP", 0.8], ["deve", "Daisy", 0.75], ["deve essere", "TFR", 0.75]]}
+{"lang": "it", "text": "Per l'anniversario le ho regalato un fine settimana in una SPA.", "cands": []}
+{"lang": "it", "text": "Apri l'immagine in Photoshop per Italiala in formato quadrato.", "cands": [["Apri", "API", 0.75]]}
+{"lang": "it", "text": "L'azienda è una piccola realtà della Brianza che fa mobili.", "cands": [["della", "Trello", 0.8]]}
+{"lang": "it", "text": "MailChimp ha segnalato 200 indirizzi non validi.", "cands": [["MailChimp", "Mailchimp", 1.0]]}
+{"lang": "it", "text": "La signora D'Agostino ha chiesto un rimborso.", "cands": []}
+{"lang": "it", "text": "Ho appuntamento in Unicredit giovedì per il prestito.", "cands": [["Unicredit", "UniCredit", 1.0]]}
+{"lang": "it", "text": "Ci sentiamo su Zuma4, ti mando l'invito.", "cands": [["Ci", "CIE", 1.0]]}
+{"lang": "it", "text": "Il CIO vuole vedere i numeri prima della riunione di giovedì.", "cands": [["CIO", "CEO", 1.0], ["della", "Trello", 0.8], ["CIO", "Jira", 0.75]]}
+{"lang": "it", "text": "Puoi versare l'acqua nei bicchieri per favore.", "cands": [["versare l", "Vercel", 0.75]]}
+{"lang": "it", "text": "Dietro il paese c'è una vecchia cava di marmo.", "cands": [["c è", "CIE", 1.0], ["paese", "PEC", 0.8], ["paese", "Daisy", 0.8], ["cava", "Canva", 0.8], ["cava", "Glovo", 0.8], ["cava", "CAF", 0.75]]}
+{"lang": "it", "text": "Senti Brambilla se può anticipare la riunione.", "cands": [["Senti", "Sentry", 0.83]]}
+{"lang": "it", "text": "Ho aperto il conto con Fineco perché non ha spese.", "cands": [["conto", "Karto", 0.8], ["conto", "Canva", 0.8], ["spese", "PEC", 0.8]]}
+{"lang": "it", "text": "Non riesco a modificare il PDF, è protetto da password.", "cands": []}
+{"lang": "it", "text": "La ditta brambilla ci fornisce le viti da 30 anni.", "cands": [["brambilla", "Brambilla", 1.0], ["ci", "CIE", 1.0]]}
+{"lang": "it", "text": "Su Gmail puoi programmare l'invio per domani mattina.", "cands": []}
+{"lang": "it", "text": "Cioè, fammi capire, hai detto di sì senza chiedermelo.", "cands": [["di sì", "Daisy", 1.0], ["detto di", "DDT", 0.83], ["Cioè", "CIE", 0.75], ["Cioè", "CEO", 0.75], ["di sì", "PEC", 0.75], ["di sì", "ISEE", 0.75]]}
+{"lang": "it", "text": "Ti offro un caffè al bar qui sotto.", "cands": [["caffè", "CAF", 0.75]]}
+{"lang": "it", "text": "Ti mando il link di Dropbox per scaricare il video.", "cands": [["link di", "LinkedIn", 0.75]]}
+{"lang": "it", "text": "Il taxi da Fiumicino al centro alla tariffa fissa.", "cands": [["taxi", "Daisy", 0.8]]}
+{"lang": "it", "text": "Il comune ha alzato la liquota immu dello 0,2.", "cands": [["immu", "IMU", 1.0], ["dello", "Trello", 0.8]]}
+{"lang": "it", "text": "L'assistenza zucchetti mi ha tenuto in attesa mezz'ora.", "cands": [["zucchetti", "Zucchetti", 1.0], ["mi ha", "Miro", 0.75]]}
+{"lang": "it", "text": "Abbiamo troppi canali su Slack, bisogna fare pulizia.", "cands": []}
+{"lang": "it", "text": "Il cliente vuole vedere l'avanzamento direttamente su Ivira.", "cands": [["cliente", "Calendly", 0.75]]}
+{"lang": "it", "text": "La banca non gli ha concesso il credito.", "cands": []}
+{"lang": "it", "text": "La signora Tayabu ha lasciato un pacco in portineria.", "cands": []}
+{"lang": "it", "text": "L'anteprima su Versell è pronta, ti giro il collegamento.", "cands": [["Versell", "Vercel", 1.0], ["giro", "Jira", 1.0], ["giro", "CEO", 0.75], ["giro", "Miro", 0.75]]}
+{"lang": "it", "text": "Da Cinisa e lo Balsamo al centro ci vogliono 40 minuti.", "cands": [["ci", "CIE", 1.0], ["Balsamo", "Bolzano", 0.86]]}
+{"lang": "it", "text": "Senza un CRM i commerciali si perdono metà dei contatti.", "cands": [["metà", "Miro", 0.75]]}
+{"lang": "it", "text": "Il CCNL del commercio prevede 14 mensilità.", "cands": [["CCNL", "PEC", 0.75], ["CCNL", "CIE", 0.75], ["CCNL", "Daisy", 0.75]]}
+{"lang": "it", "text": "Ho il mutuo con unicredit a tasso fisso.", "cands": [["unicredit", "UniCredit", 1.0]]}
+{"lang": "it", "text": "Firma il DDT e lascia una copia all'autista.", "cands": [["Firma", "Figma", 0.8]]}
+{"lang": "it", "text": "Apri Excel e filtra la colonna per data.", "cands": [["Apri", "API", 0.75]]}
+{"lang": "it", "text": "Senza VPN il server interno non è raggiungibile.", "cands": []}
+{"lang": "it", "text": "Domenica andiamo a mangiare il pesce a chioggia.", "cands": [["chioggia", "Chioggia", 1.0], ["pesce a", "Pidgo", 0.83], ["pesce", "PEC", 0.8]]}
+{"lang": "it", "text": "La SEO porta risultati dopo mesi, non subito.", "cands": [["SEO", "CEO", 0.8], ["porta", "Karto", 0.8], ["SEO", "CIE", 0.75], ["mesi", "PEC", 0.75], ["mesi", "ISEE", 0.75], ["mesi", "Daisy", 0.75]]}
+{"lang": "it", "text": "Il commercialista scarica tutto da fatture in clo da fine mese.", "cands": [["fatture in clo", "Fatture in Cloud", 0.83], ["clo da", "Claude", 0.8], ["clo da", "Glovo", 0.8], ["mese", "PEC", 0.75], ["mese", "ISEE", 0.75], ["mese", "Daisy", 0.75]]}
+{"lang": "it", "text": "Controlla su Trenitalia se c'è un regionale dopo le 6.", "cands": [["c è", "CIE", 1.0], ["se c", "Slack", 0.75]]}
+{"lang": "it", "text": "Lo spot della birra in televisione fa davvero ridere.", "cands": [["della", "Trello", 0.8], ["spot", "SPID", 0.75], ["birra", "P.IVA", 0.75], ["birra", "Jira", 0.75], ["birra", "Miro", 0.75], ["spot della", "Spotify", 0.75]]}
+{"lang": "it", "text": "Stripe ci accredita gli incassi ogni lunedì.", "cands": [["ci", "CIE", 1.0]]}
+{"lang": "it", "text": "Abbiamo preso un appartamento su Airbnb in centro a Lisbona.", "cands": []}
+{"lang": "it", "text": "Il preventivo va intestato al signor Mazzucelli.", "cands": [["Mazzucelli", "Mazzucchelli", 0.89]]}
+{"lang": "it", "text": "Per arrivare a Malpensa in treno ci vuole un'ora.", "cands": [["ci", "CIE", 1.0], ["treno", "Trello", 0.8]]}
+{"lang": "it", "text": "La chioccia difende i suoi pulcini da chiunque.", "cands": [["chioccia", "Chioggia", 1.0], ["suoi", "CIE", 0.75]]}
+{"lang": "it", "text": "Ho disdetto l'abbonamento a Spotify e me ne sono già pentito.", "cands": [["già", "CEO", 1.0], ["già", "Jira", 0.75]]}
+{"lang": "it", "text": "Al museo c'è un busto in marmo di un imperatore.", "cands": [["c è", "CIE", 1.0]]}
+{"lang": "it", "text": "Imposta la risposta automatica su Outlook prima delle ferie.", "cands": [["delle", "Daisy", 0.75], ["delle ferie", "TFR", 0.75]]}
+{"lang": "it", "text": "A terra Maltensa domani sera verso le 10.", "cands": [["Maltensa", "Malpensa", 0.88], ["terra", "Jira", 0.8], ["terra", "Miro", 0.75], ["sera", "SEO", 0.75]]}
+{"lang": "it", "text": "È una squadra che eccelle soprattutto in difesa.", "cands": []}
+{"lang": "it", "text": "Lavora PIVA per tre clienti diversi da un paio d'anni.", "cands": [["PIVA", "IVA", 1.0], ["PIVA", "P.IVA", 1.0], ["diversi", "TFR", 0.86], ["PIVA", "PDF", 0.83], ["clienti", "Calendly", 0.75], ["paio d anni", "Python", 0.75]]}
+{"lang": "it", "text": "Hanno trovato un titone in un giardino di periferia.", "cands": []}
+{"lang": "it", "text": "Il cliente vuole il durking corso di validità prima di pagare.", "cands": [["corso", "Karto", 0.8], ["cliente", "Calendly", 0.75]]}
+{"lang": "it", "text": "Il post su LinkedIn ha ricevuto più commenti del previsto.", "cands": [["post", "POS", 0.75], ["commenti", "Calendly", 0.75]]}
+{"lang": "it", "text": "La canna fumaria va pulita prima dell'inverno.", "cands": [["canna", "Canva", 0.8]]}
+{"lang": "it", "text": "Mi mandi la PVA della tua azienda così preparo la fattura.", "cands": [["PVA", "P.IVA", 0.86], ["PVA", "IVA", 0.83], ["della", "Trello", 0.8]]}
+{"lang": "it", "text": "Ha un cuore grande, aiuta sempre tutti.", "cands": [["cuore", "QR", 0.8]]}
+{"lang": "it", "text": "Nel contratto scrivi che la controparte è una SPA con sede a Torino.", "cands": [["sede", "SDI", 0.8], ["sede", "CIE", 0.75], ["sede a Torino", "730", 0.73]]}
+{"lang": "pt", "text": "Mandei para o seu gmail, olha lá.", "cands": [["gmail", "Gmail", 1.0], ["seu", "CEO", 0.75]]}
+{"lang": "pt", "text": "Vou pagar o IPT ou a vista para ganhar o desconto.", "cands": [["IPT ou", "IPTU", 0.88]]}
+{"lang": "pt", "text": "Troquei a tela do iPhone ontem na assistência.", "cands": [["tela", "Trello", 0.8]]}
+{"lang": "pt", "text": "Esse investimento rende 100% da Selica.", "cands": [["Selica", "Selic", 0.83], ["Esse", "Daisy", 0.75]]}
+{"lang": "pt", "text": "A fábrica de peças fica em pinda munangaba.", "cands": [["de", "TI", 1.0], ["pinda munangaba", "Pindamonhangaba", 0.87], ["peças", "Pix", 0.8], ["fica", "Figma", 0.8]]}
+{"lang": "pt", "text": "Vou a Piracicaba na quinta visitar a fábrica.", "cands": []}
+{"lang": "pt", "text": "O deploy na Vercel falhou por causa de uma variável.", "cands": [["de", "TI", 1.0]]}
+{"lang": "pt", "text": "O contador disse que como mei não o posso ter sócio.", "cands": [["disse", "Daisy", 1.0], ["mei", "MEI", 1.0], ["disse", "TED", 0.75], ["disse", "TI", 0.75], ["mei não", "Miro", 0.75]]}
+{"lang": "pt", "text": "O sistema recusou o CPF porque faltava um dígito.", "cands": []}
+{"lang": "pt", "text": "A dona Margarida trouxe bolo para todo mundo.", "cands": []}
+{"lang": "pt", "text": "Você prefere receber por tédio ou por boleto?", "cands": [["tédio", "TED", 0.8]]}
+{"lang": "pt", "text": "Tinha uma teia de aranha no canto do teto.", "cands": [["de", "TI", 1.0], ["canto", "Karto", 0.8], ["canto", "Canva", 0.8], ["teia de", "TED", 0.8]]}
+{"lang": "pt", "text": "Tem o cupom no iFood hoje para pizza.", "cands": [["Tem", "Teams", 0.75], ["iFood", "IVA", 0.75]]}
+{"lang": "pt", "text": "O escritório novo fica na Avenida Magalhães.", "cands": [["fica", "Figma", 0.8]]}
+{"lang": "pt", "text": "Plantei uma margarida no vaso da janela.", "cands": []}
+{"lang": "pt", "text": "O podcast já está disponível no Spotify.", "cands": []}
+{"lang": "pt", "text": "Desce na estação Onhanga Baú e me liga.", "cands": [["me", "MEI", 1.0], ["Onhanga Baú", "Anhangabaú", 1.0], ["Desce", "Daisy", 0.8], ["estação", "Instagram", 0.75], ["estação Onhanga Baú", "Pindamonhangaba", 0.73]]}
+{"lang": "pt", "text": "Temos de entregar a declaração do IVA até dia 20.", "cands": [["de", "TI", 1.0], ["Temos", "Teams", 0.8], ["IVA", "iFood", 0.75]]}
+{"lang": "pt", "text": "O rato roi o fio e a luz acaba.", "cands": [["roi", "ROI", 1.0], ["fio e", "TI", 0.75], ["fio e", "Wi-Fi", 0.75]]}
+{"lang": "pt", "text": "Passei o fim de semana a Igumarães.", "cands": [["de", "TI", 1.0], ["Igumarães", "Guimarães", 0.78]]}
+{"lang": "pt", "text": "Fala com o RH sobre as suas férias.", "cands": [["suas", "SaaS", 0.75]]}
+{"lang": "pt", "text": "A dona Ivone mora no terceiro andar.", "cands": [["Ivone", "iPhone", 0.83], ["mora", "Miro", 0.75]]}
+{"lang": "pt", "text": "O que o arcode do cardápio não está funcionando?", "cands": [["que o arcode", "QR Code", 0.9]]}
+{"lang": "pt", "text": "Anotei o telefone no verso do papel.", "cands": []}
+{"lang": "pt", "text": "Manda o pedido para o Felipe Schmidt.", "cands": []}
+{"lang": "pt", "text": "A exposição está no parque Ibirapuera.", "cands": [["no parque", "Nubank", 0.75]]}
+{"lang": "pt", "text": "Ela estudou em Uberlândia e depois voltou para casa.", "cands": [["para casa", "Bragança", 0.75]]}
+{"lang": "pt", "text": "O estoque no ERP não o bate com o depósito.", "cands": []}
+{"lang": "pt", "text": "O grupo do WhatsApp da família não o para.", "cands": []}
+{"lang": "pt", "text": "Me manda a URL do formulário de inscrição.", "cands": [["Me", "MEI", 1.0], ["de", "TI", 1.0]]}
+{"lang": "pt", "text": "Marca a reunião ou pelo Outlook, por favor.", "cands": []}
+{"lang": "pt", "text": "Trabalhei cinco anos em uma startup de sas.", "cands": [["de", "TI", 1.0], ["sas", "SaaS", 1.0]]}
+{"lang": "pt", "text": "Me manda a planilha e Excel, não e foto.", "cands": [["Me", "MEI", 1.0], ["e foto", "iFood", 0.8]]}
+{"lang": "pt", "text": "Entrega o documento ao senhor Menezes.", "cands": []}
+{"lang": "pt", "text": "Combinei com a dona Queiroz na cesta.", "cands": []}
+{"lang": "pt", "text": "Eles contratam o CLT ou só prestador de serviço?", "cands": [["de", "TI", 1.0]]}
+{"lang": "pt", "text": "Estendi a canga na areia e dormi.", "cands": [["canga", "Canva", 0.8], ["a canga", "Bragança", 0.75]]}
+{"lang": "pt", "text": "Instala ao Python antes de rodar o programa.", "cands": [["de", "TI", 1.0], ["Instala", "Instagram", 0.75]]}
+{"lang": "pt", "text": "Minha esposa é minha copiloto nas viagens de carro.", "cands": [["de", "TI", 1.0], ["copiloto", "Copilot", 0.88], ["carro", "Karto", 0.8], ["carro", "Jira", 0.75]]}
+{"lang": "pt", "text": "Foi uma excelente ideia vir de trem.", "cands": [["de", "TI", 1.0]]}
+{"lang": "pt", "text": "Deixei uns comentários no Figma para a designer.", "cands": [["Deixei", "Daisy", 0.8]]}
+{"lang": "pt", "text": "Marquei como resolvido no centro e depois da correção ou.", "cands": []}
+{"lang": "pt", "text": "Paguei o almoço e o pessoal me devolveu por piquis.", "cands": [["me", "MEI", 1.0], ["piquis", "Pix", 1.0]]}
+{"lang": "pt", "text": "Soltei a trela do cão e ele fugiu.", "cands": [["trela", "Trello", 1.0], ["cão e", "KPI", 0.75]]}
+{"lang": "pt", "text": "Encaminha para o Carlos Rezende, por favor.", "cands": []}
+{"lang": "pt", "text": "O suco de uva manchou a toalha.", "cands": [["de", "TI", 1.0]]}
+{"lang": "pt", "text": "Desativa o JavaScript e TV se carrega.", "cands": [["e TV", "PDF", 0.83], ["e TV", "NIF", 0.8], ["e TV", "NF-e", 0.8], ["TV", "TED", 0.75], ["TV", "TI", 0.75], ["TV", "Wi-Fi", 0.75]]}
+{"lang": "pt", "text": "O banco de dados está em um container do Docker.", "cands": [["de", "TI", 1.0], ["dados", "TOTVS", 0.8]]}
+{"lang": "pt", "text": "Precisas do M.F para abrir conta no banco em Lisboa.", "cands": [["conta", "Karto", 0.8], ["conta", "Canva", 0.8]]}
+{"lang": "pt", "text": "Publicamos o anúncio da vaga no LinkedIn ontem.", "cands": []}
+{"lang": "pt", "text": "Lança o pedido no RP antes de separar a mercadoria.", "cands": [["de", "TI", 1.0], ["RP", "ERP", 0.8], ["RP", "API", 0.75], ["mercadoria", "Mercado Pago", 0.73]]}
+{"lang": "pt", "text": "O evento vai ser no Vale do Anhangabaú.", "cands": []}
+{"lang": "pt", "text": "Compartilha a tela no Teams para eu ver.", "cands": [["tela", "Trello", 0.8]]}
+{"lang": "pt", "text": "As crianças reclamam de tédio nas férias.", "cands": [["de", "TI", 1.0], ["tédio", "TED", 0.8], ["de tédio", "LTDA", 0.75]]}
+{"lang": "pt", "text": "A Camila Azevedo começa na segunda-feira.", "cands": []}
+{"lang": "pt", "text": "Gravamos o treinamento inteiro no Teams.", "cands": []}
+{"lang": "pt", "text": "Compartilha o Power BI com a diretoria.", "cands": [["BI", "TI", 0.75]]}
+{"lang": "pt", "text": "Ela me marcou no Instagram ontem à noite.", "cands": [["me", "MEI", 1.0]]}
+{"lang": "pt", "text": "Ela faz todos os postos da loja no Canva.", "cands": [["todos", "TOTVS", 0.8]]}
+{"lang": "pt", "text": "Liga para a Renata Gonçalves do Financeiro.", "cands": []}
+{"lang": "pt", "text": "O cardo avisou que o agente terminou o trabalho.", "cands": [["cardo", "Karto", 1.0]]}
+{"lang": "pt", "text": "O anúncio no Instagram trouxe muita visita.", "cands": []}
+{"lang": "pt", "text": "A API do banco está fora do ar desde cedo.", "cands": [["API", "KPI", 0.83], ["desde", "TED", 0.8], ["desde", "Daisy", 0.8], ["cedo", "Jira", 0.75]]}
+{"lang": "pt", "text": "Leva a canga e o protetor para a praia.", "cands": [["canga", "Canva", 0.8], ["Leva", "IVA", 0.75], ["a canga", "Bragança", 0.75]]}
+{"lang": "pt", "text": "Que barulho é esse na rua?", "cands": [["esse", "Daisy", 0.75], ["Que barulho é", "Guarulhos", 0.73]]}
+{"lang": "pt", "text": "O governo anunciou redução dos CMS dos combustíveis.", "cands": [["CMS", "ICMS", 0.75]]}
+{"lang": "pt", "text": "O Claude explicou o erro do código em dois minutos.", "cands": [["dois", "Daisy", 0.8], ["erro", "Jira", 0.75], ["erro", "Miro", 0.75]]}
+{"lang": "pt", "text": "Entrega o atestado no RH até sexta-feira.", "cands": []}
+{"lang": "pt", "text": "A feira vai ser em Floriano Polis este ano.", "cands": [["Floriano Polis", "Florianópolis", 1.0], ["feira", "Jira", 0.75], ["feira", "Miro", 0.75]]}
+{"lang": "pt", "text": "Preciso aprender JavaScript para esse projeto.", "cands": [["esse", "Daisy", 0.75]]}
+{"lang": "pt", "text": "Prefere a toalha lissa ou com listra?", "cands": []}
+{"lang": "pt", "text": "Manda o seu NPJ do fornecedor que eu cadastro agora.", "cands": [["seu NPJ", "CNPJ", 0.9], ["seu", "CEO", 0.75]]}
+{"lang": "pt", "text": "A confirmação da compra chegou no Gmail agora.", "cands": []}
+{"lang": "pt", "text": "Comprei uvacei semente para as crianças.", "cands": []}
+{"lang": "pt", "text": "O PDF ficou pesado demais para anexar no e-mail.", "cands": [["e-mail", "Gmail", 0.8]]}
+{"lang": "pt", "text": "Puxa do CR em minha lista de clientes inativos.", "cands": [["de", "TI", 1.0], ["CR em", "CRM", 0.83], ["do CR", "Docker", 0.8], ["CR", "CEO", 0.75]]}
+{"lang": "pt", "text": "O Zoom pediu a atualização bem e na hora da chamada.", "cands": [["pediu", "IPTU", 0.83]]}
+{"lang": "pt", "text": "Figado acebolado é o trato preferido do meu pai.", "cands": []}
+{"lang": "pt", "text": "Calcula o ROI considerando o custo da equipe.", "cands": [["equipe", "PicPay", 0.86]]}
+{"lang": "pt", "text": "Te mando um piquis agora. Qual é a sua chave?", "cands": [["Te", "TI", 1.0], ["piquis", "Pix", 1.0]]}
+{"lang": "pt", "text": "Recebi o dinheiro da rifa no PicPay.", "cands": [["rifa", "IVA", 0.75]]}
+{"lang": "pt", "text": "Arquivei tudo no pídigo e a caixa ficou vazia.", "cands": [["pídigo", "Pidgo", 0.83]]}
+{"lang": "pt", "text": "Você contribui para o INSS como autônomo?", "cands": []}
+{"lang": "pt", "text": "Uai, você não ia chegar só amanhã?", "cands": [["Uai você", "Wi-Fi", 0.86]]}
+{"lang": "pt", "text": "Vou usar o FGTS para dar entrada no apartamento.", "cands": [["FGTS", "TED", 0.75], ["FGTS", "Teams", 0.75]]}
+{"lang": "pt", "text": "O técnico mora em Icarapicu Iba e Vene de trem e.", "cands": [["Iba", "IBAN", 1.0], ["de", "TI", 1.0], ["Icarapicu Iba", "Carapicuíba", 0.92], ["mora", "Miro", 0.75], ["Vene", "Wi-Fi", 0.75]]}
+{"lang": "pt", "text": "Almoçamos o choco frito em Setubal no domingo.", "cands": [["Setubal", "Setúbal", 1.0]]}
+{"lang": "pt", "text": "O meio do livro é mais lento que o começo.", "cands": [["meio", "Miro", 0.75], ["meio do livro", "Mercado Livre", 0.75]]}
+{"lang": "pt", "text": "Passamos a lua de mel e Jérico Acoara.", "cands": [["de", "TI", 1.0], ["Jérico Acoara", "Jericoacoara", 1.0], ["de mel", "Gmail", 0.83]]}
+{"lang": "pt", "text": "Esqueci a carteira no banco de trás do carro.", "cands": [["de", "TI", 1.0], ["carro", "Karto", 0.8], ["carro", "Jira", 0.75], ["Esqueci a", "Excel", 0.75]]}
+{"lang": "pt", "text": "Fiz uma lista no Spotify para a viagem.", "cands": []}
+{"lang": "pt", "text": "O copiloto assumiu o aviano durante a turbulência.", "cands": [["copiloto", "Copilot", 0.88]]}
+{"lang": "pt", "text": "O fornecedor de visão entrega amanhã.", "cands": [["de", "TI", 1.0]]}
+{"lang": "pt", "text": "Pedir ao copai lote um resumo da reunião.", "cands": [["copai lote", "Copilot", 1.0], ["copai", "KPI", 0.8], ["lote", "Claude", 0.8]]}
+{"lang": "pt", "text": "Ele adora semear discórdia entre os vizinhos.", "cands": [["entre", "Sentry", 0.83]]}
+{"lang": "pl", "text": "Ten region słynie z dobrego wina i serów.", "cands": [["region", "REGON", 0.83], ["serów", "Jira", 0.8], ["serów", "Rzeszów", 0.8]]}
+{"lang": "pl", "text": "Świnoujście ma najszerszą plażę na całym wybrzeżu.", "cands": []}
+{"lang": "pl", "text": "Nie dowieźliśmy żadnego kapej z zeszłego miesiąca.", "cands": []}
+{"lang": "pl", "text": "Sprzedajemy głównie w modelu B2B, do dużych firm.", "cands": []}
+{"lang": "pl", "text": "Prom na świną ujście odpływa o 6 rano.", "cands": [["świną ujście", "Świnoujście", 1.0], ["rano", "RODO", 0.75]]}
+{"lang": "pl", "text": "Doktor Wszanowski kazał powtórzyć badania za miesiąc.", "cands": [["Wszanowski", "Chrzanowski", 0.73]]}
+{"lang": "pl", "text": "Impost przysłał mi kod odbioru oszóstej rano.", "cands": [["Impost", "InPost", 0.83], ["kod", "Claude", 0.75], ["rano", "RODO", 0.75]]}
+{"lang": "pl", "text": "Społeczność naszej gry siedzi głównie na B-Sport.", "cands": []}
+{"lang": "pl", "text": "Licencja na Photoshop kosztuje nas sporo co miesiąc.", "cands": []}
+{"lang": "pl", "text": "Straj pobieranie wielką prowizję od każdej udanej transakcji.", "cands": [["Straj", "Stripe", 0.86]]}
+{"lang": "pl", "text": "Otwórz projekt przez X-code i zbuduj na symulatorze.", "cands": [["X-code", "Xcode", 1.0]]}
+{"lang": "pl", "text": "Wałbrzych leży całkiem niedaleko zamku książ, warto podjechać.", "cands": [["warto", "Karto", 0.8], ["niedaleko", "Netflix", 0.75]]}
+{"lang": "pl", "text": "Zapisz to w notesie, bo zapomnisz do jutra.", "cands": []}
+{"lang": "pl", "text": "W debacie telewizyjnej wystąpi dziś wieczorem prezydent Czaskowski.", "cands": [["Czaskowski", "Trzaskowski", 1.0]]}
+{"lang": "pl", "text": "Może wyskoczymy na małe piwko zaraz po pracy?", "cands": [["piwko", "PKO", 0.8], ["piwko", "Pidgo", 0.8]]}
+{"lang": "pl", "text": "Biegłem bez tchu, żeby zdążyć na autobus.", "cands": []}
+{"lang": "pl", "text": "Na wizytę ortopedy na NFZ czeka się pół roku.", "cands": [["wizytę", "VAT", 0.83]]}
+{"lang": "pl", "text": "Wyciąg pobrałem ze strony Mbank i wysłałem księgowej.", "cands": [["Mbank", "mBank", 1.0]]}
+{"lang": "pl", "text": "Działka JUE znalazł dwa krytyczne błędy przed wydaniem.", "cands": []}
+{"lang": "pl", "text": "Wszystko jest git, nie musisz się o mnie martwić.", "cands": [["git", "CIT", 1.0], ["się o", "SEO", 1.0], ["się o", "CEO", 1.0], ["się o", "Jira", 0.75]]}
+{"lang": "pl", "text": "Nie mogę o tym mówić, obowiązuje mnie NDA.", "cands": [["tym", "Teams", 0.75]]}
+{"lang": "pl", "text": "Alegro zwróciło mi pieniądze po dwóch dniach.", "cands": [["Alegro", "Allegro", 1.0]]}
+{"lang": "pl", "text": "Konferencję w tym roku organizuje Rzeszów, nie Kraków.", "cands": [["tym", "Teams", 0.75]]}
+{"lang": "pl", "text": "Na weekend wybraliśmy ciechocinek, żeby po oddychać przy teżniach.", "cands": [["ciechocinek", "Ciechocinek", 1.0]]}
+{"lang": "pl", "text": "Ile masz już odłożone na PPK po trzech latach?", "cands": []}
+{"lang": "pl", "text": "Jutro piszemy test z matematyki z całego działu.", "cands": []}
+{"lang": "pl", "text": "Paczka czeka w automacie impost do jutra wieczora.", "cands": [["impost", "InPost", 0.83]]}
+{"lang": "pl", "text": "Projektanci mówią, że figma jest szybsza niż stare narzędzia.", "cands": [["figma", "Figma", 1.0]]}
+{"lang": "pl", "text": "Wszystkie zadania zespołu trzymamy teraz w karto.", "cands": [["karto", "Karto", 1.0]]}
+{"lang": "pl", "text": "Rafał Czaskowski zapowiedział nowe linie tramwajowe w stolicy.", "cands": [["Czaskowski", "Trzaskowski", 1.0]]}
+{"lang": "pl", "text": "Wystaw te szafę na OLX, ktoś ją na pewno weźmie.", "cands": []}
+{"lang": "pl", "text": "Pobiął rekord szkoły w biegu na 100 metrów.", "cands": [["biegu", "PKO", 0.75]]}
+{"lang": "pl", "text": "Najbliższy paczko Matinpost stoi obok piekarni.", "cands": []}
+{"lang": "pl", "text": "Konfigurację trzymamy w pliku JSON w głównym katalogu.", "cands": [["pliku", "BLIK", 0.8], ["JSON", "SEO", 0.8], ["JSON", "CEO", 0.75]]}
+{"lang": "pl", "text": "W Siarem nie ma żadnej notatki z ostatniego spotkania.", "cands": [["Siarem", "CRM", 1.0]]}
+{"lang": "pl", "text": "Raport NBP o inflacji wyjdzie w przyszłym tygodniu.", "cands": [["NBP", "NIP", 0.83]]}
+{"lang": "pl", "text": "Wyśle Ci zaproszenie na test flight na prywatny adres.", "cands": [["test flight", "TestFlight", 1.0]]}
+{"lang": "pl", "text": "Obraz buduje doker przy każdym wdrożeniu od zera.", "cands": [["doker", "Docker", 1.0], ["zera", "Jira", 1.0], ["doker", "OCR", 0.8], ["zera", "SEO", 0.75], ["zera", "CEO", 0.75], ["zera", "Miro", 0.75]]}
+{"lang": "pl", "text": "Zo najbardziej podobała się dzieciom żyrafa.", "cands": []}
+{"lang": "pl", "text": "Oddział Kruz w naszym powiecie jest czynny do 15.", "cands": [["Kruz", "KRUS", 1.0], ["naszym", "Notion", 0.8]]}
+{"lang": "pl", "text": "Serwer odsyła odpowiedź jako JSON z listu zamówień.", "cands": [["JSON", "SEO", 0.8], ["JSON", "CEO", 0.75]]}
+{"lang": "pl", "text": "Wrzuć ten link na Slack, na kanał ogólny.", "cands": []}
+{"lang": "pl", "text": "Napiszę zapytanie SQL i wyciągnę te dane w 5 minut.", "cands": []}
+{"lang": "pl", "text": "Załóż płaszczyk, wieczorem ma być chłodno.", "cands": [["być", "BLIK", 0.75], ["być", "PKO", 0.75]]}
+{"lang": "pl", "text": "Paczkę odbierze ze mnie kolega, nazywa się grzeszczak.", "cands": [["grzeszczak", "Grzeszczak", 1.0]]}
+{"lang": "pl", "text": "Wejdź wieczorem na Discord, gramy dziś do 20.00.", "cands": []}
+{"lang": "pl", "text": "Strzelec trafił w sam środek tarczy za pierwszym razem.", "cands": [["sam", "Zoom", 1.0], ["Strzelec", "Strzelczyk", 0.8]]}
+{"lang": "pl", "text": "Zagar w przedpokoju tyka tak głośno, że nie mogę spać.", "cands": [["tyka tak", "TikTok", 0.86], ["tyka", "PKO", 0.75], ["spać", "Slack", 0.75], ["mogę spać", "MacBook", 0.75]]}
+{"lang": "pl", "text": "Wezmę uber z lotniska i będę za pół godziny.", "cands": [["uber", "Uber", 1.0], ["będę za", "Pidgo", 0.83], ["będę", "PDF", 0.8], ["będę", "PIT", 0.75]]}
+{"lang": "pl", "text": "Jędrek obiecał, że naprawi nam płot w sobotę.", "cands": [["płot", "Claude", 0.75]]}
+{"lang": "pl", "text": "Księgowa pobiera faktury kosztowe prosto z ksew.", "cands": [["ksew", "KSeF", 1.0], ["ksew", "Tczew", 1.0]]}
+{"lang": "pl", "text": "Kud paczkę orzeszków ziemnych na wieczór.", "cands": [["orzeszków", "Rzeszów", 0.75]]}
+{"lang": "pl", "text": "Klient podełzły i ban i pieniądze wrócił na konto.", "cands": [["i ban", "IBAN", 1.0], ["i ban i", "iPhone", 0.83], ["konto", "Karto", 0.8], ["konto", "Canva", 0.8]]}
+{"lang": "pl", "text": "Czemu nic mi o tym wcześniej nie powiedziałeś?", "cands": [["tym", "Teams", 0.75], ["mi o", "Miro", 0.75]]}
+{"lang": "pl", "text": "Skręć na żerardów zaraz za stacją benzynową.", "cands": [["żerardów", "Żyrardów", 1.0]]}
+{"lang": "pl", "text": "Nowa gira ładuje się wieczność, nie da się pracować.", "cands": [["da się", "Daisy", 0.8], ["gira", "Jira", 0.75], ["gira", "Miro", 0.75]]}
+{"lang": "pl", "text": "Usłyszałem głośne trzaski zgasło światło.", "cands": []}
+{"lang": "pl", "text": "Składki na ZUS znowu poszły w górę od stycznia.", "cands": [["górę", "KPI", 0.75]]}
+{"lang": "pl", "text": "Odpowiedź z gminy przyszła na skrzynkę płek wczoraj.", "cands": [["płek", "BLIK", 1.0], ["płek", "Slack", 0.75]]}
+{"lang": "pl", "text": "Czy jesteście czynnym płatnikiem VAT od początku roku?", "cands": [["Czy", "KSeF", 0.75], ["Czy", "Tczew", 0.75]]}
+{"lang": "pl", "text": "Ten film zbiał Netflix z oferty jakiś tydzień temu.", "cands": [["temu", "Teams", 0.75]]}
+{"lang": "pl", "text": "Napastnik strzelił go la głową w doliczonym czasie.", "cands": []}
+{"lang": "pl", "text": "Kod do logowania przejdzie na SMS w ciągu minuty.", "cands": [["Kod do", "Karto", 0.8], ["Kod", "Claude", 0.75], ["Kod do", "RODO", 0.75]]}
+{"lang": "pl", "text": "Zapnij pasek, bo spodnie ci spadają.", "cands": [["spodnie ci", "Spotify", 0.75]]}
+{"lang": "pl", "text": "Otwórz Photoshop i zmień rozmiar na 1000 pikseli.", "cands": []}
+{"lang": "pl", "text": "Szefowe chce co poniedziałek widzieć kapej w jednym miejscu.", "cands": []}
+{"lang": "pl", "text": "Jeszcze nie wiem, jak ksef obsługuje faktury korygujące.", "cands": [["ksef", "KSeF", 1.0], ["ksef", "Tczew", 1.0]]}
+{"lang": "pl", "text": "Wyeksportuj dane do JSON i wyślij mi na maila.", "cands": [["JSON", "SEO", 0.8], ["mi na", "Miro", 0.75], ["JSON", "CEO", 0.75]]}
+{"lang": "pl", "text": "Załóż osobny serwer przez Discord dla całej naszej grupy.", "cands": []}
+{"lang": "pl", "text": "Szkolenie BHP jest obowiązkowe dla wszystkich nowych osób.", "cands": [["osób", "ASAP", 1.0]]}
+{"lang": "pl", "text": "Zadzwoń na infolinię NFZ i zapytaj o najbliższy termin.", "cands": [["zapytaj", "Shopify", 0.88]]}
+{"lang": "pl", "text": "W tym laptopie są tylko dwa porty USB i jedno gniazdo słuchawek.", "cands": [["tym", "Teams", 0.75]]}
+{"lang": "pl", "text": "Drukarka podłączona przez USB działa bez problemu.", "cands": []}
+{"lang": "pl", "text": "Hurtownia przeniosła się pod zgierz w zeszłym roku.", "cands": [["zgierz", "Zgierz", 1.0]]}
+{"lang": "pl", "text": "Rewolucja przemysłowa zmieniła całe ówczesne miasta.", "cands": [["całe", "KPI", 0.75], ["ówczesne", "Szczęsny", 0.75], ["przemysłowa", "Przemyśl", 0.73]]}
+{"lang": "pl", "text": "Szok pracz buszował nocą w naszym śmietniku.", "cands": [["naszym", "Notion", 0.8], ["Szok", "Slack", 0.75]]}
+{"lang": "pl", "text": "Ten formularz ma fatalny UX, nikt go nie kończy.", "cands": [["go nie", "KPI", 0.75]]}
+{"lang": "pl", "text": "Trello wystarcza nam do planowania małych projektów.", "cands": []}
+{"lang": "pl", "text": "Sekcja FAG wymaga aktualizacji po zmianie cennika.", "cands": [["FAG", "FAQ", 1.0]]}
+{"lang": "pl", "text": "Otwórz Excel i sprawdź sumę w ostatniej kolumnie.", "cands": [["sumę", "Zoom", 0.75]]}
+{"lang": "pl", "text": "Analityk musi znać SQL przynajmniej na podstawowym poziomie.", "cands": [["znać", "Slack", 0.75]]}
+{"lang": "pl", "text": "Pies podał mi obie łapy i zamerdał ogonem.", "cands": [["obie", "API", 1.0], ["obie", "KPI", 0.75]]}
+{"lang": "pl", "text": "Skończyło mi się miejsce na Gmail, muszę kasować załączniki.", "cands": []}
+{"lang": "pl", "text": "Spakuj książki do kartonu i zaklej taśmu.", "cands": []}
+{"lang": "pl", "text": "Podaj PESEL przy rejestracji, inaczej system Cię nie wpuści.", "cands": [["rejestracji", "Międzyzdroje", 0.77]]}
+{"lang": "pl", "text": "Nad bramowisi stary herb naszego miasta.", "cands": []}
+{"lang": "pl", "text": "Stopy procentowe NBP zostały na tym samym poziomie.", "cands": [["NBP", "NIP", 0.83], ["tym", "Teams", 0.75]]}
+{"lang": "pl", "text": "Grzechnie spróbować takiego pysznego sernika.", "cands": []}
+{"lang": "ja", "text": "マウスのカーソルが急に動かなくなりました。", "cands": [["カーソル", "Cursor", 1.0], ["ーソル", "SaaS", 0.75]]}
+{"lang": "ja", "text": "新人研修でSQLの基礎を2日間やります。", "cands": []}
+{"lang": "ja", "text": "新しいUIの方がボタンがわかりやすいですね。", "cands": []}
+{"lang": "ja", "text": "管理画面はリアクトで作り直すことにしました。", "cands": [["リアクト", "React", 1.0], ["クト", "CTO", 0.75], ["クト", "Qiita", 0.75]]}
+{"lang": "ja", "text": "POSPERのQRコードが小さくて読み取れません", "cands": [["SPER", "Zapier", 0.8], ["コード", "Karto", 0.8], ["OSPE", "API", 0.75], ["コード", "CTO", 0.75], ["コード", "Qiita", 0.75]]}
+{"lang": "ja", "text": "会社のYouTubeの登録者が1000人を超えました", "cands": [["YouT", "IoT", 0.75]]}
+{"lang": "ja", "text": "リリース前にQAのチームに1週間渡します。", "cands": []}
+{"lang": "ja", "text": "このパワーポイント、文字が多すぎて読めません。", "cands": [["パワーポイント", "PowerPoint", 1.0], ["ーポイン", "LINE", 0.75], ["イント", "NDA", 0.75], ["イント", "児島", 0.75]]}
+{"lang": "ja", "text": "明日の打ち合わせは、Zoomでお願いします。", "cands": []}
+{"lang": "ja", "text": "QAから戻ってきた指摘を、共駐に直します。", "cands": []}
+{"lang": "ja", "text": "休みの日は海までドライブに行ってきました。", "cands": [["ドライブ", "Stripe", 0.78], ["ドラ", "Docker", 0.75]]}
+{"lang": "ja", "text": "VPNの設定方法をもう一度教えてもらえますか。", "cands": []}
+{"lang": "ja", "text": "この前傭兵くんに久しぶりに会いましたよ。", "cands": []}
+{"lang": "ja", "text": "メール配信はハブスポットからやっています。", "cands": [["ハブスポット", "HubSpot", 1.0], ["ブスポット", "VS Code", 0.78], ["メール", "Miro", 0.75], ["スポッ", "Supabase", 0.75], ["ハブ", "安部", 0.75]]}
+{"lang": "ja", "text": "日暮里で降りて柳の方を散歩しました。", "cands": []}
+{"lang": "ja", "text": "サイトはバーセルにおいてあります。", "cands": [["バーセル", "Vercel", 1.0], ["ーセル", "四谷", 0.75]]}
+{"lang": "ja", "text": "B2Bの営業は決まるまでに時間がかかります。", "cands": []}
+{"lang": "ja", "text": "決済のAPIがまたタイムアウトしてるみたいです", "cands": []}
+{"lang": "ja", "text": "日報は、均等に入力することになりました。", "cands": []}
+{"lang": "ja", "text": "大輔さんが駅まで送ってくれるそうです。", "cands": [["大輔", "大介", 1.0]]}
+{"lang": "ja", "text": "テーブルの上を片付けてから夕飯にしましょう。", "cands": []}
+{"lang": "ja", "text": "さっきのURL、開いたらエラーになりました。", "cands": []}
+{"lang": "ja", "text": "Pythonを勉強し始めて3ヶ月になります", "cands": [["Pytho", "Pidgo", 0.8]]}
+{"lang": "ja", "text": "午後の打ち合わせは山崎さんと二人で行きます。", "cands": [["山崎", "山﨑", 1.0]]}
+{"lang": "ja", "text": "営業全員がサンサンを使うようになりました。", "cands": [["サンサン", "Sansan", 1.0]]}
+{"lang": "ja", "text": "古いコードの整理はカーソルに手伝ってもらった。", "cands": [["カーソル", "Cursor", 1.0], ["コード", "Karto", 0.8], ["ーソル", "SaaS", 0.75], ["コード", "CTO", 0.75], ["コード", "Qiita", 0.75]]}
+{"lang": "ja", "text": "新しい依頼はトレロに追加してもらえますか。", "cands": [["トレロ", "Trello", 1.0], ["トレ", "卓也", 0.75], ["レロ", "Miro", 0.75]]}
+{"lang": "ja", "text": "技術的な判断はCTOに確認してからにします。", "cands": []}
+{"lang": "ja", "text": "売上の推移はタブローで見られるようにしました。", "cands": [["タブロー", "Tableau", 1.0], ["タブ", "安部", 0.75], ["タブ", "大介", 0.75]]}
+{"lang": "ja", "text": "会社でチャットGPTを使っていいか確認しました", "cands": [["チャットGPT", "ChatGPT", 1.0], ["チャットG", "Chatwork", 0.75], ["ットGP", "Docker", 0.75], ["ャット", "IoT", 0.75], ["ャット", "児島", 0.75]]}
+{"lang": "ja", "text": "納期については坂本さんに確認中です。", "cands": [["坂本", "阪本", 1.0]]}
+{"lang": "ja", "text": "高橋さんの送別会は金曜の夜に決まりました", "cands": [["高橋", "髙橋", 1.0]]}
+{"lang": "ja", "text": "新機能の説明もFAQに追加しておいてください。", "cands": []}
+{"lang": "ja", "text": "OKRの振り返りは金曜の午後にやりましょう。", "cands": []}
+{"lang": "ja", "text": "来月DXの勉強会があるので、参加してみませんか。", "cands": []}
+{"lang": "ja", "text": "来月からUXリサーチの担当者が入社します。", "cands": []}
+{"lang": "ja", "text": "GitHubの通知が多すぎて大事なのを見逃します。", "cands": [["GitH", "Qiita", 0.75]]}
+{"lang": "ja", "text": "デイジーの柄のワンピースが可愛かったです。", "cands": [["デイジー", "Daisy", 1.0], ["ンピース", "恵比寿", 0.8], ["デイジー", "大介", 0.8]]}
+{"lang": "ja", "text": "導入後のROIを半年後に検証する予定です。", "cands": []}
+{"lang": "ja", "text": "DXの担当になったけど何から始めればいいのか。", "cands": []}
+{"lang": "ja", "text": "新幹線のWi-Fiだと会議はちょっと厳しいです。", "cands": []}
+{"lang": "ja", "text": "写真の色は、フォトショップで少し直してあります。", "cands": [["フォトショップ", "Photoshop", 1.0], ["ョップ", "安部", 0.75]]}
+{"lang": "ja", "text": "ザピアーの料金が上がったので見直したいです。", "cands": [["ザピアー", "Zapier", 1.0], ["ザピ", "API", 0.75]]}
+{"lang": "ja", "text": "売上はストライプから毎週振り込まれてきます。", "cands": [["ストライプ", "Stripe", 1.0], ["トラ", "Docker", 0.75]]}
+{"lang": "ja", "text": "この転機の作業、ザピアーでなくせると思います。", "cands": [["ザピアー", "Zapier", 1.0], ["ザピ", "API", 0.75]]}
+{"lang": "ja", "text": "工場は注文のバックログが3ヶ月分あります", "cands": [["バックログ", "Backlog", 1.0], ["バック", "PoC", 1.0], ["ックログ", "Slack", 0.83], ["ックログ", "Chrome", 0.83]]}
+{"lang": "ja", "text": "来月からHRのチームに1人増えるそうです。", "cands": []}
+{"lang": "ja", "text": "お客さんもバックログに入れて進めたいんです。", "cands": [["バックログ", "Backlog", 1.0], ["バック", "PoC", 1.0], ["ックログ", "Slack", 0.83], ["ックログ", "Chrome", 0.83]]}
+{"lang": "ja", "text": "市谷のお堀で釣りをしている人がいました。", "cands": [["市谷", "市ヶ谷", 1.0], ["市谷", "四谷", 0.8]]}
+{"lang": "ja", "text": "ログインの機能もスーパーベースに任せてあります。", "cands": [["スーパーベース", "Supabase", 1.0], ["ーベース", "恵比寿", 0.8], ["ーパーベー", "API", 0.75], ["ーパーベー", "PayPay", 0.75], ["ログ", "PoC", 0.75]]}
+{"lang": "ja", "text": "AWSの障害で午前中はサービスが止まりました。", "cands": [["ービス", "恵比寿", 0.8], ["サービ", "Zapier", 0.8], ["サービス", "Supabase", 0.75], ["サービ", "API", 0.75]]}
+{"lang": "ja", "text": "昨日クロードと1時間くらい企画を練ってました", "cands": [["クロード", "Claude", 1.0]]}
+{"lang": "ja", "text": "ビジョンブラッドのルビーは最高級だそうです", "cands": [["ビジョ", "Pidgo", 1.0], ["ビジョン", "Python", 0.83], ["ブラッド", "Claude", 0.83], ["ョンブ", "安部", 0.8], ["ルビー", "LP", 0.8], ["ビジ", "Daisy", 0.8]]}
+{"lang": "ja", "text": "週3日は家でリモートワークをしています。", "cands": [["モートワーク", "Chatwork", 0.78], ["ートワー", "Docker", 0.75], ["ートワー", "大介", 0.75], ["ワーク", "PoC", 0.75], ["ワーク", "FAQ", 0.75]]}
+{"lang": "ja", "text": "来週直樹が東京に遊びに来るそうです。", "cands": [["直樹", "尚樹", 1.0]]}
+{"lang": "ja", "text": "渡辺課長の承認がまだ下りていないうです。", "cands": [["渡辺", "渡邉", 1.0]]}
+{"lang": "ja", "text": "可愛さんの案が一番現実的だと思います", "cands": []}
+{"lang": "ja", "text": "会議のメモはカルトのフォルダーに移しておきます", "cands": [["カルト", "Karto", 1.0], ["メモ", "Miro", 0.75]]}
+{"lang": "ja", "text": "去年からECの売上が店舗を上回っています", "cands": []}
+{"lang": "ja", "text": "農業でもIoTを使う事例が増えてきました。", "cands": []}
+{"lang": "ja", "text": "以上だと迷惑メールがほとんど目に入りません", "cands": [["メール", "Miro", 0.75]]}
+{"lang": "ja", "text": "母のiPhoneの設定を週末に手伝ってきます。", "cands": []}
+{"lang": "ja", "text": "議事録は、ノーションにまとめてあります。", "cands": [["ノーション", "Notion", 1.0], ["ーション", "山﨑", 0.8]]}
+{"lang": "ja", "text": "スキャンしたPDFが重すぎて開けないんですよ。", "cands": [["キャン", "CEO", 0.75]]}
+{"lang": "ja", "text": "名刺の情報もセールスフォースに取り込んでください。", "cands": [["セールスフォース", "Salesforce", 1.0], ["フォース", "SaaS", 0.75], ["セール", "四谷", 0.75], ["スフ", "Zoom", 0.75]]}
+{"lang": "ja", "text": "新しいCTOは前の会社でも評判が良かったそうです。", "cands": []}
+{"lang": "ja", "text": "まずMVPを2ヶ月で作って反応を見ましょう。", "cands": []}
+{"lang": "ja", "text": "ブラジルのアマゾン地域は雨季に入りました。", "cands": [["アマゾン", "Amazon", 1.0], ["ジル", "Jira", 0.8], ["ラジ", "大介", 0.8]]}
+{"lang": "ja", "text": "在庫の数がショッキファイト倉庫で合ってません。", "cands": [["ショッキファイ", "Shopify", 0.88], ["ショッキ", "山﨑", 0.83], ["ッキファ", "CEO", 0.75], ["ッキファ", "Qiita", 0.75], ["ョッキ", "AI", 0.75], ["ァイト", "IT", 0.75]]}
+{"lang": "ja", "text": "そのページは、Chromeで開いてみてください。", "cands": [["ページ", "Daisy", 0.8], ["ページ", "Pidgo", 0.8], ["rome", "ROI", 0.75]]}
+{"lang": "ja", "text": "ホテルは、カラスマの駅のすぐ上で便利でした。", "cands": [["カラスマ", "烏丸", 1.0], ["カラ", "Karto", 0.8], ["スマ", "Zoom", 0.75], ["ラス", "SaaS", 0.75]]}
+{"lang": "ja", "text": "丸の内で働くのが昔からの憧れでした。", "cands": []}
+{"lang": "ja", "text": "事務所が来月四ツ谷に移ることになりました。", "cands": [["四ツ谷", "四谷", 1.0]]}
+{"lang": "ja", "text": "お客さんに見せられるMVPがやっとできました。", "cands": []}
+{"lang": "ja", "text": "日曜は、清住白川のカフェを回ってきました。", "cands": [["カフ", "大介", 0.75]]}
+{"lang": "ja", "text": "Googleドライブの容量がもういっぱいなんです。", "cands": [["gleド", "Qiita", 0.8], ["leドライブ", "Stripe", 0.78], ["ドラ", "Docker", 0.75]]}
+{"lang": "ja", "text": "このLP、スマホで見ると画像がずれてます。", "cands": [["スマ", "Zoom", 0.75]]}
+{"lang": "ja", "text": "来週まゆみさんとランチに行く予定です。", "cands": []}
+{"lang": "ja", "text": "説明のポイントを3つに絞って話しますね。", "cands": [["イント", "NDA", 0.75], ["イント", "児島", 0.75], ["ポイン", "LINE", 0.75]]}
+{"lang": "ja", "text": "年末のセールスで冬物がかなり安くなってます。", "cands": [["セール", "四谷", 0.75]]}
+{"lang": "ja", "text": "写真は彩香さんが撮ってくれたものです。", "cands": [["彩香", "綾香", 1.0]]}
+{"lang": "ja", "text": "広告から飛ぶ先のLPを2種類用意しましょう。", "cands": []}
+{"lang": "ja", "text": "今月の見込みはセールスフォースで確認できますよ", "cands": [["セールスフォース", "Salesforce", 1.0], ["フォース", "SaaS", 0.75], ["セール", "四谷", 0.75], ["スフ", "Zoom", 0.75]]}
+{"lang": "ja", "text": "名刺はイラストレーターで作って入稿しました。", "cands": [["イラストレーター", "Illustrator", 1.0], ["トレーター", "Trello", 0.83], ["レーター", "Qiita", 0.75], ["トレー", "卓也", 0.75], ["ラス", "SaaS", 0.75]]}
+{"lang": "ja", "text": "料理はだいたいYouTubeを見て覚えました。", "cands": [["YouT", "IoT", 0.75]]}
+{"lang": "ja", "text": "Teamsのチャットに資料を貼ってあります。", "cands": [["ャット", "IoT", 0.75], ["ャット", "児島", 0.75]]}
+{"lang": "ja", "text": "入社の書類は全部スマートHRで済みましたよ。", "cands": [["スマー", "Zoom", 0.75]]}
+{"lang": "ja", "text": "メールの下書きはchatgptに頼んでます。", "cands": [["chatgpt", "ChatGPT", 1.0], ["メール", "Miro", 0.75]]}
+{"lang": "ja", "text": "チャットワークにファイルを送っておきました。", "cands": [["チャットワーク", "Chatwork", 1.0], ["ットワー", "Docker", 0.75], ["ットワー", "大介", 0.75], ["ャット", "IoT", 0.75], ["ャット", "児島", 0.75], ["ワーク", "PoC", 0.75]]}
+{"lang": "ja", "text": "ロープにスラックがあると危ないので貼ってください。", "cands": [["スラック", "Slack", 1.0], ["ロープ", "安部", 0.75], ["ラック", "PoC", 0.75]]}
+{"lang": "ja", "text": "古いSDKは来年サポートが切れるそうですよ。", "cands": [["サポー", "Zapier", 0.8]]}
+{"lang": "ja", "text": "データベースはスーパーベースを使っています。", "cands": [["スーパーベース", "Supabase", 1.0], ["ーベース", "恵比寿", 0.8], ["ーパーベー", "API", 0.75], ["ーパーベー", "PayPay", 0.75], ["ータベー", "卓也", 0.75], ["データ", "Qiita", 0.75]]}
+{"lang": "ko", "text": "그 PR 코멘트에 답글 달았으니 확인해보세요.", "cands": []}
+{"lang": "ko", "text": "황 선생님이 내일 수업은 휴강이라고 알려주셨어요.", "cands": []}
+{"lang": "ko", "text": "어젯밤에 손흥민 골 넣는 장면 보셨어요?", "cands": [["손흥", "선릉", 0.78]]}
+{"lang": "ko", "text": "어제 만든 리니어 이슈의 재현 영상 첨부해두었습니다.", "cands": [["리니어", "Linear", 1.0], ["이슈", "CS", 0.8], ["재현", "Zapier", 0.75]]}
+{"lang": "ko", "text": "영화 수업에서 박찬욱 작품을 한 편씩 분석하고 있어요.", "cands": [["수업에서", "Supabase", 0.78], ["있어", "CEO", 0.75]]}
+{"lang": "ko", "text": "그 기능은 OpenAI 모델을 불러서 처리하는 구조예요.", "cands": [["불러서", "Flutter", 0.78], ["Open", "API", 0.75]]}
+{"lang": "ko", "text": "이번 영화제 심사위원장이 박찬욱 감독이라고 들었어요.", "cands": [["이번", "API", 0.8], ["들었어", "Flutter", 0.78]]}
+{"lang": "ko", "text": "테스트 플라이트 빌드가 90일 지나면 만료되니까 다시 올려야 해요.", "cands": [["빌드가", "Pidgo", 0.88], ["지나", "Jira", 0.8], ["다시", "Daisy", 0.8], ["테스", "TF", 0.8], ["테스", "CS", 0.8], ["플라이트", "Claude", 0.78]]}
+{"lang": "ko", "text": "디자이너가 피그마 화면을 공유하면서 흐름을 하나씩 설명해 주었어요.", "cands": [["피그마", "Figma", 1.0], ["디자이", "Daisy", 0.83], ["설명", "선릉", 0.78]]}
+{"lang": "ko", "text": "명절에는 KTX 예매가 정말 전쟁이나 다름없어요.", "cands": [["예매", "MOU", 0.8], ["예매", "AI", 0.75], ["예매", "UI", 0.75]]}
+{"lang": "ko", "text": "해외 사수 결제는 법인카드로만 가능하다고 하네요.", "cands": [["법인", "VPN", 0.83], ["사수", "SaaS", 0.8], ["가능", "강릉", 0.78]]}
+{"lang": "ko", "text": "청량리역 앞에서 10시에 만나서 같이 출발해요.", "cands": [["같이", "Karto", 0.75], ["청량", "강릉", 0.73]]}
+{"lang": "ko", "text": "라스베가스 공항에 내리자마자 더운 바람이 확 불었어요.", "cands": [["라스베가스", "라스베이거스", 1.0], ["라스", "SaaS", 0.8], ["불었어", "Flutter", 0.78]]}
+{"lang": "ko", "text": "구글 닥스 댓글로 의견 주시면 제가 반영할게요.", "cands": [["구글 닥스", "Google Docs", 1.0], ["제가", "Jira", 0.8], ["댓글로", "Tableau", 0.78]]}
+{"lang": "ko", "text": "TF팀원들끼리 저녁 한번 먹자고 얘기 나왔어요.", "cands": []}
+{"lang": "ko", "text": "요즘 면접에서 LLM 써본 경험을 꼭 물어보더라고요.", "cands": []}
+{"lang": "ko", "text": "새 SDK 적용하면 앱 용량이 얼마나 늘어나는지 확인해주세요.", "cands": [["용량", "강릉", 0.78], ["용량이", "청량리", 0.77]]}
+{"lang": "ko", "text": "네 이번 주 토요일에는 약속이 없어서 할 수 있어요.", "cands": [["이번", "API", 0.8], ["토요", "Docker", 0.8], ["있어", "CEO", 0.75]]}
+{"lang": "ko", "text": "우리 서비스는 엔트로픽 쪽이랑 직접 계약해서 쓰고 있어요.", "cands": [["엔트로픽", "Anthropic", 1.0], ["서비스", "Supabase", 0.8], ["엔트", "NDA", 0.8], ["서비스", "Firebase", 0.78], ["엔트로", "Sentry", 0.75], ["서비스", "iOS", 0.75]]}
+{"lang": "ko", "text": "그 모델은 GPU 메모리가 부족해서 안 올라가요.", "cands": [["메모", "Miro", 0.75]]}
+{"lang": "ko", "text": "프로젝트 진행 상황은 카톡 열어보시면 한눈에 보여요.", "cands": [["카톡", "Karto", 0.8]]}
+{"lang": "ko", "text": "사내 코드는 보안 때문에 GitLab 서버에만 올려요.", "cands": []}
+{"lang": "ko", "text": "그 기능은 외부 API를 써야 해서 비용이 좀 들어요.", "cands": [["써야", "CTO", 0.8], ["들어요", "Flutter", 0.78]]}
+{"lang": "ko", "text": "영업팀이 허브 스팟 딜 단계를 제때 안 바꿔서 숫자가 안 맞아요.", "cands": []}
+{"lang": "ko", "text": "커서 한테 리팩터링 시켰더니 테스트까지 같이 고쳐주었어요.", "cands": [["커서", "Cursor", 1.0], ["테스", "TF", 0.8], ["테스", "CS", 0.8], ["같이", "Karto", 0.75]]}
+{"lang": "ko", "text": "그 고객사 담당자 연락처는 CRM 찾아보면 나올 거예요.", "cands": [["거예요", "Cursor", 0.83], ["거예", "AI", 0.75], ["거예", "QA", 0.75], ["거예", "CEO", 0.75]]}
+{"lang": "ko", "text": "탄산수에 레몬을 넣으면 청량한 맛이 나서 좋아요.", "cands": [["청량", "청량리", 0.85], ["나서", "Notion", 0.83], ["청량", "강릉", 0.73]]}
+{"lang": "ko", "text": "한라산 탐방은 미리 예약해야 들어갈 수 있대요.", "cands": [["미리", "Miro", 0.75]]}
+{"lang": "ko", "text": "급한 거는 메일 말고 슬랙으로 바로 말씀해주세요.", "cands": [["슬랙", "Slack", 1.0]]}
+{"lang": "ko", "text": "스케치 파일을 열려면 맥이 있어야 해서 불편해요.", "cands": [["스케치", "Sketch", 1.0], ["있어", "CEO", 0.75]]}
+{"lang": "ko", "text": "Xcode 용량이 너무 커서 디스크 정리부터 해야겠어요.", "cands": [["커서", "Cursor", 1.0], ["Xcode", "VS Code", 0.83], ["디스", "TF", 0.8], ["디스", "CS", 0.8], ["용량", "강릉", 0.78], ["용량이", "청량리", 0.77]]}
+{"lang": "ko", "text": "신입분들한테 도커 기초부터 알려주는 세션을 열기로 했어요.", "cands": [["도커", "Docker", 1.0], ["열기", "ERP", 0.8]]}
+{"lang": "ko", "text": "딸이 러셀아핌 응원봉을 생일 선물로 사달래요.", "cands": [["러셀아핌", "르세라핌", 1.0], ["러셀", "Vercel", 0.83]]}
+{"lang": "ko", "text": "부산 불꽃축제 때 광안대교가 정말 멋있었어요.", "cands": [["광안대", "광안리", 0.8]]}
+{"lang": "ko", "text": "영어 공부하려고 자막 없이 미드폰은 연습을 하고 있어요.", "cands": [["영어", "판교", 0.83], ["있어", "CEO", 0.75]]}
+{"lang": "ko", "text": "회의에서 나온 후속 작업은 카토에 바로 등록해 두었습니다.", "cands": [["카토", "Karto", 1.0], ["카토", "CTO", 0.75]]}
+{"lang": "ko", "text": "부산 가면 광안리 바닷가에서 회 한 접시 먹어야죠.", "cands": []}
+{"lang": "ko", "text": "이번 학기 성적표에 A가 3개나 있어서 뿌듯했어요.", "cands": [["이번", "API", 0.8], ["있어", "CEO", 0.75]]}
+{"lang": "ko", "text": "입사 서류는 HR 시스템에 직접 업로드하시면 돼요.", "cands": [["시스", "CS", 1.0], ["서류", "CRM", 0.83], ["시스", "SaaS", 0.8], ["시스템에", "SDK", 0.78], ["서류", "선릉", 0.75]]}
+{"lang": "ko", "text": "아이디어 회의는 미로 보드에 포스트잇 붙이면서 했어요.", "cands": [["아이디", "IT", 1.0], ["미로", "Miro", 1.0], ["아이디어", "CTO", 0.8], ["포스", "SaaS", 0.8]]}
+{"lang": "ko", "text": "어제 회의에서 나온 수정 상황은 피그마에 이미 반영했어요.", "cands": [["피그마", "Figma", 1.0]]}
+{"lang": "ko", "text": "야구에서 1로 베이스를 밟지 않아서 아웃 판정을 받았어요.", "cands": [["베이스", "CS", 0.8]]}
+{"lang": "ko", "text": "조카가 뉴진즈 포토카드를 모으느라 용돈을 다 써요.", "cands": [["뉴진즈", "뉴진스", 1.0], ["모으", "MOU", 0.8], ["써요", "CTO", 0.8], ["포토", "Karto", 0.75]]}
+{"lang": "ko", "text": "채찌 PT 답변을 그대로 믿지 말고 꼭 출처를 확인하세요.", "cands": [["믿지", "Daisy", 0.8]]}
+{"lang": "ko", "text": "산 정상에 오르니까 공기가 청량해서 기분이 상쾌했어요.", "cands": [["청량해", "청량리", 0.86], ["청량", "강릉", 0.73]]}
+{"lang": "ko", "text": "이미지 분석은 재미나이 쪽 결과가 더 낫다는 의견이 많았어요.", "cands": [["재미나이", "Gemini", 0.89], ["재미나", "Zapier", 0.75]]}
+{"lang": "ko", "text": "택시기사님이 독립문 사거리에서 길을 잘못 드셨어요.", "cands": [["택시", "Daisy", 0.83], ["사거", "Docker", 0.8]]}
+{"lang": "ko", "text": "환불 문의가 몰려서 cs팀이 오늘 정신이 없어요.", "cands": []}
+{"lang": "ko", "text": "제피어 연동이 끊겨서 알림이 이틀 동안 안 왔어요.", "cands": [["제피어", "Zapier", 0.86], ["제피어", "GPU", 0.83], ["제피", "타이베이", 0.8]]}
+{"lang": "ko", "text": "OKR 쓰는 법을 아직도 잘 모르겠어서 예시 좀 보여주세요.", "cands": []}
+{"lang": "ko", "text": "그 팀 유니폼은 빨간색 스트라이프가 들어가서 눈에 잘 띄어요.", "cands": [["스트라이프", "Stripe", 1.0], ["스트라이", "Sentry", 0.78], ["유니", "UI", 0.75]]}
+{"lang": "ko", "text": "민방위 훈련이랑 을지 연습이 같은 중에 있어요.", "cands": [["있어", "CEO", 0.75], ["을지", "을지로", 0.75]]}
+{"lang": "ko", "text": "CRM 데이터가 엉망이라 영업팀이 매번 따로 정리하고 있어요.", "cands": [["데이터", "CTO", 0.8], ["데이터가", "Datadog", 0.75], ["정리", "종로", 0.75], ["있어", "CEO", 0.75]]}
+{"lang": "ko", "text": "다음 분기에 CRM 도입하려고 업체 3군데 비교 중이에요.", "cands": [["도입", "타이베이", 0.8]]}
+{"lang": "ko", "text": "어제 발표에서 샘올트만 대표가 새 모델을 직접 소개했어요.", "cands": [["샘올트만", "샘 올트먼", 1.0], ["대표", "Zapier", 0.86], ["대표", "네이버", 0.83], ["대표", "타이베이", 0.83], ["대표가", "Tableau", 0.75]]}
+{"lang": "ko", "text": "상업용으로 쓰려면 미드전이 유료 플랜이어야 한다고 들었어요.", "cands": [["미드전이", "Midjourney", 1.0], ["들었어", "Flutter", 0.78]]}
+{"lang": "ko", "text": "올겨울에는 삿보로 눈축제를 꼭 보러 가고 싶어요.", "cands": [["삿보로", "삿포로", 1.0], ["싶어", "CTO", 0.8], ["싶어", "네이버", 0.8], ["가고", "Kafka", 0.8], ["가고", "Karto", 0.75]]}
+{"lang": "ko", "text": "대기열 처리는 레디스 기반으로 간단하게 구현했습니다.", "cands": [["레디스", "Redis", 1.0], ["대기", "Daisy", 0.8], ["대기", "타이베이", 0.8], ["레디스", "KTX", 0.75], ["레디", "IT", 0.75]]}
+{"lang": "ko", "text": "지하상가가 완전 밀올라서 출구를 찾는데 10분이나 걸렸어요.", "cands": [["밀올", "Miro", 0.8], ["지하", "Jira", 0.8]]}
+{"lang": "ko", "text": "제주도에서 한라봉 한 상자를 택배로 붙였어요.", "cands": [["한라봉", "한라산", 0.78]]}
+{"lang": "ko", "text": "대학생 때 실리콘밸리 탐방 프로그램에 뽑혀서 다녀왔어요.", "cands": [["다녀", "Docker", 0.8], ["실리", "신림", 0.8], ["프로그", "Claude", 0.75]]}
+{"lang": "ko", "text": "오래된 독립문 영천시장에서 떡볶이를 사 먹었어요.", "cands": [["오래", "ROI", 1.0]]}
+{"lang": "ko", "text": "대학 때 카프카 소설을 읽고 한동안 기분이 이상했어요.", "cands": [["카프카", "Kafka", 1.0]]}
+{"lang": "ko", "text": "결제 완료 메일은 제피어 통해서 발송되게 설정했어요.", "cands": [["제피어", "Zapier", 0.86], ["제피어", "GPU", 0.83], ["제피", "타이베이", 0.8]]}
+{"lang": "ko", "text": "캔 맥주 하나 따서 소파에 앉아 야구 중계를 봤어요.", "cands": [["따서", "Docker", 0.8]]}
+{"lang": "ko", "text": "새벽에 데이터독 경보가 울려서 잠결에 노트북을 켰어요.", "cands": [["데이터독", "Datadog", 1.0], ["켰어", "Cursor", 1.0], ["데이터", "CTO", 0.8]]}
+{"lang": "ko", "text": "다들 레디 됐으면 하나 둘 셋 하고 사진 찍을게요.", "cands": [["레디", "IT", 0.75]]}
+{"lang": "ko", "text": "편의점에서 위스퍼 생리대를 사다 달라고 부탁받았어요.", "cands": [["위스퍼", "Whisper", 1.0], ["위스", "CS", 0.8], ["사다", "Karto", 0.75]]}
+{"lang": "ko", "text": "팀장님이 ppt 글씨 크기 좀 키우라고 하셨어요.", "cands": [["크기", "QA", 0.8]]}
+{"lang": "ko", "text": "오늘 오후에 CEO 주재 전사회의가 있어요.", "cands": []}
+{"lang": "ko", "text": "샘이 나서 그랬는지 동생이 장난감을 숨겨놨어요.", "cands": [["장난", "종로", 0.88], ["나서", "Notion", 0.83], ["그랬", "Claude", 0.75]]}
+{"lang": "ko", "text": "부산지사 회식은 해운대 횟집에서 하기로 했대요.", "cands": [["횟집에서", "ChatGPT", 0.75]]}
+{"lang": "ko", "text": "저희 사무실이 다음 달에 판교로 이전해요.", "cands": [["사무", "Zoom", 0.75]]}
+{"lang": "ko", "text": "명절 전이라 청량리 청과물 시장이 엄청 붐비더라고요.", "cands": [["전이라", "종로", 0.75], ["청량", "강릉", 0.73]]}
+{"lang": "ko", "text": "화면에서 커서가 자꾸 사라져서 글쓰기가 불편해요.", "cands": [["커서", "Cursor", 1.0], ["글쓰", "Claude", 0.75]]}
+{"lang": "ko", "text": "작년엔 신혼여행을 바로셀로나 일주일 일정으로 다녀왔어요.", "cands": [["바로셀로나", "바르셀로나", 1.0], ["다녀", "Docker", 0.8]]}
+{"lang": "ko", "text": "오래된 화면도 이번 분기의 스위프트 기반으로 다시 만들 계획이에요.", "cands": [["스위프트", "Swift", 1.0], ["오래", "ROI", 1.0], ["이번", "API", 0.8], ["다시", "Daisy", 0.8]]}
+{"lang": "ko", "text": "대표님이 실리콘밸리 투자자들 만나러 다음주에 출국하세요.", "cands": [["대표", "Zapier", 0.86], ["대표", "네이버", 0.83], ["대표", "타이베이", 0.83], ["실리", "신림", 0.8], ["대표", "Tableau", 0.75]]}
+{"lang": "ko", "text": "조카한테 미로 찾기 책을 사주었더니 하루 종일 붙들고 있어요.", "cands": [["미로", "Miro", 1.0], ["붙들고", "Pidgo", 0.75], ["있어", "CEO", 0.75]]}
+{"lang": "ko", "text": "메뉴판 대신 테이블에 QR코드만 붙어 있더라고요.", "cands": [["테이블", "TF", 0.83], ["대신", "Daisy", 0.83], ["테이블에", "Tableau", 0.75]]}
+{"lang": "ko", "text": "테스트 코드는 코파일럿 제안을 받아서 조금만 고치면 돼요.", "cands": [["코파일럿", "Copilot", 1.0], ["코파", "Canva", 0.8], ["테스", "TF", 0.8], ["테스", "CS", 0.8], ["받아", "Karto", 0.75]]}
+{"lang": "ko", "text": "퍼플렉서티 유료 버전이 1년 무료라고 해서 가입했어요.", "cands": [["퍼플렉서티", "Perplexity", 1.0]]}
+{"lang": "ko", "text": "재고 수량이 ERP랑 실제 창고랑 안 맞아요.", "cands": []}
+{"lang": "ko", "text": "원격으로 일할 때는 화이트보드 대신 미로를 많이 써요.", "cands": [["미로", "Miro", 1.0], ["대신", "Daisy", 0.83], ["써요", "CTO", 0.8]]}
+{"lang": "ko", "text": "엔트로피 콘솔에서 사용량을 프로젝트별로 볼 수 있어요.", "cands": [["엔트로피", "Anthropic", 0.9], ["엔트", "NDA", 0.8], ["엔트로", "Sentry", 0.75], ["콘솔에", "광안리", 0.75], ["있어", "CEO", 0.75], ["사용량", "선릉", 0.73]]}
+{"lang": "ko", "text": "지난주에 끝난 작업은 지라에서 전부 완료 처리했습니다.", "cands": [["지라", "Jira", 1.0]]}
+{"lang": "ko", "text": "요즘은 회의록도 A, 아이가 알아서 정리해주니까 정말 편해요.", "cands": [["정리", "종로", 0.75]]}
+{"lang": "ko", "text": "결혼식에 가려고 오랜만에 타이를 매 봤어요.", "cands": [["오랜", "ROI", 0.8], ["타이를", "Tableau", 0.75]]}
+{"lang": "ko", "text": "보고서는 구글 닥스 링크 말고 파일로 달라고 하시네요.", "cands": [["구글 닥스", "Google Docs", 1.0], ["보고", "PoC", 0.75]]}
+{"lang": "ko", "text": "재킷 어깨 핏이 안 맞아서 한 치수 큰 걸로 교환했어요.", "cands": [["핏이", "PoC", 0.8]]}
+{"lang": "zh", "text": "李斯蒂姆好友麻烦我", "cands": [["斯蒂姆", "Steam", 1.0]]}
+{"lang": "zh", "text": "展望明年,我们还是有信心的。", "cands": []}
+{"lang": "zh", "text": "QA说登陆页有个严重问题。", "cands": [["页有个严", "YouTube", 0.86]]}
+{"lang": "zh", "text": "吉特哈布今天好像又挂了", "cands": [["吉特哈布", "GitHub", 1.0], ["又挂", "YouTube", 0.86]]}
+{"lang": "zh", "text": "褐色自动补权很准。", "cands": []}
+{"lang": "zh", "text": "我住在敏行,上班有点远。", "cands": [["敏行", "闵行", 1.0]]}
+{"lang": "zh", "text": "浦阳分公司下个月开业", "cands": [["浦阳", "濮阳", 1.0], ["个月", "QA", 1.0]]}
+{"lang": "zh", "text": "激拉全線找管理員開一下。", "cands": [["激拉", "Jira", 1.0]]}
+{"lang": "zh", "text": "我對比了一下,解米尼更快。", "cands": [["解米尼", "Gemini", 1.0]]}
+{"lang": "zh", "text": "这段话我让恰特姬皮提润色了一下。", "cands": [["恰特姬皮提", "ChatGPT", 1.0]]}
+{"lang": "zh", "text": "阿姨今天来家里打扫卫生", "cands": []}
+{"lang": "zh", "text": "我们团队下周去团建。", "cands": []}
+{"lang": "zh", "text": "设计稿在飞格马里,链接发你了。", "cands": [["飞格马", "Figma", 1.0], ["在飞格", "Switch", 0.86]]}
+{"lang": "zh", "text": "你的PR我看完了,有两个小问题。", "cands": []}
+{"lang": "zh", "text": "從閩行到浦東要一小時", "cands": [["閩行", "闵行", 1.0]]}
+{"lang": "zh", "text": "CTO今天不在,明天再約。", "cands": []}
+{"lang": "zh", "text": "這個開關壞了,燈不亮。", "cands": [["不亮", "濮阳", 0.86]]}
+{"lang": "zh", "text": "我砍价砍了半天才便宜10块", "cands": [["才便宜", "KPI", 0.88]]}
+{"lang": "zh", "text": "路遥之玛丽,日久见人心。", "cands": []}
+{"lang": "zh", "text": "我新買了台麥克布克", "cands": [["麥克布克", "MacBook", 1.0]]}
+{"lang": "zh", "text": "头脑风暴的板子在米罗里。", "cands": [["米罗", "Miro", 1.0]]}
+{"lang": "zh", "text": "他在YouTube上做美食频道", "cands": []}
+{"lang": "zh", "text": "会议室的外发密码是多少?", "cands": [["外发", "Wi-Fi", 1.0]]}
+{"lang": "zh", "text": "你覺得愛愛會不會搶我們飯碗?", "cands": [["愛愛", "AI", 1.0]]}
+{"lang": "zh", "text": "合同条款先给合进过目。", "cands": [["合进", "何婧", 0.86]]}
+{"lang": "zh", "text": "這個月希迪恩流量費超了", "cands": [["希迪恩", "CDN", 1.0], ["個月", "QA", 1.0]]}
+{"lang": "zh", "text": "你把他拉近斯萊克频道。", "cands": [["斯萊克", "Slack", 1.0]]}
+{"lang": "zh", "text": "回掉UIO填测试环境的。", "cands": []}
+{"lang": "zh", "text": "幻灯片翻到下一页", "cands": []}
+{"lang": "zh", "text": "用马克笔在白板上写一下。", "cands": []}
+{"lang": "zh", "text": "数据分析基本都用Python", "cands": []}
+{"lang": "zh", "text": "你有空给提姆回个电话吧。", "cands": []}
+{"lang": "zh", "text": "基梅尔把这封信当垃圾邮件了", "cands": [["基梅尔", "Gmail", 1.0]]}
+{"lang": "zh", "text": "QA回归通过了才能发布", "cands": []}
+{"lang": "zh", "text": "你觉得寇派乐特值得订阅吗?", "cands": [["寇派乐特", "Copilot", 1.0]]}
+{"lang": "zh", "text": "本地用刀刻起各数巨库。", "cands": [["刀刻", "Docker", 1.0]]}
+{"lang": "zh", "text": "这个月谢坤业绩第一。", "cands": [["谢坤", "谢堃", 1.0], ["个月", "QA", 1.0]]}
+{"lang": "zh", "text": "克劳德莫奈化的睡帘真美。", "cands": [["克劳德", "Claude", 1.0]]}
+{"lang": "zh", "text": "租母免费板只能开40分钟。", "cands": [["租母", "Zoom", 1.0]]}
+{"lang": "zh", "text": "曹云明天去工地看现场", "cands": [["曹云", "曹赟", 1.0]]}
+{"lang": "zh", "text": "你会写马克当表格吗?", "cands": [["马克当", "Markdown", 1.0]]}
+{"lang": "zh", "text": "你去后台轻一下CDN缓存。", "cands": []}
+{"lang": "zh", "text": "我把扣派勒特关了,老是乱补。", "cands": [["扣派勒特", "Copilot", 1.0]]}
+{"lang": "zh", "text": "你提姆斯状态怎么一直是忙碌?", "cands": [["提姆斯", "Teams", 1.0]]}
+{"lang": "zh", "text": "CTO说先别种狗,稳定优先。", "cands": []}
+{"lang": "zh", "text": "郭瑶请了三天婚假", "cands": [["郭瑶", "郭垚", 1.0]]}
+{"lang": "zh", "text": "训练模型的租给抬击皮皮哟", "cands": []}
+{"lang": "zh", "text": "我奥特卢克收不到邮件了。", "cands": [["奥特卢克", "Outlook", 1.0]]}
+{"lang": "zh", "text": "你是从什么渠道知道我们的?", "cands": []}
+{"lang": "zh", "text": "你把谷歌拽敷的链接开下权限", "cands": [["谷歌拽敷", "Google Drive", 1.0]]}
+{"lang": "zh", "text": "把飞格马链接贴到需求文档里", "cands": [["飞格马", "Figma", 1.0]]}
+{"lang": "zh", "text": "客户讓我加他沃慈愛譜", "cands": [["沃慈愛譜", "WhatsApp", 1.0], ["愛譜", "App", 1.0]]}
+{"lang": "zh", "text": "沉舟的鱼粉特别辣", "cands": [["沉舟", "郴州", 1.0]]}
+{"lang": "zh", "text": "到渠州的高鐵票買好了", "cands": [["渠州", "衢州", 1.0]]}
+{"lang": "zh", "text": "听说新来的CEO是从外起挖的", "cands": []}
+{"lang": "zh", "text": "我们也想开个优图笔账号。", "cands": [["优图笔", "YouTube", 1.0]]}
+{"lang": "zh", "text": "这个语言的斜程用起来很清亮。", "cands": [["斜程", "携程", 1.0]]}
+{"lang": "zh", "text": "恰特基皮提给的答案不太靠谱", "cands": [["恰特基皮提", "ChatGPT", 1.0]]}
+{"lang": "zh", "text": "李子轩是我们新来的设计师", "cands": [["李子轩", "李梓萱", 1.0], ["们新", "闵行", 0.88]]}
+{"lang": "zh", "text": "野生动物园里可以开车为长颈鹿", "cands": [["物园", "婺源", 1.0]]}
+{"lang": "zh", "text": "在菜市场买菜要学会看价。", "cands": []}
+{"lang": "zh", "text": "面是最后一轮是CTO面。", "cands": []}
+{"lang": "zh", "text": "这部电影讲的是未来世界的故事", "cands": [["未来", "蔚来", 1.0]]}
+{"lang": "zh", "text": "一顆賽歐一打開就卡死了", "cands": [["一顆賽歐", "Excel", 1.0]]}
+{"lang": "zh", "text": "UIO太長了,生成個短鏈", "cands": []}
+{"lang": "zh", "text": "把麥克風遞給後排的同學", "cands": []}
+{"lang": "zh", "text": "小猫的屁屁一扭一扭的", "cands": []}
+{"lang": "zh", "text": "这家食品厂就在洛河。", "cands": [["洛河", "漯河", 1.0]]}
+{"lang": "zh", "text": "它用泡耳破音特化流程图。", "cands": [["泡耳破音特", "PowerPoint", 1.0], ["流程", "刘翀", 0.88]]}
+{"lang": "zh", "text": "我们在米罗上画个流程图吧。", "cands": [["米罗", "Miro", 1.0], ["流程", "刘翀", 0.88]]}
+{"lang": "zh", "text": "IOS新系统一更新就闪退", "cands": []}
+{"lang": "zh", "text": "这个翻译是恰特基皮提翻的。", "cands": [["恰特基皮提", "ChatGPT", 1.0]]}
+{"lang": "zh", "text": "CEO在全元会上讲了明年规划。", "cands": []}
+{"lang": "zh", "text": "我把名单给徐一核对了。", "cands": [["徐一", "徐祎", 1.0], ["徐一", "盱眙", 1.0]]}
+{"lang": "zh", "text": "渲染的时候GPU战用拉满了", "cands": []}
+{"lang": "zh", "text": "别光盯着开PI,客户体验也重要。", "cands": []}
+{"lang": "zh", "text": "这个问题在基拉上建个单。", "cands": [["基拉", "Jira", 1.0]]}
+{"lang": "zh", "text": "会议记要我记在诺神里了", "cands": [["诺神", "Notion", 1.0]]}
+{"lang": "zh", "text": "我叮叮打卡又忘了", "cands": [["叮叮", "钉钉", 1.0]]}
+{"lang": "zh", "text": "把光标移到这一形的开头", "cands": []}
+{"lang": "zh", "text": "我在克劳德弗莱尔上开了防护。", "cands": [["克劳德弗莱尔", "Cloudflare", 1.0], ["克劳德", "Claude", 1.0]]}
+{"lang": "zh", "text": "玉明要在沃塞尔后台绑定", "cands": [["沃塞尔", "Vercel", 1.0]]}
+{"lang": "zh", "text": "你找找空调开关在哪儿?", "cands": []}
+{"lang": "zh", "text": "B2B客户更看重服务", "cands": []}
+{"lang": "zh", "text": "你用砍瓦改一下尺寸", "cands": [["砍瓦", "Canva", 1.0]]}
+{"lang": "zh", "text": "這條艾斯丘艾歐跑了10分鐘還沒出結果", "cands": [["艾斯丘艾歐", "SQL", 1.0]]}
+{"lang": "zh", "text": "我把简历直接发给HR了", "cands": []}
+{"lang": "zh", "text": "我让杰米尼总结了这个视频", "cands": [["杰米尼", "Gemini", 1.0]]}
+{"lang": "zh", "text": "按钮的UI要跟设计搞对齐", "cands": []}

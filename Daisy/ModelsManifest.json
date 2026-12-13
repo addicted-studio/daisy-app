@@ -73,6 +73,32 @@
       "purpose": "Qwen 3.5 4B, 4-bit MLX \u2014 \u00ab\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u0430\u044f \u043c\u043e\u0434\u0435\u043b\u044c Daisy\u00bb, meeting summaries on this Mac (opt-in, Apple silicon only); the vision weights in the same file are unused",
       "license": "Apache-2.0 (Qwen 3.5); MLX conversion by mlx-community",
       "authors": "Qwen team, Alibaba Cloud; mlx-community"
+    },
+    {
+      "repo": "daisy/bloom-classifier",
+      "revision": "bd9aafbae649830d386a025ebf94de261b8f3dac",
+      "required": [
+        "config.json",
+        "model.safetensors",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "own": true,
+      "purpose": "Bloom, Daisy's classifier for misheard terms in dictation: multilingual-e5-small fine-tuned on Daisy's 12 languages, MLX 4/8-bit (Mac)",
+      "license": "MIT (multilingual-e5-small, Microsoft); fine-tune by addicted",
+      "authors": "Microsoft (intfloat); addicted"
+    },
+    {
+      "repo": "daisy/polish-qwen3.5-4b",
+      "revision": "24f3fece9805eb40b861b78d6c389e7453a6ffc8",
+      "required": [
+        "adapter_config.json",
+        "adapters.safetensors"
+      ],
+      "own": true,
+      "purpose": "Daisy's dictation polish: a LoRA adapter for Qwen 3.5 4B (MLX), downloaded with the local model (Mac)",
+      "license": "Apache-2.0 (Qwen 3.5); adapter by addicted",
+      "authors": "Qwen team, Alibaba Cloud; addicted"
     }
   ],
   "files": [
@@ -975,6 +1001,72 @@
       "gitBlobSHA1": "a068e2468cff426a9b105006e74e044030a6faf4",
       "runtime": true,
       "sha256": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182"
+    },
+    {
+      "repo": "daisy/bloom-classifier",
+      "revision": "bd9aafbae649830d386a025ebf94de261b8f3dac",
+      "path": "config.json",
+      "size": 1066,
+      "upstreamSHA256": "c17c5e2e1eecaa2c4f938ac267db8f22fdcb8fa2ab2b7ea32c9cccdf3ce890b3",
+      "gitBlobSHA1": null,
+      "runtime": true,
+      "mirrorOnly": true,
+      "sha256": "c17c5e2e1eecaa2c4f938ac267db8f22fdcb8fa2ab2b7ea32c9cccdf3ce890b3"
+    },
+    {
+      "repo": "daisy/bloom-classifier",
+      "revision": "bd9aafbae649830d386a025ebf94de261b8f3dac",
+      "path": "model.safetensors",
+      "size": 77283867,
+      "upstreamSHA256": "edf9a8b962d23a0a616cd86bc689c1454dc1f02caafa9508758baf069b799f1d",
+      "gitBlobSHA1": null,
+      "runtime": true,
+      "mirrorOnly": true,
+      "sha256": "edf9a8b962d23a0a616cd86bc689c1454dc1f02caafa9508758baf069b799f1d"
+    },
+    {
+      "repo": "daisy/bloom-classifier",
+      "revision": "bd9aafbae649830d386a025ebf94de261b8f3dac",
+      "path": "tokenizer.json",
+      "size": 17082988,
+      "upstreamSHA256": "5b58593a7e63f3c8b69801a92415fc0813dd287a3ba2f767cdf33106806fca11",
+      "gitBlobSHA1": null,
+      "runtime": true,
+      "mirrorOnly": true,
+      "sha256": "5b58593a7e63f3c8b69801a92415fc0813dd287a3ba2f767cdf33106806fca11"
+    },
+    {
+      "repo": "daisy/bloom-classifier",
+      "revision": "bd9aafbae649830d386a025ebf94de261b8f3dac",
+      "path": "tokenizer_config.json",
+      "size": 408,
+      "upstreamSHA256": "33b75086cc783ee5d78cab4dae0762d9cab1c40a8e0feb6e65d60c8d69a6afc1",
+      "gitBlobSHA1": null,
+      "runtime": true,
+      "mirrorOnly": true,
+      "sha256": "33b75086cc783ee5d78cab4dae0762d9cab1c40a8e0feb6e65d60c8d69a6afc1"
+    },
+    {
+      "repo": "daisy/polish-qwen3.5-4b",
+      "revision": "24f3fece9805eb40b861b78d6c389e7453a6ffc8",
+      "path": "adapter_config.json",
+      "size": 1001,
+      "upstreamSHA256": "4ad445c80e66607f77babef5bfca86e60cb80deedf5a82f4b6acbe2434f9f774",
+      "gitBlobSHA1": null,
+      "runtime": true,
+      "mirrorOnly": true,
+      "sha256": "4ad445c80e66607f77babef5bfca86e60cb80deedf5a82f4b6acbe2434f9f774"
+    },
+    {
+      "repo": "daisy/polish-qwen3.5-4b",
+      "revision": "24f3fece9805eb40b861b78d6c389e7453a6ffc8",
+      "path": "adapters.safetensors",
+      "size": 32495978,
+      "upstreamSHA256": "a1106a6e1443f7109b2290b03ac4ef22e1ee9766f57eb3e50baf2de302cce326",
+      "gitBlobSHA1": null,
+      "runtime": true,
+      "mirrorOnly": true,
+      "sha256": "a1106a6e1443f7109b2290b03ac4ef22e1ee9766f57eb3e50baf2de302cce326"
     }
   ]
 }

@@ -64,7 +64,68 @@ def request_json(url):
         return json.load(response), response.headers.get("Link", "")
 
 
+def own_tree(source):
+    """Our own model (13.12.2026: Bloom's classifier, the polish adapter): no upstream, its files in the
+    cache as `own` put them, served by the mirror only. The revision is a digest of the files."""
+    repo, revision = source["repo"], source["revision"]
+    files = []
+    for path in source["required"]:
+        f = CACHE / safe_path(repo) / revision / safe_path(path)
+        size, sha256, _ = digest(f)
+        files.append({"repo": repo, "revision": revision, "path": path, "size": size,
+                      "upstreamSHA256": sha256, "gitBlobSHA1": None, "runtime": True, "mirrorOnly": True})
+    if own_revision(files) != revision:
+        raise ValueError("Own model files changed since `own`; run it again")
+    return sorted(files, key=lambda f: f["path"])
+
+
+def own_revision(files):
+    body = "\n".join(f'{f["path"]} {f["upstreamSHA256"]}' for f in sorted(files, key=lambda f: f["path"]))
+    return hashlib.sha1(body.encode()).hexdigest()
+
+
+def own(repo, directory, purpose, license_, authors):
+    """Put our own model's files (every file in `directory`) into the cache, pin them in the sources and
+    the manifest. The other repositories are kept as they are, nothing is downloaded."""
+    safe_path(repo)
+    directory = Path(directory)
+    paths = sorted(p.name for p in directory.iterdir() if p.is_file() and not p.name.startswith("."))
+    if not paths:
+        raise ValueError("No files to pin")
+    files = []
+    for path in paths:
+        size, sha256, _ = digest(directory / path)
+        files.append({"path": safe_path(path), "upstreamSHA256": sha256})
+    revision = own_revision(files)
+    for path in paths:
+        target = CACHE / repo / revision / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((directory / path).read_bytes())
+    source = {"repo": repo, "revision": revision, "required": paths, "own": True,
+              "purpose": purpose, "license": license_, "authors": authors}
+    # One line per own source, so a new pin replaces its line and the
+    # hand-written sources above keep their layout.
+    line = "    " + json.dumps(source, ensure_ascii=False)
+    lines = [l for l in SOURCES.read_text().split("\n") if f'"repo": "{repo}"' not in l or '"own": true' not in l]
+    end = max(i for i, l in enumerate(lines) if l.strip() == "]")
+    last = max(i for i in range(end) if lines[i].strip())
+    if not lines[last].rstrip().endswith(","):
+        lines[last] = lines[last].rstrip() + ","
+    lines.insert(end, line)
+    atomic_write(SOURCES, "\n".join(lines).encode())
+    data = configuration()
+    manifest = json.loads(MANIFEST.read_text())
+    entries = [{**f, "sha256": validate_file(local_path(f), f)} for f in own_tree(source)]
+    manifest["repositories"] = data["repositories"]
+    manifest["files"] = [f for f in manifest["files"] if f["repo"] != repo] + entries
+    atomic_write(MANIFEST, (json.dumps(manifest, indent=2) + "\n").encode())
+    write_inventory(manifest)
+    print(f"Pinned {repo} at {revision}: {len(entries)} files, {sum(f['size'] for f in entries)} bytes. No R2 objects changed.")
+
+
 def tree(source):
+    if source.get("own"):
+        return own_tree(source)
     repo, revision = source["repo"], source["revision"]
     prefix = f"{HF}/api/models/{repo}/tree/{revision}"
     required = source["required"]
@@ -394,10 +455,16 @@ def verify_public(repo=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["prepare", "upload", "check", "verify-public", "manifest"])
-    parser.add_argument("--repo", help="upload / verify-public: only this repository (owner/name)")
+    parser.add_argument("command", choices=["prepare", "upload", "check", "verify-public", "manifest", "own"])
+    parser.add_argument("--repo", help="upload / verify-public / own: only this repository (owner/name)")
+    parser.add_argument("--dir", help="own: the folder whose files are the model")
+    parser.add_argument("--purpose", default="")
+    parser.add_argument("--license", default="")
+    parser.add_argument("--authors", default="")
     args = parser.parse_args()
-    if args.command == "prepare":
+    if args.command == "own":
+        own(args.repo, args.dir, args.purpose, args.license, args.authors)
+    elif args.command == "prepare":
         prepare()
     elif args.command == "upload":
         upload(args.repo)

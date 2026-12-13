@@ -1,0 +1,89 @@
+{"id": "s-00476", "say": "你斯蒂姆好友码发我", "gold": "你Steam好友码发我", "ents": ["Steam"], "lang": "zh", "heard": "李斯蒂姆好友麻烦我", "rate": 220, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00745", "say": "展望明年，我们还是有信心的", "gold": "展望明年，我们还是有信心的", "ents": [], "lang": "zh", "heard": "展望明年,我们还是有信心的。", "rate": 180, "voice": "Tingting"}
+{"id": "s-00121", "say": "丘诶说登录页有个严重问题", "gold": "QA说登录页有个严重问题", "ents": ["QA"], "lang": "zh", "heard": "QA说登陆页有个严重问题。", "rate": 160, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00194", "say": "吉特哈布今天好像又挂了", "gold": "GitHub今天好像又挂了", "ents": ["GitHub"], "lang": "zh", "heard": "吉特哈布今天好像又挂了", "rate": 160, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00391", "say": "克瑟自动补全很准", "gold": "Cursor自动补全很准", "ents": ["Cursor"], "lang": "zh", "heard": "褐色自动补权很准。", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00632", "say": "我住在敏行，上班有点远", "gold": "我住在闵行，上班有点远", "ents": ["闵行"], "lang": "zh", "heard": "我住在敏行,上班有点远。", "rate": 200, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00591", "say": "普阳分公司下个月开业", "gold": "濮阳分公司下个月开业", "ents": ["濮阳"], "lang": "zh", "heard": "浦阳分公司下个月开业", "rate": 220, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00220", "say": "机拉权限找管理员开一下", "gold": "Jira权限找管理员开一下", "ents": ["Jira"], "lang": "zh", "heard": "激拉全線找管理員開一下。", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00407", "say": "我对比了一下，杰米尼更快", "gold": "我对比了一下，Gemini更快", "ents": ["Gemini"], "lang": "zh", "heard": "我對比了一下,解米尼更快。", "rate": 160, "voice": "Tingting"}
+{"id": "s-00264", "say": "这段话我让恰特鸡皮提润色了一下", "gold": "这段话我让ChatGPT润色了一下", "ents": ["ChatGPT"], "lang": "zh", "heard": "这段话我让恰特姬皮提润色了一下。", "rate": 200, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00805", "say": "阿姨今天来家里打扫卫生", "gold": "阿姨今天来家里打扫卫生", "ents": [], "lang": "zh", "heard": "阿姨今天来家里打扫卫生", "rate": 220, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00740", "say": "我们团队下周去团建", "gold": "我们团队下周去团建", "ents": [], "lang": "zh", "heard": "我们团队下周去团建。", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00198", "say": "设计稿在飞格马里，链接发你了", "gold": "设计稿在Figma里，链接发你了", "ents": ["Figma"], "lang": "zh", "heard": "设计稿在飞格马里,链接发你了。", "rate": 160, "voice": "Tingting"}
+{"id": "s-00114", "say": "你的批阿我看完了，有两个小问题", "gold": "你的PR我看完了，有两个小问题", "ents": ["PR"], "lang": "zh", "heard": "你的PR我看完了,有两个小问题。", "rate": 180, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00636", "say": "从敏行到浦东要一小时", "gold": "从闵行到浦东要一小时", "ents": ["闵行"], "lang": "zh", "heard": "從閩行到浦東要一小時", "rate": 180, "voice": "Tingting"}
+{"id": "s-00082", "say": "西踢欧今天不在，明天再约", "gold": "CTO今天不在，明天再约", "ents": ["CTO"], "lang": "zh", "heard": "CTO今天不在,明天再約。", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00734", "say": "这个开关坏了，灯不亮", "gold": "这个开关坏了，灯不亮", "ents": [], "lang": "zh", "heard": "這個開關壞了,燈不亮。", "rate": 200, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00823", "say": "我砍价砍了半天才便宜十块", "gold": "我砍价砍了半天才便宜十块", "ents": [], "lang": "zh", "heard": "我砍价砍了半天才便宜10块", "rate": 200, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00783", "say": "路遥知马力，日久见人心", "gold": "路遥知马力，日久见人心", "ents": [], "lang": "zh", "heard": "路遥之玛丽,日久见人心。", "rate": 180, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00450", "say": "我新买了台麦克布克", "gold": "我新买了台MacBook", "ents": ["MacBook"], "lang": "zh", "heard": "我新買了台麥克布克", "rate": 160, "voice": "Tingting"}
+{"id": "s-00247", "say": "头脑风暴的板子在米罗里", "gold": "头脑风暴的板子在Miro里", "ents": ["Miro"], "lang": "zh", "heard": "头脑风暴的板子在米罗里。", "rate": 220, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00356", "say": "他在优吐比上做美食频道", "gold": "他在YouTube上做美食频道", "ents": ["YouTube"], "lang": "zh", "heard": "他在YouTube上做美食频道", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00180", "say": "会议室的外发密码是多少", "gold": "会议室的Wi-Fi密码是多少", "ents": ["Wi-Fi"], "lang": "zh", "heard": "会议室的外发密码是多少?", "rate": 180, "voice": "Tingting"}
+{"id": "s-00052", "say": "你觉得哎爱会不会抢我们饭碗", "gold": "你觉得AI会不会抢我们饭碗", "ents": ["AI"], "lang": "zh", "heard": "你覺得愛愛會不會搶我們飯碗?", "rate": 200, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00543", "say": "合同条款先给何静过目", "gold": "合同条款先给何婧过目", "ents": ["何婧"], "lang": "zh", "heard": "合同条款先给合进过目。", "rate": 180, "voice": "Tingting"}
+{"id": "s-00140", "say": "这个月西迪恩流量费超了", "gold": "这个月CDN流量费超了", "ents": ["CDN"], "lang": "zh", "heard": "這個月希迪恩流量費超了", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00206", "say": "你把他拉进斯莱克频道", "gold": "你把他拉进Slack频道", "ents": ["Slack"], "lang": "zh", "heard": "你把他拉近斯萊克频道。", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00166", "say": "回调优阿艾欧填测试环境的", "gold": "回调URL填测试环境的", "ents": ["URL"], "lang": "zh", "heard": "回掉UIO填测试环境的。", "rate": 180, "voice": "Tingting"}
+{"id": "s-00876", "say": "幻灯片翻到下一页", "gold": "幻灯片翻到下一页", "ents": [], "lang": "zh", "heard": "幻灯片翻到下一页", "rate": 160, "voice": "Tingting"}
+{"id": "s-00845", "say": "用马克笔在白板上写一下", "gold": "用马克笔在白板上写一下", "ents": [], "lang": "zh", "heard": "用马克笔在白板上写一下。", "rate": 160, "voice": "Tingting"}
+{"id": "s-00311", "say": "数据分析基本都用拍桑", "gold": "数据分析基本都用Python", "ents": ["Python"], "lang": "zh", "heard": "数据分析基本都用Python", "rate": 200, "voice": "Tingting"}
+{"id": "s-00838", "say": "你有空给提姆回个电话吧", "gold": "你有空给提姆回个电话吧", "ents": [], "lang": "zh", "heard": "你有空给提姆回个电话吧。", "rate": 200, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00350", "say": "鸡美尔把这封信当垃圾邮件了", "gold": "Gmail把这封信当垃圾邮件了", "ents": ["Gmail"], "lang": "zh", "heard": "基梅尔把这封信当垃圾邮件了", "rate": 200, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00124", "say": "丘诶回归通过了才能发布", "gold": "QA回归通过了才能发布", "ents": ["QA"], "lang": "zh", "heard": "QA回归通过了才能发布", "rate": 200, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00398", "say": "你觉得扣派勒特值得订阅吗", "gold": "你觉得Copilot值得订阅吗", "ents": ["Copilot"], "lang": "zh", "heard": "你觉得寇派乐特值得订阅吗?", "rate": 220, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00300", "say": "本地用刀客起个数据库", "gold": "本地用Docker起个数据库", "ents": ["Docker"], "lang": "zh", "heard": "本地用刀刻起各数巨库。", "rate": 200, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00548", "say": "这个月谢坤业绩第一", "gold": "这个月谢堃业绩第一", "ents": ["谢堃"], "lang": "zh", "heard": "这个月谢坤业绩第一。", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00712", "say": "克劳德·莫奈画的睡莲真美", "gold": "克劳德·莫奈画的睡莲真美", "ents": [], "lang": "zh", "heard": "克劳德莫奈化的睡帘真美。", "rate": 200, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00245", "say": "租母免费版只能开四十分钟", "gold": "Zoom免费版只能开四十分钟", "ents": ["Zoom"], "lang": "zh", "heard": "租母免费板只能开40分钟。", "rate": 180, "voice": "Tingting"}
+{"id": "s-00559", "say": "曹云明天去工地看现场", "gold": "曹赟明天去工地看现场", "ents": ["曹赟"], "lang": "zh", "heard": "曹云明天去工地看现场", "rate": 160, "voice": "Tingting"}
+{"id": "s-00489", "say": "你会写马克当表格吗", "gold": "你会写Markdown表格吗", "ents": ["Markdown"], "lang": "zh", "heard": "你会写马克当表格吗?", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00141", "say": "你去后台清一下西迪恩缓存", "gold": "你去后台清一下CDN缓存", "ents": ["CDN"], "lang": "zh", "heard": "你去后台轻一下CDN缓存。", "rate": 160, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00397", "say": "我把扣派勒特关了，老是乱补", "gold": "我把Copilot关了，老是乱补", "ents": ["Copilot"], "lang": "zh", "heard": "我把扣派勒特关了,老是乱补。", "rate": 160, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00331", "say": "你提姆斯状态怎么一直是忙碌", "gold": "你Teams状态怎么一直是忙碌", "ents": ["Teams"], "lang": "zh", "heard": "你提姆斯状态怎么一直是忙碌?", "rate": 200, "voice": "Tingting"}
+{"id": "s-00079", "say": "西踢欧说先别重构，稳定优先", "gold": "CTO说先别重构，稳定优先", "ents": ["CTO"], "lang": "zh", "heard": "CTO说先别种狗,稳定优先。", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00540", "say": "郭瑶请了三天婚假", "gold": "郭垚请了三天婚假", "ents": ["郭垚"], "lang": "zh", "heard": "郭瑶请了三天婚假", "rate": 200, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00144", "say": "训练模型得租几台鸡批优", "gold": "训练模型得租几台GPU", "ents": ["GPU"], "lang": "zh", "heard": "训练模型的租给抬击皮皮哟", "rate": 220, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00324", "say": "我奥特卢克收不到邮件了", "gold": "我Outlook收不到邮件了", "ents": ["Outlook"], "lang": "zh", "heard": "我奥特卢克收不到邮件了。", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00782", "say": "你是从什么渠道知道我们的", "gold": "你是从什么渠道知道我们的", "ents": [], "lang": "zh", "heard": "你是从什么渠道知道我们的?", "rate": 160, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00236", "say": "你把谷歌拽夫的链接开下权限", "gold": "你把Google Drive的链接开下权限", "ents": ["Google Drive"], "lang": "zh", "heard": "你把谷歌拽敷的链接开下权限", "rate": 200, "voice": "Tingting"}
+{"id": "s-00202", "say": "把飞格马链接贴到需求文档里", "gold": "把Figma链接贴到需求文档里", "ents": ["Figma"], "lang": "zh", "heard": "把飞格马链接贴到需求文档里", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00426", "say": "客户让我加他沃茨艾普", "gold": "客户让我加他WhatsApp", "ents": ["WhatsApp"], "lang": "zh", "heard": "客户讓我加他沃慈愛譜", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00618", "say": "陈州的鱼粉特别辣", "gold": "郴州的鱼粉特别辣", "ents": ["郴州"], "lang": "zh", "heard": "沉舟的鱼粉特别辣", "rate": 220, "voice": "Tingting"}
+{"id": "s-00600", "say": "到渠州的高铁票买好了", "gold": "到衢州的高铁票买好了", "ents": ["衢州"], "lang": "zh", "heard": "到渠州的高鐵票買好了", "rate": 200, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00068", "say": "听说新来的西伊欧是从外企挖的", "gold": "听说新来的CEO是从外企挖的", "ents": ["CEO"], "lang": "zh", "heard": "听说新来的CEO是从外起挖的", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00359", "say": "我们也想开个优吐比账号", "gold": "我们也想开个YouTube账号", "ents": ["YouTube"], "lang": "zh", "heard": "我们也想开个优图笔账号。", "rate": 160, "voice": "Tingting"}
+{"id": "s-00696", "say": "这个语言的协程用起来很轻量", "gold": "这个语言的协程用起来很轻量", "ents": [], "lang": "zh", "heard": "这个语言的斜程用起来很清亮。", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00266", "say": "恰特鸡皮提给的答案不太靠谱", "gold": "ChatGPT给的答案不太靠谱", "ents": ["ChatGPT"], "lang": "zh", "heard": "恰特基皮提给的答案不太靠谱", "rate": 160, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00497", "say": "李子轩是我们新来的设计师", "gold": "李梓萱是我们新来的设计师", "ents": ["李梓萱"], "lang": "zh", "heard": "李子轩是我们新来的设计师", "rate": 200, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00770", "say": "野生动物园里可以开车喂长颈鹿", "gold": "野生动物园里可以开车喂长颈鹿", "ents": [], "lang": "zh", "heard": "野生动物园里可以开车为长颈鹿", "rate": 220, "voice": "Tingting"}
+{"id": "s-00822", "say": "在菜市场买菜要学会砍价", "gold": "在菜市场买菜要学会砍价", "ents": [], "lang": "zh", "heard": "在菜市场买菜要学会看价。", "rate": 160, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00083", "say": "面试最后一轮是西踢欧面", "gold": "面试最后一轮是CTO面", "ents": ["CTO"], "lang": "zh", "heard": "面是最后一轮是CTO面。", "rate": 220, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00683", "say": "这部电影讲的是未来世界的故事", "gold": "这部电影讲的是未来世界的故事", "ents": [], "lang": "zh", "heard": "这部电影讲的是未来世界的故事", "rate": 220, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00224", "say": "一颗赛欧一打开就卡死了", "gold": "Excel一打开就卡死了", "ents": ["Excel"], "lang": "zh", "heard": "一顆賽歐一打開就卡死了", "rate": 160, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00167", "say": "优阿艾欧太长了，生成个短链", "gold": "URL太长了，生成个短链", "ents": ["URL"], "lang": "zh", "heard": "UIO太長了,生成個短鏈", "rate": 180, "voice": "Tingting"}
+{"id": "s-00842", "say": "把麦克风递给后排的同学", "gold": "把麦克风递给后排的同学", "ents": [], "lang": "zh", "heard": "把麥克風遞給後排的同學", "rate": 160, "voice": "Tingting"}
+{"id": "s-00804", "say": "小猫的屁屁一扭一扭的", "gold": "小猫的屁屁一扭一扭的", "ents": [], "lang": "zh", "heard": "小猫的屁屁一扭一扭的", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00583", "say": "这家食品厂就在洛河", "gold": "这家食品厂就在漯河", "ents": ["漯河"], "lang": "zh", "heard": "这家食品厂就在洛河。", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00233", "say": "他用泡尔珀因特画流程图", "gold": "他用PowerPoint画流程图", "ents": ["PowerPoint"], "lang": "zh", "heard": "它用泡耳破音特化流程图。", "rate": 180, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00246", "say": "我们在米罗上画个流程图吧", "gold": "我们在Miro上画个流程图吧", "ents": ["Miro"], "lang": "zh", "heard": "我们在米罗上画个流程图吧。", "rate": 160, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00171", "say": "爱欧艾斯新系统一更新就闪退", "gold": "iOS新系统一更新就闪退", "ents": ["iOS"], "lang": "zh", "heard": "IOS新系统一更新就闪退", "rate": 220, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00269", "say": "这个翻译是恰特鸡皮提翻的", "gold": "这个翻译是ChatGPT翻的", "ents": ["ChatGPT"], "lang": "zh", "heard": "这个翻译是恰特基皮提翻的。", "rate": 160, "voice": "Tingting"}
+{"id": "s-00069", "say": "西一欧在全员会上讲了明年规划", "gold": "CEO在全员会上讲了明年规划", "ents": ["CEO"], "lang": "zh", "heard": "CEO在全元会上讲了明年规划。", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00535", "say": "我把名单给徐一核对了", "gold": "我把名单给徐祎核对了", "ents": ["徐祎"], "lang": "zh", "heard": "我把名单给徐一核对了。", "rate": 180, "voice": "Tingting"}
+{"id": "s-00148", "say": "渲染的时候鸡批优占用拉满了", "gold": "渲染的时候GPU占用拉满了", "ents": ["GPU"], "lang": "zh", "heard": "渲染的时候GPU战用拉满了", "rate": 220, "voice": "Tingting"}
+{"id": "s-00021", "say": "别光盯着开批爱，客户体验也重要", "gold": "别光盯着KPI，客户体验也重要", "ents": ["KPI"], "lang": "zh", "heard": "别光盯着开PI,客户体验也重要。", "rate": 180, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00216", "say": "这个问题在机拉上建个单", "gold": "这个问题在Jira上建个单", "ents": ["Jira"], "lang": "zh", "heard": "这个问题在基拉上建个单。", "rate": 180, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00210", "say": "会议纪要我记在糯神里了", "gold": "会议纪要我记在Notion里了", "ents": ["Notion"], "lang": "zh", "heard": "会议记要我记在诺神里了", "rate": 220, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00653", "say": "我丁丁打卡又忘了", "gold": "我钉钉打卡又忘了", "ents": ["钉钉"], "lang": "zh", "heard": "我叮叮打卡又忘了", "rate": 220, "voice": "Tingting"}
+{"id": "s-00738", "say": "把光标移到这一行的开头", "gold": "把光标移到这一行的开头", "ents": [], "lang": "zh", "heard": "把光标移到这一形的开头", "rate": 180, "voice": "Eddy (Chinese (China mainland))"}
+{"id": "s-00416", "say": "我在克劳德弗莱尔上开了防护", "gold": "我在Cloudflare上开了防护", "ents": ["Cloudflare"], "lang": "zh", "heard": "我在克劳德弗莱尔上开了防护。", "rate": 200, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00257", "say": "域名要在沃塞尔后台绑定", "gold": "域名要在Vercel后台绑定", "ents": ["Vercel"], "lang": "zh", "heard": "玉明要在沃塞尔后台绑定", "rate": 200, "voice": "Flo (Chinese (China mainland))"}
+{"id": "s-00736", "say": "你找找空调开关在哪儿", "gold": "你找找空调开关在哪儿", "ents": [], "lang": "zh", "heard": "你找找空调开关在哪儿?", "rate": 200, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00189", "say": "必兔必客户更看重服务", "gold": "B2B客户更看重服务", "ents": ["B2B"], "lang": "zh", "heard": "B2B客户更看重服务", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00344", "say": "你用坎瓦改一下尺寸", "gold": "你用Canva改一下尺寸", "ents": ["Canva"], "lang": "zh", "heard": "你用砍瓦改一下尺寸", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00097", "say": "这条艾斯丘艾欧跑了十分钟还没出结果", "gold": "这条SQL跑了十分钟还没出结果", "ents": ["SQL"], "lang": "zh", "heard": "這條艾斯丘艾歐跑了10分鐘還沒出結果", "rate": 180, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00065", "say": "我把简历直接发给诶去阿了", "gold": "我把简历直接发给HR了", "ents": ["HR"], "lang": "zh", "heard": "我把简历直接发给HR了", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00402", "say": "我让杰米尼总结了这个视频", "gold": "我让Gemini总结了这个视频", "ents": ["Gemini"], "lang": "zh", "heard": "我让杰米尼总结了这个视频", "rate": 220, "voice": "Reed (Chinese (China mainland))"}
+{"id": "s-00086", "say": "按钮的优爱要跟设计稿对齐", "gold": "按钮的UI要跟设计稿对齐", "ents": ["UI"], "lang": "zh", "heard": "按钮的UI要跟设计搞对齐", "rate": 160, "voice": "Eddy (Chinese (China mainland))"}

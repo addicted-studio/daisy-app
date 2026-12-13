@@ -150,3 +150,25 @@ License: Apache-2.0 (Qwen 3.5); MLX conversion by mlx-community. Revision: `32f3
 | `model.safetensors.index.json` | 101944 | `52e534c41f7b97708329c85f762e5882bf48bd5955a422c6ae74eba321e6048a` | yes |
 | `tokenizer.json` | 19989343 | `87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4` | yes |
 | `tokenizer_config.json` | 1139 | `e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182` | yes |
+
+## daisy/bloom-classifier
+
+Purpose: Bloom, Daisy's classifier for misheard terms in dictation: multilingual-e5-small fine-tuned on Daisy's 12 languages, MLX 4/8-bit (Mac). Authors: Microsoft (intfloat); addicted.
+License: MIT (multilingual-e5-small, Microsoft); fine-tune by addicted. Revision: `bd9aafbae649830d386a025ebf94de261b8f3dac`.
+
+| File | Bytes | SHA-256 | Runtime |
+|---|---:|---|---|
+| `config.json` | 1066 | `c17c5e2e1eecaa2c4f938ac267db8f22fdcb8fa2ab2b7ea32c9cccdf3ce890b3` | yes |
+| `model.safetensors` | 77283867 | `edf9a8b962d23a0a616cd86bc689c1454dc1f02caafa9508758baf069b799f1d` | yes |
+| `tokenizer.json` | 17082988 | `5b58593a7e63f3c8b69801a92415fc0813dd287a3ba2f767cdf33106806fca11` | yes |
+| `tokenizer_config.json` | 408 | `33b75086cc783ee5d78cab4dae0762d9cab1c40a8e0feb6e65d60c8d69a6afc1` | yes |
+
+## daisy/polish-qwen3.5-4b
+
+Purpose: Daisy's dictation polish: a LoRA adapter for Qwen 3.5 4B (MLX), downloaded with the local model (Mac). Authors: Qwen team, Alibaba Cloud; addicted.
+License: Apache-2.0 (Qwen 3.5); adapter by addicted. Revision: `24f3fece9805eb40b861b78d6c389e7453a6ffc8`.
+
+| File | Bytes | SHA-256 | Runtime |
+|---|---:|---|---|
+| `adapter_config.json` | 1001 | `4ad445c80e66607f77babef5bfca86e60cb80deedf5a82f4b6acbe2434f9f774` | yes |
+| `adapters.safetensors` | 32495978 | `a1106a6e1443f7109b2290b03ac4ef22e1ee9766f57eb3e50baf2de302cce326` | yes |

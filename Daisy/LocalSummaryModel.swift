@@ -166,6 +166,11 @@ nonisolated enum LocalSummaryModel {
                     throw Failure.notEnoughSpace(required: required, available: freeBytes)
                 }
                 try await MacModelHosting.prefetch(.summaryLLM, into: folder, progress: progress, fetch: fetch, catalog: files)
+                // Our polish for dictation (13.12.2026), 31 MB beside it.
+                // The model works without it, so a failure here isn't one.
+                if fetch == nil, folder == directory, let adapter = LocalPolishAdapter.directory {
+                    try? await MacModelHosting.prefetch(.polishAdapter, into: adapter, catalog: files)
+                }
             }
         }
         do {
@@ -191,6 +196,11 @@ nonisolated enum LocalSummaryModel {
         do {
             if FileManager.default.fileExists(atPath: folder.path) {
                 try FileManager.default.removeItem(at: folder)
+            }
+            // Its polish adapter goes with it.
+            if folder == directory, let adapter = LocalPolishAdapter.directory,
+               FileManager.default.fileExists(atPath: adapter.path) {
+                try? FileManager.default.removeItem(at: adapter)
             }
             // And a download of it cut short.
             if let files = try? entries().map(\.file) { ResumableFetch.live.discardAll(files) }

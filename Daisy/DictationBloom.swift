@@ -4,30 +4,31 @@
 //  DictationBloom.swift
 //  Daisy
 //
-//  Bloom (09.12.2026): the words Parakeet misheard put right on this Mac,
-//  by Daisy's local model with a small LoRA adapter on it
-//  (scripts/bloom). It doesn't rewrite and doesn't remember terms: the
-//  dictionary offers the terms that sound like what was heard
-//  (`BloomCandidates`), the model picks the ones that fit the sentence,
-//  and only those changes are kept (`BloomCandidates.merge`). A term the
-//  person adds to the vocabulary works at once.
+//  Bloom: the words Parakeet misheard put right on this Mac. It doesn't
+//  rewrite and doesn't remember terms: the dictionary offers the terms
+//  that sound like what was heard (`BloomCandidates`), and a small
+//  classifier says, for each offer, whether the term belongs in that
+//  sentence. Only offers it is sure of (≥ 0.5, the best per span) are
+//  put in. A term the person adds to the vocabulary works at once.
 //
-//  Bloom runs on its own small model, Qwen 3.5 2B (4-bit), with one LoRA
-//  adapter for Russian and English (12.12: rank 16, all 24 layers, lr
-//  3e-5, step 1300, on the Qwen- and Fable-written sentences plus English).
-//  The 4B local model was a little more accurate (48 of 53 terms against
-//  44) but twice as slow, and a dictation feels the wait more than a term.
+//  13.12.2026: the classifier replaces Bloom's 2B model with its LoRA. It
+//  is multilingual-e5-small fine-tuned as a cross-encoder on Daisy's 12
+//  dictation languages (scripts/bloom: Fable-written sentences, voiced by
+//  macOS and heard back by Parakeet, or Whisper for ja/ko/zh), word
+//  embeddings at 4 bits and the rest at 8 — 77 MB, ~6 ms a phrase. It
+//  runs in the DaisyLLM helper beside, not instead of, the local model.
 //
-//  Off by default, and only with the model and the adapter in
-//  `~/Library/Application Support/Daisy/Models/llm/bloom/{model,adapter}`.
-//  Nothing leaves the Mac. A dictation never waits on it for long: the
-//  model is warmed when dictation starts (`warm`), and an answer later
-//  than the deadline is dropped. Most dictations have no candidate and
-//  never reach the model. The helper holds one model at a time, so a
-//  meeting summary on the 4B in between costs the next dictation a reload.
+//  Measured on phrases it never saw (results-2026-12-13.txt): Egor's 50
+//  live phrases 27 → 42 of 53 terms (rules alone 19.2% WER, with Bloom
+//  14.8%); English 32 → 79 of 92; Ukrainian 22 → 62 of 71, German 37 →
+//  59 of 68, Japanese 37 → 72 of 81, Chinese 15 → 61 of 70. It changes
+//  about one plain sentence in twenty.
 //
-//  Live voice, Egor's 50 phrases: rules alone 19.2% WER and 27 of 53
-//  terms; with Bloom 2B 11.5% and 44 of 53 (scripts/bloom, 12.12).
+//  On by default on Apple silicon, the classifier fetched from our mirror
+//  the first time dictation starts (`prepare`). Nothing leaves the Mac. A
+//  dictation never waits on it for long: it is warmed when dictation
+//  starts (`warm`), and an answer later than the deadline is dropped. Most
+//  dictations have no candidate and never reach it.
 //
 //  The log carries times and counts only, never a word said.
 //
@@ -39,52 +40,47 @@ import os
 
 nonisolated enum DictationBloom {
     static let enabledKey = "daisy.dictationBloom.enabled"
+    /// On unless the person turned it off.
+    static let enabledByDefault = true
     private static let log = Logger(subsystem: "app.essazanov.Daisy", category: "DictationBloom")
 
-    /// How long a dictation may wait for the model once it is loaded:
-    /// ~0.3–0.6 s a phrase on an M-series Mac.
-    static let deadline: Duration = .milliseconds(2500)
+    /// How long a dictation may wait for the classifier once it is loaded:
+    /// ~10 ms a phrase; the rest is the helper waking up.
+    static let deadline: Duration = .milliseconds(1500)
+    /// What the classifier must be sure of, as measured.
+    static let threshold = 0.5
 
-    /// `.../Daisy/Models/llm/bloom`: `model` (Qwen3.5-2B-MLX-4bit, as on
-    /// Hugging Face) and `adapter` (adapter_config.json and
-    /// adapters.safetensors, as mlx_lm writes them).
+    /// The 12 languages it was trained on.
+    static let languages: Set<String> = ["ru", "en", "uk", "de", "es", "fr", "it", "pt", "pl", "ja", "ko", "zh"]
+
+    /// Its name on our mirror (models.mydaisy.io/daisy/…).
+    static let repo = "daisy/bloom-classifier"
+    static let files = ["config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"]
+
+    /// `.../Daisy/Models/llm/daisy/bloom-classifier`, beside the polish adapter.
     static var directory: URL? {
-        LocalSummaryModel.directory?.deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("bloom", isDirectory: true)
+        LocalPolishAdapter.directory?.deletingLastPathComponent()
+            .appendingPathComponent("bloom-classifier", isDirectory: true)
     }
 
-    static var modelDirectory: URL? { directory?.appendingPathComponent("model", isDirectory: true) }
-    static var adapterDirectory: URL? { directory?.appendingPathComponent("adapter", isDirectory: true) }
-
     static var isInstalled: Bool {
-        guard let model = modelDirectory, let adapter = adapterDirectory else { return false }
-        let fm = FileManager.default
-        return fm.fileExists(atPath: model.appendingPathComponent("model.safetensors").path)
-            && fm.fileExists(atPath: model.appendingPathComponent("tokenizer.json").path)
-            && fm.fileExists(atPath: adapter.appendingPathComponent("adapter_config.json").path)
-            && fm.fileExists(atPath: adapter.appendingPathComponent("adapters.safetensors").path)
+        guard let directory else { return false }
+        return files.allSatisfy { FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path) }
     }
 
     static var isAvailable: Bool { DaisyLLMClient.runsOnThisMac && isInstalled }
 
-    static var isEnabled: Bool {
-        UserDefaults.standard.bool(forKey: enabledKey) && isAvailable
+    static var isSwitchedOn: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? enabledByDefault
     }
 
-    // MARK: - The prompt, as the adapter was trained
-
-    static func prompt(_ text: String, _ candidates: [BloomCandidates.Candidate]) -> String {
-        let offers = candidates.map { "\($0.span) → \($0.term)" }.joined(separator: "; ")
-        return "Исправь ошибки распознавания речи. Меняй слово только на кандидата из списка, и только если "
-            + "он подходит по смыслу. Иначе оставь как есть.\n"
-            + "Кандидаты: \(offers.isEmpty ? "нет" : offers)\nТекст: \(text)\nИсправлено:"
-    }
+    static var isEnabled: Bool { isSwitchedOn && isAvailable }
 
     // MARK: - The dictionary
 
-    /// The trained dictionary (bloom-dict.tsv in the app), the brand layer
-    /// and the person's vocabulary. Built per dictation: it is small, and
-    /// the vocabulary may have changed.
+    /// The trained dictionary of the language (bloom-dict[-xx].tsv in the
+    /// app), the brand layer and the person's vocabulary. Built per
+    /// dictation: it is small, and the vocabulary may have changed.
     @MainActor
     static func dictionary(language: String) -> BloomCandidates {
         var entries: [(spoken: String, written: String)] = []
@@ -109,26 +105,72 @@ nonisolated enum DictationBloom {
             let from = rule.from.trimmingCharacters(in: .whitespacesAndNewlines)
             entries.append((from.isEmpty ? to : from, to))
         }
-        return BloomCandidates(entries: entries)
+        return BloomCandidates(entries: entries, script: .init(language: language))
+    }
+
+    /// Bloom's 2B model and its LoRA, which the classifier replaced
+    /// (Egor, 13.12.2026: «модель Qwen 2B для диктовки не нужна»). Only
+    /// test Macs had them; ~1.3 GB that nothing reads any more.
+    static func removeOldModel() {
+        guard let old = LocalSummaryModel.directory?.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("bloom", isDirectory: true),
+              FileManager.default.fileExists(atPath: old.path) else { return }
+        try? FileManager.default.removeItem(at: old)
+        log.notice("Bloom's old 2B model removed")
     }
 
     // MARK: - Running it
 
-    /// Loads the model and the adapter in the helper while the person is
-    /// still speaking, so the dictation's own request finds them ready.
-    static func warm() {
-        guard isEnabled, let request = request(prompt: "Текст:", language: "ru", maxTokens: 1) else { return }
+    private static let fetching = OSAllocatedUnfairLock(initialState: false)
+
+    /// Fetches the classifier when it is switched on and not here yet, once
+    /// at a time; a failure is tried again at the next dictation.
+    static func prepare() {
+        guard DaisyLLMClient.runsOnThisMac, isSwitchedOn, !isInstalled else { return }
+        guard fetching.withLock({ busy in
+            if busy { return false }
+            busy = true
+            return true
+        }) else { return }
         Task.detached(priority: .utility) {
-            _ = try? await DaisyLLMClient.shared.generate(request, timeout: .seconds(120))
+            defer { fetching.withLock { $0 = false } }
+            do {
+                try await MacModelHosting.fetch(.bloomClassifier)
+                log.notice("Bloom classifier fetched")
+            } catch {
+                log.notice("Bloom classifier not fetched: \(String(describing: type(of: error)), privacy: .public)")
+            }
         }
     }
 
-    private static func request(prompt: String, language: String, maxTokens: Int) -> DaisyLLMRequest? {
-        guard isInstalled, let model = modelDirectory, let adapter = adapterDirectory else { return nil }
+    /// Loads the classifier in the helper while the person is still
+    /// speaking, so the dictation's own request finds it ready.
+    static func warm() {
+        prepare()
+        guard isEnabled, let request = request(pairs: [["Daisy", "Daisy"]]) else { return }
+        Task.detached(priority: .utility) {
+            _ = try? await DaisyLLMClient.shared.generate(request, timeout: .seconds(60))
+        }
+    }
+
+    private static func request(pairs: [[String]]) -> DaisyLLMRequest? {
+        guard isInstalled, let directory else { return nil }
         return DaisyLLMRequest(
-            modelDirectory: model.path, systemPrompt: "", userPrompt: prompt, language: language,
-            limits: DaisyLLMLimits(maxOutputTokens: maxTokens, maxPromptTokens: 2048, prefillStepSize: 512),
-            adapterDirectory: adapter.path, completion: true)
+            modelDirectory: directory.path, systemPrompt: "", userPrompt: "",
+            limits: DaisyLLMLimits(maxOutputTokens: 1), classifierPairs: pairs)
+    }
+
+    /// What to put in: for each span, its most likely term over the
+    /// threshold, in the order the spans were first picked.
+    static func picks(_ candidates: [BloomCandidates.Candidate], scores: [Double],
+                      threshold: Double = threshold) -> [(span: String, term: String)] {
+        var order: [String] = []
+        var best: [String: (term: String, p: Double)] = [:]
+        for (c, p) in zip(candidates, scores) where p >= threshold && p > (best[c.span]?.p ?? 0) {
+            if best[c.span] == nil { order.append(c.span) }
+            best[c.span] = (c.term, p)
+        }
+        return order.compactMap { span in best[span].map { (span, $0.term) } }
     }
 
     /// `text` with the terms Bloom found, or `text` itself.
@@ -141,27 +183,38 @@ nonisolated enum DictationBloom {
             print(language, candidates.map { "\($0.span) → \($0.term)" })
         }
         guard !candidates.isEmpty,
-              let request = request(prompt: prompt(text, candidates), language: language, maxTokens: 160) else { return text }
+              let request = request(pairs: candidates.map { [BloomCandidates.mark(text, span: $0.span), $0.term] })
+        else { return text }
         let started = ContinuousClock.now
-        let answer: String
+        let scores: [Double]
         do {
-            answer = try await DaisyLLMClient.shared.generate(request, timeout: deadline).text
+            scores = try await DaisyLLMClient.shared.generate(request, timeout: deadline).scores ?? []
         } catch {
             log.notice("Bloom skipped after \(Self.ms(since: started), privacy: .public) ms: \(String(describing: type(of: error)), privacy: .public)")
             return text
         }
-        let kept = BloomCandidates.merge(input: text, answer: answer, candidates: candidates)
-        log.notice("Bloom \(Self.ms(since: started), privacy: .public) ms, \(candidates.count, privacy: .public) candidates, \(kept == text ? "unchanged" : "fixed", privacy: .public)")
-        return kept.isEmpty ? text : kept
+        guard scores.count == candidates.count else { return text }
+        let picked = picks(candidates, scores: scores)
+        let fixed = BloomCandidates.apply(picked, to: text, script: .init(language: language))
+        log.notice("Bloom \(Self.ms(since: started), privacy: .public) ms, \(candidates.count, privacy: .public) candidates, \(picked.count, privacy: .public) put in")
+        return fixed.isEmpty ? text : fixed
     }
 
-    /// "ru" for a text mostly in Cyrillic that is Russian («Скинь в Figma»),
-    /// "en" for one in Latin letters only, nil for anything else.
+    /// One of the 12, or nil. The language detector first; a text too
+    /// short for it goes by its letters.
     static func language(of text: String) -> String? {
-        let letters = text.unicodeScalars.filter(\.properties.isAlphabetic)
+        if let code = LanguageDetector.detect(text) { return languages.contains(code) ? code : nil }
+        let scalars = text.unicodeScalars
+        if scalars.contains(where: { (0x3040...0x30FF).contains($0.value) }) { return "ja" }
+        if scalars.contains(where: { (0xAC00...0xD7AF).contains($0.value) }) { return "ko" }
+        if scalars.contains(where: { (0x3400...0x9FFF).contains($0.value) }) { return "zh" }
+        let letters = scalars.filter(\.properties.isAlphabetic)
         let cyrillic = letters.filter { (0x0400...0x04FF).contains($0.value) }.count
         let latin = letters.filter { $0.isASCII }.count
-        if cyrillic > latin { return SpokenAbbreviations.looksRussian(text) ? "ru" : nil }
+        if cyrillic > latin {
+            if text.contains(where: { "іїєґІЇЄҐ".contains($0) }) { return "uk" }
+            return SpokenAbbreviations.looksRussian(text) ? "ru" : nil
+        }
         return latin > 0 && latin == letters.count ? "en" : nil
     }
 
@@ -182,7 +235,11 @@ nonisolated enum DictationBloom {
         guard let index = arguments.firstIndex(of: benchFlag), arguments.count > index + 2 else { return }
         let src = arguments[index + 1], dst = arguments[index + 2]
         Task.detached {
-            guard isAvailable else { print("Bloom is not available: its model or adapter is missing"); exit(78) }
+            if DaisyLLMClient.runsOnThisMac, !isInstalled {
+                print("Fetching the classifier from the mirror…")
+                do { try await MacModelHosting.fetch(.bloomClassifier) } catch { print("Fetch failed: \(error)"); exit(69) }
+            }
+            guard isAvailable else { print("Bloom is not available: its classifier is missing"); exit(78) }
             guard let text = try? String(contentsOfFile: src, encoding: .utf8) else { exit(66) }
             FileManager.default.createFile(atPath: dst, contents: nil)
             guard let out = FileHandle(forWritingAtPath: dst) else { exit(73) }

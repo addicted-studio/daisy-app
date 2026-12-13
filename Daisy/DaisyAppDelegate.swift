@@ -35,6 +35,10 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
         // host leaves the folder alone.
         if !TestHost.isActive {
             Task.detached(priority: .utility) { LinkDownloadFolders.removeAbandoned() }
+            // The local model's polish adapter, for a Mac that had the
+            // model before the adapter existed (13.12.2026).
+            LocalPolishAdapter.fetchIfMissing()
+            Task.detached(priority: .utility) { DictationBloom.removeOldModel() }
         }
 
         // Apply the persisted System / Light / Dark preference globally.

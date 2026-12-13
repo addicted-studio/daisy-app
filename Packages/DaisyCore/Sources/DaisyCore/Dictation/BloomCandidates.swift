@@ -41,25 +41,50 @@ public nonisolated struct BloomCandidates: Sendable {
         }
     }
 
+    /// How a language is written, for where a misheard term can sit
+    /// (13.12.2026: Bloom on Daisy's 12 languages). Japanese, Korean and
+    /// Chinese have no spaces to split words on, and are compared in Latin
+    /// letters (`romanize`).
+    public enum Script: Sendable, Equatable {
+        case alphabetic, japanese, korean, chinese
+
+        public init(language: String) {
+            switch language {
+            case "ja": self = .japanese
+            case "ko": self = .korean
+            case "zh": self = .chinese
+            default: self = .alphabetic
+            }
+        }
+    }
+
+    private let script: Script
     /// (sound key, written) for every spoken and written form.
     private let forms: [(key: [Character], written: String)]
     /// The first spoken form of each term: whether its last sound is a
     /// letter name decides if a case ending may be added.
     private let spoken: [String: String]
+    /// Japanese, Korean, Chinese: each spoken form and its term, so a form
+    /// found as it is in the text is a span of its own.
+    private let spokenOf: [String: String]
 
     /// Entries are (spoken, written): «фигма» → «Figma», «и эн эн» → «ИНН».
-    public init(entries: [(spoken: String, written: String)]) {
+    public init(entries: [(spoken: String, written: String)], script: Script = .alphabetic) {
         var forms: [(key: [Character], written: String)] = []
         var spoken: [String: String] = [:]
+        var spokenOf: [String: String] = [:]
         for entry in entries {
             if spoken[entry.written] == nil { spoken[entry.written] = entry.spoken }
+            if spokenOf[entry.spoken] == nil { spokenOf[entry.spoken] = entry.written }
             for form in Set([entry.spoken, entry.written]) {
-                let k = Self.key(form)
+                let k = script == .alphabetic ? Self.key(form) : Self.key(Self.romanize(form))
                 if k.count >= 2 { forms.append((k, entry.written)) }
             }
         }
+        self.script = script
         self.forms = forms
         self.spoken = spoken
+        self.spokenOf = script == .alphabetic ? [:] : spokenOf
     }
 
     public var isEmpty: Bool { forms.isEmpty }
@@ -106,8 +131,34 @@ public nonisolated struct BloomCandidates: Sendable {
         !s.isEmpty && s.allSatisfy { c in set.contains { $0.contains(c) } }
     }
 
+    /// Letters no table here knows, put to their nearest sound (12.12).
+    private static let extra: [Character: String] = [
+        "і": "и", "є": "е", "ґ": "г", "ß": "сс", "ł": "л", "ø": "е", "æ": "е", "œ": "е", "đ": "д",
+        "І": "И", "Є": "Е", "Ґ": "Г",
+    ]
+
+    /// Accents off (Ukrainian ї → і, German ä → a, Polish ą → a) and the
+    /// letters `extra` knows mapped: Python's NFD without combining marks.
+    static func fold(_ text: String) -> String {
+        var scalars = String.UnicodeScalarView()
+        for scalar in text.decomposedStringWithCanonicalMapping.unicodeScalars
+        where scalar.properties.canonicalCombiningClass == .notReordered {
+            scalars.append(scalar)
+        }
+        var out = ""
+        for c in String(scalars) { out += extra[c] ?? String(c) }
+        return out
+    }
+
+    /// Japanese, Korean and Chinese in Latin letters: ICU's Any-Latin, as
+    /// PyICU gave it to the training (`Any-Latin; Latin-ASCII; Lower`).
+    static func romanize(_ text: String) -> String {
+        text.applyingTransform(StringTransform("Any-Latin; Latin-ASCII; Lower"), reverse: false) ?? text
+    }
+
     /// Rough sound key of a spoken form or a recognised word.
     static func key(_ text: String) -> [Character] {
+        let text = fold(text)
         var out = ""
         for w in matches(wordRegex, in: text) {
             if w.count > 1, isUpper(w), all(w, in: "А"..."Я", "Ё"..."Ё") {
@@ -198,6 +249,7 @@ public nonisolated struct BloomCandidates: Sendable {
     // MARK: - Candidates
 
     public func candidates(in text: String, minScore: Double = 0.72, limit: Int = 6) -> [Candidate] {
+        if script != .alphabetic { return candidatesCJK(in: text, minScore: minScore, limit: limit) }
         let words = Self.matches(Self.spanWordRegex, in: text)
             .map { w -> String in
                 var w = w
@@ -270,6 +322,117 @@ public nonisolated struct BloomCandidates: Sendable {
             result.append(c)
         }
         return Array(result.prefix(limit))
+    }
+
+    // MARK: - Japanese, Korean, Chinese
+
+    private static let japaneseRun = try! NSRegularExpression(pattern: "[\\u30a0-\\u30ffA-Za-z0-9ー・]{2,}")
+    private static let koreanStrip = try! NSRegularExpression(pattern: "[^\\uac00-\\ud7afA-Za-z0-9]")
+    private static let latinRun = try! NSRegularExpression(pattern: "[A-Za-z0-9]{2,}")
+    private static let hanziRun = try! NSRegularExpression(pattern: "[\\u3400-\\u9fff]{2,}")
+
+    /// `s` from scalar `a` up to `b`: Python slices code points.
+    private static func slice(_ s: [Unicode.Scalar], _ a: Int, _ b: Int) -> String {
+        var v = String.UnicodeScalarView()
+        v.append(contentsOf: s[a..<b])
+        return String(v)
+    }
+
+    /// Where a misheard term can sit, by script. Japanese: runs of katakana
+    /// or Latin (brands come out in katakana); Korean: the start of each
+    /// spaced word (particles follow); Chinese: Latin runs and windows of
+    /// 2–6 hanzi. Every spoken form the dictionary has is a span wherever
+    /// it occurs.
+    func spansCJK(_ text: String) -> Set<String> {
+        var out = Set<String>()
+        for sp in spokenOf.keys where !sp.isEmpty && text.contains(sp) { out.insert(sp) }
+        switch script {
+        case .japanese:
+            for run in Self.matches(Self.japaneseRun, in: text) {
+                let s = Array(run.unicodeScalars)
+                for a in 0..<s.count { for b in stride(from: a + 2, through: s.count, by: 1) { out.insert(Self.slice(s, a, b)) } }
+            }
+        case .korean:
+            for word in text.split(whereSeparator: \.isWhitespace) {
+                let w = String(word)
+                let ns = w as NSString
+                let kept = Self.koreanStrip.stringByReplacingMatches(
+                    in: w, range: NSRange(location: 0, length: ns.length), withTemplate: "")
+                let s = Array(kept.unicodeScalars)
+                if s.count >= 2 { for b in 2...s.count { out.insert(Self.slice(s, 0, b)) } }
+            }
+        case .chinese:
+            for run in Self.matches(Self.latinRun, in: text) { out.insert(run) }
+            for run in Self.matches(Self.hanziRun, in: text) {
+                let s = Array(run.unicodeScalars)
+                for a in 0..<s.count {
+                    let end = min(s.count, a + 6)
+                    if a + 2 <= end { for b in (a + 2)...end { out.insert(Self.slice(s, a, b)) } }
+                }
+            }
+        case .alphabetic:
+            break
+        }
+        return out
+    }
+
+    func candidatesCJK(in text: String, minScore: Double, limit: Int) -> [Candidate] {
+        let floor = script == .chinese ? 0.85 : minScore
+        var best: [String: (span: String, written: String, score: Double)] = [:]
+        for sp in spansCJK(text) {
+            let k = Self.key(Self.romanize(sp))
+            let exact = spokenOf[sp]
+            if k.count < (exact != nil ? 2 : 4) { continue }
+            for form in forms {
+                if abs(form.key.count - k.count) > max(2, form.key.count / 3) { continue }
+                var score = 1 - Double(Self.dist(k, form.key)) / Double(max(k.count, form.key.count))
+                if exact == form.written { score = 1 }
+                let id = sp + "\u{0}" + form.written
+                if score >= floor, (best[id]?.score ?? 0) < score { best[id] = (sp, form.written, score) }
+            }
+        }
+        let out = best.values
+            .filter { $0.span != $0.written && !text.contains($0.written) }
+            .map { Candidate(span: $0.span, term: $0.written, score: Self.round2($0.score)) }
+            .sorted { a, b in
+                if a.score != b.score { return a.score > b.score }
+                let la = a.span.unicodeScalars.count, lb = b.span.unicodeScalars.count
+                return la != lb ? la > lb : (a.span, a.term) < (b.span, b.term)
+            }
+        var seen = Set<String>()
+        var result: [Candidate] = []
+        for c in out where !seen.contains(c.term) {
+            seen.insert(c.term)
+            result.append(c)
+        }
+        return Array(result.prefix(limit))
+    }
+
+    // MARK: - The classifier's input
+
+    /// The text with the span in brackets, as scripts/bloom/cls_train.py
+    /// `mark` writes it: the first place it occurs.
+    public static func mark(_ text: String, span: String) -> String {
+        guard let r = text.range(of: span, options: .literal) else { return text }
+        return text[..<r.lowerBound] + "[" + span + "]" + text[r.upperBound...]
+    }
+
+    /// `text` with each span replaced by its term, once: at word
+    /// boundaries, or anywhere for Japanese, Korean and Chinese.
+    public static func apply(_ picks: [(span: String, term: String)], to text: String, script: Script) -> String {
+        var text = text
+        for pick in picks {
+            if script != .alphabetic {
+                if let r = text.range(of: pick.span, options: .literal) { text.replaceSubrange(r, with: pick.term) }
+                continue
+            }
+            let pattern = "(?<!\\w)" + NSRegularExpression.escapedPattern(for: pick.span) + "(?!\\w)"
+            guard let regex = try? NSRegularExpression(pattern: pattern),
+                  let m = regex.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)),
+                  let r = Range(m.range, in: text) else { continue }
+            text.replaceSubrange(r, with: pick.term)
+        }
+        return text
     }
 
     // MARK: - What of the answer to keep

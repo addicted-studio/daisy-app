@@ -18,7 +18,8 @@ public enum DaisyLLMWire {
     public static let serviceName = "app.essazanov.Daisy.LLM"
     /// 2 (09.12.2026): `adapterDirectory` and `completion`, for Bloom. A
     /// helper of version 1 would ignore them and answer as a chat.
-    public static let protocolVersion = 2
+    /// 3 (13.12.2026): `classifierPairs`, Bloom's classifier.
+    public static let protocolVersion = 3
 
     public static func encode<T: Encodable>(_ value: T) throws -> Data {
         try JSONEncoder().encode(value)
@@ -57,6 +58,13 @@ public struct DaisyLLMRequest: Codable, Sendable, Equatable {
     /// the way Bloom was trained («…\nИсправлено:» → the text). nil or
     /// false — a chat, as before.
     public var completion: Bool?
+    /// Bloom's classifier (13.12.2026): `modelDirectory` is then a
+    /// sequence-classification encoder (BERT layout, XLM-R tokenizer), and
+    /// each pair — the text with the span in brackets, the term — gets the
+    /// probability that the term belongs there (`DaisyLLMResponse.scores`).
+    /// The prompts are ignored. It is held apart from the generation model:
+    /// neither unloads the other.
+    public var classifierPairs: [[String]]?
 
     public init(
         id: UUID = UUID(),
@@ -67,7 +75,8 @@ public struct DaisyLLMRequest: Codable, Sendable, Equatable {
         jsonSchema: String? = nil,
         limits: DaisyLLMLimits = DaisyLLMLimits(),
         adapterDirectory: String? = nil,
-        completion: Bool? = nil
+        completion: Bool? = nil,
+        classifierPairs: [[String]]? = nil
     ) {
         self.id = id
         self.protocolVersion = DaisyLLMWire.protocolVersion
@@ -79,6 +88,7 @@ public struct DaisyLLMRequest: Codable, Sendable, Equatable {
         self.limits = limits
         self.adapterDirectory = adapterDirectory
         self.completion = completion
+        self.classifierPairs = classifierPairs
     }
 }
 
@@ -123,11 +133,13 @@ public struct DaisyLLMResponse: Codable, Sendable, Equatable {
     /// MLX's peak since the helper started.
     public var peakMemoryBytes: Int
     public var language: String?
+    /// For `classifierPairs`: one probability per pair, in order.
+    public var scores: [Double]?
 
     public init(
         id: UUID, text: String, promptTokens: Int, outputTokens: Int,
         loadSeconds: Double, promptSeconds: Double, generateSeconds: Double,
-        peakMemoryBytes: Int, language: String?
+        peakMemoryBytes: Int, language: String?, scores: [Double]? = nil
     ) {
         self.id = id
         self.text = text
@@ -138,6 +150,7 @@ public struct DaisyLLMResponse: Codable, Sendable, Equatable {
         self.generateSeconds = generateSeconds
         self.peakMemoryBytes = peakMemoryBytes
         self.language = language
+        self.scores = scores
     }
 }
 

@@ -1907,10 +1907,10 @@ struct SettingsView: View {
                 // where the text goes; turning it on asks first.
                 DictationCleanupRow(settings: settings, summarizer: summarizer)
 
-                // Bloom (09.12.2026): off by default, and shown only where
-                // the local model and Bloom's adapter are on this Mac
-                // (DictationBloom). The adapter isn't delivered yet.
-                if DictationBloom.isAvailable {
+                // Bloom (13.12.2026): the classifier, on by default on
+                // Apple silicon and fetched the first time it is needed
+                // (DictationBloom).
+                if DaisyLLMClient.runsOnThisMac {
                     DictationBloomRow()
                 }
 
@@ -4981,12 +4981,15 @@ private struct CloudPermissionRows: View {
 /// own, so the row says nothing is sent and offers «Allow sending to …».
 /// The yeses given are listed under it, each with a way to take it back.
 private struct DictationBloomRow: View {
-    @AppStorage(DictationBloom.enabledKey) private var enabled = false
+    @AppStorage(DictationBloom.enabledKey) private var enabled = DictationBloom.enabledByDefault
 
     var body: some View {
-        Toggle(isOn: $enabled) {
+        Toggle(isOn: Binding(get: { enabled }, set: { on in
+            enabled = on
+            if on { DictationBloom.prepare() }
+        })) {
             Text("Fix names and abbreviations")
-            Text("The local model puts back names and abbreviations heard wrong. On this device, Russian and English")
+            Text("Puts back names and abbreviations heard wrong. On your device")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

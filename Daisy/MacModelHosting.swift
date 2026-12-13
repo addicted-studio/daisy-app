@@ -56,6 +56,11 @@ nonisolated enum MacModelHosting {
         /// DaisyLLM helper. Fetched only when the person chooses it, and with
         /// no library download behind it.
         case summaryLLM
+        /// Our polish adapter for it (13.12.2026), fetched with it.
+        case polishAdapter
+        /// Bloom's classifier (13.12.2026): the terms misheard in a
+        /// dictation, on Apple silicon.
+        case bloomClassifier
 
         var name: String {
             switch self {
@@ -64,6 +69,8 @@ nonisolated enum MacModelHosting {
             case .sileroVAD: "Silero VAD"
             case .diarizer: "speaker models"
             case .summaryLLM: "local summary model"
+            case .polishAdapter: "local polish adapter"
+            case .bloomClassifier: "Bloom classifier"
             }
         }
     }
@@ -75,6 +82,8 @@ nonisolated enum MacModelHosting {
         let size: Int64
         let runtime: Bool
         let sha256: String
+        /// Ours, with no upstream (13.12.2026): served by our mirror only.
+        var mirrorOnly: Bool? = nil
     }
 
     /// One file to fetch: the manifest entry and its place under the
@@ -184,6 +193,10 @@ nonisolated enum MacModelHosting {
                               ["pyannote_segmentation.mlmodelc", "wespeaker_v2.mlmodelc"])
         case .summaryLLM:
             return try bundle(LocalSummaryModel.repo, LocalSummaryModel.files)
+        case .polishAdapter:
+            return try bundle(LocalPolishAdapter.repo, LocalPolishAdapter.files)
+        case .bloomClassifier:
+            return try bundle(DictationBloom.repo, DictationBloom.files)
         }
     }
 
@@ -195,6 +208,8 @@ nonisolated enum MacModelHosting {
         case .sileroVAD: MLModelConfigurationUtils.defaultModelsDirectory(for: .vad)
         case .diarizer: DiarizerModels.defaultModelsDirectory()
         case .summaryLLM: LocalSummaryModel.directory
+        case .polishAdapter: LocalPolishAdapter.directory
+        case .bloomClassifier: DictationBloom.directory
         }
     }
 
@@ -332,7 +347,8 @@ nonisolated enum MacModelHosting {
         var lastError: Error = Failure.integrity
         let health = resumable?.health ?? .shared
         // Policy 4: a host that stalled lately goes last.
-        let order = health.order(Source.allCases.map(\.host)).compactMap { host in Source.allCases.first { $0.host == host } }
+        let hosts = entry.file.mirrorOnly == true ? [Source.mirror] : Source.allCases
+        let order = health.order(hosts.map(\.host)).compactMap { host in hosts.first { $0.host == host } }
         var unreachable = 0
         for source in order {
             try Task.checkCancellation()

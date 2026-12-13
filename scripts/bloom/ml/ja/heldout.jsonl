@@ -1,0 +1,92 @@
+{"id": "s-00765", "say": "マウスのカーソルが急に動かなくなりました", "gold": "マウスのカーソルが急に動かなくなりました", "ents": [], "lang": "ja", "heard": "マウスのカーソルが急に動かなくなりました。", "rate": 160, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00103", "say": "新人研修でエスキューエルの基礎を二日間やります", "gold": "新人研修でSQLの基礎を二日間やります", "ents": ["SQL"], "lang": "ja", "heard": "新人研修でSQLの基礎を2日間やります。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00070", "say": "新しいユーアイのほうがボタンが分かりやすいですね", "gold": "新しいUIのほうがボタンが分かりやすいですね", "ents": ["UI"], "lang": "ja", "heard": "新しいUIの方がボタンがわかりやすいですね。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00400", "say": "管理画面はリアクトで作り直すことにしました", "gold": "管理画面はReactで作り直すことにしました", "ents": ["React"], "lang": "ja", "heard": "管理画面はリアクトで作り直すことにしました。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00198", "say": "ポスターのキューアールコードが小さくて読み取れません", "gold": "ポスターのQRコードが小さくて読み取れません", "ents": ["QR"], "lang": "ja", "heard": "POSPERのQRコードが小さくて読み取れません", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00472", "say": "会社のユーチューブの登録者が千人を超えました", "gold": "会社のYouTubeの登録者が千人を超えました", "ents": ["YouTube"], "lang": "ja", "heard": "会社のYouTubeの登録者が1000人を超えました", "rate": 180, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00140", "say": "リリース前にキューエーのチームに一週間渡します", "gold": "リリース前にQAのチームに一週間渡します", "ents": ["QA"], "lang": "ja", "heard": "リリース前にQAのチームに1週間渡します。", "rate": 160, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00238", "say": "このパワーポイント、文字が多すぎて読めません", "gold": "このPowerPoint、文字が多すぎて読めません", "ents": ["PowerPoint"], "lang": "ja", "heard": "このパワーポイント、文字が多すぎて読めません。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00245", "say": "明日の打ち合わせはズームでお願いします", "gold": "明日の打ち合わせはZoomでお願いします", "ents": ["Zoom"], "lang": "ja", "heard": "明日の打ち合わせは、Zoomでお願いします。", "rate": 180, "voice": "Kyoko"}
+{"id": "s-00144", "say": "キューエーから戻ってきた指摘を今日中に直します", "gold": "QAから戻ってきた指摘を今日中に直します", "ents": ["QA"], "lang": "ja", "heard": "QAから戻ってきた指摘を、共駐に直します。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00853", "say": "休みの日は海までドライブに行ってきました", "gold": "休みの日は海までドライブに行ってきました", "ents": [], "lang": "ja", "heard": "休みの日は海までドライブに行ってきました。", "rate": 220, "voice": "Kyoko"}
+{"id": "s-00068", "say": "ブイピーエヌの設定方法をもう一度教えてもらえますか", "gold": "VPNの設定方法をもう一度教えてもらえますか", "ents": ["VPN"], "lang": "ja", "heard": "VPNの設定方法をもう一度教えてもらえますか。", "rate": 220, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00589", "say": "この前洋平くんに久しぶりに会いましたよ", "gold": "この前陽平くんに久しぶりに会いましたよ", "ents": ["陽平"], "lang": "ja", "heard": "この前傭兵くんに久しぶりに会いましたよ。", "rate": 160, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00340", "say": "メール配信はハブスポットからやっています", "gold": "メール配信はHubSpotからやっています", "ents": ["HubSpot"], "lang": "ja", "heard": "メール配信はハブスポットからやっています。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00673", "say": "にっぽりで降りて谷中のほうを散歩しました", "gold": "日暮里で降りて谷中のほうを散歩しました", "ents": ["日暮里"], "lang": "ja", "heard": "日暮里で降りて柳の方を散歩しました。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00255", "say": "サイトはヴァーセルに置いてあります", "gold": "サイトはVercelに置いてあります", "ents": ["Vercel"], "lang": "ja", "heard": "サイトはバーセルにおいてあります。", "rate": 160, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00131", "say": "ビートゥービーの営業は決まるまでに時間がかかります", "gold": "BtoBの営業は決まるまでに時間がかかります", "ents": ["BtoB"], "lang": "ja", "heard": "B2Bの営業は決まるまでに時間がかかります。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00001", "say": "決済のエーピーアイがまたタイムアウトしてるみたいです", "gold": "決済のAPIがまたタイムアウトしてるみたいです", "ents": ["API"], "lang": "ja", "heard": "決済のAPIがまたタイムアウトしてるみたいです", "rate": 180, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00310", "say": "日報はキントーンに入力することになりました", "gold": "日報はkintoneに入力することになりました", "ents": ["kintone"], "lang": "ja", "heard": "日報は、均等に入力することになりました。", "rate": 160, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00610", "say": "大輔さんが駅まで送ってくれるそうです", "gold": "大介さんが駅まで送ってくれるそうです", "ents": ["大介"], "lang": "ja", "heard": "大輔さんが駅まで送ってくれるそうです。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00906", "say": "テーブルの上を片付けてから夕飯にしましょう", "gold": "テーブルの上を片付けてから夕飯にしましょう", "ents": [], "lang": "ja", "heard": "テーブルの上を片付けてから夕飯にしましょう。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00093", "say": "さっきのユーアールエル、開いたらエラーになりました", "gold": "さっきのURL、開いたらエラーになりました", "ents": ["URL"], "lang": "ja", "heard": "さっきのURL、開いたらエラーになりました。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00391", "say": "パイソンを勉強し始めて三か月になります", "gold": "Pythonを勉強し始めて三か月になります", "ents": ["Python"], "lang": "ja", "heard": "Pythonを勉強し始めて3ヶ月になります", "rate": 220, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00539", "say": "午後の打ち合わせは山崎さんと二人で行きます", "gold": "午後の打ち合わせは山﨑さんと二人で行きます", "ents": ["山﨑"], "lang": "ja", "heard": "午後の打ち合わせは山崎さんと二人で行きます。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00448", "say": "営業全員がサンサンを使うようになりました", "gold": "営業全員がSansanを使うようになりました", "ents": ["Sansan"], "lang": "ja", "heard": "営業全員がサンサンを使うようになりました。", "rate": 200, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00419", "say": "古いコードの整理はカーソルに手伝ってもらった", "gold": "古いコードの整理はCursorに手伝ってもらった", "ents": ["Cursor"], "lang": "ja", "heard": "古いコードの整理はカーソルに手伝ってもらった。", "rate": 180, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00349", "say": "新しい依頼はトレロに追加してもらえますか", "gold": "新しい依頼はTrelloに追加してもらえますか", "ents": ["Trello"], "lang": "ja", "heard": "新しい依頼はトレロに追加してもらえますか。", "rate": 220, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00120", "say": "技術的な判断はシーティーオーに確認してからにします", "gold": "技術的な判断はCTOに確認してからにします", "ents": ["CTO"], "lang": "ja", "heard": "技術的な判断はCTOに確認してからにします。", "rate": 180, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00455", "say": "売上の推移はタブローで見られるようにしました", "gold": "売上の推移はTableauで見られるようにしました", "ents": ["Tableau"], "lang": "ja", "heard": "売上の推移はタブローで見られるようにしました。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00269", "say": "会社でチャットジーピーティーを使っていいか確認しました", "gold": "会社でChatGPTを使っていいか確認しました", "ents": ["ChatGPT"], "lang": "ja", "heard": "会社でチャットGPTを使っていいか確認しました", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00571", "say": "納期については坂本さんに確認中です", "gold": "納期については阪本さんに確認中です", "ents": ["阪本"], "lang": "ja", "heard": "納期については坂本さんに確認中です。", "rate": 180, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00531", "say": "高橋さんの送別会は金曜の夜に決まりました", "gold": "髙橋さんの送別会は金曜の夜に決まりました", "ents": ["髙橋"], "lang": "ja", "heard": "高橋さんの送別会は金曜の夜に決まりました", "rate": 180, "voice": "Kyoko"}
+{"id": "s-00149", "say": "新機能の説明もエフエーキューに追加しておいてください", "gold": "新機能の説明もFAQに追加しておいてください", "ents": ["FAQ"], "lang": "ja", "heard": "新機能の説明もFAQに追加しておいてください。", "rate": 160, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00036", "say": "オーケーアールの振り返りは金曜の午後にやりましょう", "gold": "OKRの振り返りは金曜の午後にやりましょう", "ents": ["OKR"], "lang": "ja", "heard": "OKRの振り返りは金曜の午後にやりましょう。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00033", "say": "来月ディーエックスの勉強会があるので参加してみませんか", "gold": "来月DXの勉強会があるので参加してみませんか", "ents": ["DX"], "lang": "ja", "heard": "来月DXの勉強会があるので、参加してみませんか。", "rate": 180, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00077", "say": "来月からユーエックスリサーチの担当者が入社します", "gold": "来月からUXリサーチの担当者が入社します", "ents": ["UX"], "lang": "ja", "heard": "来月からUXリサーチの担当者が入社します。", "rate": 200, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00201", "say": "ギットハブの通知が多すぎて大事なのを見逃します", "gold": "GitHubの通知が多すぎて大事なのを見逃します", "ents": ["GitHub"], "lang": "ja", "heard": "GitHubの通知が多すぎて大事なのを見逃します。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00760", "say": "デイジーの柄のワンピースがかわいかったです", "gold": "デイジーの柄のワンピースがかわいかったです", "ents": [], "lang": "ja", "heard": "デイジーの柄のワンピースが可愛かったです。", "rate": 180, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00043", "say": "導入後のアールオーアイを半年後に検証する予定です", "gold": "導入後のROIを半年後に検証する予定です", "ents": ["ROI"], "lang": "ja", "heard": "導入後のROIを半年後に検証する予定です。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00031", "say": "ディーエックスの担当になったけど何から始めればいいのか", "gold": "DXの担当になったけど何から始めればいいのか", "ents": ["DX"], "lang": "ja", "heard": "DXの担当になったけど何から始めればいいのか。", "rate": 160, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00194", "say": "新幹線のワイファイだと会議はちょっと厳しいです", "gold": "新幹線のWi-Fiだと会議はちょっと厳しいです", "ents": ["Wi-Fi"], "lang": "ja", "heard": "新幹線のWi-Fiだと会議はちょっと厳しいです。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00370", "say": "写真の色はフォトショップで少し直してあります", "gold": "写真の色はPhotoshopで少し直してあります", "ents": ["Photoshop"], "lang": "ja", "heard": "写真の色は、フォトショップで少し直してあります。", "rate": 160, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00518", "say": "ザピアーの料金が上がったので見直したいです", "gold": "Zapierの料金が上がったので見直したいです", "ents": ["Zapier"], "lang": "ja", "heard": "ザピアーの料金が上がったので見直したいです。", "rate": 200, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00437", "say": "売上はストライプから毎週振り込まれてきます", "gold": "売上はStripeから毎週振り込まれてきます", "ents": ["Stripe"], "lang": "ja", "heard": "売上はストライプから毎週振り込まれてきます。", "rate": 200, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00517", "say": "この転記の作業、ザピアーでなくせると思います", "gold": "この転記の作業、Zapierでなくせると思います", "ents": ["Zapier"], "lang": "ja", "heard": "この転機の作業、ザピアーでなくせると思います。", "rate": 220, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00809", "say": "工場は注文のバックログが三か月分あります", "gold": "工場は注文のバックログが三か月分あります", "ents": [], "lang": "ja", "heard": "工場は注文のバックログが3ヶ月分あります", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00127", "say": "来月からエイチアールのチームに一人増えるそうです", "gold": "来月からHRのチームに一人増えるそうです", "ents": ["HR"], "lang": "ja", "heard": "来月からHRのチームに1人増えるそうです。", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00359", "say": "お客さんもバックログに入れて進めたいんです", "gold": "お客さんもBacklogに入れて進めたいんです", "ents": ["Backlog"], "lang": "ja", "heard": "お客さんもバックログに入れて進めたいんです。", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00656", "say": "市谷のお堀で釣りをしている人がいました", "gold": "市ヶ谷のお堀で釣りをしている人がいました", "ents": ["市ヶ谷"], "lang": "ja", "heard": "市谷のお堀で釣りをしている人がいました。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00502", "say": "ログインの機能もスーパーベースに任せてあります", "gold": "ログインの機能もSupabaseに任せてあります", "ents": ["Supabase"], "lang": "ja", "heard": "ログインの機能もスーパーベースに任せてあります。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00107", "say": "エーダブリューエスの障害で午前中はサービスが止まりました", "gold": "AWSの障害で午前中はサービスが止まりました", "ents": ["AWS"], "lang": "ja", "heard": "AWSの障害で午前中はサービスが止まりました。", "rate": 180, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00274", "say": "昨日クロードと一時間くらい企画を練ってました", "gold": "昨日Claudeと一時間くらい企画を練ってました", "ents": ["Claude"], "lang": "ja", "heard": "昨日クロードと1時間くらい企画を練ってました", "rate": 180, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00875", "say": "ピジョンブラッドのルビーは最高級だそうです", "gold": "ピジョンブラッドのルビーは最高級だそうです", "ents": [], "lang": "ja", "heard": "ビジョンブラッドのルビーは最高級だそうです", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00898", "say": "週三日は家でリモートワークをしています", "gold": "週三日は家でリモートワークをしています", "ents": [], "lang": "ja", "heard": "週3日は家でリモートワークをしています。", "rate": 220, "voice": "Kyoko"}
+{"id": "s-00629", "say": "来週直樹が東京に遊びに来るそうです", "gold": "来週尚樹が東京に遊びに来るそうです", "ents": ["尚樹"], "lang": "ja", "heard": "来週直樹が東京に遊びに来るそうです。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00528", "say": "渡辺課長の承認がまだ下りていないんです", "gold": "渡邉課長の承認がまだ下りていないんです", "ents": ["渡邉"], "lang": "ja", "heard": "渡辺課長の承認がまだ下りていないうです。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00552", "say": "河合さんの案がいちばん現実的だと思います", "gold": "川合さんの案がいちばん現実的だと思います", "ents": ["川合"], "lang": "ja", "heard": "可愛さんの案が一番現実的だと思います", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00289", "say": "会議のメモはカルトのフォルダに移しておきます", "gold": "会議のメモはKartoのフォルダに移しておきます", "ents": ["Karto"], "lang": "ja", "heard": "会議のメモはカルトのフォルダーに移しておきます", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00165", "say": "去年からイーシーの売上が店舗を上回っています", "gold": "去年からECの売上が店舗を上回っています", "ents": ["EC"], "lang": "ja", "heard": "去年からECの売上が店舗を上回っています", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00162", "say": "農業でもアイオーティーを使う事例が増えてきました", "gold": "農業でもIoTを使う事例が増えてきました", "ents": ["IoT"], "lang": "ja", "heard": "農業でもIoTを使う事例が増えてきました。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00283", "say": "ピジョだと迷惑メールがほとんど目に入りません", "gold": "Pidgoだと迷惑メールがほとんど目に入りません", "ents": ["Pidgo"], "lang": "ja", "heard": "以上だと迷惑メールがほとんど目に入りません", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00483", "say": "母のアイフォンの設定を週末に手伝ってきます", "gold": "母のiPhoneの設定を週末に手伝ってきます", "ents": ["iPhone"], "lang": "ja", "heard": "母のiPhoneの設定を週末に手伝ってきます。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00215", "say": "議事録はノーションにまとめてあります", "gold": "議事録はNotionにまとめてあります", "ents": ["Notion"], "lang": "ja", "heard": "議事録は、ノーションにまとめてあります。", "rate": 160, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00009", "say": "スキャンしたピーディーエフが重すぎて開けないんですよ", "gold": "スキャンしたPDFが重すぎて開けないんですよ", "ents": ["PDF"], "lang": "ja", "heard": "スキャンしたPDFが重すぎて開けないんですよ。", "rate": 220, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00339", "say": "名刺の情報もセールスフォースに取り込んでください", "gold": "名刺の情報もSalesforceに取り込んでください", "ents": ["Salesforce"], "lang": "ja", "heard": "名刺の情報もセールスフォースに取り込んでください。", "rate": 180, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00121", "say": "新しいシーティーオーは前の会社でも評判が良かったそうです", "gold": "新しいCTOは前の会社でも評判が良かったそうです", "ents": ["CTO"], "lang": "ja", "heard": "新しいCTOは前の会社でも評判が良かったそうです。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00135", "say": "まずエムブイピーを二か月で作って反応を見ましょう", "gold": "まずMVPを二か月で作って反応を見ましょう", "ents": ["MVP"], "lang": "ja", "heard": "まずMVPを2ヶ月で作って反応を見ましょう。", "rate": 200, "voice": "Kyoko"}
+{"id": "s-00784", "say": "ブラジルのアマゾン地域は雨季に入りました", "gold": "ブラジルのアマゾン地域は雨季に入りました", "ents": [], "lang": "ja", "heard": "ブラジルのアマゾン地域は雨季に入りました。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00444", "say": "在庫の数がショッピファイと倉庫で合ってません", "gold": "在庫の数がShopifyと倉庫で合ってません", "ents": ["Shopify"], "lang": "ja", "heard": "在庫の数がショッキファイト倉庫で合ってません。", "rate": 200, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00485", "say": "そのページはクロームで開いてみてください", "gold": "そのページはChromeで開いてみてください", "ents": ["Chrome"], "lang": "ja", "heard": "そのページは、Chromeで開いてみてください。", "rate": 180, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00701", "say": "ホテルはからすまの駅のすぐ上で便利でした", "gold": "ホテルは烏丸の駅のすぐ上で便利でした", "ents": ["烏丸"], "lang": "ja", "heard": "ホテルは、カラスマの駅のすぐ上で便利でした。", "rate": 200, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00646", "say": "丸ノ内で働くのが昔からの憧れでした", "gold": "丸の内で働くのが昔からの憧れでした", "ents": ["丸の内"], "lang": "ja", "heard": "丸の内で働くのが昔からの憧れでした。", "rate": 200, "voice": "Kyoko"}
+{"id": "s-00641", "say": "事務所が来月四ツ谷に移ることになりました", "gold": "事務所が来月四谷に移ることになりました", "ents": ["四谷"], "lang": "ja", "heard": "事務所が来月四ツ谷に移ることになりました。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00139", "say": "お客さんに見せられるエムブイピーがやっとできました", "gold": "お客さんに見せられるMVPがやっとできました", "ents": ["MVP"], "lang": "ja", "heard": "お客さんに見せられるMVPがやっとできました。", "rate": 160, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00690", "say": "日曜は清住白河のカフェを回ってきました", "gold": "日曜は清澄白河のカフェを回ってきました", "ents": ["清澄白河"], "lang": "ja", "heard": "日曜は、清住白川のカフェを回ってきました。", "rate": 200, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00241", "say": "グーグルドライブの容量がもういっぱいなんです", "gold": "Google Driveの容量がもういっぱいなんです", "ents": ["Google Drive"], "lang": "ja", "heard": "Googleドライブの容量がもういっぱいなんです。", "rate": 160, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00152", "say": "このエルピー、スマホで見ると画像がずれてます", "gold": "このLP、スマホで見ると画像がずれてます", "ents": ["LP"], "lang": "ja", "heard": "このLP、スマホで見ると画像がずれてます。", "rate": 220, "voice": "Kyoko"}
+{"id": "s-00604", "say": "来週真由美さんとランチに行く予定です", "gold": "来週麻由美さんとランチに行く予定です", "ents": ["麻由美"], "lang": "ja", "heard": "来週まゆみさんとランチに行く予定です。", "rate": 160, "voice": "Kyoko"}
+{"id": "s-00859", "say": "説明のポイントを三つに絞って話しますね", "gold": "説明のポイントを三つに絞って話しますね", "ents": [], "lang": "ja", "heard": "説明のポイントを3つに絞って話しますね。", "rate": 180, "voice": "Kyoko"}
+{"id": "s-00844", "say": "年末のセールスで冬物がかなり安くなってます", "gold": "年末のセールスで冬物がかなり安くなってます", "ents": [], "lang": "ja", "heard": "年末のセールスで冬物がかなり安くなってます。", "rate": 180, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00618", "say": "写真は彩香さんが撮ってくれたものです", "gold": "写真は綾香さんが撮ってくれたものです", "ents": ["綾香"], "lang": "ja", "heard": "写真は彩香さんが撮ってくれたものです。", "rate": 220, "voice": "Kyoko"}
+{"id": "s-00153", "say": "広告から飛ぶ先のエルピーを二種類用意しましょう", "gold": "広告から飛ぶ先のLPを二種類用意しましょう", "ents": ["LP"], "lang": "ja", "heard": "広告から飛ぶ先のLPを2種類用意しましょう。", "rate": 220, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00337", "say": "今月の見込みはセールスフォースで確認できますよ", "gold": "今月の見込みはSalesforceで確認できますよ", "ents": ["Salesforce"], "lang": "ja", "heard": "今月の見込みはセールスフォースで確認できますよ", "rate": 180, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00376", "say": "名刺はイラストレーターで作って入稿しました", "gold": "名刺はIllustratorで作って入稿しました", "ents": ["Illustrator"], "lang": "ja", "heard": "名刺はイラストレーターで作って入稿しました。", "rate": 220, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00471", "say": "料理はだいたいユーチューブを見て覚えました", "gold": "料理はだいたいYouTubeを見て覚えました", "ents": ["YouTube"], "lang": "ja", "heard": "料理はだいたいYouTubeを見て覚えました。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00321", "say": "チームズのチャットに資料を貼ってあります", "gold": "Teamsのチャットに資料を貼ってあります", "ents": ["Teams"], "lang": "ja", "heard": "Teamsのチャットに資料を貼ってあります。", "rate": 200, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00452", "say": "入社の書類は全部スマートエイチアールで済みましたよ", "gold": "入社の書類は全部SmartHRで済みましたよ", "ents": ["SmartHR"], "lang": "ja", "heard": "入社の書類は全部スマートHRで済みましたよ。", "rate": 200, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00265", "say": "メールの下書きはチャットGPTに頼んでます", "gold": "メールの下書きはChatGPTに頼んでます", "ents": ["ChatGPT"], "lang": "ja", "heard": "メールの下書きはchatgptに頼んでます。", "rate": 220, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00306", "say": "チャットワークにファイルを送っておきました", "gold": "Chatworkにファイルを送っておきました", "ents": ["Chatwork"], "lang": "ja", "heard": "チャットワークにファイルを送っておきました。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}
+{"id": "s-00721", "say": "ロープにスラックがあると危ないので張ってください", "gold": "ロープにスラックがあると危ないので張ってください", "ents": [], "lang": "ja", "heard": "ロープにスラックがあると危ないので貼ってください。", "rate": 180, "voice": "Flo (Japanese (Japan))"}
+{"id": "s-00113", "say": "古いエスディーケーは来年サポートが切れるそうですよ", "gold": "古いSDKは来年サポートが切れるそうですよ", "ents": ["SDK"], "lang": "ja", "heard": "古いSDKは来年サポートが切れるそうですよ。", "rate": 160, "voice": "Reed (Japanese (Japan))"}
+{"id": "s-00500", "say": "データベースはスーパーベースを使っています", "gold": "データベースはSupabaseを使っています", "ents": ["Supabase"], "lang": "ja", "heard": "データベースはスーパーベースを使っています。", "rate": 220, "voice": "Eddy (Japanese (Japan))"}

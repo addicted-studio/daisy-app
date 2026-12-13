@@ -29811,6 +29811,26 @@
           }
         }
       }
+    },
+    "Fix names and abbreviations" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправлять названия и сокращения"
+          }
+        }
+      }
+    },
+    "Puts back names and abbreviations heard wrong. On your device" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращает названия и сокращения, которые расслышаны неверно. На твоём устройстве"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

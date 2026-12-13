@@ -18,6 +18,7 @@
 import Foundation
 import DaisyLLMKit
 import MLX
+import MLXEmbedders
 import MLXGuidedGeneration
 import MLXLLM
 import MLXLMCommon
@@ -46,6 +47,9 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
     private static let log = Logger(subsystem: DaisyLLMWire.serviceName, category: "engine")
 
     private var loaded: Loaded?
+    /// Bloom's classifier (`classifierPairs`): ~90 MB, kept beside the
+    /// generation model rather than in its place.
+    private var classifier: (path: String, container: EmbedderModelContainer)?
     /// MLX's own allocator ceiling, put back for a request without one.
     private var defaultMemoryLimit: Int?
 
@@ -59,6 +63,9 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
         throw DaisyLLMFailure.unsupportedHardware
         #else
         let started = ContinuousClock.now
+        if let pairs = request.classifierPairs {
+            return try await classify(request, pairs: pairs, started: started)
+        }
         let defaultLimit = defaultMemoryLimit ?? Memory.memoryLimit
         defaultMemoryLimit = defaultLimit
         Memory.memoryLimit = request.limits.memoryLimitBytes ?? defaultLimit
@@ -88,6 +95,95 @@ public actor DaisyMLXBackend: DaisyLLMBackend {
             """)
         return response
         #endif
+    }
+
+    // MARK: - Bloom's classifier
+
+    /// Each pair scored as scripts/bloom/cls_infer.py does: XLM-R's pair
+    /// layout (`<s> a </s></s> b </s>`, at most 128 tokens), one padded
+    /// batch, the softmax's «yes».
+    private func classify(
+        _ request: DaisyLLMRequest, pairs: [[String]], started: ContinuousClock.Instant
+    ) async throws -> DaisyLLMResponse {
+        let wasLoaded = classifier?.path == request.modelDirectory
+        let container = try await classifierContainer(for: request.modelDirectory)
+        let loadSeconds = wasLoaded ? 0 : Self.seconds(since: started)
+        let readStarted = ContinuousClock.now
+        let (scores, tokens) = try await container.perform(nonSendable: pairs) { context, pairs in
+            guard let model = context.model as? BertSequenceClassificationRerankerModel else {
+                throw DaisyLLMFailure.modelUnreadable(detail: "not a BERT sequence classifier")
+            }
+            return try Self.score(pairs, model: model, tokenizer: context.tokenizer)
+        }
+        let response = DaisyLLMResponse(
+            id: request.id, text: "", promptTokens: tokens, outputTokens: 0,
+            loadSeconds: loadSeconds, promptSeconds: Self.seconds(since: readStarted), generateSeconds: 0,
+            peakMemoryBytes: Memory.peakMemory, language: request.language, scores: scores)
+        Self.log.info("""
+            \(request.id.uuidString, privacy: .public) classify pairs=\(pairs.count) tokens=\(tokens) \
+            load=\(response.loadSeconds)s run=\(response.promptSeconds)s
+            """)
+        return response
+    }
+
+    private func classifierContainer(for path: String) async throws -> EmbedderModelContainer {
+        if let classifier, classifier.path == path { return classifier.container }
+        classifier = nil
+        let directory = URL(fileURLWithPath: path, isDirectory: true)
+        guard FileManager.default.fileExists(atPath: directory.appendingPathComponent("config.json").path) else {
+            throw DaisyLLMFailure.modelNotFound(path: path)
+        }
+        do {
+            let context = try await EmbedderModelFactory.shared._load(
+                configuration: ResolvedModelConfiguration(directory: directory),
+                tokenizerLoader: TransformersTokenizerLoader())
+            let container = EmbedderModelContainer(context: context)
+            classifier = (path, container)
+            return container
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw DaisyLLMFailure.modelUnreadable(detail: String(describing: error))
+        }
+    }
+
+    static let classifierMaxTokens = 128
+
+    /// The token ids of one pair, the first part cut when the two are
+    /// longer than `classifierMaxTokens` (the term is a few tokens).
+    static func pairTokens(_ a: [Int], _ b: [Int], bos: Int, eos: Int, max: Int = classifierMaxTokens) -> [Int] {
+        let second = Array(b.prefix(Swift.max(0, max - 5)))
+        let room = Swift.max(0, max - 4 - second.count)
+        return [bos] + a.prefix(room) + [eos, eos] + second + [eos]
+    }
+
+    private static func score(
+        _ pairs: [[String]], model: BertSequenceClassificationRerankerModel, tokenizer: any MLXLMCommon.Tokenizer
+    ) throws -> ([Double], Int) {
+        guard !pairs.isEmpty else { return ([], 0) }
+        guard let bos = tokenizer.convertTokenToId("<s>"), let eos = tokenizer.convertTokenToId("</s>") else {
+            throw DaisyLLMFailure.modelUnreadable(detail: "tokenizer has no <s> or </s>")
+        }
+        let pad = tokenizer.convertTokenToId("<pad>") ?? 1
+        let rows = pairs.map { pair -> [Int] in
+            let a = pair.first ?? "", b = pair.count > 1 ? pair[1] : ""
+            return pairTokens(tokenizer.encode(text: a, addSpecialTokens: false),
+                              tokenizer.encode(text: b, addSpecialTokens: false), bos: bos, eos: eos)
+        }
+        let width = rows.map(\.count).max() ?? 0
+        var ids = [Int32](), mask = [Int32]()
+        for row in rows {
+            ids += row.map(Int32.init) + [Int32](repeating: Int32(pad), count: width - row.count)
+            mask += [Int32](repeating: 1, count: row.count) + [Int32](repeating: 0, count: width - row.count)
+        }
+        let shape = [rows.count, width]
+        let logits = model.score(
+            MLXArray(ids, shape), positionIds: nil,
+            tokenTypeIds: MLXArray.zeros(shape, type: Int32.self),
+            attentionMask: MLXArray(mask, shape))
+        let yes = softmax(logits.asType(.float32), axis: -1)[0..., 1]
+        yes.eval()
+        return (yes.asArray(Float.self).map(Double.init), rows.reduce(0) { $0 + $1.count })
     }
 
     /// The loaded model when it is this folder's; otherwise the old one
