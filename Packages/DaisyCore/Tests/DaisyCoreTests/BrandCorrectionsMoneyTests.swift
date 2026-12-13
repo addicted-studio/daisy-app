@@ -52,6 +52,16 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("на карте и картой, картою, картошка, картон") == "на карте и картой, картою, картошка, картон")
     }
 
+    @Test("«Пиджай» and «Пиджей» are Pidgo, «пиджак» is a jacket")
+    func pidgoAsSaid() {
+        // Egor, 13.12.2026: «Пиджай» came through uncorrected.
+        #expect(fixed("Пиджай уже открыт") == "Pidgo уже открыт")
+        #expect(fixed("напиши в пиджей") == "напиши в Pidgo")
+        #expect(fixed("письмо в Пиджае, отвечу Пиджаю") == "письмо в Pidgo, отвечу Pidgo")
+        #expect(fixed("пиджеем пользуюсь") == "Pidgo пользуюсь")
+        #expect(fixed("новый пиджак, в пиджаке, пиджаками") == "новый пиджак, в пиджаке, пиджаками")
+    }
+
     @Test("Daisy's own address, as said and as misheard")
     func ownDomains() {
         // What Egor's dictation produced on 05.12.2026.

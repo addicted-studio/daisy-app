@@ -61,7 +61,11 @@ public nonisolated enum BrandCorrections {
         Entry(latin: "FigJam",     stems: ["фигджем", "фигджам"]),
         Entry(latin: "Zoom",       stems: ["зум"]),
         Entry(latin: "Daisy",      stems: ["дейзи", "дэйзи"]),
-        Entry(latin: "Pidgo",      stems: ["пидго", "пиджо", "пидгоу", "пиджоу"]),
+        // «Пиджай», «Пиджей» (Egor 13.12). «пиджа» and «пидже» carry the
+        // declined forms («в Пиджае», «Пиджаю»); «пиджак» stays, since «к»
+        // is not an accepted ending.
+        Entry(latin: "Pidgo",      stems: ["пидго", "пиджо", "пидгоу", "пиджоу",
+                                           "пиджай", "пиджей", "пиджа", "пидже"]),
         Entry(latin: "Karto",      stems: ["карто", "картоу"], inflects: false),
         Entry(latin: "Slack",      stems: ["слак", "слэк"]),
         Entry(latin: "Notion",     stems: ["ноушн", "ноушен"]),
