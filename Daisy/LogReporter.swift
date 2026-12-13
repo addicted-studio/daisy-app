@@ -42,7 +42,6 @@
 import AppKit
 import Foundation
 import OSLog
-import Speech
 import UniformTypeIdentifiers
 
 @MainActor
@@ -303,7 +302,7 @@ enum LogReporter {
         )
         let logText = await collectLogs()
         let diagnostics = await collectSessionDiagnostics()
-        return await header(settings: settings) + "\n" + logText + diagnostics
+        return header(settings: settings) + "\n" + logText + diagnostics
     }
 
     /// How many recordings' `diagnostics.log` ride along. Three covers
@@ -511,10 +510,9 @@ enum LogReporter {
     /// the meeting records silence or half a conversation, and none of
     /// that is visible from the winners alone. See
     /// `AudioInputDevices.deviceInventory`.
-    private static func header(settings: AppSettings) async -> String {
+    private static func header(settings: AppSettings) -> String {
         let permissions = SystemPermissions.shared
         permissions.refresh()
-        let appleSpeech = await appleSpeechLine(settings: settings)
         return """
         ── Daisy log report ─────────────────────────────
         Generated:  \(Date().formatted(date: .abbreviated, time: .standard))
@@ -528,7 +526,6 @@ enum LogReporter {
         ScreenRec:  \(ScreenRecordingPermission.diagnosticsLine())
         Locale:     ui=\(Bundle.main.preferredLocalizations.first ?? "?") summaryLanguage=\(settings.summaryLanguage.isEmpty ? "auto" : settings.summaryLanguage)
         Summary:    provider=\(Summarizer.shared.providerKind.rawValue) local=\(Summarizer.shared.providerIsEffectivelyLocal)
-        AppleSpeech: \(appleSpeech)
         Route:      \(AudioInputDevices.routeDiagnostics(selectedMicUID: settings.selectedMicDeviceUID))
         SysAudio:   \(SystemAudioCapture.backendDiagnosticsLine())
         Mic device: \(AudioInputDevices.describe(AudioInputDevices.systemDefaultInputID()))
@@ -583,52 +580,6 @@ enum LogReporter {
         let rosettaText = rosetta.map { $0 ? "yes" : "no" } ?? "?"
         return "\(model ?? "?") binary=\(binaryArch) rosetta=\(rosettaText)"
             + (whisperRuns ? "" : " whisper=UNSUPPORTED (WhisperKit can't decode on x86_64)")
-    }
-
-    /// What Apple's speech stack actually offers for the dictation
-    /// language. Worth a line of its own: a miss here is invisible in
-    /// use — dictation quietly runs Whisper and sounds fine — so without
-    /// it the report can't tell "Apple engine, working" from "Apple
-    /// engine selected, never once used" (Егор, 2026-08-31). Prints the
-    /// installed set too, because the interesting failure is a supported
-    /// language whose asset never arrives.
-    private static func appleSpeechLine(settings: AppSettings) async -> String {
-        let id = settings.dictationLocale.isEmpty
-            ? settings.defaultTranscriptionLocale
-            : settings.dictationLocale
-        guard #available(macOS 26, *) else { return "unavailable (needs macOS 26+); dictationLocale=\(id)" }
-        guard id != "auto", !id.isEmpty else { return "not used: dictation language is Auto" }
-        let state: String
-        switch await AppleSpeechEngine.availability(locale: Locale(identifier: id)) {
-        case .ready:
-            state = "ready"
-        case .notInstalled:
-            // "Never asked" and "asked, failed, held for a day" read the
-            // same from the installed set alone (B-4, 19.10).
-            if let failed = await AppleSpeechLiveEngine.lastDownloadFailure(locale: Locale(identifier: id)) {
-                state = "SUPPORTED BUT NOT INSTALLED — download failed \(failed.formatted(date: .abbreviated, time: .shortened)), next automatic try a day later (falls back to Whisper)"
-            } else {
-                state = "SUPPORTED BUT NOT INSTALLED (falls back to Whisper)"
-            }
-        case .unsupported:
-            state = "NOT SUPPORTED for this language (falls back to Whisper)"
-        case .frameworkUnavailable:
-            state = "SpeechTranscriber unavailable on this Mac (falls back to Whisper)"
-        }
-        let installed = await SpeechTranscriber.installedLocales
-            .map { $0.identifier(.bcp47) }
-            .sorted()
-        // Reservations are the quiet way "supported but never installs"
-        // happens: `reserve(locale:)` is called on every install attempt
-        // and never released, so a hit ceiling blocks all further pulls.
-        let reserved = await AssetInventory.reservedLocales
-            .map { $0.identifier(.bcp47) }
-            .sorted()
-        let engineNote = settings.dictationEngine == .appleSpeech
-            ? ""
-            : " (engine not selected — informational)"
-        return "locale=\(id) \(state)\(engineNote); installed=[\(installed.joined(separator: " "))]"
-            + " reserved=\(reserved.count)/\(AssetInventory.maximumReservedLocales) [\(reserved.joined(separator: " "))]"
     }
 
     /// Free space, plus an explicit verdict when it's under the floor

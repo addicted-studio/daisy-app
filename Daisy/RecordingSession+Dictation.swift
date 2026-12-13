@@ -65,13 +65,12 @@ extension RecordingSession {
         // note) must not leave it turning.
         defer { if isDaisyHold { DaisyKeyIndicator.shared.settle() } }
 
-        // Fast-engine attempt (Parakeet or Apple SpeechAnalyzer) — both
-        // transcribe the captured mic buffer directly, skipping the Whisper
-        // final pass. Any miss (off, error, empty, or — for Apple — pre-26 /
-        // "auto" locale / model not yet installed) drops through to Whisper.
+        // Fast-engine attempt (Parakeet) — transcribes the captured mic
+        // buffer directly, skipping the Whisper final pass. Any miss (off,
+        // error, empty) drops through to Whisper.
         // Every fast-engine miss is LOGGED with its reason (2026-07-25):
         // the silent `try?`-and-fall-through made field logs useless —
-        // an "Apple" dictation that quietly took the Whisper path left
+        // a dictation that quietly took the Whisper path left
         // no trace of why, so engine bugs looked identical to user
         // error. The fallback policy itself is unchanged and uniform:
         // fast engine produces text, or logs why not and Whisper takes
@@ -147,39 +146,6 @@ extension RecordingSession {
                     log.notice("Parakeet \(ms(t_parakeet), privacy: .public) ms (audio \(audioSec, privacy: .public) s → \(trimmedSec, privacy: .public) s after trim: \(trim.outcome.rawValue, privacy: .public), VAD \(trim.vadMs, privacy: .public) ms)")
                 }
             }
-        case .appleSpeech:
-            // SpeechTranscriber needs a concrete language and macOS 26.
-            let localeID = settings.dictationLocale.isEmpty
-                ? settings.defaultTranscriptionLocale
-                : settings.dictationLocale
-            if #available(macOS 26, *), localeID != "auto", !localeID.isEmpty {
-                let locale = Locale(identifier: localeID)
-                // The two misses below used to share one line ("unsupported
-                // or model not installed"), which cost a day of guessing in
-                // the field: "unsupported" is permanent and the user must be
-                // told, while "not installed yet" fixes itself on the next
-                // dictation once the background pull lands. Same fallback,
-                // different diagnosis — so they're logged apart.
-                if await AppleSpeechEngine.isUsable(locale: locale) {
-                    if await AppleSpeechEngine.ensureModelReady(locale: locale) {
-                        do {
-                            fastText = try await AppleSpeechEngine.shared.transcribe(samples: samples, locale: locale)
-                            if fastText?.isEmpty != false {
-                                log.info("Dictation fast-engine miss: Apple SpeechAnalyzer returned empty — Whisper fallback")
-                            }
-                        } catch {
-                            fastEngineFailed = longEnoughToBeSpeech
-                            log.warning("Dictation fast-engine miss: Apple SpeechAnalyzer error \(error.localizedDescription, privacy: .public) — Whisper fallback")
-                        }
-                    } else {
-                        log.info("Dictation fast-engine miss: Apple model for \(localeID, privacy: .public) not installed (download asked for, or held a day after a failure) — Whisper fallback")
-                    }
-                } else {
-                    log.info("Dictation fast-engine miss: Apple SpeechAnalyzer has no model for \(localeID, privacy: .public) on this OS — Whisper fallback (permanent for this language). Note: the system's own dictation supports more languages than SpeechTranscriber does, so \"my Mac dictates this fine\" and this line can both be true.")
-                }
-            } else {
-                log.info("Dictation fast-engine miss: Apple SpeechAnalyzer needs macOS 26+ and a concrete language (got \(localeID, privacy: .public)) — Whisper fallback")
-            }
         }
 
         let engineUsed: String
@@ -190,12 +156,12 @@ extension RecordingSession {
         var couldNotTranscribe = false
         if let fastText, !fastText.isEmpty {
             transcriptText = fastText
-            engineUsed = settings.dictationEngine == .appleSpeech ? "apple_speech" : settings.dictationEngine.rawValue
+            engineUsed = settings.dictationEngine.rawValue
         } else {
             engineUsed = "whisper"
             // Whisper path — default, and the automatic fallback when the
             // fast engine is off, errored, or produced nothing (e.g. a
-            // sub-0.3 s clip, or Apple's model still downloading).
+            // sub-0.3 s clip).
             //
             // `.dictationFinal` (lite search width + one temperature-
             // fallback retry) instead of `.full`: this decode blocks the

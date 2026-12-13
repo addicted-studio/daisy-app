@@ -296,17 +296,6 @@ final class Transcriber {
     private var liveTimer: Timer?
     private var transcribeTask: Task<Void, Never>?
 
-    /// Apple SpeechAnalyzer live engine (macOS 26+ Lite tier). Stored as
-    /// `AnyObject?` so the property itself isn't gated on macOS 26; always
-    /// accessed behind `if #available`. nil ⇒ the Whisper rolling-window
-    /// timer drives live instead (Full tier, or Lite fallback when Apple
-    /// is unavailable / its model isn't installed yet).
-    private var appleEngine: AnyObject?
-    /// Session-audio seconds elapsed when the Apple engine began receiving
-    /// buffers — added to its input-relative result times so segments land
-    /// on the session timeline.
-    private var appleEngineStartSec: Double = 0
-
     /// Live diarization task. Only spawned for `.systemAudio`
     /// transcribers — mic is always "Me", no clustering needed.
     /// Runs on a coarser cadence than `transcribeTask` (every
@@ -519,26 +508,13 @@ final class Transcriber {
     @ObservationIgnored
     private var nemotronSegmentID = UUID()
 
-    /// Set by RecordingSession before `start()` for dictation sessions
-    /// whose engine is Apple SpeechAnalyzer. Dictation runs at the `.full`
-    /// tier (whose live path is the Whisper rolling timer); this flag
-    /// routes it through `AppleSpeechLiveEngine` instead, so the person
-    /// sees words as they speak — the experience that sold Egor on the
-    /// NATIVE macOS dictation (2026-08-29). Same gates as the Lite path
-    /// (macOS 26, concrete locale, model installed); any miss falls back
-    /// to the Whisper timer exactly as before. Cleared on `reset()`.
-    @ObservationIgnored
-    var dictationAppleLive = false
     /// Streaming caption sink for dictation: called with the full running
     /// transcript after each live result. RecordingSession points this at
     /// the widget's caption pill for `.dictation` sessions and leaves it
     /// nil otherwise (meetings render live text in their own transcript
-    /// view — no caption wanted). Fires from BOTH streaming paths — Apple
-    /// (`applyAppleLiveResult` → `ingest`) and Nemotron
-    /// (`applyNemotronRunningText`); the Nemotron omission shipped in
-    /// 1.0.7.65 and read in the field as "включаю превью — ничего не
-    /// происходит" (Егор, 2026-08-31), because the dark flag outranks the
-    /// Apple path in `startLivePath`. NOT the Whisper fallback: its
+    /// view — no caption wanted). Fires from the Nemotron streaming path
+    /// (`applyNemotronRunningText`; Apple's live engine fed it too until it
+    /// was removed 13.12.2026). NOT the Whisper fallback: its
     /// ~per-window cadence is too coarse to read as "live" and would make
     /// the pill look broken. Cleared on `reset()`.
     @ObservationIgnored
@@ -565,59 +541,25 @@ final class Transcriber {
     /// continues regardless.
     func resume() {
         guard isRunning, liveTier != .off else { return }
-        // Apple engine keeps streaming across pause (no buffers flow while
-        // the upstream capture is paused), so there's nothing to re-arm.
-        if appleEngine != nil { return }
         guard liveTimer == nil else { return }
         scheduleWhisperLiveTimer()
     }
 
     // MARK: - Live engine selection
 
-    /// Pick the live engine for this session: Apple SpeechTranscriber for
-    /// the Lite tier on macOS 26+ with a concrete locale (zero app memory,
-    /// faster); otherwise the Whisper rolling-window timer (Full tier, or
-    /// the Lite fallback while/if Apple is unavailable).
+    /// Pick the live engine for this session: the Whisper rolling-window
+    /// timer, Full or Lite. (On macOS 26 Lite ran on Apple's
+    /// SpeechTranscriber until 13.12.2026; Whisper-Lite, which every
+    /// older macOS had, serves it now.)
     private func startLivePath() {
         // EXPERIMENTAL dictation streaming preview (dark) — see
         // NemotronLiveEngine. Falls back to the Whisper timer when the
         // engine can't run (model not downloaded yet / load failed).
-        // Deliberately outranks the Apple caption path below: the dark
-        // flag exists to test Nemotron, and whoever set it wants that
-        // engine driving, caption or no caption.
         if dictationNemotronLive {
             startNemotronLivePath()
             return
         }
-        if liveTier == .lite || dictationAppleLive, #available(macOS 26, *), let appleLocale = resolvedAppleLocale() {
-            Task { @MainActor [weak self] in
-                guard let self, self.isRunning, self.appleEngine == nil, self.liveTimer == nil else { return }
-                if await AppleSpeechLiveEngine.isUsable(locale: appleLocale),
-                   await AppleSpeechLiveEngine.ensureModelReady(locale: appleLocale) {
-                    let engine = AppleSpeechLiveEngine(locale: appleLocale) { [weak self] result in
-                        self?.applyAppleLiveResult(result)
-                    }
-                    do {
-                        try await engine.start()
-                        guard self.isRunning else { await engine.finish(); return }
-                        // Capture the offset at the moment Apple goes live, so
-                        // its input-relative times map onto session time.
-                        self.appleEngineStartSec = Double(self.samplesDropped + self.allSamples.count) / 16_000.0
-                        self.appleEngine = engine
-                        self.log.info("Live engine: Apple SpeechTranscriber (\(appleLocale.identifier, privacy: .public))")
-                        return
-                    } catch {
-                        self.log.error("Apple live engine failed — using Whisper-Lite: \(error.localizedDescription, privacy: .public)")
-                    }
-                }
-                // Fallback: Whisper rolling-window timer.
-                if self.isRunning, self.appleEngine == nil, self.liveTimer == nil {
-                    self.scheduleWhisperLiveTimer()
-                }
-            }
-        } else {
-            scheduleWhisperLiveTimer()
-        }
+        scheduleWhisperLiveTimer()
     }
 
     private func scheduleWhisperLiveTimer() {
@@ -645,7 +587,7 @@ final class Transcriber {
             if ok {
                 self.nemotronActive = true
                 self.log.info("Live engine: Nemotron 3.5 streaming (dictation preview)")
-            } else if self.liveTimer == nil, self.appleEngine == nil {
+            } else if self.liveTimer == nil {
                 self.log.warning("Nemotron live unavailable — falling back to Whisper live timer")
                 self.scheduleWhisperLiveTimer()
             }
@@ -672,110 +614,20 @@ final class Transcriber {
         invalidateSegmentsCache()
         // The streamed text IS the whole running transcript (it replaces
         // the single pending segment wholesale), so the caption takes it
-        // as-is — no need for the committed+pending merge the Apple path
-        // does in `ingest`.
+        // as-is.
         onDictationLiveText?(trimmed)
     }
 
-    /// Concrete `Locale` for the Apple engine, or nil when the user is on
-    /// Auto-detect (Apple has no language detection — Whisper-Lite, which
-    /// does, handles that case).
-    private func resolvedAppleLocale() -> Locale? {
-        let id = localeIdentifier
-        let prefix = id.split(separator: "-").first.map(String.init)?.lowercased() ?? "auto"
-        guard prefix != "auto", !id.isEmpty else { return nil }
-        return Locale(identifier: id)
-    }
-
     /// Change the live tier mid-session (thermal/low-power auto-downgrade).
-    /// Apple-engine sessions are already Lite and are left as-is; the
-    /// Whisper path re-arms its timer so the new cadence + decode profile
-    /// (both derive from `liveTier`) take effect immediately.
+    /// The Whisper path re-arms its timer so the new cadence + decode
+    /// profile (both derive from `liveTier`) take effect immediately.
     func setLiveTier(_ newTier: LiveTranscriptionTier) {
         guard isRunning, newTier != liveTier else { return }
         liveTier = newTier
-        if appleEngine != nil { return }
         liveTimer?.invalidate()
         liveTimer = nil
         if newTier != .off {
             scheduleWhisperLiveTimer()
-        }
-    }
-
-    private func finishAppleEngine() async {
-        if #available(macOS 26, *), let engine = appleEngine as? AppleSpeechLiveEngine {
-            await engine.finish()
-        }
-        appleEngine = nil
-    }
-
-    /// Map one Apple live result into committed/pending, mirroring
-    /// `applyLivePass`'s 100 ms bucketing so SwiftUI keeps stable row
-    /// identity as a volatile result updates and then finalizes.
-    private func applyAppleLiveResult(_ r: AppleLiveResult) {
-        guard isRunning, let started = sessionStartedAt else { return }
-        let text = r.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let absStart = appleEngineStartSec + r.startSec
-        let absEnd = max(absStart, appleEngineStartSec + r.endSec)
-        let bucket = Int(absStart * 10)
-        let id = bucketIDs[bucket] ?? UUID()
-        bucketIDs[bucket] = id
-
-        if r.isFinal {
-            if !text.isEmpty {
-                let seg = TranscriptSegment(
-                    id: id,
-                    startedAt: started.addingTimeInterval(absStart),
-                    text: text,
-                    isFinal: true,
-                    source: source,
-                    endSec: absEnd,
-                    startSec: absStart
-                )
-                if let idx = committedSegments.firstIndex(where: { $0.id == id }) {
-                    committedSegments[idx] = seg
-                } else {
-                    committedSegments.append(seg)
-                }
-                committedThroughSec = max(committedThroughSec, absEnd)
-                updateLockedLanguageIfPossible()
-            }
-            pendingSegments.removeAll { $0.id == id || $0.endSec <= committedThroughSec }
-        } else if !text.isEmpty {
-            let seg = TranscriptSegment(
-                id: id,
-                startedAt: started.addingTimeInterval(absStart),
-                text: text,
-                isFinal: false,
-                source: source,
-                endSec: absEnd,
-                startSec: absStart
-            )
-            if let idx = pendingSegments.firstIndex(where: { $0.id == id }) {
-                pendingSegments[idx] = seg
-            } else {
-                pendingSegments.removeAll { $0.endSec <= committedThroughSec }
-                pendingSegments.append(seg)
-            }
-        }
-        invalidateSegmentsCache()
-        kickLiveDiarizeIfDue(currentAudioSec: absEnd)
-
-        // Dictation caption: hand the full running text (committed +
-        // volatile tail, in time order) to whoever is listening. Sorted
-        // because a volatile result can still be in `pendingSegments`
-        // while a later bucket has already committed.
-        if let onDictationLiveText {
-            // Tie-break on finality: Swift's sort isn't stable, and a
-            // committed final + volatile tail sharing a 100 ms bucket
-            // must not momentarily swap in the caption.
-            let running = (committedSegments + pendingSegments)
-                .sorted {
-                    ($0.startSec, $0.isFinal ? 0 : 1) < ($1.startSec, $1.isFinal ? 0 : 1)
-                }
-                .map(\.text)
-                .joined(separator: " ")
-            if !running.isEmpty { onDictationLiveText(running) }
         }
     }
 
@@ -825,16 +677,9 @@ final class Transcriber {
         consumerTask?.cancel()
         consumerTask = nil
 
-        // Disarm the dictation caption sink BEFORE finalizing the Apple
-        // engine: `finalizeAndFinishThroughEndOfInput` flushes final
-        // results through `applyAppleLiveResult`, and with the sink
-        // still armed the caption pill — already hidden at key-up by
-        // `RecordingSession.stop()` — would resurrect and sit stale
-        // through the whole inline final pass (review find, 2026-08-29).
-        // The flushed SEGMENTS still land; only the caption goes quiet.
+        // Disarm the dictation caption sink: the caption pill is already
+        // hidden at key-up by `RecordingSession.stop()`.
         onDictationLiveText = nil
-
-        await finishAppleEngine()
 
         // Stop the streaming dictation preview, if it was driving live.
         if nemotronActive {
@@ -937,22 +782,7 @@ final class Transcriber {
         nemotronActive = false
         dictationNemotronLive = false
         nemotronSegmentID = UUID()
-        dictationAppleLive = false
         onDictationLiveText = nil
-        // Tear down a live Apple engine that never went through
-        // `stopCapture()` — discard() and failFast both land here
-        // directly. Left alive, it (a) blocks the NEXT session's
-        // `startLivePath` on its `appleEngine == nil` guard with no
-        // Whisper fallback, and (b) keeps eating that session's buffers
-        // via `ingest`, committing segments with the OLD session's time
-        // base (review find, 2026-08-29). reset() is synchronous, so
-        // finish() is fire-and-forget — the input continuation closes
-        // immediately, which is what stops the result flow.
-        if #available(macOS 26, *), let engine = appleEngine as? AppleSpeechLiveEngine {
-            Task { await engine.finish() }
-        }
-        appleEngine = nil
-        appleEngineStartSec = 0
         committedSegments.removeAll()
         pendingSegments.removeAll()
         invalidateSegmentsCache()
@@ -978,7 +808,6 @@ final class Transcriber {
         // 44.1 kHz wired headset) feeding it the new buffers produced
         // garbage/empty output — live transcription silently froze even
         // though capture, the archive roll, and the petals kept going.
-        // Mirrors the guard AppleSpeechLiveEngine.convert() already uses.
         let inFormat = chunk.pcm.format
         if converter == nil || converterInput != inFormat {
             converter = AudioConverter(inputFormat: inFormat)
@@ -1002,12 +831,6 @@ final class Transcriber {
             log.info("Transcriber rolling buffer trimmed: dropped \(toDrop, privacy: .public) samples (total dropped: \(self.samplesDropped, privacy: .public))")
         }
 
-        // Forward to the Apple live engine (Lite tier, macOS 26+) when active.
-        // `allSamples` still accumulates above for the final Whisper pass.
-        if #available(macOS 26, *), let engine = appleEngine as? AppleSpeechLiveEngine {
-            engine.ingest(chunk.pcm)
-        }
-
         // Streaming dictation preview (dark) — forward the converted
         // chunk to the Nemotron engine. Cheap enqueue; decode runs on
         // the engine's actor off the main thread, strictly FIFO.
@@ -1020,7 +843,7 @@ final class Transcriber {
 
     private func kickLiveTranscribe() {
         guard isRunning, transcribeTask == nil, !allSamples.isEmpty else { return }
-        // A dictation on Parakeet or Apple's engine no longer waits for
+        // A dictation on Parakeet no longer waits for
         // Whisper to load (field report 27.10), so its live timer can tick
         // with no model in memory — and `WhisperEngine.transcribe` would
         // start (or join) a full model load mid-dictation. Skip the window:

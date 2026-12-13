@@ -333,14 +333,6 @@ final class DictationPaste {
         if case .bench(let allowed, _, _, _) = mode, allowed != route { return skipped(.consent) }
         if let length = DictationCleanup.lengthSkip(text, kind: route.kind) { return skipped(length) }
         let language = await DictationCleanup.language(of: text)
-        // Apple's on-device model is asked only for a language it is known
-        // to write: one it doesn't, it refuses or answers in another, and
-        // a text whose language couldn't be told may be either.
-        if route.kind == .appleIntelligence {
-            guard let language, #available(macOS 26.0, *), AppleIntelligenceSummarizer.supportsLanguage(language) else {
-                return skipped(.language)
-            }
-        }
 
         let terms: [String]
         let deadline: Duration?

@@ -331,18 +331,6 @@ extension RecordingSession {
                 // Silero for the silence trim before Parakeet — from disk
                 // only; without it the buffer goes untrimmed.
                 WhisperEngine.shared.warmSpeechDetectionFromCache()
-            case .appleSpeech:
-                if #available(macOS 26, *) {
-                    let localeID = settings.dictationLocale.isEmpty
-                        ? settings.defaultTranscriptionLocale
-                        : settings.dictationLocale
-                    if localeID != "auto", !localeID.isEmpty {
-                        let locale = Locale(identifier: localeID)
-                        // Ensures the OS model is installed (background
-                        // download on first use); no in-app weight.
-                        Task { await AppleSpeechEngine.ensureModelReady(locale: locale) }
-                    }
-                }
             }
             if settings.dictationUseNemotronLive {
                 // Warm the streaming preview engine during the hold so the

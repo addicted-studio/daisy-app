@@ -599,7 +599,7 @@ nonisolated enum TokenCostEstimator {
         // usage we can price, and the spend lands on the user's
         // subscription rather than a metered key.
         // The Daisy Subscription: a flat price, the model's bill is ours.
-        case .appleIntelligence, .cursor, .ollama, .lmStudio, .mcp, .agentCLI, .daisyLocal, .daisySubscription:
+        case .cursor, .ollama, .lmStudio, .mcp, .agentCLI, .daisyLocal, .daisySubscription:
             return nil
         }
         return nil
@@ -1188,7 +1188,7 @@ final class TokenLedger {
     // MARK: Helpers
 
     /// Providers that actually cost money. Ollama and LM Studio run on
-    /// the user's own machine; Apple Intelligence is on-device. MCP is
+    /// the user's own machine. MCP is
     /// whatever the user pointed it at, so we don't claim to know.
     ///
     /// Caveat worth remembering: an Ollama model tagged `:cloud` proxies
@@ -1198,7 +1198,7 @@ final class TokenLedger {
     nonisolated static func isBilled(_ kind: SummaryProviderKind) -> Bool {
         switch kind {
         case .anthropic, .openai, .cursor, .kimi, .gemini, .yandex, .gigachat, .deepseek, .grok: return true
-        case .appleIntelligence, .ollama, .lmStudio, .mcp, .agentCLI, .daisyLocal, .daisySubscription: return false
+        case .ollama, .lmStudio, .mcp, .agentCLI, .daisyLocal, .daisySubscription: return false
         }
     }
 }

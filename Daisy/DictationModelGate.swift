@@ -45,7 +45,7 @@ enum DictationModelGate {
     /// with its progress on the widget — so the key's release finds it
     /// ready instead of nothing to fall back to. Not on an Intel Mac,
     /// where Parakeet is the only engine there is.
-    static func plan(engine: DictationEngine, parakeet: Parakeet, appleSpeechReady: Bool,
+    static func plan(engine: DictationEngine, parakeet: Parakeet,
                      whisperRunsHere: Bool = true, languageSkipsParakeet: Bool = false) -> Plan {
         switch engine {
         case .whisper:
@@ -58,8 +58,6 @@ enum DictationModelGate {
             // for; Whisper takes this one and Parakeet is there next time.
             if parakeet.isDownloading || parakeet.failedRecently { return .whisper }
             return parakeet.hasCompleteModel ? .loadParakeet : .whisper
-        case .appleSpeech:
-            return appleSpeechReady ? .none : .whisper
         }
     }
 

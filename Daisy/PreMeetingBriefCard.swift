@@ -303,7 +303,6 @@ struct PreMeetingBriefCompact: View {
         case consent(provider: String)
         /// Briefs are off (the default); offered with what they'd use.
         case off(pastMeetings: Int)
-        case appleIntelligence
         /// No model can write it now; the reason goes in the tooltip.
         case noModel(reason: String)
         case failed
@@ -342,9 +341,6 @@ struct PreMeetingBriefCompact: View {
                 Text("Daisy can brief you from \(count) past meetings with these people: what you discussed and what’s still open"),
                 button: "Turn on briefs", action: onTurnOn
             )
-        case .appleIntelligence:
-            note(Text("Apple Intelligence doesn’t write briefs yet. Choose another model in Settings"),
-                 link: "Settings", action: onSettings)
         case .noModel(let reason):
             note(Text("Briefs are written by the summary model. Connect one in Settings"),
                  link: "Settings", action: onSettings)
@@ -466,7 +462,7 @@ struct PreMeetingBriefSummary: View {
         case .needsConsent(let provider): return .consent(provider: provider)
         case .disabled: return .off(pastMeetings: pastMeetings)
         case .unavailable(let reason):
-            return summarizer.providerKind == .appleIntelligence ? .appleIntelligence : .noModel(reason: reason)
+            return .noModel(reason: reason)
         case .failed: return .failed
         }
     }

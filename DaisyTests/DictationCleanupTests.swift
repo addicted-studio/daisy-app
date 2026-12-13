@@ -419,13 +419,13 @@ struct DictationCleanupGateTests {
     private let scratch = ScratchDefaults("DictationCleanup")
     private let anthropic = DictationCleanup.Route(kind: .anthropic, destination: "anthropic")
     private let subscription = DictationCleanup.Route(kind: .daisySubscription, destination: "daisySubscription")
-    private let apple = DictationCleanup.Route(kind: .appleIntelligence, destination: "appleIntelligence")
+    private let local = DictationCleanup.Route(kind: .daisyLocal, destination: "daisyLocal")
 
     @Test("off by default; on, a provider on this Mac needs no yes and any other needs its own")
     func gate() {
-        #expect(DictationCleanup.gate(enabled: false, kind: .appleIntelligence, isLocal: true, allowed: true) == .skip(.off))
+        #expect(DictationCleanup.gate(enabled: false, kind: .daisyLocal, isLocal: true, allowed: true) == .skip(.off))
         #expect(DictationCleanup.gate(enabled: true, kind: nil, isLocal: false, allowed: true) == .skip(.provider))
-        #expect(DictationCleanup.gate(enabled: true, kind: .appleIntelligence, isLocal: true, allowed: false) == .run)
+        #expect(DictationCleanup.gate(enabled: true, kind: .daisyLocal, isLocal: true, allowed: false) == .run)
         #expect(DictationCleanup.gate(enabled: true, kind: .anthropic, isLocal: false, allowed: false) == .skip(.consent))
         #expect(DictationCleanup.gate(enabled: true, kind: .anthropic, isLocal: false, allowed: true) == .run)
         // Ollama by its endpoint, not by its name: remote, it needs the yes.
@@ -441,7 +441,7 @@ struct DictationCleanupGateTests {
         #expect(DictationCleanup.standingSkip(Standing(enabled: true)) == .provider)
         #expect(DictationCleanup.standingSkip(Standing(enabled: true, route: anthropic)) == .consent)
         #expect(DictationCleanup.standingSkip(Standing(enabled: true, route: anthropic, allowed: true)) == nil)
-        #expect(DictationCleanup.standingSkip(Standing(enabled: true, route: apple, isLocal: true)) == nil)
+        #expect(DictationCleanup.standingSkip(Standing(enabled: true, route: local, isLocal: true)) == nil)
         // The subscription isn't there: nothing is asked, with or without the yes.
         #expect(DictationCleanup.standingSkip(Standing(enabled: true, route: subscription, allowed: true, subscriptionActive: false)) == .noSubscription)
         #expect(DictationCleanup.standingSkip(Standing(enabled: true, route: subscription, subscriptionActive: false)) == .noSubscription)
@@ -474,7 +474,8 @@ struct DictationCleanupGateTests {
         let viaFallback = Summarizer.provider(for: .interactive, chosen: .daisyLocal, interactiveFallback: .anthropic)
         #expect(Summarizer.dictationCleanupProvider(interactive: viaFallback, openAIViaAccount: false) == .anthropic)
         let noFallback = Summarizer.provider(for: .interactive, chosen: .daisyLocal, interactiveFallback: nil)
-        #expect(Summarizer.dictationCleanupProvider(interactive: noFallback, openAIViaAccount: false) == nil)
+        // Without our polish adapter: the default reads this Mac's disk, where it may be.
+        #expect(Summarizer.dictationCleanupProvider(interactive: noFallback, openAIViaAccount: false, localPolish: false) == nil)
     }
 
     @Test("a yes is one provider's, for where it sends text; a provider chosen later inherits none")
@@ -574,9 +575,9 @@ struct DictationCleanupGateTests {
         #expect(permit(office, current: moved, .stored(defaults)) == .consent)
         #expect(permit(anthropic, current: nil, .stored(defaults)) == .provider)
         // On this Mac no yes is needed, but the switch still is.
-        #expect(permit(apple, current: apple, isLocal: true, .stored(defaults)) == nil)
+        #expect(permit(local, current: local, isLocal: true, .stored(defaults)) == nil)
         defaults.set(false, forKey: DictationCleanup.enabledKey)
-        #expect(permit(apple, current: apple, isLocal: true, .stored(defaults)) == .off)
+        #expect(permit(local, current: local, isLocal: true, .stored(defaults)) == .off)
         // The bench's own yes: the stored one isn't read — the route still is.
         #expect(permit(anthropic, current: anthropic, .granted) == nil)
         #expect(permit(anthropic, current: moved, .granted) == .consent)
@@ -604,11 +605,11 @@ struct DictationCleanupGateTests {
         let forty = String(repeating: "a", count: 40)
         #expect(DictationCleanup.lengthSkip(forty, kind: .openai) == .short)
         #expect(DictationCleanup.lengthSkip(forty + "b", kind: .openai) == nil)
-        #expect(DictationCleanup.lengthSkip(forty, kind: .appleIntelligence) == nil)
+        #expect(DictationCleanup.lengthSkip(forty, kind: .daisyLocal) == nil)
         #expect(DictationCleanup.lengthSkip(String(repeating: "a", count: 1200), kind: .anthropic) == nil)
         #expect(DictationCleanup.lengthSkip(String(repeating: "a", count: 1201), kind: .anthropic) == .long)
         for kind in SummaryProviderKind.allCases {
-            let plain = [.daisySubscription, .anthropic, .appleIntelligence, .daisyLocal].contains(kind)
+            let plain = [.daisySubscription, .anthropic, .daisyLocal].contains(kind)
             #expect(DictationCleanup.repliesInPlainText(kind) == plain, "\(kind)")
         }
     }
@@ -686,13 +687,11 @@ struct DictationCleanupCaptionTests {
     typealias Standing = DictationCleanup.Standing
     private let anthropic = DictationCleanup.Route(kind: .anthropic, destination: "anthropic")
     private let subscription = DictationCleanup.Route(kind: .daisySubscription, destination: "daisySubscription")
-    private let apple = DictationCleanup.Route(kind: .appleIntelligence, destination: "appleIntelligence")
+    private let local = DictationCleanup.Route(kind: .daisyLocal, destination: "daisyLocal")
     private let ollama = DictationCleanup.Route(kind: .ollama, destination: "ollama|http://127.0.0.1:11434")
 
-    private func caption(_ standing: Standing, interactive: SummaryProviderKind = .anthropic,
-                         language: String? = nil, writes: Set<String> = ["en"]) -> DictationCleanupCaption {
-        DictationCleanupCaption.caption(for: standing, interactive: interactive, dictationLanguage: language,
-                                        appleWrites: { writes.contains($0) })
+    private func caption(_ standing: Standing, interactive: SummaryProviderKind = .anthropic) -> DictationCleanupCaption {
+        DictationCleanupCaption.caption(for: standing, interactive: interactive)
     }
 
     @Test("a provider that can't answer while someone waits says so, on or off")
@@ -740,23 +739,16 @@ struct DictationCleanupCaptionTests {
         #expect(caption(Standing(enabled: true, route: anthropic, paused: true)) == .notSentUntilAllowed(anthropic))
     }
 
-    @Test("on this Mac: plainly so, except Apple's model, which writes only some languages")
-    func local() {
+    @Test("on this Mac: plainly so")
+    func onThisMac() {
         #expect(caption(Standing(enabled: true, route: ollama, isLocal: true)) == .onThisMac)
         #expect(caption(Standing(enabled: false, route: ollama, isLocal: true)) == .onThisMac)
-        // Auto: each dictation's own language decides.
-        #expect(caption(Standing(enabled: true, route: apple, isLocal: true)) == .appleIntelligence)
-        // Pinned to a language it writes, and to one it doesn't.
-        #expect(caption(Standing(enabled: true, route: apple, isLocal: true), language: "en") == .appleIntelligence)
-        #expect(caption(Standing(enabled: true, route: apple, isLocal: true), language: "ru") == .appleCannotWrite(language: "ru"))
-        #expect(caption(Standing(enabled: false, route: apple, isLocal: true), language: "ru") == .appleCannotWrite(language: "ru"))
-        // Only Apple's model has a language it can't write.
-        #expect(caption(Standing(enabled: true, route: ollama, isLocal: true), language: "ru") == .onThisMac)
+        #expect(caption(Standing(enabled: true, route: local, isLocal: true)) == .onThisMac)
     }
 
     @Test("the line never promises what the gate refuses")
     func agreesWithTheGate() {
-        let routes: [DictationCleanup.Route?] = [nil, anthropic, subscription, apple, ollama]
+        let routes: [DictationCleanup.Route?] = [nil, anthropic, subscription, local, ollama]
         for route in routes {
             for isLocal in [false, true] {
                 for allowed in [false, true] {
@@ -769,7 +761,7 @@ struct DictationCleanupCaptionTests {
                                 let sends = DictationCleanup.standingSkip(standing) == nil
                                 let saysItSends: Bool
                                 switch line {
-                                case .sent, .onThisMac, .appleIntelligence, .appleCannotWrite: saysItSends = true
+                                case .sent, .onThisMac: saysItSends = true
                                 default: saysItSends = false
                                 }
                                 #expect(saysItSends == sends, "\(standing) → \(line)")

@@ -100,19 +100,6 @@ struct SettingsView: View {
     @State private var hasUnusedModels = false
     @State private var cacheRefreshTick: Int = 0
 
-    /// Whether Apple's on-device speech model covers the dictation
-    /// language, and if so whether it's actually on disk. `nil` = not
-    /// applicable (another engine, "Auto", pre-26) or not checked yet.
-    ///
-    /// The miss is otherwise completely silent — dictation just runs
-    /// Whisper — so the person keeps believing they're on the fast engine
-    /// (Егор, 2026-08-31 field log: Apple never ran once, every word came
-    /// from Whisper). Worth saying out loud, and worth separating "Apple
-    /// has no such language" from "the model hasn't downloaded", because
-    /// the second one is a known Apple bug class and the person can push
-    /// it along by enabling the language in System Settings.
-    @State private var appleSpeechAvailability: AppleSpeechAvailabilityState?
-
     /// Bump to force the layout-fixer caption to re-read state that
     /// isn't Observable (`LayoutAutoFix.isRunning`, installed keyboard
     /// layouts).
@@ -120,12 +107,6 @@ struct SettingsView: View {
     /// Per shortcut row: the row whose shortcut it just took, said under
     /// its recorder until it changes again (`conflictGuarded`).
     @State private var hotkeyTakenFrom: [HotkeySlot: String] = [:]
-
-    /// Mirror of `AppleSpeechLiveEngine.Availability` that doesn't need
-    /// `@available(macOS 26, *)` to exist in this view's state.
-    private enum AppleSpeechAvailabilityState {
-        case ready, notInstalled, unsupported, frameworkUnavailable
-    }
 
     /// UI-language override state. Snapshot at view init so the "restart
     /// needed" hint appears only when the pick differs from what THIS
@@ -1817,23 +1798,6 @@ struct SettingsView: View {
                         Text(DictationEngine.whisper.displayName).tag(DictationEngine.whisper)
                     }
                     Text(DictationEngine.parakeet.displayName).tag(DictationEngine.parakeet)
-                    // Apple SpeechAnalyzer only exists on macOS 26 — hide
-                    // the option below that so users can't pick a dead end.
-                    if #available(macOS 26, *) {
-                        // Greyed out — not hidden — when Apple has no
-                        // model for the dictation language, with the
-                        // reason in the label. Selectable-but-inert was
-                        // the trap: "Apple works great on Russian" while
-                        // every word came from Whisper (2026-09-04, the
-                        // log finally proved it: installed=[en-* only]).
-                        if appleSpeechAvailability == .unsupported {
-                            Text("\(DictationEngine.appleSpeech.displayName) — not available for \(appleSpeechLanguageName)")
-                                .tag(DictationEngine.appleSpeech)
-                                .disabled(true)
-                        } else {
-                            Text(DictationEngine.appleSpeech.displayName).tag(DictationEngine.appleSpeech)
-                        }
-                    }
                 } label: {
                     transcriptionRowLabel(
                         "Model: dictation",
@@ -1846,9 +1810,7 @@ struct SettingsView: View {
                 // Selecting "Faster" (or reopening Settings while it's
                 // already chosen) kicks the Parakeet download so its badge
                 // shows progress — no separate button; the badge IS the
-                // download indicator. Apple needs no download here (the
-                // model ships with the OS; first use pulls it in the
-                // background from the dictation path).
+                // download indicator.
                 .onChange(of: settings.dictationEngine) { _, engine in
                     if engine == .parakeet { Task { await ParakeetEngine.shared.ensureLoaded() } }
                     // Re-scan models on disk now so the "Models" row and
@@ -1867,32 +1829,6 @@ struct SettingsView: View {
                         Task { await ParakeetEngine.shared.ensureLoaded() }
                     }
                 }
-                // Ask the framework whether Apple covers this language,
-                // re-asking whenever the engine or the language changes.
-                .task(id: appleSpeechCheckKey) { await refreshAppleSpeechLocaleSupport() }
-                if settings.dictationEngine == .appleSpeech {
-                    Text("Uses the speech model built into macOS 26 — no download, ~2× faster than Whisper, nothing added to Daisy’s size. Needs a specific language below (not Auto); otherwise dictation falls back to Whisper.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if appleSpeechAvailability == .unsupported {
-                        Text("macOS doesn’t have an Apple speech model for \(appleSpeechLanguageName) — dictation runs on Whisper instead. Everything still works; it just isn’t the faster engine.")
-                            .font(.caption)
-                            .foregroundStyle(Color.daisyWarning)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if appleSpeechAvailability == .frameworkUnavailable {
-                        Text("Apple’s speech engine isn’t available on this Mac — dictation runs on Whisper instead.")
-                            .font(.caption)
-                            .foregroundStyle(Color.daisyWarning)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if appleSpeechAvailability == .notInstalled {
-                        Text("macOS hasn’t downloaded the Apple speech model for \(appleSpeechLanguageName) yet — until it does, dictation runs on Whisper. Daisy asks for it in the background; adding the language in System Settings → Keyboard → Dictation usually brings it down faster.")
-                            .font(.caption)
-                            .foregroundStyle(Color.daisyWarning)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
                 // Built-in brand layer (Egor 2026-07-25) — the only way
                 // the Faster engine (no vocabulary biasing) gets product
                 // names in Latin when you dictate in Russian & co.
@@ -2252,31 +2188,6 @@ struct SettingsView: View {
         .disabled(isDownloadingModel)
     }
 
-    /// The locale dictation actually runs at: the dictation override when
-    /// it's set, otherwise the single transcription language.
-    private var effectiveDictationLocaleID: String {
-        settings.dictationLocale.isEmpty
-            ? settings.defaultTranscriptionLocale
-            : settings.dictationLocale
-    }
-
-    /// Re-run key for the Apple-coverage check: engine or language moved.
-    private var appleSpeechCheckKey: String {
-        "\(settings.dictationEngine)-\(effectiveDictationLocaleID)"
-    }
-
-    /// The same label the Language picker shows ("Русский", not
-    /// "русский"), falling back to the system's language name for an
-    /// identifier that isn't in our list.
-    private var appleSpeechLanguageName: String {
-        let id = effectiveDictationLocaleID
-        if let known = Transcriber.availableLocales.first(where: { $0.id == id }) {
-            return known.label
-        }
-        let code = id.split(separator: "-").first.map(String.init) ?? id
-        return Locale.current.localizedString(forLanguageCode: code) ?? id
-    }
-
     /// Why "Fix the layout as I type" is on but not running, or nil when
     /// it is running (or off, in which case there's nothing to explain).
     /// The layout fixer's honest caption, plus the one condition
@@ -2304,90 +2215,17 @@ struct SettingsView: View {
         return String(localized: "On, but not running yet.")
     }
 
-    private func refreshAppleSpeechLocaleSupport() async {
-        // Checked regardless of which engine is selected: the picker
-        // needs the verdict BEFORE the person picks Apple, to grey the
-        // option out, and the fallback below needs it when the language
-        // changes under an Apple selection.
-        let id = effectiveDictationLocaleID
-        // "Auto" and pre-26 already have their own copy under the picker;
-        // these lines are only about a concrete language.
-        guard id != "auto", !id.isEmpty, #available(macOS 26, *) else {
-            appleSpeechAvailability = nil
-            return
-        }
-        let locale = Locale(identifier: id)
-        // Clear first: the language name in the warning updates the
-        // instant the picker changes, so a stale verdict would name the
-        // NEW language for as long as the check takes to answer.
-        appleSpeechAvailability = nil
-        let availability = await AppleSpeechEngine.availability(locale: locale)
-        // `.task(id:)` cancels the old task but can't unwind an await
-        // already in flight: switch language mid-check and the stale
-        // answer would land last and stick until the next change,
-        // warning about a language you aren't using. Only the answer
-        // that still matches what's on screen is allowed to write.
-        guard !Task.isCancelled, id == effectiveDictationLocaleID else { return }
-        switch availability {
-        case .ready:
-            appleSpeechAvailability = .ready
-        case .notInstalled:
-            appleSpeechAvailability = .notInstalled
-            // Opening Settings is as good a moment as any to ask macOS
-            // for the asset — the person is looking right at the line
-            // that says it's missing.
-            if settings.dictationEngine == .appleSpeech {
-                await AppleSpeechEngine.ensureModelReady(locale: locale, userInitiated: true)
-            }
-        case .unsupported:
-            appleSpeechAvailability = .unsupported
-        case .frameworkUnavailable:
-            appleSpeechAvailability = .frameworkUnavailable
-        }
-        // Apple selected, language it can't do: don't leave a selection
-        // that silently runs Whisper anyway. Fall back to Whisper — the
-        // engine that was actually producing the results — and say so.
-        // (Not Parakeet: that's a separate download the person didn't
-        // ask for.)
-        if settings.dictationEngine == .appleSpeech,
-           appleSpeechAvailability == .unsupported || appleSpeechAvailability == .frameworkUnavailable,
-           !WhisperEngine.runsOnThisMac {
-            // An Intel Mac has no Whisper to fall back on: Faster.
-            settings.dictationEngine = .parakeet
-        } else if settings.dictationEngine == .appleSpeech,
-           appleSpeechAvailability == .unsupported || appleSpeechAvailability == .frameworkUnavailable {
-            settings.dictationEngine = .whisper
-            ToastCenter.shared.show(
-                String(localized: "Apple’s speech engine can’t do \(appleSpeechLanguageName), so dictation is back on Whisper — the engine that was transcribing all along."),
-                style: .info,
-                duration: .seconds(8)
-            )
-        }
-    }
-
     private func downloadAllModels() async {
         // «Download models now» is the person asking for the models: it
         // lifts the hold on one Daisy stopped loading by itself
         // (`ModelLoadGuard`, Sentry DAISY-MAC-4, 12.11).
         await ModelLoadGuard.shared.liftHoldsBeforeLoading()
         await whisper.ensureLoaded()
-        var appleAssetMissing = false
         switch settings.dictationEngine {
         case .whisper:
             break  // covered by the Whisper load above
         case .parakeet:
             await ParakeetEngine.shared.ensureLoaded()
-        case .appleSpeech:
-            if #available(macOS 26, *) {
-                let localeID = settings.dictationLocale.isEmpty
-                    ? settings.defaultTranscriptionLocale
-                    : settings.dictationLocale
-                if localeID != "auto", !localeID.isEmpty {
-                    appleAssetMissing = !(await AppleSpeechEngine.ensureModelReady(
-                        locale: Locale(identifier: localeID), userInitiated: true
-                    ))
-                }
-            }
         }
         await DiarizationEngine.shared.ensureLoaded()
         cacheRefreshTick &+= 1
@@ -2402,7 +2240,6 @@ struct SettingsView: View {
         if settings.dictationEngine == .parakeet, !parakeet.isReady {
             missing.append(String(localized: "fast dictation"))
         }
-        if appleAssetMissing { missing.append(String(localized: "fast dictation")) }
         // `isAvailable` is also false in a build without FluidAudio, where
         // there is nothing to download and complaining would be noise.
         #if canImport(FluidAudio)
@@ -2640,13 +2477,11 @@ struct SettingsView: View {
     }
 
     /// The dictation row's badge follows whichever engine is selected:
-    /// Whisper → the Whisper model's state; Parakeet → Parakeet's; Apple
-    /// → always ok (ships with the OS, nothing to load in-app).
+    /// Whisper → the Whisper model's state; Parakeet → Parakeet's.
     private var dictationBadgeState: StatusBadge.State {
         switch settings.dictationEngine {
         case .parakeet:    return parakeetBadgeState
         case .whisper:     return whisperBadgeState
-        case .appleSpeech: return .ok
         }
     }
 
@@ -2654,7 +2489,6 @@ struct SettingsView: View {
         switch settings.dictationEngine {
         case .parakeet:    return parakeetShortStatus
         case .whisper:     return whisperShortStatus
-        case .appleSpeech: return nil
         }
     }
 
@@ -2828,11 +2662,10 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.menu)
                 .onAppear {
-                    // If a user upgraded TO macOS 26 with an old
-                    // setting OR is downgrading from 26 with
-                    // .appleIntelligence stuck in UserDefaults,
-                    // bounce them onto a valid provider so the
-                    // picker doesn't render an unreachable selection.
+                    // A selection the picker doesn't offer is moved onto
+                    // one it does, so it never renders an unreachable
+                    // value. (A stored Apple Intelligence, removed
+                    // 13.12.2026, already loads as the default.)
                     if !availableSummaryProviders.contains(summarizer.ownProviderKind),
                        let firstAvailable = availableSummaryProviders.first {
                         summarizer.chooseOwnProvider(firstAvailable)
@@ -2844,29 +2677,15 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                } else if let warning = appleIntelligenceLanguageWarning {
-                    // Said here, before the first recording: Apple Intelligence
-                    // picked by someone whose meetings arrive in a language it
-                    // can't write would otherwise find out from a meeting with
-                    // no summary (backlog 32 A-3, 19.10.2026). The explicit
-                    // summary language keeps its own warning under its picker.
-                    // Only while it writes: the check needs its availability.
-                    Text(warning)
-                        .font(.caption)
-                        .foregroundStyle(Color.daisyWarning)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 providerInlineRows
 
-                // Test row — final action in the block. Apple
-                // Intelligence has nothing to validate remotely so
-                // we skip it for that provider. While the subscription
-                // writes it tests the own provider all the same, by name
-                // (`runProbe(kind:)`): set up before it is chosen.
-                if summarizer.ownProviderKind != .appleIntelligence {
-                    summaryTestRow(for: summarizer.ownProviderKind)
-                }
+                // Test row — final action in the block. While the
+                // subscription writes it tests the own provider all the
+                // same, by name (`runProbe(kind:)`): set up before it is
+                // chosen.
+                summaryTestRow(for: summarizer.ownProviderKind)
             } header: {
                 summaryProviderHeader("Summary provider", active: !summarizer.usesDaisySubscription)
             } footer: {
@@ -2890,31 +2709,13 @@ struct SettingsView: View {
             summaryTestPreviewSection
 
             Section {
-                // With Apple Intelligence the list shrinks to languages the
-                // on-device model can actually WRITE (asking for e.g.
-                // Russian silently yields English). The stored choice stays
-                // listed even if unsupported — so the picker never shows a
-                // blank value — with an explicit warning underneath.
-                let aiProvider = summarizer.providerKind == .appleIntelligence
                 Picker("Summary language", selection: $settings.summaryLanguage) {
-                    ForEach(SummaryLanguage.allCases.filter {
-                        !aiProvider
-                            || $0.supportedByAppleIntelligence
-                            || $0.id == settings.summaryLanguage
-                    }) { lang in
+                    ForEach(SummaryLanguage.allCases) { lang in
                         Text(lang.displayName).tag(lang.id)
                     }
                 }
                 .pickerStyle(.menu)
                 .settingsRow(.summaryLanguage)
-                if aiProvider,
-                   let lang = SummaryLanguage(rawValue: settings.summaryLanguage),
-                   !lang.supportedByAppleIntelligence {
-                    Text("Apple Intelligence can't write summaries in \(lang.displayName) — they'll come out in English. Pick a supported language or switch to a cloud provider.")
-                        .font(.caption)
-                        .foregroundStyle(Color.daisyWarning)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
 
                 Toggle(isOn: $settings.protectSensitiveDataBeforeCloudAI) {
                     Text("Protect sensitive data before cloud AI")
@@ -2977,7 +2778,7 @@ struct SettingsView: View {
             Section {
                 Toggle(isOn: $settings.morningBriefEnabled) {
                     Text("Morning brief")
-                    Text("A card on Home each day: your meetings and open action items from recent sessions. When there are open items, your summary provider can add a short intro; Apple Intelligence doesn’t write one")
+                    Text("A card on Home each day: your meetings and open action items from recent sessions. When there are open items, your summary provider can add a short intro")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -3213,14 +3014,10 @@ struct SettingsView: View {
     /// Inline credential / model rows for the own provider — the one in
     /// use unless the subscription writes, and editable either way.
     /// Lives inside the unified Summary section so picker → keys →
-    /// model render as one visual block. Apple Intelligence has no
-    /// inline rows (nothing to configure).
+    /// model render as one visual block.
     @ViewBuilder
     private var providerInlineRows: some View {
         switch summarizer.ownProviderKind {
-        case .appleIntelligence:
-            EmptyView()
-
         case .daisySubscription:
             // Its rows are block one's, whichever provider is in use.
             EmptyView()
@@ -3772,21 +3569,14 @@ struct SettingsView: View {
         }
     }
 
-    /// SummaryProviderKind cases visible to the user on the current
-    /// macOS version. Apple Intelligence is hidden on macOS 14/15
-    /// because its underlying framework (FoundationModels) only
-    /// exists from Tahoe onward — surfacing it on Sonoma would
-    /// show a control that has no working code path behind it.
+    /// SummaryProviderKind cases visible to the user.
     ///
     /// «Локальная модель Daisy» isn't offered until its Settings row comes
     /// (Л-4); it shows only when already chosen (by the hidden default
     /// `daisy.summaryProvider = daisyLocal`), so the picker doesn't move
     /// the person off it.
     private var availableSummaryProviders: [SummaryProviderKind] {
-        if #available(macOS 26.0, *) {
-            return Summarizer.offeredProviders(selected: summarizer.ownProviderKind, appleIntelligence: true)
-        }
-        return Summarizer.offeredProviders(selected: summarizer.ownProviderKind, appleIntelligence: false)
+        Summarizer.offeredProviders(selected: summarizer.ownProviderKind)
     }
 
     /// Single Test-button enable rule across all providers — saves
@@ -3795,7 +3585,6 @@ struct SettingsView: View {
     private func testSummaryButtonDisabled(for kind: SummaryProviderKind) -> Bool {
         if summaryTestResult == .testing { return true }
         switch kind {
-        case .appleIntelligence: return true
         // The row isn't drawn for a free account; the same rule, should it be.
         case .daisySubscription: return !subscriptionCanBeTested
         case .daisyLocal: return !LocalSummaryModel.isInstalled
@@ -3873,8 +3662,6 @@ struct SettingsView: View {
     /// captions.
     private var summarySectionFooter: String {
         switch summarizer.ownProviderKind {
-        case .appleIntelligence:
-            return String(localized: "Runs entirely on-device. Nothing about the transcript leaves your Mac. Apple's local model doesn't support every language (e.g. Russian) — for those, switch to a cloud provider.")
         case .daisySubscription:
             return daisySubscriptionFooter
         case .anthropic:
@@ -4377,39 +4164,6 @@ struct SettingsView: View {
         case .unavailable(let reason), .unverified(let reason): return reason
         case .unknown: return ""
         }
-    }
-
-    private var summarizerAvailable: Bool {
-        if case .available = summarizer.availability { return true }
-        return false
-    }
-
-    /// Apple Intelligence on "Auto", with meetings most likely in a
-    /// language it can't write — see `AppleIntelligenceLanguageGate`.
-    /// Only while the model is usable: an unavailable one has its own
-    /// reason in the footer, and would answer "no" for every language.
-    private var appleIntelligenceLanguageWarning: String? {
-        guard summarizerAvailable,
-              let code = AppleIntelligenceLanguageGate.languageToWarnAbout(
-                  provider: summarizer.providerKind,
-                  summaryLanguage: settings.summaryLanguage,
-                  interfaceLanguage: AppleIntelligenceLanguageGate.interfaceLanguage(override: Self.currentAppLanguage()),
-                  transcriptionLanguage: settings.defaultTranscriptionLocale,
-                  supports: Self.appleIntelligenceWrites
-              ) else { return nil }
-        return AppleIntelligenceLanguageGate.settingsWarning(
-            provider: SummaryProviderKind.appleIntelligence.shortName,
-            languageCode: code
-        )
-    }
-
-    /// The live answer on macOS 26; the static list where the framework
-    /// doesn't exist (the provider isn't offered there either).
-    private static func appleIntelligenceWrites(_ code: String) -> Bool {
-        if #available(macOS 26.0, *) {
-            return AppleIntelligenceSummarizer.supportsLanguage(code)
-        }
-        return SummaryLanguage(rawValue: code)?.supportedByAppleIntelligence ?? true
     }
 
     /// Whether there is a Voice Profile to imitate. Read straight from the
@@ -5011,8 +4765,7 @@ private struct DictationCleanupRow: View {
         let _ = settings.fixesDictationByContext
         let standing = DictationCleanup.standing(summarizer: summarizer)
         let caption = DictationCleanupCaption.caption(
-            for: standing, interactive: summarizer.interactiveProviderKind,
-            dictationLanguage: dictationLanguage, appleWrites: { Self.appleWrites($0) })
+            for: standing, interactive: summarizer.interactiveProviderKind)
         let needsYes = standing.route != nil && !standing.isLocal && !standing.allowed
         let consent = DictationCleanupConsent()
 
@@ -5058,20 +4811,6 @@ private struct DictationCleanupRow: View {
         }
     }
 
-    /// The language dictation is pinned to in Settings, as a code; nil
-    /// for Auto, where it is told from each dictation.
-    private var dictationLanguage: String? {
-        let pinned = settings.dictationLocale.isEmpty ? settings.defaultTranscriptionLocale : settings.dictationLocale
-        let trimmed = pinned.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty, trimmed.lowercased() != "auto" else { return nil }
-        return Locale(identifier: trimmed).language.languageCode?.identifier.lowercased()
-    }
-
-    private static func appleWrites(_ language: String) -> Bool {
-        if #available(macOS 26.0, *) { return AppleIntelligenceSummarizer.supportsLanguage(language) }
-        return false
-    }
-
     /// The provider as the yes names it: with its address, where it has one.
     private static func name(_ route: DictationCleanup.Route) -> String {
         DictationCleanupConsent.Grant(kind: route.kind, destination: route.destination).displayName
@@ -5102,11 +4841,6 @@ private struct DictationCleanupRow: View {
             return String(localized: "\(kind.shortName) didn’t answer several times in a row. Daisy tries again in a few minutes; until then dictation is inserted as recognized")
         case .onThisMac:
             return String(localized: "Runs on this Mac")
-        case .appleIntelligence:
-            return String(localized: "Runs on this Mac. Apple Intelligence corrects only dictations in a language it writes and can tell from the text; the rest are inserted as recognized")
-        case .appleCannotWrite(let language):
-            return AppleIntelligenceLanguageGate.cannotWritePhrase(provider: "Apple Intelligence", languageCode: language)
-                + " " + String(localized: "Dictations in that language are inserted as recognized")
         }
     }
 

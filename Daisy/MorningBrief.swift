@@ -13,8 +13,8 @@
 //  No lede without open items, on any provider (daisy-app#12): the prompt
 //  asks for what is open, and with nothing open a model made it up — people,
 //  overdue reports. The meetings are on the card either way, and the
-//  calendar then goes to nobody. And none from Apple Intelligence
-//  (`SummaryProviderKind.writesDayLede`).
+//  calendar then goes to nobody. (Apple Intelligence wrote none either,
+//  until it was removed 13.12.2026.)
 //
 //  Privacy contract mirrors the pre-meeting brief: a LOCAL summary
 //  provider auto-generates; a CLOUD provider waits for an explicit
@@ -106,7 +106,7 @@ final class MorningBriefStore {
         // still shows every open step — it reads the store, not this.
         let openItems = Self.itemsForProvider(ActionItemStore.shared.openItems, gate: .current)
         // First, before anything kept from earlier: with everything closed
-        // since, or on Apple Intelligence, the lede on screen goes too. The
+        // since, the lede on screen goes too. The
         // stored one stays — on a cold launch the items may not be loaded.
         let provider = Summarizer.shared.providerKind
         guard Self.hasLede(openItems: openItems, provider: provider) else {
@@ -202,7 +202,7 @@ final class MorningBriefStore {
     /// Whether the card has an intro written by a model: something is open,
     /// and the provider writes one.
     static func hasLede(openItems: [TrackedActionItem], provider: SummaryProviderKind) -> Bool {
-        !openItems.isEmpty && provider.writesDayLede
+        !openItems.isEmpty
     }
 
     /// The open steps the lede's request may carry to the provider the

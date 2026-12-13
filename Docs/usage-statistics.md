@@ -91,7 +91,7 @@ refuses anything else.
 | `summary.<provider>` | a meeting summary was made |
 | `summary.failed.<provider>` | a meeting summary failed |
 | `dictation.done` | a dictation produced text |
-| `dictation.engine.whisper` / `parakeet` / `apple_speech` | which engine produced it |
+| `dictation.engine.whisper` / `parakeet` / `apple_speech` | which engine produced it (`apple_speech` up to Daisy 1.0.8.74; Apple Speech was removed on 13.12.2026) |
 | `dictation.repaste` | "Paste last dictation" was used |
 | `import.file` | an audio or video file was imported |
 | `import.archive` | a `.daisy` session archive was imported |
@@ -133,7 +133,7 @@ The rest are counted from Daisy 1.0.8.35.
 
 `<provider>` is the kind of summary provider, never the model, key or
 account:
-- `apple`, `anthropic`, `openai`, `openai_account` (a ChatGPT account), `gemini`, `cursor`, `kimi`, `yandex`, `gigachat`, `deepseek`, `grok`;
+- `apple` (Apple Intelligence, up to Daisy 1.0.8.74; removed on 13.12.2026), `anthropic`, `openai`, `openai_account` (a ChatGPT account), `gemini`, `cursor`, `kimi`, `yandex`, `gigachat`, `deepseek`, `grok`;
 - `ollama`, `lmstudio`, `mcp`, `agent_cli`;
 - `daisy_local` (Daisy's own local model, on this Mac);
 - `daisy_subscription` (the Daisy Subscription, through Daisy's server).

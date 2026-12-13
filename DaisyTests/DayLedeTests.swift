@@ -37,8 +37,8 @@ struct DayLedeTests {
     }
 
     @Test(arguments: SummaryProviderKind.allCases)
-    func withSomethingOpenEveryProviderButAppleIsAsked(provider: SummaryProviderKind) {
-        #expect(MorningBriefStore.hasLede(openItems: [item], provider: provider) == (provider != .appleIntelligence))
+    func withSomethingOpenEveryProviderIsAsked(provider: SummaryProviderKind) {
+        #expect(MorningBriefStore.hasLede(openItems: [item], provider: provider))
     }
 
     /// The words the models filled in when nothing in the data matched.

@@ -285,12 +285,9 @@ struct VoiceNoteSummaryTests {
     }
 
     @Test func aProviderLimitIsNotAFault() {
-        #expect(Summarizer.isProviderLimit(AppleIntelligenceContextExceeded(message: "too long")))
         #expect(Summarizer.isProviderLimit(Daisy.SummaryProviderError.unsupportedLanguage(provider: "Apple Intelligence", languageCode: "ru")))
         #expect(!Summarizer.isProviderLimit(Daisy.SummaryProviderError.missingAPIKey(provider: "Anthropic")))
         #expect(!Summarizer.isProviderLimit(CancellationError()))
-        // The person still reads what they always read.
-        #expect(AppleIntelligenceContextExceeded(message: "too long").localizedDescription == "too long")
     }
 
     @Test func aVoiceNotesPromptIsDaisyCoresOneVoice() {
@@ -544,7 +541,7 @@ struct VoiceNoteSelectionTests {
         let cloudSwitch = VoiceNoteCloudSwitch(defaults: scratch.make())
         let anthropic = Daisy.SummaryProviderKind.anthropic.rawValue
         let openai = Daisy.SummaryProviderKind.openai.rawValue
-        let apple = Daisy.SummaryProviderKind.appleIntelligence.rawValue
+        let apple = Daisy.SummaryProviderKind.daisyLocal.rawValue
         let note = since.addingTimeInterval(600)
 
         cloudSwitch.set(true, provider: anthropic, now: since)

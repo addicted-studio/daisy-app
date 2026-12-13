@@ -123,8 +123,8 @@ struct SubscriptionLookTests {
     /// Refresh, the subscription's footer.
     private func aiBlocks(_ store: DaisyAccountStore, subscriptionWrites: Bool, subscriptionActive: Bool,
                           own: SummaryProviderKind = .anthropic) -> some View {
-        let footer = own == .appleIntelligence
-            ? String(localized: "Runs entirely on-device. Nothing about the transcript leaves your Mac. Apple's local model doesn't support every language (e.g. Russian) — for those, switch to a cloud provider.")
+        let footer = own == .daisyLocal
+            ? String(localized: "On this Mac — nothing is sent anywhere.")
             : String(localized: "Transcripts are sent to Anthropic over HTTPS using your own API key. Create one at console.anthropic.com/settings/keys — it's stored in your macOS Keychain. Each summary costs roughly $0.01–0.05.")
         return Form {
             Section("Daisy Subscription") {
@@ -139,7 +139,7 @@ struct SubscriptionLookTests {
             }
             Section {
                 Picker("Provider", selection: .constant(own)) {
-                    ForEach(Summarizer.offeredProviders(selected: own, appleIntelligence: true), id: \.self) { kind in
+                    ForEach(Summarizer.offeredProviders(selected: own), id: \.self) { kind in
                         Text(kind.displayName(ollamaModel: nil)).tag(kind)
                     }
                 }
@@ -191,7 +191,7 @@ struct SubscriptionLookTests {
             ("ai-1-subscription-writes", subscriber, true, true, .anthropic),
             ("ai-2-own-writes", subscriber, false, true, .anthropic),
             ("ai-3-free-subscription-writes", trial, true, false, .anthropic),
-            ("ai-4-subscription-writes-apple", subscriber, true, true, .appleIntelligence),
+            ("ai-4-subscription-writes-local", subscriber, true, true, .daisyLocal),
         ]
         for (name, store, writes, activeSub, own) in states {
             for scheme in [ColorScheme.light, .dark] {

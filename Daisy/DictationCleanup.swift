@@ -183,7 +183,7 @@ nonisolated extension DictationCleanup {
     /// JSON envelope every text-shaped task gets.
     static func repliesInPlainText(_ kind: SummaryProviderKind) -> Bool {
         switch kind {
-        case .daisySubscription, .anthropic, .appleIntelligence, .daisyLocal: true
+        case .daisySubscription, .anthropic, .daisyLocal: true
         default: false
         }
     }
@@ -697,18 +697,10 @@ nonisolated enum DictationCleanupCaption: Equatable, Sendable {
     case limitReached(DictationCleanup.Limit)
     case paused(SummaryProviderKind)
     case onThisMac
-    /// Apple's model: only the languages it writes.
-    case appleIntelligence
-    /// Apple's model, and the dictation language set in Settings is one it
-    /// doesn't write.
-    case appleCannotWrite(language: String)
 
-    /// `interactive`: the provider chosen, for naming one that can't do
-    /// it. `dictationLanguage`: the language pinned for dictation, nil for
-    /// Auto. `appleWrites`: whether Apple's model writes a language.
+    /// `interactive`: the provider chosen, for naming one that can't do it.
     static func caption(
-        for standing: DictationCleanup.Standing, interactive: SummaryProviderKind,
-        dictationLanguage: String?, appleWrites: (String) -> Bool
+        for standing: DictationCleanup.Standing, interactive: SummaryProviderKind
     ) -> DictationCleanupCaption {
         // With the switch off the line says what turning it on would do,
         // so the gate is asked as if it were on.
@@ -727,10 +719,7 @@ nonisolated enum DictationCleanupCaption: Equatable, Sendable {
         case .paused where standing.enabled: return .paused(route.kind)
         default: break
         }
-        guard standing.isLocal else { return .sent(route) }
-        guard route.kind == .appleIntelligence else { return .onThisMac }
-        if let dictationLanguage, !appleWrites(dictationLanguage) { return .appleCannotWrite(language: dictationLanguage) }
-        return .appleIntelligence
+        return standing.isLocal ? .onThisMac : .sent(route)
     }
 
     /// The «Allow sending to …» button goes with this line only.

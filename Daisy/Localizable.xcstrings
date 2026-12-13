@@ -1111,6 +1111,16 @@
         }
       }
     },
+    "Dictation can’t start: on an Intel Mac it needs Faster dictation ready. Check %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовка не запустилась: на Intel-маке нужна готовая модель «Быстрее». Проверь %@."
+          }
+        }
+      }
+    },
     "Dictation can’t start: on an Intel Mac it needs Faster or Apple dictation ready. Check %@." : {
       "localizations" : {
         "ru" : {
@@ -1127,6 +1137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбери для диктовки «Быстрее» или Apple"
+          }
+        }
+      }
+    },
+    "Pick Faster for dictation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери для диктовки «Быстрее»"
           }
         }
       }
@@ -7634,6 +7654,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "54321"
+          }
+        }
+      }
+    },
+    "A card on Home each day: your meetings and open action items from recent sessions. When there are open items, your summary provider can add a short intro" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневная карточка на главном экране: твои встречи и открытые задачи из недавних записей. Если задачи есть, провайдер саммари может добавить короткое вступление"
           }
         }
       }

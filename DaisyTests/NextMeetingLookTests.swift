@@ -100,8 +100,6 @@ private func states() -> [(String, LookState)] {
     m.plan = .present(L("Показать отчёты, обсудить смету, назначить обучение\nСпросить про CRM\nДоступы",
                         "Show the reports, go over the quote, set up training\nAsk about the CRM\nAccess"), file: nil)
     s.append(("04-today-briefs-off", m))
-    m = base; m.brief = .appleIntelligence
-    s.append(("05-today-brief-apple-intelligence", m))
     m = base; m.brief = .noModel(reason: ""); m.tasks = Array(tasks.prefix(1))
     s.append(("06-today-no-provider", m))
     m = base; m.brief = .failed; m.tasks = []

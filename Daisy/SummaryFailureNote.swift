@@ -25,8 +25,9 @@ import os
 /// Carried from the provider's error through `Summarizer.lastFailureCause`
 /// into the note, so the banner can offer the right button (19.10.2026).
 nonisolated enum SummaryFailureCause: Codable, Equatable, Sendable {
-    /// Apple Intelligence can't write this language (Russian among
-    /// them); `languageCode` is nil when it refused without being asked
+    /// The provider can't write this language (Apple Intelligence and
+    /// Russian, until it was removed 13.12.2026 — notes from then still
+    /// read); `languageCode` is nil when it refused without being asked
     /// for one. Trying again changes nothing — another provider does.
     case unsupportedLanguage(languageCode: String?)
 
@@ -52,7 +53,7 @@ nonisolated struct SummaryFailureNote: Codable, Equatable, Sendable {
     /// without the "choose another provider" the button already is.
     var languageSentence: String? {
         guard case .unsupportedLanguage(let code) = cause else { return nil }
-        return AppleIntelligenceLanguageGate.cannotWritePhrase(provider: provider, languageCode: code)
+        return SummaryProviderError.cannotWritePhrase(provider: provider, languageCode: code)
     }
 
     /// Returns what it wrote, for `announce`.

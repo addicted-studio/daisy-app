@@ -388,10 +388,6 @@ final class PreMeetingBriefStore {
                 default:
                     publish(.failed(msg))
                 }
-            } else if error is AppleIntelligenceContextExceeded {
-                // Too long for the on-device model — what a
-                // `modelUnavailable` said before it got its own type (07.11).
-                publish(.unavailable(msg))
             } else {
                 publish(.failed(msg))
             }

@@ -1332,7 +1332,7 @@ struct ModelLoadHoldTests {
         for engine in ModelLoadEngine.allCases {
             let (loadGuard, dir) = held([engine])
             defer { try? FileManager.default.removeItem(at: dir) }
-            #expect(ModelPreparation().needsAttention(dictationEngine: .appleSpeech, usesNemotronLive: false,
+            #expect(ModelPreparation().needsAttention(dictationEngine: .whisper, usesNemotronLive: false,
                                                       loadGuard: loadGuard))
         }
     }
@@ -1344,8 +1344,6 @@ struct ModelLoadHoldTests {
         #expect(RecordingSession.dictationRefusalOnUnsupportedMac(engine: .parakeet, heldParakeet: nil)
                 == RecordingSession.dictationNeedsFastEngineMessage)
         // Another engine chosen: Parakeet's hold is not why this dictation can't run.
-        #expect(RecordingSession.dictationRefusalOnUnsupportedMac(engine: .appleSpeech, heldParakeet: held)
-                == RecordingSession.dictationNeedsFastEngineMessage)
         #expect(RecordingSession.dictationRefusalOnUnsupportedMac(engine: .whisper, heldParakeet: held)
                 == RecordingSession.dictationNeedsFastEngineMessage)
     }

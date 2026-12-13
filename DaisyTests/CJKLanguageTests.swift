@@ -223,18 +223,15 @@ struct DictationLanguageRouteTests {
     @Test("the gate waits for Whisper for such a dictation, except where Whisper can't run")
     func gate() {
         let ready = DictationModelGate.Parakeet(isReady: true, isDownloading: false, hasCompleteModel: true, failedRecently: false)
-        #expect(DictationModelGate.plan(engine: .parakeet, parakeet: ready, appleSpeechReady: false,
+        #expect(DictationModelGate.plan(engine: .parakeet, parakeet: ready,
                                         languageSkipsParakeet: true) == .whisper)
-        #expect(DictationModelGate.plan(engine: .parakeet, parakeet: ready, appleSpeechReady: false,
+        #expect(DictationModelGate.plan(engine: .parakeet, parakeet: ready,
                                         languageSkipsParakeet: false) == .none)
-        #expect(DictationModelGate.plan(engine: .parakeet, parakeet: ready, appleSpeechReady: false,
+        #expect(DictationModelGate.plan(engine: .parakeet, parakeet: ready,
                                         whisperRunsHere: false, languageSkipsParakeet: true) == .none)
-        // Other engines aren't Parakeet's to route.
-        #expect(DictationModelGate.plan(engine: .appleSpeech, parakeet: ready, appleSpeechReady: true,
-                                        languageSkipsParakeet: true) == .none)
     }
 
-    @Test("the last dictation's language is remembered from Whisper and Apple, never from Parakeet")
+    @Test("the last dictation's language is remembered from Whisper, never from Parakeet")
     func memory() {
         let scratch = ScratchDefaults("DictationLanguageMemory")
         let memory = DictationLanguageMemory(defaults: scratch.make())
@@ -272,7 +269,7 @@ struct DictationLanguageRouteTests {
         // An English dictation Whisper heard puts Parakeet back.
         memory.record(text: "Please send the slides to everyone before the call tomorrow.", engine: "whisper")
         #expect(memory.last == "en")
-        memory.record(text: "我们明天下午三点在会议室开会，请大家准时参加。", engine: "apple_speech")
+        memory.record(text: "我们明天下午三点在会议室开会，请大家准时参加。", engine: "whisper")
         #expect(memory.last == "zh")
         // Short Japanese is told by its kana.
         #expect(Route.language(ofText: "はい、了解です") == "ja")

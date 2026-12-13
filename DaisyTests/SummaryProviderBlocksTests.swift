@@ -29,20 +29,17 @@ struct SummaryProviderBlocksTests {
     @Test("the subscription is never the own provider: a subscriber from 1.0.8.58 gets the default")
     func subscriptionIsNeverTheOwnProvider() {
         #expect(Summarizer.ownProvider(stored: nil, selected: .daisySubscription, default: .anthropic) == .anthropic)
-        #expect(Summarizer.ownProvider(stored: .daisySubscription, selected: .daisySubscription, default: .appleIntelligence) == .appleIntelligence)
+        #expect(Summarizer.ownProvider(stored: .daisySubscription, selected: .daisySubscription, default: .gemini) == .gemini)
         #expect(Summarizer.ownProvider(stored: .daisySubscription, selected: .openai, default: .anthropic) == .openai)
     }
 
     @Test("the picker offers one's own providers, never the subscription")
     func pickerOffersOwnProviders() {
         for selected in SummaryProviderKind.allCases {
-            for appleIntelligence in [true, false] {
-                let offered = Summarizer.offeredProviders(selected: selected, appleIntelligence: appleIntelligence)
-                #expect(!offered.contains(.daisySubscription))
-                #expect(offered.contains(.appleIntelligence) == appleIntelligence)
-                #expect(offered.contains(.daisyLocal) == (selected == .daisyLocal))
-                #expect(offered.contains(.anthropic) && offered.contains(.openai))
-            }
+            let offered = Summarizer.offeredProviders(selected: selected)
+            #expect(!offered.contains(.daisySubscription))
+            #expect(offered.contains(.daisyLocal) == (selected == .daisyLocal))
+            #expect(offered.contains(.anthropic) && offered.contains(.openai))
         }
     }
 
@@ -101,8 +98,47 @@ struct SummaryProviderBlocksTests {
         let empty = scratch.make()
         #expect(SummaryProviderChoiceStore(defaults: empty).load(default: .anthropic).own == .anthropic)
         #expect(empty.string(forKey: SummaryProviderChoiceStore.ownKey) == SummaryProviderKind.anthropic.rawValue)
-        // The selection itself isn't written by a launch: the default can change with the system.
-        #expect(empty.string(forKey: SummaryProviderChoiceStore.selectedKey) == nil)
+        // The selection is written too, so a default that changes doesn't move the person.
+        #expect(empty.string(forKey: SummaryProviderChoiceStore.selectedKey) == SummaryProviderKind.anthropic.rawValue)
+    }
+
+    @Test("Apple Intelligence kept from before 13.12 loads as the Daisy Subscription, and stays so")
+    func appleIntelligenceLoadsAsTheDefault() {
+        // Chosen, or the macOS 26 default kept as the own provider at a launch.
+        for selected in ["appleIntelligence", nil] {
+            let defaults = scratch.make()
+            if let selected { defaults.set(selected, forKey: SummaryProviderChoiceStore.selectedKey) }
+            defaults.set("appleIntelligence", forKey: SummaryProviderChoiceStore.ownKey)
+            defaults.set("appleIntelligence", forKey: SummaryProviderChoiceStore.interactiveKey)
+            let expected = SummaryProviderChoice(selected: .daisySubscription, own: .anthropic, interactiveFallback: nil)
+            #expect(SummaryProviderChoiceStore(defaults: defaults)
+                .load(default: Summarizer.defaultProviderKind, ownDefault: Summarizer.defaultOwnProviderKind) == expected)
+            #expect(SummaryProviderChoiceStore(defaults: defaults)
+                .load(default: Summarizer.defaultProviderKind, ownDefault: Summarizer.defaultOwnProviderKind) == expected)
+        }
+        #expect(Summarizer.defaultProviderKind == .daisySubscription)
+        #expect(SummaryProviderKind(rawValue: "appleIntelligence") == nil)
+    }
+
+    @Test("someone on the old default of macOS 14/15 keeps Anthropic, not the new default")
+    func oldDefaultStays() {
+        let defaults = scratch.make()
+        defaults.set(SummaryProviderKind.anthropic.rawValue, forKey: SummaryProviderChoiceStore.ownKey)
+        let choice = SummaryProviderChoiceStore(defaults: defaults)
+            .load(default: Summarizer.defaultProviderKind, ownDefault: Summarizer.defaultOwnProviderKind)
+        #expect(choice == SummaryProviderChoice(selected: .anthropic, own: .anthropic, interactiveFallback: nil))
+    }
+
+    @Test("a Summarizer on defaults that say Apple Intelligence picks the subscription, not an empty picker")
+    @MainActor
+    func summarizerMigratesAppleIntelligence() {
+        let defaults = scratch.make()
+        defaults.set("appleIntelligence", forKey: SummaryProviderChoiceStore.selectedKey)
+        defaults.set("appleIntelligence", forKey: SummaryProviderChoiceStore.ownKey)
+        let summarizer = Summarizer(readinessOverride: { .ready }, recheckDelays: [], defaults: defaults)
+        #expect(summarizer.providerKind == .daisySubscription)
+        #expect(summarizer.ownProviderKind == .anthropic)
+        #expect(Summarizer.offeredProviders(selected: summarizer.ownProviderKind).contains(summarizer.ownProviderKind))
     }
 
     @Test("a kept own provider gone stale is put right on disk, not only in memory")

@@ -192,7 +192,7 @@ final class ModelPreparation {
         // has to be one that runs there.
         let whisperRunsHere = WhisperEngine.runsOnThisMac
         if !whisperRunsHere, settings.dictationEngine == .whisper {
-            error = String(localized: "Dictation can’t start: on an Intel Mac it needs Faster or Apple dictation ready. Check \(SettingsRow.dictationEngine.path).")
+            error = String(localized: "Dictation can’t start: on an Intel Mac it needs Faster dictation ready. Check \(SettingsRow.dictationEngine.path).")
             return
         }
         if whisperRunsHere {
@@ -226,16 +226,6 @@ final class ModelPreparation {
                 if case .failed(let reason) = ParakeetEngine.shared.state { error = reason }
                 else { error = String(localized: "Couldn’t prepare fast dictation. Try again.") }
                 return
-            }
-        }
-        if settings.dictationEngine == .appleSpeech, #available(macOS 26, *) {
-            let locale = settings.dictationLocale.isEmpty ? settings.defaultTranscriptionLocale : settings.dictationLocale
-            if !locale.isEmpty, locale != "auto" {
-                stage = String(localized: "Preparing Apple dictation…")
-                guard await AppleSpeechEngine.ensureModelReady(locale: Locale(identifier: locale), userInitiated: true) else {
-                    error = String(localized: "Apple dictation is unavailable for this language. Choose Standard in \(SettingsRow.dictationEngine.path) and try again.")
-                    return
-                }
             }
         }
         if steppedAside { noteSteppedAside(); return }

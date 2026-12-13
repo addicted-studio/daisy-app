@@ -7,7 +7,7 @@ A Mac app that records your meetings and transcribes them on-device, with a loca
 ## Download
 
 - **[Latest release on GitHub](https://github.com/addicted-studio/daisy-app/releases/latest)** or **[mydaisy.io](https://mydaisy.io)** — the same signed, notarized DMG.
-- Apple Silicon (M1 or later), macOS 14 Sonoma or later. Intel Macs are not supported: the DMG is a universal build, but Intel builds are untested. The Apple Intelligence summarizer and the Apple SpeechAnalyzer dictation engine need macOS 26.
+- Apple Silicon (M1 or later), macOS 14 Sonoma or later. Intel Macs are not supported: the DMG is a universal build, but Intel builds are untested.
 - Updates arrive in the app through Sparkle.
 
 ## Privacy, checkable
@@ -15,7 +15,7 @@ A Mac app that records your meetings and transcribes them on-device, with a loca
 - **Stays on the Mac:** audio, transcripts, summaries and speaker voice fingerprints, as plain files under `~/Library/Application Support/Daisy` (or a folder you pick). Transcription and speaker separation run on-device. No account and no analytics SDK. If you agree, once a day Daisy sends anonymous feature counts — no content, no identifier; the full list is in [Docs/usage-statistics.md](Docs/usage-statistics.md).
 - **Leaves only after you turn it on:** transcript text, never audio, to the cloud summarizer you set up (Anthropic, OpenAI, Google Gemini, Kimi, YandexGPT, GigaChat, DeepSeek, Grok or Cursor on your key, or your ChatGPT account); meeting titles and attendee names to Anthropic web search if you enable attendee research; a session you send to Notion, Linear, Slack, a webhook or another MCP server; session text, summaries, voice fingerprints and screenshots to your own iCloud if you turn on iPhone sync (audio never goes through the cloud); Google sign-in if you connect Google Calendar; a crash report to Sentry (`*.ingest.de.sentry.io`), only when you press Send after a crash — Daisy asks on the next launch and shows the whole report first: where it failed, the app and macOS versions and the Mac model.
 - **Otherwise the network sees:** the update check and download from `mydaisy.io`, the one-time download of the speech models — the standard one from a fresh install's first launch (not while Low Data Mode is on), the others when first needed — from `models.mydaisy.io`, with `huggingface.co` at a pinned commit as the fallback (live preview's Nemotron model, which the mirror doesn't carry, comes from `huggingface.co` at its current version), never with a Hugging Face token (on macOS 26, Apple's speech engine fetches its language files from Apple), and, if you press Download on a local summary model in Settings → Summary → Ollama, that model file from `ollama.com`.
-- **Check it yourself in ten minutes:** block Daisy in a firewall, set the summarizer to Apple Intelligence or a local model, record a meeting, and you still get a transcript and a summary. The steps and the hosts the app can reach are at <https://mydaisy.io/verify-local>.
+- **Check it yourself in ten minutes:** block Daisy in a firewall, set the summarizer to a local model, record a meeting, and you still get a transcript and a summary. The steps and the hosts the app can reach are at <https://mydaisy.io/verify-local>.
 
 ## MCP in five minutes
 
@@ -64,7 +64,7 @@ Full text in [`LICENSE`](./LICENSE). The additional terms, and the brand artwork
 Three capture modes, one app:
 
 - **Meetings** — records both sides of a call (your mic + the other side via system-audio loopback), no bot joining the meeting. On-device transcription + diarization (`Remote A` / `Remote B`, with optional mic-side attribution), a summary, action items, and a draft follow-up. Optional extras include periodic screenshots with on-device OCR, a preparation brief built from the agenda and past sessions, evidence-backed progress against the meeting plan, local meeting analytics, and custom meeting apps beyond the built-in list.
-- **Push-to-talk dictation** — hold a hotkey, speak, and the text is pasted at your cursor in any app. Three on-device engines: Whisper (default), Parakeet (FluidAudio) for lower latency, and Apple SpeechAnalyzer on macOS 26 (zero download). A custom-vocabulary dictionary fixes names/jargon, an optional voice profile learns your phrasing, and a rolling 24-hour history lets you re-copy.
+- **Push-to-talk dictation** — hold a hotkey, speak, and the text is pasted at your cursor in any app. Two on-device engines: Whisper (default) and Parakeet (FluidAudio) for lower latency. A custom-vocabulary dictionary fixes names/jargon, an optional voice profile learns your phrasing, and a rolling 24-hour history lets you re-copy.
 - **Voice notes** — quick one-off thoughts saved to your Library. Optional: import existing **Apple Voice Memos** as flat transcripts (on-device, opt-in, needs Full Disk Access).
 
 Around the edges: morning and end-of-day summaries on Home, an opt-in keyboard-layout auto-fixer (retypes text entered in the wrong layout, with undo and per-app exceptions), and provider-returned ChatGPT plan-window usage plus local token accounting for API providers. The UI is localized in English and Russian.
@@ -112,11 +112,11 @@ Key services that drive the app:
 - `CoreAudioMicRecorder` — CoreAudio mic capture with route-change recovery and the archive `.caf` writer (replaced the old AVAudioEngine tap to fix route-change/Bluetooth dropouts)
 - `SystemAudioCapture` / `ProcessTapAudioCapture` — the remote side of a meeting. The main path on macOS 14.4+ is a Core Audio process tap (the smaller "System Audio Recording Only" permission; it keeps working with Bluetooth output). `SCStream` loopback is the fallback: on older macOS, before the tap permission is granted or after it is refused, when the tap fails to start, or when it hears nothing that `SCStream` does. Silent-capture detection and warnings
 - `Transcriber` / `WhisperEngine` — WhisperKit on-device transcription with a Silero VAD pre-pass
-- `ParakeetEngine` / `AppleSpeechEngine` — the two alternative dictation engines: FluidAudio Parakeet-TDT (low latency) and Apple SpeechAnalyzer (macOS 26, no model download); Whisper is the default
+- `ParakeetEngine` — the alternative dictation engine: FluidAudio Parakeet-TDT (low latency); Whisper is the default
 - Diarization + speaker memory — FluidAudio (Pyannote) labels remote voices; named speakers are remembered locally by a short voice fingerprint
 - `DictationPaste` — pastes dictated text at the cursor via the Accessibility API, restoring your prior clipboard
 - `RecordingSession` — orchestrates a session, owns calendar binding and auto-stop scheduling
-- `Summarizer` — multi-provider LLM dispatch: Apple Intelligence (on-device), ChatGPT account, Anthropic, OpenAI, Google Gemini, Kimi (Moonshot), YandexGPT (Yandex AI Studio), GigaChat (cloud.ru), DeepSeek, Grok (xAI), Cursor API key, Ollama, LM Studio (local), or an MCP summarizer
+- `Summarizer` — multi-provider LLM dispatch: the Daisy Subscription (the default), ChatGPT account, Anthropic, OpenAI, Google Gemini, Kimi (Moonshot), YandexGPT (Yandex AI Studio), GigaChat (cloud.ru), DeepSeek, Grok (xAI), Cursor API key, Ollama, LM Studio (local), or an MCP summarizer
 - `SensitiveDataProtector` — optional on-device pseudonymization/redaction boundary for supported remote summaries
 - `MeetingPreparation` / `MeetingPlanAnalysis` / `MeetingAnalytics` — pre-meeting context, evidence-backed agenda progress, and local call metrics
 - `ScreenshotCapture` — opt-in periodic screenshots of the meeting window with Vision OCR; screen text flows into the transcript and summary
@@ -166,7 +166,6 @@ Daisy is free, open source and built independently. If it saves you time, you ca
 - [Sparkle](https://sparkle-project.org) — in-app auto-updates
 - [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift) by Argmax — Apple Silicon Whisper inference (part of the Argmax OSS SDK)
 - [FluidAudio](https://github.com/FluidInference/FluidAudio) by Fluid Inference — Parakeet ASR + speaker diarization (Apache 2.0)
-- [FoundationModels](https://developer.apple.com/documentation/foundationmodels) — on-device summarization via Apple Intelligence (macOS 26+)
 
 ### Models
 

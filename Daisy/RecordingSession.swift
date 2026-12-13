@@ -2188,7 +2188,7 @@ final class RecordingSession {
     }
 
     static var dictationNeedsFastEngineMessage: String {
-        String(localized: "Pick Faster or Apple for dictation")
+        String(localized: "Pick Faster for dictation")
     }
 
     /// Why a dictation is refused on an Intel Mac. With Faster chosen and
@@ -2272,7 +2272,7 @@ final class RecordingSession {
             whisperState: whisperState,
             modelIsCached: modelIsCached,
             isOnline: NetworkMonitor.shared.isOnline,
-            // A dictation on Parakeet or Apple's engine may not need Whisper
+            // A dictation on Parakeet may not need Whisper
             // at all; whether it does is decided after `.preparing`
             // (`dictationModelPlan`), where a Whisper that can't load
             // still refuses it the same way.
@@ -2592,12 +2592,12 @@ final class RecordingSession {
 
         // What this start waits for before the microphone opens. A
         // meeting, a voice note and a Whisper dictation need Whisper; a
-        // dictation on Parakeet or Apple's engine needs only its own
+        // dictation on Parakeet needs only its own
         // engine (field report 27.10: a dictation on a ready Parakeet sat
         // behind a meeting model that couldn't load — the widget spun for
         // a minute and the start was refused). Whisper stays the
-        // fallback: a Parakeet that can't load, or an Apple model that
-        // isn't installed, sends this dictation to Whisper as before.
+        // fallback: a Parakeet that can't load sends this dictation to
+        // Whisper as before.
         // Launch preloads a Parakeet that is on disk, so this usually
         // finds it ready; not ready while that load runs, after memory
         // pressure released it, after a failed load, or when Parakeet was
@@ -2636,7 +2636,7 @@ final class RecordingSession {
         }
 
         // A fast-engine dictation that turned out to need Whisper after all
-        // (Parakeet downloading or failed, Apple's model not installed) on
+        // (Parakeet downloading or failed) on
         // a Mac where Whisper can't run: said plainly, not «repair it».
         if needsWhisper && !WhisperEngine.runsOnThisMac {
             if dictationPurpose == .paste {
@@ -2841,11 +2841,10 @@ final class RecordingSession {
         // AppSettings — when OFF, the transcriber accumulates audio
         // for `runFinalPass()` but doesn't fire per-window Whisper
         // commits during the meeting. A dictation's tier comes from its
-        // engine, not from this setting — see `liveTier(mode:…)`.
+        // preview, not from this setting — see `liveTier(mode:…)`.
         let tier = Self.liveTier(
             mode: currentMode,
             setting: settings.liveTranscriptionTier,
-            dictationEngine: settings.dictationEngine,
             nemotronLive: settings.dictationUseNemotronLive
         )
         // Per recording, like the tier: the transcribers outlive any one
@@ -2860,18 +2859,12 @@ final class RecordingSession {
         // only; the pasted final text is unchanged. See NemotronLiveEngine.
         micTranscriber.dictationNemotronLive =
             currentMode == .dictation && settings.dictationUseNemotronLive
-        // Live word-by-word caption for dictation — the native-macOS-
-        // dictation experience (Egor, 2026-08-29), rendered on the
-        // widget's caption pill. The flag below routes the live path
-        // through AppleSpeechLiveEngine; the sink carries the running
-        // text out and is armed for EVERY dictation session, because
-        // either streaming engine can be the one driving (Nemotron
-        // outranks Apple in `Transcriber.startLivePath`). Both are
-        // no-ops unless a streaming path actually starts — a Whisper
-        // fallback keeps today's behaviour: live timer, no caption,
-        // unchanged paste.
-        micTranscriber.dictationAppleLive =
-            currentMode == .dictation && settings.dictationEngine == .appleSpeech
+        // Live word-by-word caption for dictation (Egor, 2026-08-29),
+        // rendered on the widget's caption pill. The sink carries the
+        // running text of the streaming preview (Nemotron) out; a no-op
+        // unless it actually starts — the Whisper path keeps its live
+        // timer, no caption, unchanged paste. (Apple's live engine drove
+        // it too, until 13.12.2026.)
         // NB: written as if/else, not `?:` — the ternary over an optional
         // @MainActor closure fails to type-check on the Xcode 27 beta
         // compiler ("failed to produce diagnostic for expression").
@@ -3704,9 +3697,8 @@ final class RecordingSession {
         // streaming until `stopCapture()` far below (after the audio
         // teardown awaits), and a streaming engine landing one more
         // result in that window would re-open the pill we just closed —
-        // stale text hanging over the inline final pass. Apple's cadence
-        // made this a near-miss; Nemotron's 560 ms chunks would hit it
-        // almost every time (review find, 2026-08-31).
+        // stale text hanging over the inline final pass. Nemotron's 560 ms
+        // chunks would hit it almost every time (review find, 2026-08-31).
         micTranscriber.onDictationLiveText = nil
         removeThermalDowngrade()
         // No stop-click cue — it fired before capture stopped (tailing the
@@ -4432,8 +4424,7 @@ final class RecordingSession {
         }()
         let needsDiskCheck = engine == .parakeet && !parakeet.isReady && !isDownloading && !failedRecently
             && WhisperEngine.runsOnThisMac
-        // Parakeet only: Whisper detects the language itself, and Apple's
-        // engine is given the pinned one.
+        // Parakeet only: Whisper detects the language itself.
         var route = DictationLanguageRoute.Decision.unknown
         if engine == .parakeet {
             let pinned = settings.dictationLocale.isEmpty
@@ -4462,21 +4453,11 @@ final class RecordingSession {
         }
         dictationLanguageRoute = route
         let skipsParakeet = route.skipsParakeet && WhisperEngine.runsOnThisMac
-        var appleSpeechReady = false
-        if engine == .appleSpeech, #available(macOS 26, *) {
-            let localeID = settings.dictationLocale.isEmpty
-                ? settings.defaultTranscriptionLocale
-                : settings.dictationLocale
-            if localeID != "auto", !localeID.isEmpty {
-                appleSpeechReady = await AppleSpeechLiveEngine.availability(locale: Locale(identifier: localeID)) == .ready
-            }
-        }
         return DictationModelGate.plan(
             engine: engine,
             parakeet: .init(isReady: parakeet.isReady, isDownloading: isDownloading,
                             hasCompleteModel: needsDiskCheck && !skipsParakeet && ParakeetEngine.hasCompleteModel(),
                             failedRecently: failedRecently),
-            appleSpeechReady: appleSpeechReady,
             whisperRunsHere: WhisperEngine.runsOnThisMac,
             languageSkipsParakeet: skipsParakeet
         )
@@ -4705,13 +4686,13 @@ final class RecordingSession {
     /// that replaces every live line (`fullReplace`, and its keep-the-live-
     /// lines guard skips `.dictationFinal`), and `stop()` cancels the
     /// window in flight for that reason. So a dictation runs no live
-    /// Whisper — unless a streaming engine drives its live caption: Apple's
-    /// (engine `.appleSpeech`) or the Nemotron preview. Those start from
-    /// `Transcriber.startLivePath`, which only a non-off tier reaches.
+    /// Whisper — unless the Nemotron preview drives its live caption. It
+    /// starts from `Transcriber.startLivePath`, which only a non-off tier
+    /// reaches.
     static func liveTier(mode: RecordingMode, setting: LiveTranscriptionTier,
-                         dictationEngine: DictationEngine, nemotronLive: Bool) -> LiveTranscriptionTier {
+                         nemotronLive: Bool) -> LiveTranscriptionTier {
         guard mode == .dictation else { return setting }
-        return nemotronLive || dictationEngine == .appleSpeech ? .full : .off
+        return nemotronLive ? .full : .off
     }
 
     /// Watch thermal state + Low Power Mode while a Full-tier session runs
@@ -4721,7 +4702,7 @@ final class RecordingSession {
     private func installThermalDowngrade(startedTier: LiveTranscriptionTier) {
         removeThermalDowngrade()
         startedLiveTier = startedTier
-        // Only Full sessions have headroom to shed; Lite/Off/Apple are
+        // Only Full sessions have headroom to shed; Lite/Off are
         // already light. (A dictation is Full only with a streaming
         // caption engine, and short — harmless.)
         guard startedTier == .full else { return }

@@ -196,7 +196,7 @@ nonisolated enum ImprovementStats {
             case .summary(let kind, let account): return ["summary." + Self.provider(kind, account)]
             case .summaryFailed(let kind, let account): return ["summary.failed." + Self.provider(kind, account)]
             case .dictation(let engine):
-                let known = ["whisper", "parakeet", "apple_speech"].contains(engine)
+                let known = ["whisper", "parakeet"].contains(engine)
                 return known ? ["dictation.done", "dictation.engine." + engine] : ["dictation.done"]
             case .dictationRepaste: return ["dictation.repaste"]
             case .importFile: return ["import.file"]
@@ -243,7 +243,6 @@ nonisolated enum ImprovementStats {
 
         static func provider(_ kind: SummaryProviderKind, _ account: Bool) -> String {
             switch kind {
-            case .appleIntelligence: return "apple"
             case .anthropic: return "anthropic"
             case .openai: return account ? "openai_account" : "openai"
             case .gemini: return "gemini"
@@ -301,6 +300,13 @@ nonisolated enum ImprovementStats {
         ] + providers.map { "summary." + $0 } + providers.map { "summary.failed." + $0 }
           + DaisyKeyIntentName.allCases.map { "daisy_key.intent." + $0.rawValue })
     }()
+
+    /// On the published list still, as daisy-api keeps it, and never
+    /// counted again: Apple Intelligence and Apple Speech were removed
+    /// 13.12.2026 (Egor).
+    static let retiredNames: Set<String> = [
+        "summary.apple", "summary.failed.apple", "dictation.engine.apple_speech",
+    ]
 
     /// Counts one occurrence, when the person agreed. Cheap; any thread.
     static func record(_ event: Event, count: Int = 1) {

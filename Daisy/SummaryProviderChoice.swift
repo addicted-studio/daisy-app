@@ -78,10 +78,28 @@ nonisolated struct SummaryProviderChoiceStore: @unchecked Sendable {
     /// longer says what it was. (Review 27.11: kept only in memory, it was
     /// gone after «switch on, quit» for everyone coming from a build that
     /// didn't keep it, and the second block named the default provider.)
-    func load(default fallback: SummaryProviderKind) -> SummaryProviderChoice {
-        let selected = kind(Self.selectedKey) ?? fallback
+    ///
+    /// No selection kept means the default was in use, and it was kept as
+    /// the own provider at that launch: that one stays, so a default that
+    /// changes (Anthropic on macOS 14/15 until 13.12.2026) doesn't move
+    /// someone who had it working. A selection that no longer names a
+    /// provider — `appleIntelligence`, removed 13.12.2026 — gets
+    /// `fallback`, and an own one like it `ownFallback`. Either way the
+    /// selection is written then, so the next launch reads the same.
+    func load(
+        default fallback: SummaryProviderKind, ownDefault ownFallback: SummaryProviderKind? = nil
+    ) -> SummaryProviderChoice {
         let kept = kind(Self.ownKey)
-        let own = Summarizer.ownProvider(stored: kept, selected: selected, default: fallback)
+        let storedSelection = defaults.string(forKey: Self.selectedKey)
+        let selected: SummaryProviderKind
+        if let stored = storedSelection.flatMap(SummaryProviderKind.init(rawValue:)) {
+            selected = stored
+        } else {
+            selected = (storedSelection == nil ? kept : nil) ?? fallback
+            defaults.set(selected.rawValue, forKey: Self.selectedKey)
+        }
+        let ownDefault = ownFallback ?? fallback
+        let own = Summarizer.ownProvider(stored: kept, selected: selected, default: ownDefault)
         if own != kept { defaults.set(own.rawValue, forKey: Self.ownKey) }
         let interactive = kind(Self.interactiveKey)
         return SummaryProviderChoice(

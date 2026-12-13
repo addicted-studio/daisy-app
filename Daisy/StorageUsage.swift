@@ -231,10 +231,6 @@ enum StorageUsage {
     ///     dictation model AND the diarization / VAD models. Counting
     ///     the root rather than the Parakeet folders alone is the
     ///     difference between "1.2 GB" and the truth.
-    ///
-    /// Apple's SpeechAnalyzer models are deliberately absent: macOS owns
-    /// them, they're shared with every other app, and no button in Daisy
-    /// can free them.
     nonisolated private static func modelBytes() -> Int64 {
         var total = WhisperEngine.totalCacheSizeBytes()
         if let fluid = fluidAudioModelsRoot() {

@@ -4,10 +4,11 @@
 //  SummaryProvider.swift
 //  Daisy
 //
-//  Abstraction over different summarization back-ends. Daisy ships three:
+//  Abstraction over different summarization back-ends, among them:
 //
-//    • AppleIntelligenceSummarizer — default, 100% on-device via Apple
-//      FoundationModels. Best for privacy. Limited to en/es/fr/de/it/pt/ja/ko/zh.
+//    • DaisySubscriptionSummarizer — the default: Daisy's own subscription.
+//      (Apple Intelligence was removed 13.12.2026: its on-device model holds
+//      about 4K tokens and doesn't write Russian.)
 //    • AnthropicAPISummarizer — user provides API key. Strong multilingual
 //      (including RU/PL/UA), best quality on hard meetings.
 //    • OpenAIAPISummarizer — user provides API key. Multilingual.
@@ -23,8 +24,10 @@ import os
 
 /// What kind of LLM is producing the summary. Persisted as a raw String
 /// in UserDefaults; API tokens for the cloud providers live in Keychain.
+///
+/// `appleIntelligence` was a case until 13.12.2026; a stored value of it no
+/// longer decodes and loads as the default (`SummaryProviderChoiceStore`).
 enum SummaryProviderKind: String, Codable, CaseIterable, Sendable {
-    case appleIntelligence
     case anthropic
     case openai
     /// Google Gemini via its OpenAI-compatible endpoint, on the user's
@@ -93,7 +96,6 @@ enum SummaryProviderKind: String, Codable, CaseIterable, Sendable {
 
     var displayName: String {
         switch self {
-        case .appleIntelligence: return String(localized: "Apple Intelligence (on-device)")
         case .anthropic: return String(localized: "Anthropic Claude API")
         case .openai: return String(localized: "OpenAI")
         case .gemini: return String(localized: "Google Gemini API")
@@ -114,7 +116,6 @@ enum SummaryProviderKind: String, Codable, CaseIterable, Sendable {
 
     var shortName: String {
         switch self {
-        case .appleIntelligence: return "Apple Intelligence"
         case .anthropic: return String(localized: "Anthropic")
         case .openai: return String(localized: "OpenAI")
         case .cursor: return String(localized: "Cursor")
@@ -136,16 +137,8 @@ enum SummaryProviderKind: String, Codable, CaseIterable, Sendable {
     /// NOT local for `.agentCLI`: the request is relayed by a CLI on the
     /// user's Mac, but the inference happens at OpenAI.
     var isLocal: Bool {
-        self == .appleIntelligence || self == .ollama || self == .lmStudio || self == .mcp || self == .daisyLocal
+        self == .ollama || self == .lmStudio || self == .mcp || self == .daisyLocal
     }
-
-    /// Whether the day card's intro is asked of it. Not of Apple's on-device
-    /// model (measured 24.11 on macOS 27, daisy-app#12): with three meetings
-    /// and nothing open it wrote of «the promised update for Sarah», with
-    /// two open items it called one «promised to Alex» and both overdue, and
-    /// Russian items came back in English. Told to state only what is there,
-    /// it repeated the list under it and took today for tomorrow.
-    var writesDayLede: Bool { self != .appleIntelligence }
 
     var requiresAPIKey: Bool {
         self == .anthropic || self == .openai || self == .cursor || self == .kimi || self == .gemini
@@ -156,8 +149,6 @@ enum SummaryProviderKind: String, Codable, CaseIterable, Sendable {
     /// providers at a glance: `"<destination> — <data flow>."`
     var privacyTag: String {
         switch self {
-        case .appleIntelligence:
-            return String(localized: "On-device — nothing is sent anywhere.")
         case .anthropic:
             return String(localized: "Sent to Anthropic over HTTPS, using your API key.")
         case .openai:
@@ -247,8 +238,8 @@ nonisolated enum SummaryReadiness: Equatable, Sendable {
 protocol SummaryProvider: Sendable {
     var kind: SummaryProviderKind { get }
 
-    /// Quick "is this provider usable right now?" check. For Apple
-    /// Intelligence — model availability. For cloud — non-empty API key.
+    /// Quick "is this provider usable right now?" check. For a local
+    /// model — whether it answers. For cloud — non-empty API key.
     func isReady() async -> Bool
 
     /// The same, for a provider whose check can fail without answering:
@@ -454,6 +445,33 @@ enum SummaryProviderError: LocalizedError {
     /// model refused without Daisy having asked for a language.
     case unsupportedLanguage(provider: String, languageCode: String?)
 
+    /// "Gemini doesn't write in Russian yet." — the languages Daisy's
+    /// users actually hit get a hand-written sentence; any other is named
+    /// through the locale. (From AppleIntelligenceLanguageGate, removed
+    /// 13.12.2026 with Apple Intelligence; a failure note written before
+    /// then still reads with it.)
+    nonisolated static func cannotWritePhrase(provider: String, languageCode: String?) -> String {
+        switch languageCode.flatMap(languageCode(of:)) {
+        case "ru": return String(localized: "\(provider) doesn't write in Russian yet.")
+        case "uk": return String(localized: "\(provider) doesn't write in Ukrainian yet.")
+        case "be": return String(localized: "\(provider) doesn't write in Belarusian yet.")
+        case "pl": return String(localized: "\(provider) doesn't write in Polish yet.")
+        case let code?:
+            let name = Locale.current.localizedString(forLanguageCode: code) ?? code
+            return String(localized: "\(provider) doesn't write in \(name) yet.")
+        case nil:
+            return String(localized: "\(provider) doesn't write in this language yet.")
+        }
+    }
+
+    /// "ru-RU" → "ru", "" → nil.
+    private nonisolated static func languageCode(of identifier: String) -> String? {
+        let trimmed = identifier.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        return Locale(identifier: trimmed).language.languageCode?.identifier.lowercased()
+            ?? String(trimmed.prefix(2)).lowercased()
+    }
+
     var errorDescription: String? {
         switch self {
         case .missingAPIKey(let p):
@@ -483,7 +501,7 @@ enum SummaryProviderError: LocalizedError {
             }
             return String(localized: "\(p) sent nothing for \(minutes) min — the request timed out. Try again; if it happens again, pick a faster model in \(SettingsRow.summaryProvider.path).")
         case .unsupportedLanguage(let p, let code):
-            return AppleIntelligenceLanguageGate.cannotWritePhrase(provider: p, languageCode: code)
+            return Self.cannotWritePhrase(provider: p, languageCode: code)
                 + " "
                 + String(localized: "Choose another provider in \(SettingsRow.summaryProvider.path).")
         case .contextOverflow(let p, let approx, let reported):

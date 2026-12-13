@@ -171,11 +171,6 @@
          carries for the microphone. -->
     <key>NSAudioCaptureUsageDescription</key>
     <string>Daisy records the audio your Mac plays during a meeting so it can transcribe what the other participants say. Everything stays on your Mac.</string>
-    <!-- macOS 26+ "Lite" live transcription uses Apple's on-device
-         SpeechAnalyzer. It runs entirely on your Mac (system speech
-         models), but the framework still gates first use on this string. -->
-    <key>NSSpeechRecognitionUsageDescription</key>
-    <string>Daisy uses on-device speech recognition to show a lighter live transcript while you record. Everything stays on your Mac — nothing is sent to Apple or any server.</string>
     <!-- Help → "Export Logs…" writes the report straight to ~/Downloads
          (2026-08-31) instead of opening a save panel. Downloads is a
          TCC-protected folder — without this string the prompt is a bare

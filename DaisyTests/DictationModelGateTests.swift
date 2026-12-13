@@ -20,26 +20,24 @@ struct DictationModelGateTests {
 
     @Test("A ready fast engine opens the microphone without Whisper")
     func readyFastEngineSkipsWhisper() {
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(ready: true), appleSpeechReady: false) == .none)
-        #expect(Gate.plan(engine: .appleSpeech, parakeet: parakeet(), appleSpeechReady: true) == .none)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(ready: true)) == .none)
     }
 
     @Test("Parakeet on disk but not loaded is loaded, not replaced by Whisper")
     func completeParakeetLoads() {
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(complete: true), appleSpeechReady: false) == .loadParakeet)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(complete: true)) == .loadParakeet)
     }
 
     @Test("Whisper takes the dictation when the fast engine can't run this time")
     func whisperIsTheFallback() {
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(downloading: true, complete: true), appleSpeechReady: false) == .whisper)
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(complete: true, failedRecently: true), appleSpeechReady: false) == .whisper)
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(), appleSpeechReady: false) == .whisper)
-        #expect(Gate.plan(engine: .appleSpeech, parakeet: parakeet(ready: true), appleSpeechReady: false) == .whisper)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(downloading: true, complete: true)) == .whisper)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(complete: true, failedRecently: true)) == .whisper)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet()) == .whisper)
     }
 
     @Test("The Whisper engine always waits for Whisper")
     func whisperEngineWaits() {
-        #expect(Gate.plan(engine: .whisper, parakeet: parakeet(ready: true), appleSpeechReady: true) == .whisper)
+        #expect(Gate.plan(engine: .whisper, parakeet: parakeet(ready: true)) == .whisper)
     }
 
     @Test("Launch loads a Parakeet that is chosen and on disk, never downloads one")
@@ -47,7 +45,6 @@ struct DictationModelGateTests {
         #expect(Gate.preloadsParakeetAtLaunch(engine: .parakeet, hasCompleteModel: true))
         #expect(!Gate.preloadsParakeetAtLaunch(engine: .parakeet, hasCompleteModel: false))
         #expect(!Gate.preloadsParakeetAtLaunch(engine: .whisper, hasCompleteModel: true))
-        #expect(!Gate.preloadsParakeetAtLaunch(engine: .appleSpeech, hasCompleteModel: true))
     }
 
     @Test("Only a Parakeet user pays the disk check at launch")
@@ -55,7 +52,6 @@ struct DictationModelGateTests {
         var checks = 0
         func check() -> Bool { checks += 1; return true }
         _ = Gate.preloadsParakeetAtLaunch(engine: .whisper, hasCompleteModel: check())
-        _ = Gate.preloadsParakeetAtLaunch(engine: .appleSpeech, hasCompleteModel: check())
         #expect(checks == 0)
         _ = Gate.preloadsParakeetAtLaunch(engine: .parakeet, hasCompleteModel: check())
         #expect(checks == 1)
@@ -71,7 +67,6 @@ struct DictationModelGateTests {
                 == [.parakeet, .whisper])
         #expect(Gate.launchPreload(engine: .parakeet, hasCompleteParakeet: false, skip: false, held: []) == [.whisper])
         #expect(Gate.launchPreload(engine: .whisper, hasCompleteParakeet: true, skip: false, held: []) == [.whisper])
-        #expect(Gate.launchPreload(engine: .appleSpeech, hasCompleteParakeet: true, skip: false, held: []) == [.whisper])
     }
 
     @Test("Nothing is preloaded on the launch after a run that ended inside a model load")
@@ -95,7 +90,6 @@ struct DictationModelGateTests {
         var checks = 0
         func check() -> Bool { checks += 1; return true }
         _ = Gate.launchPreload(engine: .whisper, hasCompleteParakeet: check(), skip: false, held: [])
-        _ = Gate.launchPreload(engine: .appleSpeech, hasCompleteParakeet: check(), skip: false, held: [])
         _ = Gate.launchPreload(engine: .parakeet, hasCompleteParakeet: check(), skip: true, held: [])
         _ = Gate.launchPreload(engine: .parakeet, hasCompleteParakeet: check(), skip: false, held: [.parakeet])
         #expect(checks == 0)
@@ -236,5 +230,17 @@ struct StartStepGateTests {
         await StartStepGate.wait(for: {}) { cancel in saved = cancel }
         saved?()
         saved?()
+    }
+}
+
+@Suite("Dictation engine kept from before 13.12")
+struct DictationEngineMigrationTests {
+    @Test("Apple Speech, removed 13.12.2026, reads as Parakeet; the others as themselves")
+    func appleSpeechReadsAsParakeet() {
+        #expect(DictationEngine.stored("appleSpeech") == .parakeet)
+        #expect(DictationEngine.stored("parakeet") == .parakeet)
+        #expect(DictationEngine.stored("whisper") == .whisper)
+        #expect(DictationEngine.stored("something new") == nil)
+        #expect(DictationEngine.allCases == [.whisper, .parakeet])
     }
 }

@@ -194,23 +194,21 @@ struct DictationLiveTierTests {
     @Test("Parakeet and Whisper dictations run no live Whisper windows")
     func batchEnginesRunNoLiveWindows() {
         for setting in LiveTranscriptionTier.allCases {
-            #expect(RecordingSession.liveTier(mode: .dictation, setting: setting, dictationEngine: .parakeet, nemotronLive: false) == .off)
-            #expect(RecordingSession.liveTier(mode: .dictation, setting: setting, dictationEngine: .whisper, nemotronLive: false) == .off)
+            #expect(RecordingSession.liveTier(mode: .dictation, setting: setting, nemotronLive: false) == .off)
         }
     }
 
-    @Test("Apple's live caption and the Nemotron preview keep the live path")
+    @Test("The Nemotron preview keeps the live path")
     func streamingCaptionsKeepLivePath() {
-        #expect(RecordingSession.liveTier(mode: .dictation, setting: .off, dictationEngine: .appleSpeech, nemotronLive: false) == .full)
-        #expect(RecordingSession.liveTier(mode: .dictation, setting: .off, dictationEngine: .parakeet, nemotronLive: true) == .full)
-        #expect(RecordingSession.liveTier(mode: .dictation, setting: .lite, dictationEngine: .whisper, nemotronLive: true) == .full)
+        #expect(RecordingSession.liveTier(mode: .dictation, setting: .off, nemotronLive: true) == .full)
+        #expect(RecordingSession.liveTier(mode: .dictation, setting: .lite, nemotronLive: true) == .full)
     }
 
     @Test("Meetings and voice notes keep the person's tier")
     func meetingsKeepSetting() {
         for setting in LiveTranscriptionTier.allCases {
-            #expect(RecordingSession.liveTier(mode: .meeting, setting: setting, dictationEngine: .parakeet, nemotronLive: true) == setting)
-            #expect(RecordingSession.liveTier(mode: .voiceNote, setting: setting, dictationEngine: .appleSpeech, nemotronLive: false) == setting)
+            #expect(RecordingSession.liveTier(mode: .meeting, setting: setting, nemotronLive: true) == setting)
+            #expect(RecordingSession.liveTier(mode: .voiceNote, setting: setting, nemotronLive: false) == setting)
         }
     }
 }

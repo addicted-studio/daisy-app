@@ -28,11 +28,8 @@ import os
 /// to an empty string for legacy files that don't carry it yet —
 /// the UI hides that section when empty.
 ///
-/// Plain Codable struct on purpose — the FoundationModels-backed
-/// AppleIntelligenceSummarizer wraps its OWN `@Generable` mirror
-/// of these fields (which only compiles on macOS 26+) and converts
-/// into this canonical type. Keeps the shared model
-/// macOS-14-compatible.
+/// Plain Codable struct on purpose: every provider decodes into this
+/// canonical type, and the shared model stays macOS-14-compatible.
 nonisolated struct MeetingSummary: Codable, Sendable, Equatable {
     /// One-sentence elevator pitch — "what was this meeting about?".
     /// Rendered above the topical sections as the lede. For legacy
@@ -368,8 +365,7 @@ final class Summarizer {
         didSet { if lastFailureCause == nil { lastFailureIsProviderLimit = false } }
     }
     /// The last failure was the provider unable to do this text at all —
-    /// Apple's on-device model out of room, or a language it can't write —
-    /// rather than a fault worth retrying. Set with `lastFailureCause`.
+    /// a language it can't write — rather than a fault worth retrying. Set with `lastFailureCause`.
     private(set) var lastFailureIsProviderLimit = false
 
     /// An automatic voice-note summary that failed that way is left alone
@@ -380,9 +376,9 @@ final class Summarizer {
         isVoiceNote && lastFailureIsProviderLimit
     }
 
-    /// Too long for Apple's on-device model, or a language it can't write.
+    /// A language the provider can't write.
     nonisolated static func isProviderLimit(_ error: any Error) -> Bool {
-        error is AppleIntelligenceContextExceeded || SummaryFailureCause.of(error) != nil
+        SummaryFailureCause.of(error) != nil
     }
 
     /// Which provider is currently selected. Persisted to UserDefaults.
@@ -440,13 +436,11 @@ final class Summarizer {
 
     /// What the provider picker offers: one's own providers. Not the Daisy
     /// Subscription (a block of its own, chosen above); the local model
-    /// only while it is the one chosen (Л-4); Apple Intelligence from
-    /// macOS 26.
-    nonisolated static func offeredProviders(selected: SummaryProviderKind, appleIntelligence: Bool) -> [SummaryProviderKind] {
+    /// only while it is the one chosen (Л-4).
+    nonisolated static func offeredProviders(selected: SummaryProviderKind) -> [SummaryProviderKind] {
         SummaryProviderKind.allCases.filter {
             $0 != .daisySubscription
                 && ($0 != .daisyLocal || selected == .daisyLocal)
-                && ($0 != .appleIntelligence || appleIntelligence)
         }
     }
 
@@ -523,7 +517,7 @@ final class Summarizer {
     var runsQuickPasses: Bool { providerKind != .daisyLocal }
 
     /// Model ID selected per cloud provider (Anthropic / OpenAI).
-    /// Apple Intelligence has no choice. Persisted independently so the
+    /// Persisted independently so the
     /// user's pick survives switching providers back and forth.
     var anthropicModel: String {
         didSet { defaults.set(anthropicModel, forKey: Self.kAnthropicModel) }
@@ -698,6 +692,18 @@ final class Summarizer {
     @ObservationIgnored
     private let log = Logger(subsystem: "app.essazanov.Daisy", category: "Summarizer")
 
+    /// The provider on every Mac until the person picks one: the Daisy
+    /// Subscription (Egor 13.12.2026, with Apple Intelligence removed —
+    /// 2 summaries and 70 failures in 30 days). Before sign-in it says
+    /// «Sign in to Daisy…», and nothing leaves the Mac until the person
+    /// signs in and confirms sending text through Daisy's server; then
+    /// three summaries are free.
+    nonisolated static let defaultProviderKind: SummaryProviderKind = .daisySubscription
+
+    /// The own provider when the person has none yet — what the second
+    /// block of Settings → AI shows, and what «Your provider» writes with.
+    nonisolated static let defaultOwnProviderKind: SummaryProviderKind = .anthropic
+
     private static let kAnthropicModel = "daisy.anthropicModel"
     private static let kOpenAIModel = "daisy.openaiModel"
     private static let kKimiModel = "daisy.kimiModel"
@@ -748,16 +754,10 @@ final class Summarizer {
         self.readinessOverride = readinessOverride
         self.defaults = defaults
         self.recheckDelays = recheckDelays
-        // Default to Apple Intelligence on macOS 26+ (where
-        // FoundationModels is available). On macOS 14/15 fall back
-        // to Anthropic as the default — it's the lowest-friction
-        // path that doesn't require the user to discover the
-        // unavailable Apple Intelligence option first.
-        let defaultKind: SummaryProviderKind = {
-            if #available(macOS 26.0, *) { return .appleIntelligence }
-            return .anthropic
-        }()
-        let choice = SummaryProviderChoiceStore(defaults: defaults).load(default: defaultKind)
+        // A stored `appleIntelligence` (the default on macOS 26+ until
+        // 13.12.2026) no longer decodes and loads as the default too.
+        let choice = SummaryProviderChoiceStore(defaults: defaults).load(
+            default: Self.defaultProviderKind, ownDefault: Self.defaultOwnProviderKind)
         self.providerKind = choice.selected
         self.ownProviderKind = choice.own
         self.interactiveFallback = choice.interactiveFallback
@@ -863,7 +863,7 @@ final class Summarizer {
         switch providerKind {
         // The subscription can start, run out or be refunded on another
         // device or the website.
-        case .ollama, .lmStudio, .mcp, .agentCLI, .appleIntelligence, .daisyLocal, .daisySubscription: true
+        case .ollama, .lmStudio, .mcp, .agentCLI, .daisyLocal, .daisySubscription: true
         case .openai: openAIConnectionMethod == .account
         default: false
         }
@@ -887,15 +887,6 @@ final class Summarizer {
 
     private func reasonForCurrent() -> String {
         switch providerKind {
-        case .appleIntelligence:
-            // Prefer the SPECIFIC FoundationModels reason (not eligible /
-            // not enabled / still downloading / same-language mismatch) so
-            // the user sees exactly what to fix, not a generic catch-all.
-            if #available(macOS 26.0, *),
-               let reason = AppleIntelligenceSummarizer.currentUnavailabilityReason() {
-                return reason
-            }
-            return String(localized: "Apple Intelligence needs macOS 26 or later. Pick a cloud provider (Anthropic / OpenAI) in \(SettingsRow.summaryProvider.path) instead.")
         case .anthropic:
             return String(localized: "Anthropic API key is missing. Add it in \(SettingsRow.summaryProvider.path).")
         case .openai:
@@ -1132,7 +1123,7 @@ final class Summarizer {
             return localPolish ? kind : nil
         case .openai:
             return openAIViaAccount ? nil : kind
-        case .appleIntelligence, .anthropic, .gemini, .kimi, .yandex, .gigachat, .deepseek, .grok,
+        case .anthropic, .gemini, .kimi, .yandex, .gigachat, .deepseek, .grok,
              .ollama, .lmStudio, .mcp, .daisySubscription:
             return kind
         }
@@ -1305,7 +1296,7 @@ final class Summarizer {
 
     func isEffectivelyLocal(_ kind: SummaryProviderKind) -> Bool {
         switch kind {
-        case .appleIntelligence, .daisyLocal: return true
+        case .daisyLocal: return true
         case .anthropic, .openai, .cursor, .kimi, .gemini, .yandex, .gigachat, .deepseek, .grok: return false
         case .ollama:
             return Self.isLoopbackURL(URL(string: ollamaBaseURL))
@@ -1333,17 +1324,6 @@ final class Summarizer {
 
     private func makeProvider(_ kind: SummaryProviderKind) -> SummaryProvider {
         switch kind {
-        case .appleIntelligence:
-            // FoundationModels (Apple Intelligence's local LLM) is
-            // macOS 26+ only. On Sonoma / Sequoia we surface a stub
-            // that always reports unready, with a friendly error
-            // message — same surface contract as the other
-            // unavailable-config providers, so the UI doesn't need
-            // version-conditional rendering paths.
-            if #available(macOS 26.0, *) {
-                return AppleIntelligenceSummarizer()
-            }
-            return UnavailableAppleIntelligenceProvider()
         case .anthropic:
             return AnthropicAPISummarizer(model: anthropicModel)
         case .openai:
@@ -1428,22 +1408,5 @@ private nonisolated struct UnavailableMCPProvider: SummaryProvider {
 
     func summarize(transcript: String, title: String, localeHint: String?, task: SummaryTask) async throws -> MeetingSummary {
         throw SummaryProviderError.modelUnavailable(provider: "MCP", reason: reason)
-    }
-}
-
-/// Stub provider used when the user has Apple Intelligence selected
-/// but they're running macOS 14/15 (FoundationModels framework
-/// doesn't exist). Tells them what to do next — pick another
-/// provider — without crashing or pretending it works.
-private nonisolated struct UnavailableAppleIntelligenceProvider: SummaryProvider {
-    let kind: SummaryProviderKind = .appleIntelligence
-
-    func isReady() async -> Bool { false }
-
-    func summarize(transcript: String, title: String, localeHint: String?, task: SummaryTask) async throws -> MeetingSummary {
-        throw SummaryProviderError.modelUnavailable(
-            provider: "Apple Intelligence",
-            reason: String(localized: "Apple Intelligence summaries require macOS 26 (Tahoe) or newer. Open \(SettingsRow.summaryProvider.path) and pick Anthropic, OpenAI, or your local MCP server instead.")
-        )
     }
 }

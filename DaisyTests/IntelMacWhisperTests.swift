@@ -65,14 +65,13 @@ struct IntelMacWhisperTests {
         func parakeet(downloading: Bool = false, complete: Bool = false, failed: Bool = false) -> Gate.Parakeet {
             .init(isReady: false, isDownloading: downloading, hasCompleteModel: complete, failedRecently: failed)
         }
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(downloading: true), appleSpeechReady: false, whisperRunsHere: false) == .loadParakeet)
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(failed: true), appleSpeechReady: false, whisperRunsHere: false) == .loadParakeet)
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(), appleSpeechReady: false, whisperRunsHere: false) == .loadParakeet)
-        // Apple's model missing and the Whisper engine still need Whisper — refused with the dictation message.
-        #expect(Gate.plan(engine: .appleSpeech, parakeet: parakeet(), appleSpeechReady: false, whisperRunsHere: false) == .whisper)
-        #expect(Gate.plan(engine: .whisper, parakeet: parakeet(), appleSpeechReady: true, whisperRunsHere: false) == .whisper)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(downloading: true), whisperRunsHere: false) == .loadParakeet)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(failed: true), whisperRunsHere: false) == .loadParakeet)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(), whisperRunsHere: false) == .loadParakeet)
+        // The Whisper engine still needs Whisper — refused with the dictation message.
+        #expect(Gate.plan(engine: .whisper, parakeet: parakeet(), whisperRunsHere: false) == .whisper)
         // Apple silicon keeps its rule: a downloading Parakeet hands the press to Whisper.
-        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(downloading: true), appleSpeechReady: false) == .whisper)
+        #expect(Gate.plan(engine: .parakeet, parakeet: parakeet(downloading: true)) == .whisper)
     }
 
     @MainActor
@@ -88,9 +87,9 @@ struct IntelMacWhisperTests {
     @Test("A refused dictation names the engines it needs, in both languages")
     func dictationMessage() throws {
         #expect(RecordingSession.dictationNeedsFastEngineMessage
-                == "Pick Faster or Apple for dictation")
+                == "Pick Faster for dictation")
         let ru = try #require(Bundle.main.path(forResource: "ru", ofType: "lproj").flatMap(Bundle.init(path:)))
-        let key = "Pick Faster or Apple for dictation"
+        let key = "Pick Faster for dictation"
         let value = ru.localizedString(forKey: key, value: "∅", table: nil)
         #expect(value != "∅" && value != key && value.contains("Быстрее"))
     }

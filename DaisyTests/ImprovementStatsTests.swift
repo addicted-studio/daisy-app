@@ -13,7 +13,7 @@ struct ImprovementStatsTests {
             .recordingStarted(fromCalendar: true), .recordingStarted(fromCalendar: false),
             .recordingSaved(seconds: 60), .recordingSaved(seconds: 30 * 60), .recordingSaved(seconds: 2 * 3600),
             .recordingFailed, .recordingMicOnly, .voiceNoteSaved, .transcriptionFailed,
-            .dictation(engine: "whisper"), .dictation(engine: "parakeet"), .dictation(engine: "apple_speech"),
+            .dictation(engine: "whisper"), .dictation(engine: "parakeet"),
             .dictationRepaste, .importFile, .importArchive, .iPhoneAudioReceived, .syncPulled,
             .exportMarkdown, .exportArchive, .exportNotion, .exportClaude, .exportAudio,
             .mcpToolCall(failed: true), .screenshotNote, .momentMarked, .layoutFixed, .layoutUndo,
@@ -38,7 +38,9 @@ struct ImprovementStatsTests {
     @Test func everyEventIsOnThePublishedList() {
         let used = Set(everyEvent.flatMap(\.names))
         #expect(used.subtracting(ImprovementStats.publishedNames).isEmpty)
-        #expect(ImprovementStats.publishedNames.subtracting(used).isEmpty)
+        #expect(ImprovementStats.publishedNames.subtracting(used) == ImprovementStats.retiredNames)
+        // Apple Speech, removed 13.12.2026, is counted as an engine no more.
+        #expect(ImprovementStats.Event.dictation(engine: "apple_speech").names == ["dictation.done"])
         // An engine Daisy does not know yet is counted, but never named.
         #expect(ImprovementStats.Event.dictation(engine: "something new").names == ["dictation.done"])
         #expect(ImprovementStats.Event.ask(withSelection: false, local: true).names == ["ask.done", "ask.local"])

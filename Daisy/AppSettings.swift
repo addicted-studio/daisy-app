@@ -320,16 +320,14 @@ final class AppSettings {
     }
 
     /// Engine used for the DICTATION final pass (the text that gets
-    /// pasted). Three choices, all on-device:
+    /// pasted). Two choices, both on-device:
     ///   • `.whisper`  — WhisperKit, the default/fallback (diarization-
     ///     grade quality; carries the ~1 resident Whisper model).
     ///   • `.parakeet` — FluidAudio Parakeet, low-latency NE transducer,
     ///     multilingual incl. RU; one-time ~600 MB download.
-    ///   • `.appleSpeech` — Apple SpeechAnalyzer / SpeechTranscriber
-    ///     (macOS 26+). ~2× faster than Whisper turbo, model ships with
-    ///     the OS (ZERO app-bundle weight). Needs a concrete language
-    ///     (no "auto") and macOS 26; falls back to Whisper otherwise.
-    /// Migrated once from the legacy `dictationUseParakeet` bool.
+    /// Migrated once from the legacy `dictationUseParakeet` bool. Apple
+    /// Speech (`appleSpeech`) was a third until 13.12.2026 (Egor: no
+    /// dictation on it in 30 days); a stored one becomes Parakeet.
     var dictationEngine: DictationEngine {
         didSet { defaults.set(dictationEngine.rawValue, forKey: Self.k_dictationEngine) }
     }
@@ -1512,8 +1510,9 @@ final class AppSettings {
         // else Whisper). New installs default to Whisper.
         var engine: DictationEngine
         if let raw = defaults.string(forKey: Self.k_dictationEngine),
-           let stored = DictationEngine(rawValue: raw) {
+           let stored = DictationEngine.stored(raw) {
             engine = stored
+            if stored.rawValue != raw { defaults.set(stored.rawValue, forKey: Self.k_dictationEngine) }
         } else {
             engine = defaults.bool(forKey: Self.k_dictationUseParakeet) ? .parakeet : .whisper
         }
@@ -2296,13 +2295,9 @@ enum LiveTranscriptionTier: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Engine used for the dictation final pass. See `AppSettings.dictationEngine`.
-/// `.appleSpeech` is only offered on macOS 26+ (the UI hides it below that);
-/// if somehow selected on an older OS or with an "auto" locale, the dictation
-/// path falls back to Whisper.
 enum DictationEngine: String, CaseIterable, Identifiable, Sendable {
     case whisper
     case parakeet
-    case appleSpeech
 
     nonisolated var id: String { rawValue }
 
@@ -2310,8 +2305,16 @@ enum DictationEngine: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .whisper:     return String(localized: "Standard")
         case .parakeet:    return String(localized: "Faster · 600 MB")
-        case .appleSpeech: return String(localized: "Apple · built-in")
         }
+    }
+
+    /// The engine a stored value names. Apple Speech, removed 13.12.2026,
+    /// reads as Parakeet: the fast engine it was chosen as. (Where Whisper
+    /// can't run, Whisper itself reads as Parakeet at launch, so Parakeet
+    /// is the one engine every Mac has.)
+    nonisolated static func stored(_ raw: String) -> DictationEngine? {
+        if raw == "appleSpeech" { return .parakeet }
+        return DictationEngine(rawValue: raw)
     }
 }
 
@@ -2349,19 +2352,6 @@ enum SummaryLanguage: String, CaseIterable, Identifiable, Sendable {
         case .ja:   return "日本語"
         case .ko:   return "한국어"
         case .zh:   return "中文"
-        }
-    }
-
-    /// Whether Apple's on-device model can WRITE in this language.
-    /// Apple Intelligence supports a fixed set (en/es/fr/de/it/pt/ja/ko/zh
-    /// as of macOS 26); asking for e.g. Russian silently yields English.
-    /// The Settings picker filters on this when the provider is
-    /// `.appleIntelligence`, and warns if the stored choice is unsupported.
-    /// `.auto` stays offered — the transcript's language may be supported.
-    nonisolated var supportedByAppleIntelligence: Bool {
-        switch self {
-        case .auto, .en, .es, .fr, .de, .it, .pt, .ja, .ko, .zh: return true
-        case .ru, .uk, .pl: return false
         }
     }
 }
