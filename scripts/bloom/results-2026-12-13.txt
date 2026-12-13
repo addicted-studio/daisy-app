@@ -1,0 +1,23 @@
+Bloom classifier on 12 languages (13.12.2026): multilingual-e5-small, 4 epochs, 30 365 rows
+(ru/en as before + ~900 voiced phrases each for de uk es fr it pt pl ja ko zh: macOS say,
+Parakeet for European languages, Whisper large-v3-turbo for ja/ko/zh). Threshold 0.5.
+
+Held-out sentences per language (terms written right: after recognition -> after classifier):
+lang   terms before  after  plain changed   ms
+de        37/68         59      3/22         6
+uk        22/71         62      4/20         6
+es        22/70         46      0/21         7
+fr        31/70         43      2/20         7
+it        34/72         64      1/22         7
+pt        47/73         68      1/22         6
+pl        33/65         58      2/23         6
+ja        37/81         72      1/11         6
+ko        31/69         61      6/21         7
+zh        15/70         61      2/19         5
+
+ru/en, against the ru+en model (e5s):
+live (Egor's 50 phrases)  e5s 42/53 WER 14.8% harmed 1/15  ->  12-lang 42/53 14.8% 1/15
+en held-out               e5s 77/92 WER 2.9%  harmed 1/60  ->  12-lang 79/92 2.6%  0/60
+
+Local polish (Qwen 3.5 4B + our LoRA step 800) inside Daisy's own cleanup path, live 50:
+rules 27/53 19.2% | Haiku 33/53 16.0% (1 harmed) | local 31/53 17.5% (0 harmed), median 2.6 s.

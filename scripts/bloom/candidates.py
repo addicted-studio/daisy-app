@@ -20,7 +20,7 @@ also searched for each term inside it.
     python3 -I candidates.py DICT.tsv COLUMN.jsonl OUT.jsonl [MIN_SCORE]
 DICT.tsv: spoken<TAB>written per line. OUT adds "cands": [[span, term, score], ...].
 """
-import json, re, sys
+import json, re, sys, unicodedata
 
 LETTERS = {"а": "а", "б": "бэ", "в": "вэ", "г": "гэ", "д": "дэ", "е": "е", "ё": "ё", "ж": "жэ", "з": "зэ",
            "и": "и", "й": "й", "к": "ка", "л": "эль", "м": "эм", "н": "эн", "о": "о", "п": "пэ", "р": "эр",
@@ -38,8 +38,17 @@ ENDINGS = sorted(["ами", "ями", "ого", "его", "ому", "ему", "�
 VOICE = str.maketrans({"б": "п", "в": "ф", "г": "к", "д": "т", "ж": "ш", "з": "с"})
 VOWEL = str.maketrans({"о": "а", "я": "а", "ё": "е", "э": "е", "ю": "у", "ы": "и", "е": "и"})
 
+# Other languages (12.12): accents dropped, letters that no table above knows put to their nearest sound.
+EXTRA = str.maketrans({"і": "и", "є": "е", "ґ": "г", "ß": "сс", "ł": "л", "ø": "е", "æ": "е", "œ": "е", "đ": "д"})
+
+def fold(text):
+    """Accents off (Ukrainian ї → і, German ä → a, Polish ą → a) and the letters EXTRA knows mapped."""
+    text = "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
+    return text.translate(EXTRA).translate(str.maketrans({"І": "И", "Є": "Е", "Ґ": "Г"}))
+
 def key(text):
     """Rough sound key of a spoken form or a recognised word."""
+    text = fold(text)
     out = []
     for w in re.findall(r"[\w]+", text):
         if len(w) > 1 and w.isupper() and re.fullmatch(r"[А-ЯЁ]+", w):
@@ -97,18 +106,36 @@ def inflect(span, written, spoken=""):
             return written
     return written
 
+_LATIN = None
+
+def romanize(text):
+    """Japanese, Korean and Chinese in Latin letters (ICU's Any-Latin, as Swift's StringTransform.toLatin)."""
+    global _LATIN
+    if _LATIN is None:
+        import icu
+        _LATIN = icu.Transliterator.createInstance("Any-Latin; Latin-ASCII; Lower")
+    return _LATIN.transliterate(text)
+
+CJK_CHAR = r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7afA-Za-z0-9ー]"
+
 class Dictionary:
-    def __init__(self, entries):
+    def __init__(self, entries, cjk=False):
+        self.cjk = cjk                        # False, or "ja" / "ko" / "zh"
         self.forms = []                       # (sound key, written)
         self.spoken = {}
+        self.spoken_of = {}
         for spoken, written in entries:
             self.spoken.setdefault(written, spoken)
+            self.spoken_of.setdefault(spoken, written)
             for form in {spoken, written}:
-                k = key(form)
+                k = key(romanize(form)) if cjk else key(form)
                 if len(k) >= 2:
                     self.forms.append((k, written))
+        self.spoken_forms = set(self.spoken_of) if cjk else set()
 
     def candidates(self, text, min_score=0.72, limit=6):
+        if self.cjk:
+            return self.candidates_cjk(text, min_score, limit)
         words = [w.rstrip(".-") for w in re.findall(r"[\w.-]+", text) if w.rstrip(".-")]
         best = {}
         for n in (1, 2, 3):
@@ -146,6 +173,57 @@ class Dictionary:
         out = [c for c in out if c[1].split()[-1] not in have
                and not re.search(r"(?<!\w)" + re.escape(c[1]) + r"(?!\w)", text)]
         out.sort(key=lambda c: -c[2])
+        seen, res = set(), []
+        for c in out:
+            if c[1] in seen:
+                continue
+            seen.add(c[1]); res.append(c)
+        return res[:limit]
+
+    def spans_cjk(self, text):
+        """Where a misheard term can sit, by script (12.12). Japanese: runs of katakana or Latin (brands come
+        out in katakana); Korean: the start of each spaced word (particles follow); Chinese: Latin runs and
+        hanzi windows of 2–6. Every spoken form the dictionary has is a span wherever it occurs."""
+        out = set()
+        for sp in self.spoken_forms:
+            if sp in text:
+                out.add(sp)
+        if self.cjk == "ja":
+            for run in re.findall(r"[\u30a0-\u30ffA-Za-z0-9ー・]{2,}", text):
+                for a in range(len(run)):
+                    for b in range(a + 2, len(run) + 1):
+                        out.add(run[a:b])
+        elif self.cjk == "ko":
+            for w in text.split():
+                w = re.sub(r"[^\uac00-\ud7afA-Za-z0-9]", "", w)
+                for b in range(2, len(w) + 1):
+                    out.add(w[:b])
+        else:
+            for run in re.findall(r"[A-Za-z0-9]{2,}", text):
+                out.add(run)
+            for run in re.findall(r"[\u3400-\u9fff]{2,}", text):
+                for a in range(len(run)):
+                    for b in range(a + 2, min(len(run), a + 6) + 1):
+                        out.add(run[a:b])
+        return out
+
+    def candidates_cjk(self, text, min_score=0.72, limit=6):
+        best = {}
+        floor = {"ja": min_score, "ko": min_score, "zh": 0.85}[self.cjk]
+        for sp in self.spans_cjk(text):
+            k = key(romanize(sp))
+            if len(k) < (2 if sp in self.spoken_forms else 4):
+                continue
+            for fk, written in self.forms:
+                if abs(len(fk) - len(k)) > max(2, len(fk) // 3):
+                    continue
+                score = 1 - dist(k, fk) / max(len(k), len(fk))
+                if sp in self.spoken_forms and self.spoken_of.get(sp) == written:
+                    score = 1.0
+                if score >= floor and best.get((sp, written), 0) < score:
+                    best[(sp, written)] = score
+        out = [(sp, wr, round(sc, 2)) for (sp, wr), sc in best.items() if sp != wr and wr not in text]
+        out.sort(key=lambda c: (-c[2], -len(c[0])))
         seen, res = set(), []
         for c in out:
             if c[1] in seen:

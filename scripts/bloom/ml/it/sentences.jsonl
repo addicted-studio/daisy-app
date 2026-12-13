@@ -1,0 +1,949 @@
+{"term": "IVA", "s": "Ricordati di aggiungere l'IVA al ventidue per cento sul preventivo."}
+{"term": "IVA", "s": "Il prezzo che ti ho detto è IVA esclusa, giusto per chiarezza."}
+{"term": "IVA", "s": "Dobbiamo versare l'IVA del trimestre entro il sedici del mese."}
+{"term": "IVA", "s": "Sulla fattura estera l'IVA non va applicata, chiedi conferma al commercialista."}
+{"term": "IVA", "s": "Mi fai sapere se il totale è con IVA o senza?"}
+{"term": "IVA", "s": "Il regime forfettario non prevede l'addebito dell'IVA in fattura."}
+{"term": "P.IVA", "s": "Mi mandi la P.IVA della tua azienda così preparo la fattura?"}
+{"term": "P.IVA", "s": "Ho aperto la P.IVA a gennaio e ancora non ci capisco niente."}
+{"term": "P.IVA", "s": "Nel modulo manca la P.IVA del fornitore, controlla per favore."}
+{"term": "P.IVA", "s": "Con la P.IVA forfettaria paghi meno tasse i primi cinque anni."}
+{"term": "P.IVA", "s": "Scrivi la P.IVA sotto la ragione sociale nell'intestazione."}
+{"term": "P.IVA", "s": "Lavora a P.IVA per tre clienti diversi da un paio d'anni."}
+{"term": "SRL", "s": "Abbiamo deciso di trasformare la ditta individuale in una SRL."}
+{"term": "SRL", "s": "Il contratto va intestato alla SRL, non a me personalmente."}
+{"term": "SRL", "s": "Per costituire una SRL serve passare dal notaio."}
+{"term": "SRL", "s": "La loro SRL ha sede legale a Milano ma lavorano da remoto."}
+{"term": "SRL", "s": "Il capitale sociale minimo di una SRL ordinaria è diecimila euro."}
+{"term": "SPA", "s": "La società è diventata una SPA dopo l'ultimo aumento di capitale."}
+{"term": "SPA", "s": "Lavoro per una SPA quotata in borsa da tre anni."}
+{"term": "SPA", "s": "Il fornitore è una SPA con più di mille dipendenti."}
+{"term": "SPA", "s": "Nel contratto scrivi che la controparte è una SPA con sede a Torino."}
+{"term": "SPA", "s": "Il bilancio della SPA viene approvato dall'assemblea ad aprile."}
+{"term": "SPID", "s": "Per entrare nel portale devi accedere con lo SPID."}
+{"term": "SPID", "s": "Ho perso la password dello SPID e non riesco a fare il login."}
+{"term": "SPID", "s": "Mia madre ha attivato lo SPID in posta ieri mattina."}
+{"term": "SPID", "s": "Senza SPID non puoi scaricare il certificato dal sito del comune."}
+{"term": "SPID", "s": "Ti arriva una notifica sull'app dello SPID, confermala e sei dentro."}
+{"term": "SPID", "s": "Il rinnovo dello SPID quest'anno è diventato a pagamento."}
+{"term": "PEC", "s": "Mandami il contratto firmato via PEC entro domani."}
+{"term": "PEC", "s": "Ho ricevuto una PEC dall'agenzia delle entrate e sono in ansia."}
+{"term": "PEC", "s": "L'indirizzo PEC dell'azienda è scritto in fondo alla visura."}
+{"term": "PEC", "s": "La disdetta va inviata tramite PEC, altrimenti non vale."}
+{"term": "PEC", "s": "Controlla la PEC ogni giorno, lì arrivano le comunicazioni ufficiali."}
+{"term": "PEC", "s": "Ti ho risposto dalla PEC così resta traccia della consegna."}
+{"term": "IBAN", "s": "Mi giri il tuo IBAN così ti faccio il bonifico stasera?"}
+{"term": "IBAN", "s": "L'IBAN sulla fattura è sbagliato, manca una cifra."}
+{"term": "IBAN", "s": "Ho cambiato banca, ti mando il nuovo IBAN per lo stipendio."}
+{"term": "IBAN", "s": "Copia l'IBAN dal contratto e incollalo nel modulo di pagamento."}
+{"term": "IBAN", "s": "Verifica che l'IBAN sia intestato alla società e non al titolare."}
+{"term": "IBAN", "s": "Il bonifico è tornato indietro perché l'IBAN era inesistente."}
+{"term": "INPS", "s": "Devo pagare i contributi INPS entro fine mese."}
+{"term": "INPS", "s": "Sul sito dell'INPS trovi l'estratto conto dei tuoi contributi."}
+{"term": "INPS", "s": "L'INPS mi ha mandato una lettera per un ricalcolo della pensione."}
+{"term": "INPS", "s": "Hai già fatto domanda all'INPS per il congedo di paternità?"}
+{"term": "INPS", "s": "La gestione separata INPS mi porta via un quarto del fatturato."}
+{"term": "INPS", "s": "Ho appuntamento allo sportello INPS giovedì mattina."}
+{"term": "INAIL", "s": "L'infortunio va denunciato all'INAIL entro due giorni."}
+{"term": "INAIL", "s": "Abbiamo pagato il premio INAIL con l'autoliquidazione di febbraio."}
+{"term": "INAIL", "s": "Serve la posizione INAIL dell'azienda per partecipare alla gara."}
+{"term": "INAIL", "s": "Il medico ha mandato il certificato direttamente all'INAIL."}
+{"term": "INAIL", "s": "Chiedi al consulente se i soci sono coperti dall'INAIL."}
+{"term": "IRPEF", "s": "L'addizionale regionale IRPEF quest'anno è aumentata di nuovo."}
+{"term": "IRPEF", "s": "Con questo reddito rientri nel secondo scaglione IRPEF."}
+{"term": "IRPEF", "s": "In busta paga la trattenuta IRPEF è più alta del mese scorso."}
+{"term": "IRPEF", "s": "Le spese mediche le puoi detrarre dall'IRPEF al diciannove per cento."}
+{"term": "IRPEF", "s": "Devo versare il saldo IRPEF e il primo acconto a giugno."}
+{"term": "CAF", "s": "Vado al CAF domani per farmi compilare la dichiarazione."}
+{"term": "CAF", "s": "Il CAF sotto casa apre solo la mattina su appuntamento."}
+{"term": "CAF", "s": "Porta tutte le ricevute al CAF, ci pensano loro."}
+{"term": "CAF", "s": "Mi ha detto il CAF che manca la certificazione dell'affitto."}
+{"term": "CAF", "s": "Ho prenotato il CAF per martedì alle dieci."}
+{"term": "ISEE", "s": "Per il bonus asilo nido serve l'ISEE aggiornato."}
+{"term": "ISEE", "s": "Ho rinnovato l'ISEE a gennaio, vale fino a fine anno."}
+{"term": "ISEE", "s": "Con un ISEE sotto i quindicimila euro hai diritto alla riduzione."}
+{"term": "ISEE", "s": "L'università mi chiede l'ISEE per calcolare le tasse."}
+{"term": "ISEE", "s": "Devi allegare l'ISEE alla domanda, altrimenti la scartano."}
+{"term": "ISEE", "s": "Il calcolo dell'ISEE tiene conto anche dei conti correnti."}
+{"term": "DURC", "s": "Il cliente vuole il DURC in corso di validità prima di pagare."}
+{"term": "DURC", "s": "Il nostro DURC scade tra dieci giorni, va richiesto di nuovo."}
+{"term": "DURC", "s": "Senza DURC regolare non possiamo fatturare al comune."}
+{"term": "DURC", "s": "Ho scaricato il DURC dal portale e te l'ho inoltrato."}
+{"term": "DURC", "s": "Chiedi al subappaltatore di mandarci il suo DURC entro venerdì."}
+{"term": "F24", "s": "Ho pagato l'F24 dall'home banking stamattina."}
+{"term": "F24", "s": "Il commercialista mi manda l'F24 sempre all'ultimo momento."}
+{"term": "F24", "s": "Nell'F24 c'è un codice tributo sbagliato, va corretto."}
+{"term": "F24", "s": "Devi presentare l'F24 anche se il saldo è a zero."}
+{"term": "F24", "s": "Mi inoltri la quietanza dell'F24 di giugno per favore?"}
+{"term": "F24", "s": "Compila l'F24 con il codice che ti ha dato il comune."}
+{"term": "PDF", "s": "Ti mando il preventivo in PDF tra cinque minuti."}
+{"term": "PDF", "s": "Esporta la presentazione in PDF prima di inviarla al cliente."}
+{"term": "PDF", "s": "Il PDF che mi hai girato non si apre sul telefono."}
+{"term": "PDF", "s": "Firma il PDF e rimandamelo quando hai un attimo."}
+{"term": "PDF", "s": "Unisci le scansioni in un unico PDF, così è più comodo."}
+{"term": "PDF", "s": "Non riesco a modificare il PDF, è protetto da password."}
+{"term": "API", "s": "L'API del fornitore risponde con un errore cinquecento da stamattina."}
+{"term": "API", "s": "Dobbiamo documentare la nuova API prima del rilascio."}
+{"term": "API", "s": "La chiave API è scaduta, generane una nuova dal pannello."}
+{"term": "API", "s": "Il limite di chiamate alla API è di cento al minuto."}
+{"term": "API", "s": "Ho aggiunto un endpoint alla API per esportare gli ordini."}
+{"term": "API", "s": "La documentazione della API è aggiornata a due anni fa."}
+{"term": "CRM", "s": "Segna la chiamata nel CRM così non ce la dimentichiamo."}
+{"term": "CRM", "s": "Il nuovo CRM è più lento di quello vecchio, lo dicono tutti."}
+{"term": "CRM", "s": "Ho importato i contatti della fiera nel CRM."}
+{"term": "CRM", "s": "Dal CRM risulta che il cliente non risponde da tre mesi."}
+{"term": "CRM", "s": "Aggiorna lo stato della trattativa nel CRM entro stasera."}
+{"term": "CRM", "s": "Senza un CRM i commerciali si perdono metà dei contatti."}
+{"term": "KPI", "s": "Il KPI principale di questo trimestre è il tasso di rinnovo."}
+{"term": "KPI", "s": "Ogni lunedì guardiamo i KPI insieme a tutto il gruppo."}
+{"term": "KPI", "s": "Non ha senso misurare un KPI che nessuno può influenzare."}
+{"term": "KPI", "s": "Mi prepari una slide con i KPI del mese scorso?"}
+{"term": "KPI", "s": "Abbiamo raggiunto tutti i KPI tranne quello sulle vendite."}
+{"term": "KPI", "s": "Quel KPI è sceso del cinque per cento rispetto a marzo."}
+{"term": "ERP", "s": "L'ordine risulta già caricato nel nostro ERP da ieri."}
+{"term": "ERP", "s": "La migrazione al nuovo ERP durerà almeno sei mesi."}
+{"term": "ERP", "s": "Il magazzino non è allineato con i dati dell'ERP."}
+{"term": "ERP", "s": "Serve un'integrazione tra il sito e l'ERP per le giacenze."}
+{"term": "ERP", "s": "Chi ha i permessi per creare un fornitore nell'ERP?"}
+{"term": "TFR", "s": "Ho chiesto un anticipo del TFR per comprare casa."}
+{"term": "TFR", "s": "Il TFR lo lasci in azienda o lo versi nel fondo pensione?"}
+{"term": "TFR", "s": "Con le dimissioni mi liquidano il TFR entro due mesi."}
+{"term": "TFR", "s": "In busta paga trovi anche la quota di TFR maturata."}
+{"term": "TFR", "s": "Il TFR di vent'anni di lavoro non è poi così alto."}
+{"term": "IMU", "s": "La seconda rata dell'IMU scade il sedici dicembre."}
+{"term": "IMU", "s": "Sulla prima casa l'IMU non si paga, tranne quelle di lusso."}
+{"term": "IMU", "s": "Quanto hai pagato di IMU per l'appartamento al mare?"}
+{"term": "IMU", "s": "Il comune ha alzato l'aliquota IMU dello zero virgola due."}
+{"term": "IMU", "s": "Devo calcolare l'IMU sul box che ho ereditato."}
+{"term": "CCNL", "s": "Il CCNL del commercio prevede quattordici mensilità."}
+{"term": "CCNL", "s": "Controlla nel CCNL quanti giorni di preavviso devi dare."}
+{"term": "CCNL", "s": "Siamo inquadrati con il CCNL metalmeccanico, livello quinto."}
+{"term": "CCNL", "s": "Il rinnovo del CCNL porta un aumento di ottanta euro lordi."}
+{"term": "CCNL", "s": "Secondo il CCNL gli straordinari vanno pagati con la maggiorazione."}
+{"term": "DDT", "s": "Il corriere ha consegnato la merce senza DDT."}
+{"term": "DDT", "s": "Firma il DDT e lascia una copia all'autista."}
+{"term": "DDT", "s": "Il numero del DDT va riportato in fattura."}
+{"term": "DDT", "s": "Sul DDT ci sono dieci colli ma ne sono arrivati nove."}
+{"term": "DDT", "s": "Mi scansioni il DDT di ieri e me lo mandi?"}
+{"term": "RAL", "s": "Mi hanno offerto una RAL di trentacinquemila euro."}
+{"term": "RAL", "s": "Nell'annuncio non c'è scritta la RAL, come al solito."}
+{"term": "RAL", "s": "Con quella RAL il netto mensile è circa duemila euro."}
+{"term": "RAL", "s": "Ho chiesto un aumento della RAL del dieci per cento."}
+{"term": "RAL", "s": "La RAL comprende anche la tredicesima e la quattordicesima."}
+{"term": "NASpI", "s": "Dopo il licenziamento ho fatto subito domanda di NASpI."}
+{"term": "NASpI", "s": "La NASpI dura al massimo ventiquattro mesi."}
+{"term": "NASpI", "s": "Se ti dimetti senza giusta causa non hai diritto alla NASpI."}
+{"term": "NASpI", "s": "Mi è arrivato il primo pagamento della NASpI ieri."}
+{"term": "NASpI", "s": "Con la NASpI puoi chiedere l'anticipo per aprire un'attività."}
+{"term": "SDI", "s": "La fattura è stata scartata dallo SDI per un errore nel codice."}
+{"term": "SDI", "s": "Il codice SDI del cliente è di sette caratteri."}
+{"term": "SDI", "s": "Lo SDI ci mette anche cinque giorni a consegnare la fattura."}
+{"term": "SDI", "s": "Mi dai il vostro codice SDI per la fatturazione elettronica?"}
+{"term": "SDI", "s": "La ricevuta dello SDI dice che il destinatario non è raggiungibile."}
+{"term": "POS", "s": "Il POS oggi non funziona, accettiamo solo contanti."}
+{"term": "POS", "s": "Abbiamo preso un POS portatile per le consegne a domicilio."}
+{"term": "POS", "s": "Le commissioni del POS ci costano quasi duecento euro al mese."}
+{"term": "POS", "s": "Passa la carta sul POS e aspetta il segnale."}
+{"term": "POS", "s": "Il tassista mi ha detto che il POS era rotto, ovviamente."}
+{"term": "OTP", "s": "Ti arriva un codice OTP via messaggio, inseriscilo nella pagina."}
+{"term": "OTP", "s": "L'OTP scade dopo trenta secondi, devi fare in fretta."}
+{"term": "OTP", "s": "Non mi è arrivato l'OTP, puoi rimandarmelo?"}
+{"term": "OTP", "s": "Per confermare il bonifico serve l'OTP generato dall'app."}
+{"term": "OTP", "s": "Abbiamo aggiunto l'OTP al login per maggiore sicurezza."}
+{"term": "CIE", "s": "Puoi accedere al sito anche con la CIE e il lettore del telefono."}
+{"term": "CIE", "s": "Ho rinnovato la CIE in comune, ci hanno messo due settimane."}
+{"term": "CIE", "s": "Il codice della CIE lo trovi sulla lettera che ti hanno spedito."}
+{"term": "CIE", "s": "Appoggia la CIE sul retro del telefono per la lettura."}
+{"term": "CIE", "s": "Per la CIE devi prenotare l'appuntamento con mesi di anticipo."}
+{"term": "PNRR", "s": "Il progetto è finanziato con i fondi del PNRR."}
+{"term": "PNRR", "s": "Il bando PNRR per la digitalizzazione chiude a fine mese."}
+{"term": "PNRR", "s": "Dobbiamo rendicontare le spese del PNRR entro marzo."}
+{"term": "PNRR", "s": "Con il PNRR il comune ha rifatto tutta la scuola elementare."}
+{"term": "PNRR", "s": "Le scadenze del PNRR sono strette e non ammettono proroghe."}
+{"term": "ASL", "s": "Ho chiamato la ASL per cambiare il medico di base."}
+{"term": "ASL", "s": "La ASL mi ha fissato la visita tra quattro mesi."}
+{"term": "ASL", "s": "Devi portare il modulo alla ASL di zona con la tessera sanitaria."}
+{"term": "ASL", "s": "L'ispezione della ASL in cucina è andata bene."}
+{"term": "ASL", "s": "Il certificato lo rilascia la ASL, non il medico privato."}
+{"term": "GDPR", "s": "Il modulo di iscrizione deve essere conforme al GDPR."}
+{"term": "GDPR", "s": "Per il GDPR dobbiamo cancellare i dati su richiesta dell'utente."}
+{"term": "GDPR", "s": "Il consulente GDPR ha rivisto tutta l'informativa."}
+{"term": "GDPR", "s": "Con il GDPR le multe arrivano fino al quattro per cento del fatturato."}
+{"term": "GDPR", "s": "Abbiamo nominato un responsabile esterno come richiede il GDPR."}
+{"term": "URL", "s": "Mi copi l'URL della pagina così la apro dal computer?"}
+{"term": "URL", "s": "L'URL è troppo lungo, usa un accorciatore."}
+{"term": "URL", "s": "Controlla che l'URL inizi con la versione sicura del protocollo."}
+{"term": "URL", "s": "Ho cambiato l'URL dell'articolo e ora il vecchio dà errore."}
+{"term": "URL", "s": "Incolla l'URL nel messaggio, si genera l'anteprima da sola."}
+{"term": "SQL", "s": "Ho scritto una query SQL per tirare fuori gli ordini di maggio."}
+{"term": "SQL", "s": "Il nuovo analista conosce bene SQL ma poco altro."}
+{"term": "SQL", "s": "Quella query SQL ci mette due minuti, va ottimizzata."}
+{"term": "SQL", "s": "Sto facendo un corso di SQL la sera dopo il lavoro."}
+{"term": "SQL", "s": "Puoi estrarre i dati con SQL senza passare dal gestionale?"}
+{"term": "CSV", "s": "Esporta l'elenco clienti in CSV e mandamelo."}
+{"term": "CSV", "s": "Il CSV ha il punto e virgola come separatore, attento."}
+{"term": "CSV", "s": "Ho importato il CSV ma gli accenti sono tutti sbagliati."}
+{"term": "CSV", "s": "La banca ti lascia scaricare i movimenti in CSV."}
+{"term": "CSV", "s": "Apri il CSV con un editor di testo per vedere com'è fatto."}
+{"term": "VPN", "s": "Per entrare nel gestionale da casa devi accendere la VPN."}
+{"term": "VPN", "s": "La VPN aziendale oggi è lentissima, non riesco a lavorare."}
+{"term": "VPN", "s": "Ho dimenticato la VPN attiva e mi vedeva collegato dall'Olanda."}
+{"term": "VPN", "s": "Senza VPN il server interno non è raggiungibile."}
+{"term": "VPN", "s": "L'informatico mi ha configurato la VPN sul portatile nuovo."}
+{"term": "SEO", "s": "Abbiamo assunto un consulente SEO per il sito nuovo."}
+{"term": "SEO", "s": "Il titolo va riscritto in ottica SEO, è troppo generico."}
+{"term": "SEO", "s": "La SEO porta risultati dopo mesi, non subito."}
+{"term": "SEO", "s": "Fai un controllo SEO delle pagine prodotto prima del lancio."}
+{"term": "SEO", "s": "Il traffico è calato dopo l'aggiornamento, serve un'analisi SEO."}
+{"term": "SaaS", "s": "Vendiamo un SaaS per la gestione degli studi dentistici."}
+{"term": "SaaS", "s": "Il modello SaaS ci garantisce entrate ricorrenti ogni mese."}
+{"term": "SaaS", "s": "Ho lavorato cinque anni in una startup SaaS a Berlino."}
+{"term": "SaaS", "s": "Per un SaaS il tasso di abbandono è il numero più importante."}
+{"term": "SaaS", "s": "Stanno passando dalla licenza perpetua a un SaaS in abbonamento."}
+{"term": "CEO", "s": "Il CEO vuole vedere i numeri prima della riunione di giovedì."}
+{"term": "CEO", "s": "Ho parlato direttamente con la CEO e ha approvato il budget."}
+{"term": "CEO", "s": "Il nuovo CEO arriva da una multinazionale americana."}
+{"term": "CEO", "s": "La mail del CEO ha creato un po' di panico in ufficio."}
+{"term": "CEO", "s": "Serve la firma del CEO per contratti sopra i centomila euro."}
+{"term": "HR", "s": "Devi mandare il certificato di malattia a HR entro oggi."}
+{"term": "HR", "s": "La collega di HR mi ha spiegato come funzionano i permessi."}
+{"term": "HR", "s": "Ho un colloquio con HR domani alle tre."}
+{"term": "HR", "s": "Chiedi a HR se il buono pasto vale anche in smart working."}
+{"term": "HR", "s": "Il reparto HR sta cercando due sviluppatori e un grafico."}
+{"term": "QR", "s": "Inquadra il codice QR sul tavolo per vedere il menù."}
+{"term": "QR", "s": "Ho messo un QR sul volantino che porta al sito."}
+{"term": "QR", "s": "Il biglietto ha un QR che il controllore legge col telefono."}
+{"term": "QR", "s": "Paghi inquadrando il QR alla cassa, è velocissimo."}
+{"term": "QR", "s": "Il codice QR stampato è troppo piccolo, non si legge."}
+{"term": "730", "s": "Ho già inviato il 730 precompilato senza modifiche."}
+{"term": "730", "s": "Il rimborso del 730 arriva in busta paga a luglio."}
+{"term": "730", "s": "Nel 730 puoi scaricare anche le spese del veterinario."}
+{"term": "730", "s": "Devo ancora raccogliere gli scontrini della farmacia per il 730."}
+{"term": "730", "s": "Quest'anno il 730 lo faccio da solo sul sito."}
+{"term": "730", "s": "La scadenza per presentare il 730 è a fine settembre."}
+{"term": "GitHub", "s": "Ho caricato il codice su GitHub, dai un'occhiata quando puoi."}
+{"term": "GitHub", "s": "Apri una segnalazione su GitHub così non ce la perdiamo."}
+{"term": "GitHub", "s": "Il progetto è pubblico su GitHub e ha già mille stelle."}
+{"term": "GitHub", "s": "Ti ho aggiunto al repository su GitHub come collaboratore."}
+{"term": "GitHub", "s": "Su GitHub trovi anche le istruzioni per l'installazione."}
+{"term": "GitHub", "s": "Le modifiche le vedi nella cronologia su GitHub."}
+{"term": "Figma", "s": "Il mockup aggiornato è su Figma, nella pagina delle bozze."}
+{"term": "Figma", "s": "Lasciami un commento direttamente su Figma accanto al bottone."}
+{"term": "Figma", "s": "Ho rifatto tutta la schermata in Figma in mezza giornata."}
+{"term": "Figma", "s": "Mi condividi il file Figma con permesso di modifica?"}
+{"term": "Figma", "s": "I colori li prendi dalla libreria che abbiamo in Figma."}
+{"term": "Figma", "s": "Il prototipo cliccabile l'ho fatto tutto in Figma."}
+{"term": "Slack", "s": "Scrivimi su Slack se hai bisogno, lo guardo spesso."}
+{"term": "Slack", "s": "Ho messo l'annuncio nel canale generale di Slack."}
+{"term": "Slack", "s": "Su Slack oggi c'è un silenzio che fa quasi paura."}
+{"term": "Slack", "s": "Disattivo le notifiche di Slack dopo le sette di sera."}
+{"term": "Slack", "s": "Te l'ho mandato in privato su Slack dieci minuti fa."}
+{"term": "Slack", "s": "Abbiamo troppi canali su Slack, bisogna fare pulizia."}
+{"term": "Notion", "s": "Gli appunti della riunione sono su Notion nella pagina del progetto."}
+{"term": "Notion", "s": "Ho creato un database in Notion per tenere traccia dei clienti."}
+{"term": "Notion", "s": "Su Notion trovi la guida per i nuovi arrivati."}
+{"term": "Notion", "s": "Aggiorna la tabella su Notion quando chiudi un'attività."}
+{"term": "Notion", "s": "Uso Notion anche per la lista della spesa, ormai."}
+{"term": "Notion", "s": "Ho spostato tutta la documentazione su Notion durante il fine settimana."}
+{"term": "Jira", "s": "Ho aperto un ticket su Jira per il problema del login."}
+{"term": "Jira", "s": "Sposta la scheda su Jira nella colonna dei completati."}
+{"term": "Jira", "s": "Su Jira ci sono quaranta segnalazioni ancora da assegnare."}
+{"term": "Jira", "s": "Il cliente vuole vedere l'avanzamento direttamente su Jira."}
+{"term": "Jira", "s": "Ogni mattina controllo Jira prima di iniziare a lavorare."}
+{"term": "Jira", "s": "Chiudi il ticket su Jira solo dopo la verifica del cliente."}
+{"term": "Excel", "s": "Ti mando il file Excel con i conti del mese."}
+{"term": "Excel", "s": "Ho fatto una tabella pivot in Excel per riassumere le vendite."}
+{"term": "Excel", "s": "La formula in Excel dà errore perché la cella è vuota."}
+{"term": "Excel", "s": "Teniamo ancora il magazzino su un foglio Excel, purtroppo."}
+{"term": "Excel", "s": "Apri Excel e filtra la colonna per data."}
+{"term": "Excel", "s": "Mi serve una macro in Excel per unire i due fogli."}
+{"term": "PowerPoint", "s": "Sto finendo la presentazione in PowerPoint per domani."}
+{"term": "PowerPoint", "s": "Mi mandi il PowerPoint della riunione di ieri?"}
+{"term": "PowerPoint", "s": "Ha fatto un PowerPoint di ottanta slide, nessuno l'ha letto."}
+{"term": "PowerPoint", "s": "Aggiungi il grafico nell'ultima pagina del PowerPoint."}
+{"term": "PowerPoint", "s": "Il modello PowerPoint aziendale è nella cartella condivisa."}
+{"term": "PowerPoint", "s": "Converti il PowerPoint prima di mandarlo, così non si sformatta."}
+{"term": "Google Drive", "s": "Ho caricato le foto su Google Drive, ti mando il link."}
+{"term": "Google Drive", "s": "Il contratto è nella cartella condivisa su Google Drive."}
+{"term": "Google Drive", "s": "Lo spazio su Google Drive è quasi finito, devo cancellare qualcosa."}
+{"term": "Google Drive", "s": "Salva il documento su Google Drive così lo vediamo tutti."}
+{"term": "Google Drive", "s": "Non trovo più quel file su Google Drive, l'hai spostato tu?"}
+{"term": "Google Drive", "s": "Ti ho dato l'accesso alla cartella su Google Drive come editor."}
+{"term": "Zoom", "s": "Ci sentiamo su Zoom alle quattro, ti mando l'invito."}
+{"term": "Zoom", "s": "Il link di Zoom non funziona, ne creo uno nuovo."}
+{"term": "Zoom", "s": "Ho passato tutta la giornata in chiamata su Zoom."}
+{"term": "Zoom", "s": "Registra la riunione su Zoom per chi non può esserci."}
+{"term": "Zoom", "s": "Su Zoom ti si vede ma non ti si sente."}
+{"term": "Zoom", "s": "La versione gratuita di Zoom chiude la chiamata dopo quaranta minuti."}
+{"term": "Miro", "s": "Ho preparato la lavagna su Miro per il workshop."}
+{"term": "Miro", "s": "Mettete i vostri post-it su Miro prima della riunione."}
+{"term": "Miro", "s": "La mappa del percorso utente è su Miro, guardala."}
+{"term": "Miro", "s": "Su Miro puoi votare le idee con i pallini."}
+{"term": "Miro", "s": "Ti ho condiviso la board di Miro per il brainstorming."}
+{"term": "Miro", "s": "Esporto la lavagna di Miro come immagine e te la mando."}
+{"term": "Vercel", "s": "Il sito è pubblicato su Vercel e si aggiorna a ogni modifica."}
+{"term": "Vercel", "s": "L'anteprima su Vercel è pronta, ti giro il collegamento."}
+{"term": "Vercel", "s": "Su Vercel il deploy è fallito per una variabile mancante."}
+{"term": "Vercel", "s": "Abbiamo spostato il frontend su Vercel il mese scorso."}
+{"term": "Vercel", "s": "Controlla i log su Vercel per capire cosa è andato storto."}
+{"term": "Vercel", "s": "Il dominio nuovo l'ho già collegato al progetto su Vercel."}
+{"term": "Sentry", "s": "Su Sentry è comparso un errore nuovo dopo il rilascio."}
+{"term": "Sentry", "s": "Guarda Sentry, ci sono cinquanta crash nell'ultima ora."}
+{"term": "Sentry", "s": "Ho collegato Sentry all'app per ricevere gli avvisi."}
+{"term": "Sentry", "s": "L'errore su Sentry riguarda solo gli utenti con il telefono vecchio."}
+{"term": "Sentry", "s": "Mi arriva una notifica da Sentry ogni volta che qualcosa si rompe."}
+{"term": "Sentry", "s": "Imposta un avviso su Sentry se gli errori superano la soglia."}
+{"term": "ChatGPT", "s": "Ho chiesto a ChatGPT di riassumermi il documento."}
+{"term": "ChatGPT", "s": "La bozza della mail l'ha scritta ChatGPT, io l'ho solo sistemata."}
+{"term": "ChatGPT", "s": "Mio figlio usa ChatGPT per ripassare storia."}
+{"term": "ChatGPT", "s": "Prova a chiedere a ChatGPT una ricetta con quello che hai in frigo."}
+{"term": "ChatGPT", "s": "Secondo ChatGPT la formula giusta è un'altra."}
+{"term": "ChatGPT", "s": "Non fidarti ciecamente di ChatGPT, ricontrolla sempre le date."}
+{"term": "Claude", "s": "Ho fatto rivedere il contratto a Claude prima di firmare."}
+{"term": "Claude", "s": "Chiedi a Claude di tradurre il testo in inglese."}
+{"term": "Claude", "s": "Con Claude ho sistemato il codice in dieci minuti."}
+{"term": "Claude", "s": "La risposta di Claude era più chiara di quella del manuale."}
+{"term": "Claude", "s": "Uso Claude tutti i giorni per scrivere le mail difficili."}
+{"term": "Claude", "s": "Ho dato a Claude il verbale e mi ha tirato fuori le decisioni."}
+{"term": "Daisy", "s": "Ho dettato tutto il verbale con Daisy mentre camminavo."}
+{"term": "Daisy", "s": "Con Daisy scrivo i messaggi senza toccare la tastiera."}
+{"term": "Daisy", "s": "La trascrizione della riunione l'ha fatta Daisy in automatico."}
+{"term": "Daisy", "s": "Apri Daisy e inizia a parlare, il testo compare da solo."}
+{"term": "Daisy", "s": "Da quando uso Daisy rispondo alle mail in metà tempo."}
+{"term": "Daisy", "s": "Ho aggiunto i nomi dei colleghi al dizionario di Daisy."}
+{"term": "Pidgo", "s": "Le mail di lavoro le leggo su Pidgo ormai."}
+{"term": "Pidgo", "s": "Ho collegato la casella nuova a Pidgo stamattina."}
+{"term": "Pidgo", "s": "Su Pidgo il suono della posta in arrivo è molto discreto."}
+{"term": "Pidgo", "s": "Apri Pidgo e cerca il messaggio del commercialista."}
+{"term": "Pidgo", "s": "Ti ho risposto da Pidgo, controlla se è arrivata."}
+{"term": "Pidgo", "s": "Con Pidgo tengo separate la posta personale e quella di lavoro."}
+{"term": "Karto", "s": "Ho segnato l'attività su Karto così non me la scordo."}
+{"term": "Karto", "s": "Su Karto vedo cosa stanno facendo gli agenti in questo momento."}
+{"term": "Karto", "s": "Apri Karto e guarda cosa ha bisogno di te oggi."}
+{"term": "Karto", "s": "Il progetto nuovo l'ho creato su Karto ieri sera."}
+{"term": "Karto", "s": "Le note della riunione finiscono su Karto in automatico."}
+{"term": "Karto", "s": "Ho chiesto a Karto di ricordarmi la scadenza di venerdì."}
+{"term": "LinkedIn", "s": "Mi ha scritto un recruiter su LinkedIn per una posizione a Milano."}
+{"term": "LinkedIn", "s": "Ho aggiornato il profilo LinkedIn con il nuovo lavoro."}
+{"term": "LinkedIn", "s": "Pubblichiamo l'annuncio su LinkedIn lunedì mattina."}
+{"term": "LinkedIn", "s": "Su LinkedIn sembrano tutti felici del proprio lavoro."}
+{"term": "LinkedIn", "s": "Ti ho mandato la richiesta di collegamento su LinkedIn."}
+{"term": "LinkedIn", "s": "Il post su LinkedIn ha ricevuto più commenti del previsto."}
+{"term": "WhatsApp", "s": "Ti mando la posizione su WhatsApp appena arrivo."}
+{"term": "WhatsApp", "s": "Ho creato un gruppo WhatsApp per organizzare la cena."}
+{"term": "WhatsApp", "s": "Mi ha lasciato un vocale di sei minuti su WhatsApp."}
+{"term": "WhatsApp", "s": "Il cliente preferisce essere contattato su WhatsApp."}
+{"term": "WhatsApp", "s": "Scrivimi su WhatsApp, le mail le leggo poco."}
+{"term": "WhatsApp", "s": "Ho silenziato il gruppo WhatsApp dei genitori per un anno."}
+{"term": "Satispay", "s": "Posso pagare con Satispay o solo contanti?"}
+{"term": "Satispay", "s": "Ti giro i dieci euro su Satispay stasera."}
+{"term": "Satispay", "s": "Il bar sotto l'ufficio accetta Satispay da anni."}
+{"term": "Satispay", "s": "Ho ricaricato Satispay con il budget della settimana."}
+{"term": "Satispay", "s": "Dividiamo il conto e ognuno manda la sua parte con Satispay."}
+{"term": "Satispay", "s": "Il mercato del sabato ormai accetta Satispay a quasi tutti i banchi."}
+{"term": "Trenitalia", "s": "Ho preso il biglietto sul sito di Trenitalia per le otto."}
+{"term": "Trenitalia", "s": "L'app di Trenitalia dice che il treno ha quaranta minuti di ritardo."}
+{"term": "Trenitalia", "s": "Trenitalia mi ha rimborsato metà del biglietto."}
+{"term": "Trenitalia", "s": "Con la carta di Trenitalia accumuli punti a ogni viaggio."}
+{"term": "Trenitalia", "s": "Controlla su Trenitalia se c'è un regionale dopo le sei."}
+{"term": "Trenitalia", "s": "Ho chiesto il rimborso a Trenitalia per il ritardo di ieri."}
+{"term": "Teams", "s": "La riunione è su Teams, il link è nell'invito."}
+{"term": "Teams", "s": "Ti chiamo su Teams tra dieci minuti."}
+{"term": "Teams", "s": "Ho condiviso lo schermo su Teams ma non si vedeva niente."}
+{"term": "Teams", "s": "Scrivimi in chat su Teams quando sei libero."}
+{"term": "Teams", "s": "Su Teams risulto assente anche se sono al computer."}
+{"term": "Teams", "s": "Il canale del progetto su Teams è pieno di file duplicati."}
+{"term": "Outlook", "s": "Ti ho mandato l'invito dal calendario di Outlook."}
+{"term": "Outlook", "s": "La mail è finita nella posta indesiderata di Outlook."}
+{"term": "Outlook", "s": "Imposta la risposta automatica su Outlook prima delle ferie."}
+{"term": "Outlook", "s": "Su Outlook non riesco a trovare la conversazione di marzo."}
+{"term": "Outlook", "s": "Outlook si blocca ogni volta che apro un allegato pesante."}
+{"term": "Gmail", "s": "Mandami tutto all'indirizzo Gmail, quello aziendale non funziona."}
+{"term": "Gmail", "s": "Ho creato un filtro su Gmail per le newsletter."}
+{"term": "Gmail", "s": "La conferma è arrivata su Gmail nella scheda promozioni."}
+{"term": "Gmail", "s": "Su Gmail puoi programmare l'invio per domani mattina."}
+{"term": "Gmail", "s": "Ho finito lo spazio su Gmail, non ricevo più niente."}
+{"term": "Dropbox", "s": "I file del progetto sono in una cartella su Dropbox."}
+{"term": "Dropbox", "s": "Ti mando il link di Dropbox per scaricare il video."}
+{"term": "Dropbox", "s": "Ho recuperato la versione vecchia del file da Dropbox."}
+{"term": "Dropbox", "s": "Lo studio usa ancora Dropbox per scambiarsi i disegni."}
+{"term": "Dropbox", "s": "Carica le foto su Dropbox, per mail sono troppo pesanti."}
+{"term": "Trello", "s": "Ho spostato la scheda su Trello nella lista in corso."}
+{"term": "Trello", "s": "Usiamo Trello per organizzare il calendario editoriale."}
+{"term": "Trello", "s": "Aggiungi la scadenza alla scheda su Trello."}
+{"term": "Trello", "s": "Sulla bacheca di Trello vedi chi sta facendo cosa."}
+{"term": "Trello", "s": "Ti ho assegnato due attività su Trello per questa settimana."}
+{"term": "Canva", "s": "Ho fatto la locandina con Canva in venti minuti."}
+{"term": "Canva", "s": "Su Canva trovi un sacco di modelli già pronti."}
+{"term": "Canva", "s": "Il post per i social lo preparo su Canva stasera."}
+{"term": "Canva", "s": "Ti condivido il progetto di Canva così cambi il testo."}
+{"term": "Canva", "s": "Con Canva anche chi non è grafico riesce a fare un volantino."}
+{"term": "Photoshop", "s": "Ho ritoccato la foto con Photoshop per togliere lo sfondo."}
+{"term": "Photoshop", "s": "Mi serve il file originale di Photoshop con i livelli."}
+{"term": "Photoshop", "s": "Quella foto è chiaramente modificata con Photoshop."}
+{"term": "Photoshop", "s": "Sto imparando Photoshop guardando i video la sera."}
+{"term": "Photoshop", "s": "Apri l'immagine in Photoshop e ritagliala in formato quadrato."}
+{"term": "WordPress", "s": "Il sito è fatto con WordPress, lo aggiorno io da solo."}
+{"term": "WordPress", "s": "Devo aggiornare i plugin di WordPress prima che si rompa qualcosa."}
+{"term": "WordPress", "s": "Ho pubblicato l'articolo su WordPress ma non compare in home."}
+{"term": "WordPress", "s": "Il tema di WordPress che abbiamo scelto è troppo lento."}
+{"term": "WordPress", "s": "Ti creo un utente su WordPress così carichi i testi."}
+{"term": "Shopify", "s": "Abbiamo aperto il negozio online su Shopify a settembre."}
+{"term": "Shopify", "s": "Gli ordini arrivano da Shopify direttamente al magazzino."}
+{"term": "Shopify", "s": "Su Shopify ho impostato la spedizione gratuita sopra i cinquanta euro."}
+{"term": "Shopify", "s": "Le commissioni di Shopify si sentono, ma è comodo."}
+{"term": "Shopify", "s": "Aggiungi il prodotto nuovo su Shopify con tutte le foto."}
+{"term": "Stripe", "s": "I pagamenti con carta passano tutti da Stripe."}
+{"term": "Stripe", "s": "Su Stripe vedo che il rinnovo del cliente è fallito."}
+{"term": "Stripe", "s": "Ho configurato gli abbonamenti su Stripe con prova gratuita."}
+{"term": "Stripe", "s": "Il rimborso lo faccio da Stripe, arriva in pochi giorni."}
+{"term": "Stripe", "s": "Stripe ci accredita gli incassi ogni lunedì."}
+{"term": "PayPal", "s": "Ti pago con PayPal, mandami l'indirizzo."}
+{"term": "PayPal", "s": "Ho ancora venti euro sul conto PayPal da mesi."}
+{"term": "PayPal", "s": "Il cliente ha aperto una contestazione su PayPal."}
+{"term": "PayPal", "s": "Con PayPal puoi dividere l'acquisto in tre rate."}
+{"term": "PayPal", "s": "Preferisco PayPal perché non devo inserire la carta ogni volta."}
+{"term": "Revolut", "s": "All'estero uso Revolut per non pagare le commissioni di cambio."}
+{"term": "Revolut", "s": "Ti mando i soldi su Revolut, arrivano subito."}
+{"term": "Revolut", "s": "Ho bloccato la carta Revolut dall'app in due secondi."}
+{"term": "Revolut", "s": "Con Revolut ho messo da parte i soldi per le vacanze."}
+{"term": "Revolut", "s": "Mi hanno accreditato lo stipendio su Revolut questo mese."}
+{"term": "Telegram", "s": "Ho trovato un canale Telegram con le offerte dei voli."}
+{"term": "Telegram", "s": "Mandami il file su Telegram, lì non perde qualità."}
+{"term": "Telegram", "s": "Il gruppo del condominio è su Telegram, per fortuna."}
+{"term": "Telegram", "s": "Uso un bot di Telegram che mi ricorda le scadenze."}
+{"term": "Telegram", "s": "Su Telegram puoi modificare il messaggio dopo averlo inviato."}
+{"term": "Instagram", "s": "Ho visto su Instagram che siete stati in Sardegna."}
+{"term": "Instagram", "s": "Pubblichiamo il video su Instagram domani a mezzogiorno."}
+{"term": "Instagram", "s": "Il ristorante l'ho trovato grazie a una storia su Instagram."}
+{"term": "Instagram", "s": "Mi ha risposto in privato su Instagram dopo due settimane."}
+{"term": "Instagram", "s": "Il profilo Instagram del negozio ha superato i diecimila follower."}
+{"term": "TikTok", "s": "Mia nipote passa le serate a guardare TikTok."}
+{"term": "TikTok", "s": "Il video su TikTok ha fatto un milione di visualizzazioni."}
+{"term": "TikTok", "s": "Vogliono aprire un profilo TikTok anche per lo studio legale."}
+{"term": "TikTok", "s": "Quella ricetta l'ho vista su TikTok e funziona davvero."}
+{"term": "TikTok", "s": "Su TikTok il pubblico è molto più giovane del nostro."}
+{"term": "YouTube", "s": "Ho imparato a montare la mensola guardando un video su YouTube."}
+{"term": "YouTube", "s": "Carichiamo la registrazione del webinar su YouTube."}
+{"term": "YouTube", "s": "Il canale YouTube dell'azienda è fermo da due anni."}
+{"term": "YouTube", "s": "Cerca su YouTube come si cambia il filtro della lavastoviglie."}
+{"term": "YouTube", "s": "Su YouTube c'è il concerto intero, te lo consiglio."}
+{"term": "Spotify", "s": "Ti ho mandato la playlist su Spotify per il viaggio."}
+{"term": "Spotify", "s": "Ho disdetto l'abbonamento a Spotify e me ne sono già pentito."}
+{"term": "Spotify", "s": "Il podcast lo trovi su Spotify ogni giovedì."}
+{"term": "Spotify", "s": "Spotify mi propone sempre le stesse dieci canzoni."}
+{"term": "Spotify", "s": "Abbiamo il piano famiglia di Spotify in sei."}
+{"term": "Booking", "s": "Ho prenotato l'albergo su Booking con cancellazione gratuita."}
+{"term": "Booking", "s": "Le recensioni su Booking dicono che la colazione è ottima."}
+{"term": "Booking", "s": "Su Booking costava venti euro in meno che sul sito dell'hotel."}
+{"term": "Booking", "s": "Controlla su Booking se c'è qualcosa vicino alla stazione."}
+{"term": "Booking", "s": "La conferma di Booking mi è arrivata subito per mail."}
+{"term": "Airbnb", "s": "Abbiamo preso un appartamento su Airbnb in centro a Lisbona."}
+{"term": "Airbnb", "s": "Il proprietario dell'Airbnb ci ha lasciato le chiavi nella cassetta."}
+{"term": "Airbnb", "s": "Affitto la casa dei nonni su Airbnb durante l'estate."}
+{"term": "Airbnb", "s": "Su Airbnb le spese di pulizia fanno salire parecchio il prezzo."}
+{"term": "Airbnb", "s": "Ho lasciato cinque stelle all'Airbnb dove siamo stati."}
+{"term": "Glovo", "s": "Stasera non cucino, ordino qualcosa con Glovo."}
+{"term": "Glovo", "s": "Il rider di Glovo è arrivato in dieci minuti."}
+{"term": "Glovo", "s": "Ho un codice sconto per Glovo che scade domani."}
+{"term": "Glovo", "s": "Su Glovo puoi farti portare anche la spesa del supermercato."}
+{"term": "Glovo", "s": "L'ordine di Glovo è arrivato freddo e senza posate."}
+{"term": "Postepay", "s": "Ti ricarico la Postepay dal tabaccaio domani mattina."}
+{"term": "Postepay", "s": "Ho pagato il biglietto del concerto con la Postepay."}
+{"term": "Postepay", "s": "Mi dai il numero della Postepay così ti restituisco i soldi?"}
+{"term": "Postepay", "s": "La Postepay di mio figlio è scaduta il mese scorso."}
+{"term": "Postepay", "s": "Con la Postepay evoluta puoi ricevere anche lo stipendio."}
+{"term": "UniCredit", "s": "Ho il mutuo con UniCredit a tasso fisso."}
+{"term": "UniCredit", "s": "La filiale UniCredit sotto casa ha chiuso l'anno scorso."}
+{"term": "UniCredit", "s": "L'app di UniCredit mi chiede di aggiornare i documenti."}
+{"term": "UniCredit", "s": "Il bonifico da UniCredit dovrebbe arrivare domani."}
+{"term": "UniCredit", "s": "Ho appuntamento in UniCredit giovedì per il prestito."}
+{"term": "Fineco", "s": "Ho aperto il conto con Fineco perché non ha spese."}
+{"term": "Fineco", "s": "Compro i fondi direttamente dalla piattaforma di Fineco."}
+{"term": "Fineco", "s": "Il consulente di Fineco mi ha proposto un piano di accumulo."}
+{"term": "Fineco", "s": "Con Fineco prelevi gratis sopra i cento euro."}
+{"term": "Fineco", "s": "Ti faccio il bonifico da Fineco, è istantaneo."}
+{"term": "Esselunga", "s": "Passo all'Esselunga dopo il lavoro, ti serve qualcosa?"}
+{"term": "Esselunga", "s": "Ho ordinato la spesa online da Esselunga per sabato."}
+{"term": "Esselunga", "s": "All'Esselunga di viale Piave c'è sempre parcheggio."}
+{"term": "Esselunga", "s": "Con i punti della carta Esselunga ho preso una padella."}
+{"term": "Esselunga", "s": "La focaccia dell'Esselunga è più buona di quella del forno."}
+{"term": "Docker", "s": "Fai partire il database con Docker e sei a posto."}
+{"term": "Docker", "s": "L'immagine Docker pesa due giga, va alleggerita."}
+{"term": "Docker", "s": "Sul mio computer funziona, quindi mettiamolo in Docker."}
+{"term": "Docker", "s": "Ho aggiornato il file di configurazione di Docker stamattina."}
+{"term": "Docker", "s": "Il container Docker si riavvia da solo ogni cinque minuti."}
+{"term": "Python", "s": "Ho scritto uno script in Python per rinominare i file."}
+{"term": "Python", "s": "Sto imparando Python con un corso online gratuito."}
+{"term": "Python", "s": "La versione di Python sul server è troppo vecchia."}
+{"term": "Python", "s": "Con dieci righe di Python hai risolto un lavoro di ore."}
+{"term": "Python", "s": "Cerchiamo uno sviluppatore Python con tre anni di esperienza."}
+{"term": "JavaScript", "s": "Il menù non si apre per un errore di JavaScript."}
+{"term": "JavaScript", "s": "Ho disattivato JavaScript nel browser e il sito è sparito."}
+{"term": "JavaScript", "s": "Sa scrivere bene in JavaScript ma non conosce il backend."}
+{"term": "JavaScript", "s": "La libreria JavaScript che usiamo non è più mantenuta."}
+{"term": "JavaScript", "s": "Tutta l'animazione è fatta in JavaScript, senza plugin."}
+{"term": "HubSpot", "s": "Ho creato la campagna mail dentro HubSpot."}
+{"term": "HubSpot", "s": "Il contatto è già presente su HubSpot con tutte le note."}
+{"term": "HubSpot", "s": "Da HubSpot vedo chi ha aperto la proposta."}
+{"term": "HubSpot", "s": "Colleghiamo il modulo del sito a HubSpot così i lead entrano da soli."}
+{"term": "HubSpot", "s": "Il report di HubSpot dice che le aperture sono in calo."}
+{"term": "Salesforce", "s": "Aggiorna l'opportunità su Salesforce prima della riunione."}
+{"term": "Salesforce", "s": "Il commerciale non compila mai i campi di Salesforce."}
+{"term": "Salesforce", "s": "Abbiamo un consulente che ci personalizza Salesforce."}
+{"term": "Salesforce", "s": "Su Salesforce il cliente risulta ancora in fase di trattativa."}
+{"term": "Salesforce", "s": "La licenza di Salesforce costa una follia per utente."}
+{"term": "Mailchimp", "s": "La newsletter la mandiamo con Mailchimp ogni martedì."}
+{"term": "Mailchimp", "s": "Ho importato la lista degli iscritti su Mailchimp."}
+{"term": "Mailchimp", "s": "Su Mailchimp vedi quante persone hanno cliccato il link."}
+{"term": "Mailchimp", "s": "Il modello della mail l'ho rifatto da zero in Mailchimp."}
+{"term": "Mailchimp", "s": "Mailchimp ha segnalato duecento indirizzi non validi."}
+{"term": "Airtable", "s": "Teniamo l'elenco dei fornitori su Airtable."}
+{"term": "Airtable", "s": "Ho fatto una vista a calendario in Airtable per le consegne."}
+{"term": "Airtable", "s": "Il modulo salva le risposte direttamente su Airtable."}
+{"term": "Airtable", "s": "Su Airtable puoi collegare una tabella all'altra facilmente."}
+{"term": "Airtable", "s": "Ti do l'accesso alla base di Airtable in sola lettura."}
+{"term": "Calendly", "s": "Prenota una chiamata dal mio Calendly quando vuoi."}
+{"term": "Calendly", "s": "Ti mando il link di Calendly così scegli l'orario."}
+{"term": "Calendly", "s": "Su Calendly ho bloccato tutti i venerdì pomeriggio."}
+{"term": "Calendly", "s": "Il cliente ha fissato la demo tramite Calendly per lunedì."}
+{"term": "Calendly", "s": "Con Calendly ho smesso di scambiare dieci mail per un appuntamento."}
+{"term": "Fatture in Cloud", "s": "Emetto le fatture con Fatture in Cloud dal telefono."}
+{"term": "Fatture in Cloud", "s": "Il commercialista scarica tutto da Fatture in Cloud a fine mese."}
+{"term": "Fatture in Cloud", "s": "Su Fatture in Cloud vedo subito chi non ha ancora pagato."}
+{"term": "Fatture in Cloud", "s": "Ho collegato il conto corrente a Fatture in Cloud."}
+{"term": "Fatture in Cloud", "s": "Il preventivo l'ho creato su Fatture in Cloud e poi convertito."}
+{"term": "Reggio Emilia", "s": "Domani ho una riunione a Reggio Emilia con il fornitore."}
+{"term": "Reggio Emilia", "s": "Il treno per Reggio Emilia parte alle sette e dieci."}
+{"term": "Reggio Emilia", "s": "Abbiamo aperto una nuova sede a Reggio Emilia."}
+{"term": "Reggio Emilia", "s": "Mia sorella si è trasferita a Reggio Emilia per lavoro."}
+{"term": "Reggio Emilia", "s": "Da Reggio Emilia a Milano ci metti meno di un'ora in treno."}
+{"term": "Reggio Emilia", "s": "La stazione dell'alta velocità di Reggio Emilia è fuori città."}
+{"term": "Bolzano", "s": "Il cliente di Bolzano vuole la documentazione anche in tedesco."}
+{"term": "Bolzano", "s": "A dicembre andiamo ai mercatini di Bolzano."}
+{"term": "Bolzano", "s": "Ho un collega che fa avanti e indietro da Bolzano ogni settimana."}
+{"term": "Bolzano", "s": "A Bolzano gli affitti sono più alti che a Milano."}
+{"term": "Bolzano", "s": "La fiera di Bolzano quest'anno è a metà ottobre."}
+{"term": "Bolzano", "s": "Il volo per Bolzano c'è solo due volte a settimana."}
+{"term": "Abruzzo", "s": "Quest'estate facciamo due settimane in Abruzzo, tra mare e montagna."}
+{"term": "Abruzzo", "s": "I miei nonni vengono da un paesino dell'Abruzzo."}
+{"term": "Abruzzo", "s": "In Abruzzo si mangiano gli arrosticini migliori del mondo."}
+{"term": "Abruzzo", "s": "Il nuovo agente copre le Marche e l'Abruzzo."}
+{"term": "Abruzzo", "s": "Ha nevicato tantissimo in Abruzzo questo fine settimana."}
+{"term": "Abruzzo", "s": "Abbiamo fatto un trekking bellissimo nel parco nazionale d'Abruzzo."}
+{"term": "Civitavecchia", "s": "La nave parte da Civitavecchia alle dieci di sera."}
+{"term": "Civitavecchia", "s": "Dal porto di Civitavecchia a Roma c'è un treno ogni mezz'ora."}
+{"term": "Civitavecchia", "s": "La merce è ferma alla dogana di Civitavecchia da lunedì."}
+{"term": "Civitavecchia", "s": "Abbiamo lasciato la macchina in un parcheggio a Civitavecchia."}
+{"term": "Civitavecchia", "s": "Il traghetto per la Sardegna lo prendiamo a Civitavecchia."}
+{"term": "Domodossola", "s": "Il regionale per Domodossola ferma in tutte le stazioni."}
+{"term": "Domodossola", "s": "Mio zio ha una baita sopra Domodossola."}
+{"term": "Domodossola", "s": "Da Domodossola passi in Svizzera in mezz'ora."}
+{"term": "Domodossola", "s": "Il magazzino del cliente è appena fuori Domodossola."}
+{"term": "Domodossola", "s": "Ho fatto il militare a Domodossola tanti anni fa."}
+{"term": "Caltanissetta", "s": "La sede legale è a Caltanissetta ma operano in tutta la Sicilia."}
+{"term": "Caltanissetta", "s": "Mio padre è nato a Caltanissetta e ci torna ogni estate."}
+{"term": "Caltanissetta", "s": "Il corriere per Caltanissetta ci mette un giorno in più."}
+{"term": "Caltanissetta", "s": "Ho un'udienza al tribunale di Caltanissetta giovedì."}
+{"term": "Caltanissetta", "s": "Da Palermo a Caltanissetta sono quasi due ore di macchina."}
+{"term": "Chioggia", "s": "Domenica andiamo a mangiare il pesce a Chioggia."}
+{"term": "Chioggia", "s": "Il fornitore di Chioggia consegna solo il martedì."}
+{"term": "Chioggia", "s": "Abbiamo preso casa a Chioggia per il mese di agosto."}
+{"term": "Chioggia", "s": "Il mercato del pesce di Chioggia apre prestissimo."}
+{"term": "Chioggia", "s": "Da Venezia a Chioggia puoi andare anche in vaporetto."}
+{"term": "Sassuolo", "s": "Le piastrelle le compriamo direttamente a Sassuolo."}
+{"term": "Sassuolo", "s": "Il distretto della ceramica di Sassuolo esporta in tutto il mondo."}
+{"term": "Sassuolo", "s": "Domani sono in visita da un cliente a Sassuolo."}
+{"term": "Sassuolo", "s": "Ieri sera il Sassuolo ha vinto in casa due a zero."}
+{"term": "Sassuolo", "s": "Lo stabilimento di Sassuolo chiude per ferie ad agosto."}
+{"term": "Pozzuoli", "s": "Mia cugina abita a Pozzuoli, vicino al porto."}
+{"term": "Pozzuoli", "s": "Stanotte a Pozzuoli c'è stata un'altra scossa."}
+{"term": "Pozzuoli", "s": "Il traghetto per Ischia parte anche da Pozzuoli."}
+{"term": "Pozzuoli", "s": "Lo stabilimento di Pozzuoli assume venti operai."}
+{"term": "Pozzuoli", "s": "A Pozzuoli ho mangiato la frittura di pesce più buona della vita."}
+{"term": "Brianza", "s": "L'azienda è una piccola realtà della Brianza che fa mobili."}
+{"term": "Brianza", "s": "Sono cresciuto in Brianza e lavoro a Milano."}
+{"term": "Brianza", "s": "In Brianza trovi ancora artigiani bravissimi."}
+{"term": "Brianza", "s": "Il traffico per tornare in Brianza la sera è infernale."}
+{"term": "Brianza", "s": "Abbiamo tre clienti importanti tra Monza e la Brianza."}
+{"term": "Busto Arsizio", "s": "Il magazzino è a Busto Arsizio, vicino all'autostrada."}
+{"term": "Busto Arsizio", "s": "Prendo il treno da Busto Arsizio tutte le mattine."}
+{"term": "Busto Arsizio", "s": "Il tribunale competente è quello di Busto Arsizio."}
+{"term": "Busto Arsizio", "s": "A Busto Arsizio hanno aperto un nuovo centro commerciale."}
+{"term": "Busto Arsizio", "s": "La consegna a Busto Arsizio è prevista per mercoledì."}
+{"term": "Vibo Valentia", "s": "I miei suoceri vivono a Vibo Valentia."}
+{"term": "Vibo Valentia", "s": "Il cliente ha due punti vendita in provincia di Vibo Valentia."}
+{"term": "Vibo Valentia", "s": "Atterriamo a Lamezia e poi andiamo in macchina a Vibo Valentia."}
+{"term": "Vibo Valentia", "s": "La cipolla rossa arriva dalla zona di Vibo Valentia."}
+{"term": "Vibo Valentia", "s": "Ho passato tutte le estati da bambino a Vibo Valentia."}
+{"term": "Bressanone", "s": "Abbiamo prenotato tre notti a Bressanone per capodanno."}
+{"term": "Bressanone", "s": "Il convegno si tiene a Bressanone a fine settembre."}
+{"term": "Bressanone", "s": "A Bressanone parlano quasi tutti tedesco."}
+{"term": "Bressanone", "s": "Il mercatino di Bressanone è più piccolo ma più bello."}
+{"term": "Bressanone", "s": "Scendiamo dal treno a Bressanone e poi prendiamo l'autobus."}
+{"term": "Cinisello Balsamo", "s": "L'ufficio nuovo è a Cinisello Balsamo, comodo con la metro."}
+{"term": "Cinisello Balsamo", "s": "Abito a Cinisello Balsamo da quando mi sono sposato."}
+{"term": "Cinisello Balsamo", "s": "Il corso di formazione si tiene a Cinisello Balsamo."}
+{"term": "Cinisello Balsamo", "s": "Il fornitore ha il capannone a Cinisello Balsamo."}
+{"term": "Cinisello Balsamo", "s": "Da Cinisello Balsamo al centro ci vogliono quaranta minuti."}
+{"term": "Gallarate", "s": "Cambio treno a Gallarate e arrivo per le nove."}
+{"term": "Gallarate", "s": "Lo studio del notaio è a Gallarate, in centro."}
+{"term": "Gallarate", "s": "Il nuovo collega viene da Gallarate tutte le mattine."}
+{"term": "Gallarate", "s": "A Gallarate c'è l'uscita dell'autostrada più comoda."}
+{"term": "Gallarate", "s": "Ho comprato la macchina da un concessionario di Gallarate."}
+{"term": "Abbiategrasso", "s": "La ditta ha sede ad Abbiategrasso dal dopoguerra."}
+{"term": "Abbiategrasso", "s": "Sabato facciamo un giro in bici fino ad Abbiategrasso."}
+{"term": "Abbiategrasso", "s": "Il treno da Abbiategrasso è sempre pieno la mattina."}
+{"term": "Abbiategrasso", "s": "Abbiamo un cliente storico ad Abbiategrasso."}
+{"term": "Abbiategrasso", "s": "Mi sono trasferito ad Abbiategrasso perché le case costano meno."}
+{"term": "Malpensa", "s": "Il volo parte da Malpensa alle sei e quaranta."}
+{"term": "Malpensa", "s": "Ti vengo a prendere a Malpensa, dimmi il terminal."}
+{"term": "Malpensa", "s": "Per arrivare a Malpensa in treno ci vuole un'ora."}
+{"term": "Malpensa", "s": "Ho lasciato la macchina al parcheggio di Malpensa."}
+{"term": "Malpensa", "s": "Atterro a Malpensa domani sera verso le dieci."}
+{"term": "Malpensa", "s": "Lo sciopero ha bloccato metà dei voli a Malpensa."}
+{"term": "Orio al Serio", "s": "Il volo per Londra parte da Orio al Serio."}
+{"term": "Orio al Serio", "s": "C'è un autobus diretto dalla stazione a Orio al Serio."}
+{"term": "Orio al Serio", "s": "Atterriamo a Orio al Serio a mezzanotte passata."}
+{"term": "Orio al Serio", "s": "Da Orio al Serio i biglietti costano la metà."}
+{"term": "Orio al Serio", "s": "Il centro commerciale di fronte a Orio al Serio è enorme."}
+{"term": "Fiumicino", "s": "Arrivo a Fiumicino alle tre, poi prendo il treno."}
+{"term": "Fiumicino", "s": "Il taxi da Fiumicino al centro ha la tariffa fissa."}
+{"term": "Fiumicino", "s": "Ho la coincidenza a Fiumicino con solo quaranta minuti."}
+{"term": "Fiumicino", "s": "A Fiumicino ci hanno perso una valigia."}
+{"term": "Fiumicino", "s": "Mangiamo pesce a Fiumicino prima di partire?"}
+{"term": "Trastevere", "s": "Ci vediamo a cena a Trastevere verso le nove."}
+{"term": "Trastevere", "s": "Ho trovato un monolocale a Trastevere ma costa tantissimo."}
+{"term": "Trastevere", "s": "La stazione di Trastevere è comoda per l'aeroporto."}
+{"term": "Trastevere", "s": "A Trastevere il sabato sera non si cammina."}
+{"term": "Trastevere", "s": "Lo studio è in un vicolo di Trastevere, difficile da trovare."}
+{"term": "Mazzucchelli", "s": "Ho parlato con la dottoressa Mazzucchelli e conferma l'appuntamento."}
+{"term": "Mazzucchelli", "s": "Il preventivo va intestato al signor Mazzucchelli."}
+{"term": "Mazzucchelli", "s": "Chiama Mazzucchelli e chiedigli se ha ricevuto i documenti."}
+{"term": "Mazzucchelli", "s": "La signora Mazzucchelli del terzo piano ha chiesto dell'ascensore."}
+{"term": "Mazzucchelli", "s": "Metti in copia anche Mazzucchelli dell'amministrazione."}
+{"term": "Mazzucchelli", "s": "Il verbale lo firma Mazzucchelli in qualità di presidente."}
+{"term": "Guglielmi", "s": "L'avvocato Guglielmi ci aspetta alle undici in studio."}
+{"term": "Guglielmi", "s": "Ho inoltrato la mail a Guglielmi per l'approvazione."}
+{"term": "Guglielmi", "s": "Il signor Guglielmi ha richiamato due volte stamattina."}
+{"term": "Guglielmi", "s": "Secondo Guglielmi il progetto è in ritardo di un mese."}
+{"term": "Guglielmi", "s": "La pratica la segue la dottoressa Guglielmi."}
+{"term": "Scognamiglio", "s": "Il dottor Scognamiglio riceve solo il martedì pomeriggio."}
+{"term": "Scognamiglio", "s": "Ho mandato il preventivo alla signora Scognamiglio."}
+{"term": "Scognamiglio", "s": "Chiedi a Scognamiglio se ha le chiavi del magazzino."}
+{"term": "Scognamiglio", "s": "La pizzeria di Scognamiglio è sempre piena il sabato."}
+{"term": "Scognamiglio", "s": "Scognamiglio mi ha confermato la consegna per venerdì."}
+{"term": "Brambilla", "s": "Il ragionier Brambilla ha preparato il bilancio."}
+{"term": "Brambilla", "s": "Ho un appuntamento con la signora Brambilla alle quattro."}
+{"term": "Brambilla", "s": "La ditta Brambilla ci fornisce le viti da trent'anni."}
+{"term": "Brambilla", "s": "Senti Brambilla se può anticipare la riunione."}
+{"term": "Brambilla", "s": "Il capannone accanto è dei fratelli Brambilla."}
+{"term": "Ghezzi", "s": "La dottoressa Ghezzi è in ferie fino a lunedì."}
+{"term": "Ghezzi", "s": "Inoltra la richiesta a Ghezzi dell'ufficio acquisti."}
+{"term": "Ghezzi", "s": "Ho pranzato con Ghezzi e mi ha raccontato del nuovo progetto."}
+{"term": "Ghezzi", "s": "Il signor Ghezzi vuole un secondo preventivo."}
+{"term": "Ghezzi", "s": "Ghezzi ha detto che firma solo dopo aver letto tutto."}
+{"term": "Cacciapuoti", "s": "L'ingegner Cacciapuoti passa in cantiere domani mattina."}
+{"term": "Cacciapuoti", "s": "Ho lasciato un messaggio alla signora Cacciapuoti."}
+{"term": "Cacciapuoti", "s": "La fattura di Cacciapuoti è ancora da pagare."}
+{"term": "Cacciapuoti", "s": "Chiedi a Cacciapuoti il numero del suo elettricista."}
+{"term": "Cacciapuoti", "s": "Cacciapuoti ha vinto la gara con un ribasso del dieci per cento."}
+{"term": "Quagliarella", "s": "Il dottor Quagliarella mi ha prescritto dieci sedute di fisioterapia."}
+{"term": "Quagliarella", "s": "Ho passato la pratica alla collega Quagliarella."}
+{"term": "Quagliarella", "s": "Quel gol di Quagliarella me lo ricordo ancora."}
+{"term": "Quagliarella", "s": "Il signor Quagliarella aspetta una risposta da martedì."}
+{"term": "Quagliarella", "s": "Chiama lo studio Quagliarella e sposta l'appuntamento."}
+{"term": "Zucchetti", "s": "Le buste paga le facciamo con il gestionale Zucchetti."}
+{"term": "Zucchetti", "s": "Timbro l'entrata dal portale Zucchetti sul telefono."}
+{"term": "Zucchetti", "s": "Il consulente Zucchetti viene giovedì per l'installazione."}
+{"term": "Zucchetti", "s": "I cedolini li scarichi dall'area riservata di Zucchetti."}
+{"term": "Zucchetti", "s": "L'assistenza Zucchetti mi ha tenuto in attesa mezz'ora."}
+{"term": "Schiavone", "s": "La professoressa Schiavone ha spostato l'esame a giovedì."}
+{"term": "Schiavone", "s": "Ho mandato i documenti al geometra Schiavone."}
+{"term": "Schiavone", "s": "Il signor Schiavone ha disdetto l'appuntamento di oggi."}
+{"term": "Schiavone", "s": "Chiedi a Schiavone se il rogito è confermato."}
+{"term": "Schiavone", "s": "Schiavone mi ha detto che il cantiere riparte lunedì."}
+{"term": "D'Agostino", "s": "Il dottor D'Agostino visita anche il sabato mattina."}
+{"term": "D'Agostino", "s": "Ho parlato con D'Agostino e accetta le nostre condizioni."}
+{"term": "D'Agostino", "s": "La signora D'Agostino ha chiesto un rimborso."}
+{"term": "D'Agostino", "s": "Passa il contratto a D'Agostino per la firma."}
+{"term": "D'Agostino", "s": "Lo studio D'Agostino ci segue la contabilità da sempre."}
+{"term": "Lo Presti", "s": "L'avvocato Lo Presti ha depositato il ricorso."}
+{"term": "Lo Presti", "s": "Il signor Lo Presti arriva in ritardo di mezz'ora."}
+{"term": "Lo Presti", "s": "Ho fissato la chiamata con Lo Presti per domani."}
+{"term": "Lo Presti", "s": "La dottoressa Lo Presti ha firmato il verbale."}
+{"term": "Lo Presti", "s": "Chiedi a Lo Presti di mandarci la visura aggiornata."}
+{"term": "Fumagalli", "s": "Il signor Fumagalli ha confermato l'ordine per telefono."}
+{"term": "Fumagalli", "s": "La ditta Fumagalli consegna il materiale giovedì."}
+{"term": "Fumagalli", "s": "Ho passato la tua domanda a Fumagalli dell'ufficio tecnico."}
+{"term": "Fumagalli", "s": "La dottoressa Fumagalli torna dalla maternità a marzo."}
+{"term": "Fumagalli", "s": "Fumagalli mi deve ancora mandare il disegno definitivo."}
+{"term": "Tagliabue", "s": "Il geometra Tagliabue passa per il sopralluogo alle nove."}
+{"term": "Tagliabue", "s": "Ho sentito Tagliabue e dice che per lui va bene."}
+{"term": "Tagliabue", "s": "La signora Tagliabue ha lasciato un pacco in portineria."}
+{"term": "Tagliabue", "s": "Il preventivo di Tagliabue è il più basso dei tre."}
+{"term": "Tagliabue", "s": "Metti Tagliabue in copia nella risposta al cliente."}
+{"term": "Giuffrè", "s": "Il notaio Giuffrè ci riceve venerdì alle dieci."}
+{"term": "Giuffrè", "s": "Ho chiesto un parere all'avvocato Giuffrè."}
+{"term": "Giuffrè", "s": "La signora Giuffrè ha saldato la fattura ieri."}
+{"term": "Giuffrè", "s": "Giuffrè mi ha scritto che il documento è pronto."}
+{"term": "Giuffrè", "s": "Il manuale lo trovi nel catalogo dell'editore Giuffrè."}
+{"term": "Scicchitano", "s": "Il dottor Scicchitano ha firmato il referto."}
+{"term": "Scicchitano", "s": "Ho inoltrato la richiesta alla signora Scicchitano."}
+{"term": "Scicchitano", "s": "Senti Scicchitano se può venire alla riunione di domani."}
+{"term": "Scicchitano", "s": "La ditta Scicchitano ha finito i lavori in anticipo."}
+{"term": "Scicchitano", "s": "Scicchitano mi ha lasciato le chiavi in ufficio."}
+{"term": "Colleoni", "s": "L'ingegner Colleoni ha approvato il progetto definitivo."}
+{"term": "Colleoni", "s": "Ci vediamo in piazza davanti alla statua del Colleoni."}
+{"term": "Colleoni", "s": "Ho mandato il contratto alla dottoressa Colleoni."}
+{"term": "Colleoni", "s": "Il signor Colleoni vuole essere richiamato dopo pranzo."}
+{"term": "Colleoni", "s": "Colleoni ha detto che il budget non si tocca."}
+{"term": "", "s": "Le api stanno sparendo e nessuno se ne preoccupa abbastanza."}
+{"term": "", "s": "In giardino abbiamo due arnie piene di api."}
+{"term": "", "s": "Mio nonno allevava le api e faceva un miele buonissimo."}
+{"term": "", "s": "Attento che vicino alla lavanda ci sono sempre tante api."}
+{"term": "", "s": "Senza le api non avremmo metà della frutta che mangiamo."}
+{"term": "", "s": "Una delle api mi ha punto sul braccio ieri pomeriggio."}
+{"term": "", "s": "Il documentario sulle api era davvero interessante."}
+{"term": "", "s": "Hanno messo un alveare sul tetto dell'ufficio per salvare le api."}
+{"term": "", "s": "Per l'anniversario le ho regalato un fine settimana in una spa."}
+{"term": "", "s": "L'albergo ha una spa con sauna e bagno turco."}
+{"term": "", "s": "Dopo la sciata siamo andati a rilassarci nella spa dell'hotel."}
+{"term": "", "s": "L'ingresso alla spa costa trenta euro in più."}
+{"term": "", "s": "Ho prenotato un massaggio alla spa per le cinque."}
+{"term": "", "s": "La spa chiude alle otto, quindi sbrighiamoci."}
+{"term": "", "s": "Quando gioco a freccette miro sempre troppo in alto."}
+{"term": "", "s": "Non miro a diventare ricco, mi basta stare tranquillo."}
+{"term": "", "s": "Se miro bene riesco a centrare il cestino da qui."}
+{"term": "", "s": "Io miro a finire tutto entro venerdì, poi si vedrà."}
+{"term": "", "s": "Ha mirato al centro ma ha preso il bordo."}
+{"term": "", "s": "La voce gira già in tutto l'ufficio."}
+{"term": "", "s": "Gira a destra dopo il semaforo e sei arrivato."}
+{"term": "", "s": "Mi gira la testa, forse devo mangiare qualcosa."}
+{"term": "", "s": "Oggi non mi gira per niente bene."}
+{"term": "", "s": "Il ventilatore gira ma non rinfresca niente."}
+{"term": "", "s": "Tutto gira intorno ai soldi, alla fine."}
+{"term": "", "s": "Gira la frittata prima che si bruci."}
+{"term": "", "s": "La ruota gira storta, va portata dal meccanico."}
+{"term": "", "s": "Mia figlia eccelle in matematica ma odia la storia."}
+{"term": "", "s": "È una squadra che eccelle soprattutto in difesa."}
+{"term": "", "s": "Quel ristorante eccelle nei primi di pesce."}
+{"term": "", "s": "Chi eccelle in tutto di solito non esiste."}
+{"term": "", "s": "Non ho la minima nozione di come funzioni un motore."}
+{"term": "", "s": "Ha perso la nozione del tempo e ha saltato la cena."}
+{"term": "", "s": "A scuola ci riempivano di nozioni senza spiegarci niente."}
+{"term": "", "s": "Serve qualche nozione di base di contabilità."}
+{"term": "", "s": "Le nozioni di primo soccorso possono salvare una vita."}
+{"term": "", "s": "Allo zoo abbiamo visto un pitone lungo cinque metri."}
+{"term": "", "s": "Il mio vicino tiene un pitone in casa, pensa te."}
+{"term": "", "s": "Hanno trovato un pitone in un giardino di periferia."}
+{"term": "", "s": "La borsa in pelle di pitone costava uno sproposito."}
+{"term": "", "s": "Ho comprato un globo luminoso per la camera del bambino."}
+{"term": "", "s": "Viaggia in ogni angolo del globo per lavoro."}
+{"term": "", "s": "Il globo di vetro della lampada si è rotto."}
+{"term": "", "s": "È uno degli sport più seguiti del globo."}
+{"term": "", "s": "Ci vediamo alle tre e un quarto davanti al bar."}
+{"term": "", "s": "Abito al quarto piano senza ascensore."}
+{"term": "", "s": "Butta il cartone della pizza nel bidone giusto."}
+{"term": "", "s": "Mi serve un foglio di carta e una penna."}
+{"term": "", "s": "Ho comprato i quaderni in cartoleria stamattina."}
+{"term": "", "s": "Siamo arrivati al quarto capitolo del libro."}
+{"term": "", "s": "Ho comprato una canna da pesca nuova per le vacanze."}
+{"term": "", "s": "La canna fumaria va pulita prima dell'inverno."}
+{"term": "", "s": "Dietro il paese c'è una vecchia cava di marmo."}
+{"term": "", "s": "Lui se la cava sempre in qualche modo."}
+{"term": "", "s": "L'unica pecca dell'appartamento è che manca il balcone."}
+{"term": "", "s": "Il pacco è arrivato ma dentro mancava un pezzo."}
+{"term": "", "s": "Il corriere ha lasciato il pacco dal vicino."}
+{"term": "", "s": "Non ci ha messo becco nessuno, ha deciso da solo."}
+{"term": "", "s": "Il film è bello, ha solo la pecca di essere troppo lungo."}
+{"term": "", "s": "Il treno arriva tra dieci minuti al binario tre."}
+{"term": "", "s": "Abbiamo passeggiato in riva al lago fino al tramonto."}
+{"term": "", "s": "Evviva, finalmente è venerdì e possiamo riposarci un po'."}
+{"term": "", "s": "Quando arriva il tecnico fammi uno squillo."}
+{"term": "", "s": "Sulla riva del fiume c'erano dei pescatori."}
+{"term": "", "s": "Quell'attrice si comporta da vera diva."}
+{"term": "", "s": "Prendiamo un caffè prima di cominciare?"}
+{"term": "", "s": "Ho finito il caffè, devo ricordarmi di comprarlo."}
+{"term": "", "s": "Ti offro un caffè al bar qui sotto."}
+{"term": "", "s": "Senza il secondo caffè la mattina non connetto."}
+{"term": "", "s": "La macchinetta del caffè è di nuovo rotta."}
+{"term": "", "s": "Mi fai un caffè macchiato per favore?"}
+{"term": "", "s": "È stato un anno duro ma ne siamo usciti."}
+{"term": "", "s": "Il pane di ieri è diventato duro come un sasso."}
+{"term": "", "s": "Ho mangiato in un ristorante turco vicino alla stazione."}
+{"term": "", "s": "Abbiamo fatto il pollo allo spiedo per tutti."}
+{"term": "", "s": "Ho spedito il pacco ieri, dovrebbe arrivare domani."}
+{"term": "", "s": "Il documento l'ho già spedito per raccomandata."}
+{"term": "", "s": "Gli spiedini di carne erano un po' asciutti."}
+{"term": "", "s": "Posso richiamarti tra cinque minuti, sono in riunione?"}
+{"term": "", "s": "Non trovo posto per parcheggiare da mezz'ora."}
+{"term": "", "s": "Tienimi un posto vicino al finestrino."}
+{"term": "", "s": "Prima finiamo questo, poi pensiamo al resto."}
+{"term": "", "s": "Non posso venire stasera, ho un impegno."}
+{"term": "", "s": "Arrivo verso le otto, cioè dopo il lavoro."}
+{"term": "", "s": "Cioè, fammi capire, hai detto di sì senza chiedermelo?"}
+{"term": "", "s": "Costa il doppio, cioè quasi duecento euro."}
+{"term": "", "s": "Lunedì, cioè dopodomani, parto per le ferie."}
+{"term": "", "s": "Il costo reale è molto più alto di quello dichiarato."}
+{"term": "", "s": "Mio cugino corre nei rally da quando aveva vent'anni."}
+{"term": "", "s": "Non è un problema reale, è solo una sua paura."}
+{"term": "", "s": "Passami l'imbuto che travaso l'olio nella bottiglia."}
+{"term": "", "s": "Allo zoo c'era un emù che rincorreva i bambini."}
+{"term": "", "s": "Vieni alle sei o alle sette, come preferisci."}
+{"term": "", "s": "Se ho tempo passo a trovarti nel pomeriggio."}
+{"term": "", "s": "Non so se ho chiuso il gas prima di uscire."}
+{"term": "", "s": "Siamo in sei o in sette a cena stasera?"}
+{"term": "", "s": "Ho preso un sasso sul parabrezza in autostrada."}
+{"term": "", "s": "Il bambino tirava i sassi nel fiume."}
+{"term": "", "s": "Sono rimasto di sasso quando me l'ha detto."}
+{"term": "", "s": "Mi sta a cuore che tu stia bene."}
+{"term": "", "s": "Ti ringrazio di cuore per l'aiuto di ieri."}
+{"term": "", "s": "Ha un cuore grande, aiuta sempre tutti."}
+{"term": "", "s": "Ho sentito un urlo provenire dalle scale."}
+{"term": "", "s": "Il vicino urla al telefono tutte le sere."}
+{"term": "", "s": "Non serve che urli, ti sento benissimo."}
+{"term": "", "s": "Dalla curva arrivavano le urla dei tifosi."}
+{"term": "", "s": "Ha lanciato un urlo quando ha visto il ragno."}
+{"term": "", "s": "La sveglia suona alle sette e trenta ogni mattina."}
+{"term": "", "s": "Ci vediamo alle sette e trenta davanti al cinema."}
+{"term": "", "s": "Il treno parte alle sette e trenta, non fare tardi."}
+{"term": "", "s": "Ho prenotato il tavolo per le sette e trenta."}
+{"term": "", "s": "La riunione inizia alle sette e trenta di sera, purtroppo."}
+{"term": "", "s": "Alle sette e trenta sono già in macchina verso l'ufficio."}
+{"term": "", "s": "Il supermercato è aperto ventiquattro ore su ventiquattro."}
+{"term": "", "s": "Mi hanno dato ventiquattro ore per decidere."}
+{"term": "", "s": "Compie ventiquattro anni il mese prossimo."}
+{"term": "", "s": "Mi cola il naso da tre giorni."}
+{"term": "", "s": "Ho comprato due nastri colorati per i pacchetti."}
+{"term": "", "s": "Porto la bambina all'asilo e poi vengo in ufficio."}
+{"term": "", "s": "L'asilo chiude alle quattro, devo scappare."}
+{"term": "", "s": "Si è strappata l'asola della camicia nuova."}
+{"term": "", "s": "Le maestre dell'asilo sono bravissime con i bambini."}
+{"term": "", "s": "I sei mesi di prova finiscono a marzo."}
+{"term": "", "s": "Abbiamo visitato le isole in barca a vela."}
+{"term": "", "s": "Di tutti i candidati, i sei migliori passano al colloquio."}
+{"term": "", "s": "Slacciati la cintura solo quando l'aereo è fermo."}
+{"term": "", "s": "Mi si è slacciata la scarpa mentre correvo."}
+{"term": "", "s": "Slega il cane, qui può correre libero."}
+{"term": "", "s": "Abbiamo seguito i sentieri segnati fino al rifugio."}
+{"term": "", "s": "I sentieri del parco sono chiusi per la neve."}
+{"term": "", "s": "Fatti sentire quando torni dalle vacanze."}
+{"term": "", "s": "I centri commerciali la domenica sono un incubo."}
+{"term": "", "s": "Non voglio più sentire scuse, voglio i fatti."}
+{"term": "", "s": "Il sentiero nel bosco era pieno di fango."}
+{"term": "", "s": "Claudio mi ha detto che arriva dopo cena."}
+{"term": "", "s": "Hai sentito Claudia per il regalo di compleanno?"}
+{"term": "", "s": "L'acqua della piscina sa troppo di cloro."}
+{"term": "", "s": "Lo zio Claudio compie settant'anni domenica."}
+{"term": "", "s": "Il cloro mi fa diventare gli occhi rossi."}
+{"term": "", "s": "Dimmi cosa desideri per cena e lo preparo."}
+{"term": "", "s": "Siamo decisi a partire anche se piove."}
+{"term": "", "s": "Ha espresso tre desideri davanti alla torta."}
+{"term": "", "s": "Abbiamo raccolto più dei sì che dei no."}
+{"term": "", "s": "La domenica sono troppo pigro per cucinare."}
+{"term": "", "s": "Il gatto è talmente pigro che non insegue nemmeno le mosche."}
+{"term": "", "s": "Ha affrontato la riunione con un piglio deciso."}
+{"term": "", "s": "Se pigio questo tasto si spegne tutto."}
+{"term": "", "s": "Il nostro team è composto da cinque persone."}
+{"term": "", "s": "Aggiungi un po' di timo alle patate al forno."}
+{"term": "", "s": "Manca il timbro sul modulo, devi tornare allo sportello."}
+{"term": "", "s": "Benvenuta nel team, siamo contenti di averti con noi."}
+{"term": "", "s": "Mi è sembrato di sentire il trillo del campanello."}
+{"term": "", "s": "Era un tranello e ci siamo cascati tutti."}
+{"term": "", "s": "Ho lasciato due cose nel carrello e non ho ancora pagato."}
+{"term": "", "s": "Mio fratello si sposa a giugno."}
+{"term": "", "s": "Prendi un carrello che la spesa oggi è grossa."}
+{"term": "", "s": "Alla fine abbiamo deciso di restare a casa."}
+{"term": "", "s": "Ho fatto l'insalata con arance e finocchio."}
+{"term": "", "s": "Arrivo fino a casa tua e poi torno indietro."}
+{"term": "", "s": "Faccio una doccia veloce e scendo."}
+{"term": "", "s": "La doccia perde acqua, bisogna chiamare l'idraulico."}
+{"term": "", "s": "Dopo la corsa ci vuole proprio una doccia fredda."}
+{"term": "", "s": "Mi dai uno strappo fino alla stazione?"}
+{"term": "", "s": "Attraversa sulle strisce, non in mezzo alla strada."}
+{"term": "", "s": "Mi sono fatto uno strappo al polpaccio giocando a calcetto."}
+{"term": "", "s": "La maglia a strisce blu ti sta benissimo."}
+{"term": "", "s": "La strada è piena di buchi dopo l'inverno."}
+{"term": "", "s": "Devo stendere il bucato prima che piova."}
+{"term": "", "s": "Ho i calzini pieni di buchi, devo comprarne di nuovi."}
+{"term": "", "s": "Manca solo la tua firma in fondo alla pagina."}
+{"term": "", "s": "Mia figlia inizia le elementari a settembre."}
+{"term": "", "s": "Metti una firma qui e una sull'ultima pagina."}
+{"term": "", "s": "Come abbia fatto resta un enigma per tutti."}
+{"term": "", "s": "Sua figlia studia medicina a Padova."}
+{"term": "", "s": "Ho risolto l'enigma del giornale in dieci minuti."}
+{"term": "", "s": "Puoi versare l'acqua nei bicchieri per favore?"}
+{"term": "", "s": "Ci vediamo verso le sei sotto casa tua."}
+{"term": "", "s": "Verso sera si alza sempre un po' di vento."}
+{"term": "", "s": "Ho versato il caffè sulla tastiera, che disastro."}
+{"term": "", "s": "Devo versare la caparra entro la fine della settimana."}
+{"term": "", "s": "Ti ho scritto una mail ieri, l'hai vista?"}
+{"term": "", "s": "Rispondo alle mail dopo pranzo, adesso non riesco."}
+{"term": "", "s": "Mi è arrivata una mail strana, sembra una truffa."}
+{"term": "", "s": "Mandami tutto per mail così non mi dimentico."}
+{"term": "", "s": "Ha cambiato look, quasi non la riconoscevo."}
+{"term": "", "s": "Per il matrimonio vorrei un look elegante ma semplice."}
+{"term": "", "s": "Aspetta un istante che finisco la telefonata."}
+{"term": "", "s": "Mi dia duecento grammi di prosciutto crudo."}
+{"term": "", "s": "Per la torta servono trecento grammi di farina."}
+{"term": "", "s": "Mia nonna conserva ancora il telegramma del suo matrimonio."}
+{"term": "", "s": "Una volta per le condoglianze si mandava un telegramma."}
+{"term": "", "s": "Ha risposto con due parole, sembrava un telegramma."}
+{"term": "", "s": "Il tic tac dell'orologio non mi fa dormire."}
+{"term": "", "s": "Ha un tic all'occhio quando è nervoso."}
+{"term": "", "s": "Sento un ticchettio strano venire dal motore."}
+{"term": "", "s": "Lo spot della birra in televisione fa davvero ridere."}
+{"term": "", "s": "Hanno girato uno spot pubblicitario nella nostra via."}
+{"term": "", "s": "Devo passare alle poste a ritirare una raccomandata."}
+{"term": "", "s": "Alle poste c'era una fila di un'ora."}
+{"term": "", "s": "Controlla la cassetta della posta quando rientri."}
+{"term": "", "s": "È arrivata posta per te, te l'ho messa sul tavolo."}
+{"term": "", "s": "La strada è lunga, conviene partire presto."}
+{"term": "", "s": "La coda alla cassa è lunga, cambiamo fila."}
+{"term": "", "s": "È una storia lunga, te la racconto a cena."}
+{"term": "", "s": "Ho finito il credito sul telefono."}
+{"term": "", "s": "È l'unico che mi ha risposto subito."}
+{"term": "", "s": "La banca non gli ha concesso il credito."}
+{"term": "", "s": "I treni oggi sono tutti in ritardo per lo sciopero."}
+{"term": "", "s": "Viaggiare in treno in Italia può essere un'avventura."}
+{"term": "", "s": "Ho perso il treno per un minuto."}
+{"term": "", "s": "I treni regionali d'estate sono senza aria condizionata."}
+{"term": "", "s": "Abbiamo visitato la reggia e i suoi giardini."}
+{"term": "", "s": "La reggia di Caserta merita almeno mezza giornata."}
+{"term": "", "s": "Il regio decreto risale alla fine dell'ottocento."}
+{"term": "", "s": "Ha fatto una bolla di sapone enorme."}
+{"term": "", "s": "Dammi un abbraccio prima di partire."}
+{"term": "", "s": "Le ho portato un mazzo di fiori per scusarmi."}
+{"term": "", "s": "Ho perso il mazzo di chiavi di casa."}
+{"term": "", "s": "Di notte si sente una civetta nel bosco."}
+{"term": "", "s": "La chioccia difende i suoi pulcini da chiunque."}
+{"term": "", "s": "Hanno scavato un pozzo in fondo al campo."}
+{"term": "", "s": "Il pozzo del cortile è asciutto da anni."}
+{"term": "", "s": "Al museo c'è un busto in marmo di un imperatore."}
+{"term": "", "s": "Dopo lo shampoo metto sempre il balsamo."}
+{"term": "", "s": "Ho finito il balsamo, me lo presti?"}
+{"term": "", "s": "Parlo sul serio, non sto scherzando."}
+{"term": "", "s": "È un ragazzo serio e molto preparato."}
+{"term": "", "s": "Il fiume si è ingrossato dopo le piogge."}
+{"term": "", "s": "Hai pensato male, non volevo offenderti."}
+{"term": "", "s": "Chi mal pensa di solito sbaglia per primo."}
+{"term": "", "s": "Togli il grasso dalla carne prima di cuocerla."}
+{"term": "", "s": "Sono schiavo del telefono, lo ammetto."}
+{"term": "", "s": "Ad agosto la città è completamente vuota."}
+{"term": "", "s": "Me lo presti il caricabatterie fino a domani?"}
+{"term": "", "s": "Il trapano, se non ti serve, me lo presti sabato?"}
+{"term": "", "s": "Arrivo presto così ti aiuto a preparare."}
+{"term": "", "s": "Che taglia porti di pantaloni, la quarantasei?"}
+{"term": "", "s": "Mi taglia i capelli sempre lo stesso barbiere."}
+{"term": "", "s": "Mio padre fuma ancora un pacchetto al giorno."}
+{"term": "", "s": "Al mattino i galli del vicino mi svegliano alle cinque."}
+{"term": "", "s": "La casa è in cima a un colle con una vista stupenda."}
+{"term": "", "s": "Metti un cucchiaino di zucchero nel tè?"}
+{"term": "", "s": "Ho comprato le zucchine al mercato per la frittata."}
+{"term": "", "s": "Mio zio va a caccia di funghi ogni autunno."}
+{"term": "", "s": "Sono a caccia di un regalo per mia madre."}
+{"term": "", "s": "Ha ordinato quaglie arrosto con le patate."}
+{"term": "", "s": "La guglia del duomo si vede da lontano."}
+{"term": "", "s": "Il traforo è una lunga galleria sotto la montagna."}
+{"term": "", "s": "Nella stalla c'erano un bue e due cavalli."}

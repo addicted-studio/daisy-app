@@ -1,0 +1,949 @@
+{"say": "Ricordati di aggiungere l'iva al ventidue per cento sul preventivo.", "gold": "Ricordati di aggiungere l'IVA al ventidue per cento sul preventivo.", "ents": ["IVA"], "lang": "it"}
+{"say": "Il prezzo che ti ho detto è iva esclusa, giusto per chiarezza.", "gold": "Il prezzo che ti ho detto è IVA esclusa, giusto per chiarezza.", "ents": ["IVA"], "lang": "it"}
+{"say": "Dobbiamo versare l'iva del trimestre entro il sedici del mese.", "gold": "Dobbiamo versare l'IVA del trimestre entro il sedici del mese.", "ents": ["IVA"], "lang": "it"}
+{"say": "Sulla fattura estera l'iva non va applicata, chiedi conferma al commercialista.", "gold": "Sulla fattura estera l'IVA non va applicata, chiedi conferma al commercialista.", "ents": ["IVA"], "lang": "it"}
+{"say": "Mi fai sapere se il totale è con iva o senza?", "gold": "Mi fai sapere se il totale è con IVA o senza?", "ents": ["IVA"], "lang": "it"}
+{"say": "Il regime forfettario non prevede l'addebito dell'iva in fattura.", "gold": "Il regime forfettario non prevede l'addebito dell'IVA in fattura.", "ents": ["IVA"], "lang": "it"}
+{"say": "Mi mandi la pi i vu a della tua azienda così preparo la fattura?", "gold": "Mi mandi la P.IVA della tua azienda così preparo la fattura?", "ents": ["P.IVA"], "lang": "it"}
+{"say": "Ho aperto la pi i vu a a gennaio e ancora non ci capisco niente.", "gold": "Ho aperto la P.IVA a gennaio e ancora non ci capisco niente.", "ents": ["P.IVA"], "lang": "it"}
+{"say": "Nel modulo manca la pi i vu a del fornitore, controlla per favore.", "gold": "Nel modulo manca la P.IVA del fornitore, controlla per favore.", "ents": ["P.IVA"], "lang": "it"}
+{"say": "Con la pi i vu a forfettaria paghi meno tasse i primi cinque anni.", "gold": "Con la P.IVA forfettaria paghi meno tasse i primi cinque anni.", "ents": ["P.IVA"], "lang": "it"}
+{"say": "Scrivi la pi iva sotto la ragione sociale nell'intestazione.", "gold": "Scrivi la P.IVA sotto la ragione sociale nell'intestazione.", "ents": ["P.IVA"], "lang": "it"}
+{"say": "Lavora a pi iva per tre clienti diversi da un paio d'anni.", "gold": "Lavora a P.IVA per tre clienti diversi da un paio d'anni.", "ents": ["P.IVA"], "lang": "it"}
+{"say": "Abbiamo deciso di trasformare la ditta individuale in una esse erre elle.", "gold": "Abbiamo deciso di trasformare la ditta individuale in una SRL.", "ents": ["SRL"], "lang": "it"}
+{"say": "Il contratto va intestato alla esse erre elle, non a me personalmente.", "gold": "Il contratto va intestato alla SRL, non a me personalmente.", "ents": ["SRL"], "lang": "it"}
+{"say": "Per costituire una esse erre elle serve passare dal notaio.", "gold": "Per costituire una SRL serve passare dal notaio.", "ents": ["SRL"], "lang": "it"}
+{"say": "La loro esse erre elle ha sede legale a Milano ma lavorano da remoto.", "gold": "La loro SRL ha sede legale a Milano ma lavorano da remoto.", "ents": ["SRL"], "lang": "it"}
+{"say": "Il capitale sociale minimo di una esse erre elle ordinaria è diecimila euro.", "gold": "Il capitale sociale minimo di una SRL ordinaria è diecimila euro.", "ents": ["SRL"], "lang": "it"}
+{"say": "La società è diventata una esse pi a dopo l'ultimo aumento di capitale.", "gold": "La società è diventata una SPA dopo l'ultimo aumento di capitale.", "ents": ["SPA"], "lang": "it"}
+{"say": "Lavoro per una esse pi a quotata in borsa da tre anni.", "gold": "Lavoro per una SPA quotata in borsa da tre anni.", "ents": ["SPA"], "lang": "it"}
+{"say": "Il fornitore è una esse pi a con più di mille dipendenti.", "gold": "Il fornitore è una SPA con più di mille dipendenti.", "ents": ["SPA"], "lang": "it"}
+{"say": "Nel contratto scrivi che la controparte è una esse pi a con sede a Torino.", "gold": "Nel contratto scrivi che la controparte è una SPA con sede a Torino.", "ents": ["SPA"], "lang": "it"}
+{"say": "Il bilancio della esse pi a viene approvato dall'assemblea ad aprile.", "gold": "Il bilancio della SPA viene approvato dall'assemblea ad aprile.", "ents": ["SPA"], "lang": "it"}
+{"say": "Per entrare nel portale devi accedere con lo spit.", "gold": "Per entrare nel portale devi accedere con lo SPID.", "ents": ["SPID"], "lang": "it"}
+{"say": "Ho perso la password dello spid e non riesco a fare il login.", "gold": "Ho perso la password dello SPID e non riesco a fare il login.", "ents": ["SPID"], "lang": "it"}
+{"say": "Mia madre ha attivato lo spid in posta ieri mattina.", "gold": "Mia madre ha attivato lo SPID in posta ieri mattina.", "ents": ["SPID"], "lang": "it"}
+{"say": "Senza spid non puoi scaricare il certificato dal sito del comune.", "gold": "Senza SPID non puoi scaricare il certificato dal sito del comune.", "ents": ["SPID"], "lang": "it"}
+{"say": "Ti arriva una notifica sull'app dello spid, confermala e sei dentro.", "gold": "Ti arriva una notifica sull'app dello SPID, confermala e sei dentro.", "ents": ["SPID"], "lang": "it"}
+{"say": "Il rinnovo dello spid quest'anno è diventato a pagamento.", "gold": "Il rinnovo dello SPID quest'anno è diventato a pagamento.", "ents": ["SPID"], "lang": "it"}
+{"say": "Mandami il contratto firmato via pek entro domani.", "gold": "Mandami il contratto firmato via PEC entro domani.", "ents": ["PEC"], "lang": "it"}
+{"say": "Ho ricevuto una pek dall'agenzia delle entrate e sono in ansia.", "gold": "Ho ricevuto una PEC dall'agenzia delle entrate e sono in ansia.", "ents": ["PEC"], "lang": "it"}
+{"say": "L'indirizzo pec dell'azienda è scritto in fondo alla visura.", "gold": "L'indirizzo PEC dell'azienda è scritto in fondo alla visura.", "ents": ["PEC"], "lang": "it"}
+{"say": "La disdetta va inviata tramite pek, altrimenti non vale.", "gold": "La disdetta va inviata tramite PEC, altrimenti non vale.", "ents": ["PEC"], "lang": "it"}
+{"say": "Controlla la pec ogni giorno, lì arrivano le comunicazioni ufficiali.", "gold": "Controlla la PEC ogni giorno, lì arrivano le comunicazioni ufficiali.", "ents": ["PEC"], "lang": "it"}
+{"say": "Ti ho risposto dalla pek così resta traccia della consegna.", "gold": "Ti ho risposto dalla PEC così resta traccia della consegna.", "ents": ["PEC"], "lang": "it"}
+{"say": "Mi giri il tuo iban così ti faccio il bonifico stasera?", "gold": "Mi giri il tuo IBAN così ti faccio il bonifico stasera?", "ents": ["IBAN"], "lang": "it"}
+{"say": "L'iban sulla fattura è sbagliato, manca una cifra.", "gold": "L'IBAN sulla fattura è sbagliato, manca una cifra.", "ents": ["IBAN"], "lang": "it"}
+{"say": "Ho cambiato banca, ti mando il nuovo iban per lo stipendio.", "gold": "Ho cambiato banca, ti mando il nuovo IBAN per lo stipendio.", "ents": ["IBAN"], "lang": "it"}
+{"say": "Copia l'iban dal contratto e incollalo nel modulo di pagamento.", "gold": "Copia l'IBAN dal contratto e incollalo nel modulo di pagamento.", "ents": ["IBAN"], "lang": "it"}
+{"say": "Verifica che l'i ban sia intestato alla società e non al titolare.", "gold": "Verifica che l'IBAN sia intestato alla società e non al titolare.", "ents": ["IBAN"], "lang": "it"}
+{"say": "Il bonifico è tornato indietro perché l'i ban era inesistente.", "gold": "Il bonifico è tornato indietro perché l'IBAN era inesistente.", "ents": ["IBAN"], "lang": "it"}
+{"say": "Devo pagare i contributi imps entro fine mese.", "gold": "Devo pagare i contributi INPS entro fine mese.", "ents": ["INPS"], "lang": "it"}
+{"say": "Sul sito dell'imps trovi l'estratto conto dei tuoi contributi.", "gold": "Sul sito dell'INPS trovi l'estratto conto dei tuoi contributi.", "ents": ["INPS"], "lang": "it"}
+{"say": "L'imps mi ha mandato una lettera per un ricalcolo della pensione.", "gold": "L'INPS mi ha mandato una lettera per un ricalcolo della pensione.", "ents": ["INPS"], "lang": "it"}
+{"say": "Hai già fatto domanda all'inps per il congedo di paternità?", "gold": "Hai già fatto domanda all'INPS per il congedo di paternità?", "ents": ["INPS"], "lang": "it"}
+{"say": "La gestione separata inps mi porta via un quarto del fatturato.", "gold": "La gestione separata INPS mi porta via un quarto del fatturato.", "ents": ["INPS"], "lang": "it"}
+{"say": "Ho appuntamento allo sportello inps giovedì mattina.", "gold": "Ho appuntamento allo sportello INPS giovedì mattina.", "ents": ["INPS"], "lang": "it"}
+{"say": "L'infortunio va denunciato all'i nail entro due giorni.", "gold": "L'infortunio va denunciato all'INAIL entro due giorni.", "ents": ["INAIL"], "lang": "it"}
+{"say": "Abbiamo pagato il premio i nail con l'autoliquidazione di febbraio.", "gold": "Abbiamo pagato il premio INAIL con l'autoliquidazione di febbraio.", "ents": ["INAIL"], "lang": "it"}
+{"say": "Serve la posizione i nail dell'azienda per partecipare alla gara.", "gold": "Serve la posizione INAIL dell'azienda per partecipare alla gara.", "ents": ["INAIL"], "lang": "it"}
+{"say": "Il medico ha mandato il certificato direttamente all'i nail.", "gold": "Il medico ha mandato il certificato direttamente all'INAIL.", "ents": ["INAIL"], "lang": "it"}
+{"say": "Chiedi al consulente se i soci sono coperti dall'i nail.", "gold": "Chiedi al consulente se i soci sono coperti dall'INAIL.", "ents": ["INAIL"], "lang": "it"}
+{"say": "L'addizionale regionale irpef quest'anno è aumentata di nuovo.", "gold": "L'addizionale regionale IRPEF quest'anno è aumentata di nuovo.", "ents": ["IRPEF"], "lang": "it"}
+{"say": "Con questo reddito rientri nel secondo scaglione irpef.", "gold": "Con questo reddito rientri nel secondo scaglione IRPEF.", "ents": ["IRPEF"], "lang": "it"}
+{"say": "In busta paga la trattenuta irpef è più alta del mese scorso.", "gold": "In busta paga la trattenuta IRPEF è più alta del mese scorso.", "ents": ["IRPEF"], "lang": "it"}
+{"say": "Le spese mediche le puoi detrarre dall'irpef al diciannove per cento.", "gold": "Le spese mediche le puoi detrarre dall'IRPEF al diciannove per cento.", "ents": ["IRPEF"], "lang": "it"}
+{"say": "Devo versare il saldo irpef e il primo acconto a giugno.", "gold": "Devo versare il saldo IRPEF e il primo acconto a giugno.", "ents": ["IRPEF"], "lang": "it"}
+{"say": "Vado al caff domani per farmi compilare la dichiarazione.", "gold": "Vado al CAF domani per farmi compilare la dichiarazione.", "ents": ["CAF"], "lang": "it"}
+{"say": "Il caf sotto casa apre solo la mattina su appuntamento.", "gold": "Il CAF sotto casa apre solo la mattina su appuntamento.", "ents": ["CAF"], "lang": "it"}
+{"say": "Porta tutte le ricevute al caf, ci pensano loro.", "gold": "Porta tutte le ricevute al CAF, ci pensano loro.", "ents": ["CAF"], "lang": "it"}
+{"say": "Mi ha detto il caff che manca la certificazione dell'affitto.", "gold": "Mi ha detto il CAF che manca la certificazione dell'affitto.", "ents": ["CAF"], "lang": "it"}
+{"say": "Ho prenotato il caff per martedì alle dieci.", "gold": "Ho prenotato il CAF per martedì alle dieci.", "ents": ["CAF"], "lang": "it"}
+{"say": "Per il bonus asilo nido serve l'isee aggiornato.", "gold": "Per il bonus asilo nido serve l'ISEE aggiornato.", "ents": ["ISEE"], "lang": "it"}
+{"say": "Ho rinnovato l'isee a gennaio, vale fino a fine anno.", "gold": "Ho rinnovato l'ISEE a gennaio, vale fino a fine anno.", "ents": ["ISEE"], "lang": "it"}
+{"say": "Con un isee sotto i quindicimila euro hai diritto alla riduzione.", "gold": "Con un ISEE sotto i quindicimila euro hai diritto alla riduzione.", "ents": ["ISEE"], "lang": "it"}
+{"say": "L'università mi chiede l'ise per calcolare le tasse.", "gold": "L'università mi chiede l'ISEE per calcolare le tasse.", "ents": ["ISEE"], "lang": "it"}
+{"say": "Devi allegare l'isee alla domanda, altrimenti la scartano.", "gold": "Devi allegare l'ISEE alla domanda, altrimenti la scartano.", "ents": ["ISEE"], "lang": "it"}
+{"say": "Il calcolo dell'ise tiene conto anche dei conti correnti.", "gold": "Il calcolo dell'ISEE tiene conto anche dei conti correnti.", "ents": ["ISEE"], "lang": "it"}
+{"say": "Il cliente vuole il durc in corso di validità prima di pagare.", "gold": "Il cliente vuole il DURC in corso di validità prima di pagare.", "ents": ["DURC"], "lang": "it"}
+{"say": "Il nostro durc scade tra dieci giorni, va richiesto di nuovo.", "gold": "Il nostro DURC scade tra dieci giorni, va richiesto di nuovo.", "ents": ["DURC"], "lang": "it"}
+{"say": "Senza durc regolare non possiamo fatturare al comune.", "gold": "Senza DURC regolare non possiamo fatturare al comune.", "ents": ["DURC"], "lang": "it"}
+{"say": "Ho scaricato il durc dal portale e te l'ho inoltrato.", "gold": "Ho scaricato il DURC dal portale e te l'ho inoltrato.", "ents": ["DURC"], "lang": "it"}
+{"say": "Chiedi al subappaltatore di mandarci il suo durc entro venerdì.", "gold": "Chiedi al subappaltatore di mandarci il suo DURC entro venerdì.", "ents": ["DURC"], "lang": "it"}
+{"say": "Ho pagato l'effe ventiquattro dall'home banking stamattina.", "gold": "Ho pagato l'F24 dall'home banking stamattina.", "ents": ["F24"], "lang": "it"}
+{"say": "Il commercialista mi manda l'effe ventiquattro sempre all'ultimo momento.", "gold": "Il commercialista mi manda l'F24 sempre all'ultimo momento.", "ents": ["F24"], "lang": "it"}
+{"say": "Nell'effe ventiquattro c'è un codice tributo sbagliato, va corretto.", "gold": "Nell'F24 c'è un codice tributo sbagliato, va corretto.", "ents": ["F24"], "lang": "it"}
+{"say": "Devi presentare l'effe ventiquattro anche se il saldo è a zero.", "gold": "Devi presentare l'F24 anche se il saldo è a zero.", "ents": ["F24"], "lang": "it"}
+{"say": "Mi inoltri la quietanza dell'effe ventiquattro di giugno per favore?", "gold": "Mi inoltri la quietanza dell'F24 di giugno per favore?", "ents": ["F24"], "lang": "it"}
+{"say": "Compila l'effe ventiquattro con il codice che ti ha dato il comune.", "gold": "Compila l'F24 con il codice che ti ha dato il comune.", "ents": ["F24"], "lang": "it"}
+{"say": "Ti mando il preventivo in pi di effe tra cinque minuti.", "gold": "Ti mando il preventivo in PDF tra cinque minuti.", "ents": ["PDF"], "lang": "it"}
+{"say": "Esporta la presentazione in pi di effe prima di inviarla al cliente.", "gold": "Esporta la presentazione in PDF prima di inviarla al cliente.", "ents": ["PDF"], "lang": "it"}
+{"say": "Il pi di effe che mi hai girato non si apre sul telefono.", "gold": "Il PDF che mi hai girato non si apre sul telefono.", "ents": ["PDF"], "lang": "it"}
+{"say": "Firma il pi di effe e rimandamelo quando hai un attimo.", "gold": "Firma il PDF e rimandamelo quando hai un attimo.", "ents": ["PDF"], "lang": "it"}
+{"say": "Unisci le scansioni in un unico pi di effe, così è più comodo.", "gold": "Unisci le scansioni in un unico PDF, così è più comodo.", "ents": ["PDF"], "lang": "it"}
+{"say": "Non riesco a modificare il pi di effe, è protetto da password.", "gold": "Non riesco a modificare il PDF, è protetto da password.", "ents": ["PDF"], "lang": "it"}
+{"say": "L'api del fornitore risponde con un errore cinquecento da stamattina.", "gold": "L'API del fornitore risponde con un errore cinquecento da stamattina.", "ents": ["API"], "lang": "it"}
+{"say": "Dobbiamo documentare la nuova api prima del rilascio.", "gold": "Dobbiamo documentare la nuova API prima del rilascio.", "ents": ["API"], "lang": "it"}
+{"say": "La chiave api è scaduta, generane una nuova dal pannello.", "gold": "La chiave API è scaduta, generane una nuova dal pannello.", "ents": ["API"], "lang": "it"}
+{"say": "Il limite di chiamate alla a pi i è di cento al minuto.", "gold": "Il limite di chiamate alla API è di cento al minuto.", "ents": ["API"], "lang": "it"}
+{"say": "Ho aggiunto un endpoint alla a pi i per esportare gli ordini.", "gold": "Ho aggiunto un endpoint alla API per esportare gli ordini.", "ents": ["API"], "lang": "it"}
+{"say": "La documentazione della api è aggiornata a due anni fa.", "gold": "La documentazione della API è aggiornata a due anni fa.", "ents": ["API"], "lang": "it"}
+{"say": "Segna la chiamata nel ci erre emme così non ce la dimentichiamo.", "gold": "Segna la chiamata nel CRM così non ce la dimentichiamo.", "ents": ["CRM"], "lang": "it"}
+{"say": "Il nuovo ci erre emme è più lento di quello vecchio, lo dicono tutti.", "gold": "Il nuovo CRM è più lento di quello vecchio, lo dicono tutti.", "ents": ["CRM"], "lang": "it"}
+{"say": "Ho importato i contatti della fiera nel ci erre emme.", "gold": "Ho importato i contatti della fiera nel CRM.", "ents": ["CRM"], "lang": "it"}
+{"say": "Dal ci erre emme risulta che il cliente non risponde da tre mesi.", "gold": "Dal CRM risulta che il cliente non risponde da tre mesi.", "ents": ["CRM"], "lang": "it"}
+{"say": "Aggiorna lo stato della trattativa nel ci erre emme entro stasera.", "gold": "Aggiorna lo stato della trattativa nel CRM entro stasera.", "ents": ["CRM"], "lang": "it"}
+{"say": "Senza un ci erre emme i commerciali si perdono metà dei contatti.", "gold": "Senza un CRM i commerciali si perdono metà dei contatti.", "ents": ["CRM"], "lang": "it"}
+{"say": "Il cappa pi i principale di questo trimestre è il tasso di rinnovo.", "gold": "Il KPI principale di questo trimestre è il tasso di rinnovo.", "ents": ["KPI"], "lang": "it"}
+{"say": "Ogni lunedì guardiamo i cappa pi i insieme a tutto il gruppo.", "gold": "Ogni lunedì guardiamo i KPI insieme a tutto il gruppo.", "ents": ["KPI"], "lang": "it"}
+{"say": "Non ha senso misurare un cappa pi i che nessuno può influenzare.", "gold": "Non ha senso misurare un KPI che nessuno può influenzare.", "ents": ["KPI"], "lang": "it"}
+{"say": "Mi prepari una slide con i cappa pi i del mese scorso?", "gold": "Mi prepari una slide con i KPI del mese scorso?", "ents": ["KPI"], "lang": "it"}
+{"say": "Abbiamo raggiunto tutti i cappa pi i tranne quello sulle vendite.", "gold": "Abbiamo raggiunto tutti i KPI tranne quello sulle vendite.", "ents": ["KPI"], "lang": "it"}
+{"say": "Quel cappa pi i è sceso del cinque per cento rispetto a marzo.", "gold": "Quel KPI è sceso del cinque per cento rispetto a marzo.", "ents": ["KPI"], "lang": "it"}
+{"say": "L'ordine risulta già caricato nel nostro e erre pi da ieri.", "gold": "L'ordine risulta già caricato nel nostro ERP da ieri.", "ents": ["ERP"], "lang": "it"}
+{"say": "La migrazione al nuovo e erre pi durerà almeno sei mesi.", "gold": "La migrazione al nuovo ERP durerà almeno sei mesi.", "ents": ["ERP"], "lang": "it"}
+{"say": "Il magazzino non è allineato con i dati dell'e erre pi.", "gold": "Il magazzino non è allineato con i dati dell'ERP.", "ents": ["ERP"], "lang": "it"}
+{"say": "Serve un'integrazione tra il sito e l'e erre pi per le giacenze.", "gold": "Serve un'integrazione tra il sito e l'ERP per le giacenze.", "ents": ["ERP"], "lang": "it"}
+{"say": "Chi ha i permessi per creare un fornitore nell'e erre pi?", "gold": "Chi ha i permessi per creare un fornitore nell'ERP?", "ents": ["ERP"], "lang": "it"}
+{"say": "Ho chiesto un anticipo del ti effe erre per comprare casa.", "gold": "Ho chiesto un anticipo del TFR per comprare casa.", "ents": ["TFR"], "lang": "it"}
+{"say": "Il ti effe erre lo lasci in azienda o lo versi nel fondo pensione?", "gold": "Il TFR lo lasci in azienda o lo versi nel fondo pensione?", "ents": ["TFR"], "lang": "it"}
+{"say": "Con le dimissioni mi liquidano il ti effe erre entro due mesi.", "gold": "Con le dimissioni mi liquidano il TFR entro due mesi.", "ents": ["TFR"], "lang": "it"}
+{"say": "In busta paga trovi anche la quota di ti effe erre maturata.", "gold": "In busta paga trovi anche la quota di TFR maturata.", "ents": ["TFR"], "lang": "it"}
+{"say": "Il ti effe erre di vent'anni di lavoro non è poi così alto.", "gold": "Il TFR di vent'anni di lavoro non è poi così alto.", "ents": ["TFR"], "lang": "it"}
+{"say": "La seconda rata dell'imu scade il sedici dicembre.", "gold": "La seconda rata dell'IMU scade il sedici dicembre.", "ents": ["IMU"], "lang": "it"}
+{"say": "Sulla prima casa l'imu non si paga, tranne quelle di lusso.", "gold": "Sulla prima casa l'IMU non si paga, tranne quelle di lusso.", "ents": ["IMU"], "lang": "it"}
+{"say": "Quanto hai pagato di imu per l'appartamento al mare?", "gold": "Quanto hai pagato di IMU per l'appartamento al mare?", "ents": ["IMU"], "lang": "it"}
+{"say": "Il comune ha alzato l'aliquota imu dello zero virgola due.", "gold": "Il comune ha alzato l'aliquota IMU dello zero virgola due.", "ents": ["IMU"], "lang": "it"}
+{"say": "Devo calcolare l'imu sul box che ho ereditato.", "gold": "Devo calcolare l'IMU sul box che ho ereditato.", "ents": ["IMU"], "lang": "it"}
+{"say": "Il ci ci enne elle del commercio prevede quattordici mensilità.", "gold": "Il CCNL del commercio prevede quattordici mensilità.", "ents": ["CCNL"], "lang": "it"}
+{"say": "Controlla nel ci ci enne elle quanti giorni di preavviso devi dare.", "gold": "Controlla nel CCNL quanti giorni di preavviso devi dare.", "ents": ["CCNL"], "lang": "it"}
+{"say": "Siamo inquadrati con il ci ci enne elle metalmeccanico, livello quinto.", "gold": "Siamo inquadrati con il CCNL metalmeccanico, livello quinto.", "ents": ["CCNL"], "lang": "it"}
+{"say": "Il rinnovo del ci ci enne elle porta un aumento di ottanta euro lordi.", "gold": "Il rinnovo del CCNL porta un aumento di ottanta euro lordi.", "ents": ["CCNL"], "lang": "it"}
+{"say": "Secondo il ci ci enne elle gli straordinari vanno pagati con la maggiorazione.", "gold": "Secondo il CCNL gli straordinari vanno pagati con la maggiorazione.", "ents": ["CCNL"], "lang": "it"}
+{"say": "Il corriere ha consegnato la merce senza di di ti.", "gold": "Il corriere ha consegnato la merce senza DDT.", "ents": ["DDT"], "lang": "it"}
+{"say": "Firma il di di ti e lascia una copia all'autista.", "gold": "Firma il DDT e lascia una copia all'autista.", "ents": ["DDT"], "lang": "it"}
+{"say": "Il numero del di di ti va riportato in fattura.", "gold": "Il numero del DDT va riportato in fattura.", "ents": ["DDT"], "lang": "it"}
+{"say": "Sul di di ti ci sono dieci colli ma ne sono arrivati nove.", "gold": "Sul DDT ci sono dieci colli ma ne sono arrivati nove.", "ents": ["DDT"], "lang": "it"}
+{"say": "Mi scansioni il di di ti di ieri e me lo mandi?", "gold": "Mi scansioni il DDT di ieri e me lo mandi?", "ents": ["DDT"], "lang": "it"}
+{"say": "Mi hanno offerto una ral di trentacinquemila euro.", "gold": "Mi hanno offerto una RAL di trentacinquemila euro.", "ents": ["RAL"], "lang": "it"}
+{"say": "Nell'annuncio non c'è scritta la ral, come al solito.", "gold": "Nell'annuncio non c'è scritta la RAL, come al solito.", "ents": ["RAL"], "lang": "it"}
+{"say": "Con quella erre a elle il netto mensile è circa duemila euro.", "gold": "Con quella RAL il netto mensile è circa duemila euro.", "ents": ["RAL"], "lang": "it"}
+{"say": "Ho chiesto un aumento della erre a elle del dieci per cento.", "gold": "Ho chiesto un aumento della RAL del dieci per cento.", "ents": ["RAL"], "lang": "it"}
+{"say": "La ral comprende anche la tredicesima e la quattordicesima.", "gold": "La RAL comprende anche la tredicesima e la quattordicesima.", "ents": ["RAL"], "lang": "it"}
+{"say": "Dopo il licenziamento ho fatto subito domanda di naspi.", "gold": "Dopo il licenziamento ho fatto subito domanda di NASpI.", "ents": ["NASpI"], "lang": "it"}
+{"say": "La naspi dura al massimo ventiquattro mesi.", "gold": "La NASpI dura al massimo ventiquattro mesi.", "ents": ["NASpI"], "lang": "it"}
+{"say": "Se ti dimetti senza giusta causa non hai diritto alla naspi.", "gold": "Se ti dimetti senza giusta causa non hai diritto alla NASpI.", "ents": ["NASpI"], "lang": "it"}
+{"say": "Mi è arrivato il primo pagamento della naspi ieri.", "gold": "Mi è arrivato il primo pagamento della NASpI ieri.", "ents": ["NASpI"], "lang": "it"}
+{"say": "Con la naspi puoi chiedere l'anticipo per aprire un'attività.", "gold": "Con la NASpI puoi chiedere l'anticipo per aprire un'attività.", "ents": ["NASpI"], "lang": "it"}
+{"say": "La fattura è stata scartata dallo esse di i per un errore nel codice.", "gold": "La fattura è stata scartata dallo SDI per un errore nel codice.", "ents": ["SDI"], "lang": "it"}
+{"say": "Il codice esse di i del cliente è di sette caratteri.", "gold": "Il codice SDI del cliente è di sette caratteri.", "ents": ["SDI"], "lang": "it"}
+{"say": "Lo esse di i ci mette anche cinque giorni a consegnare la fattura.", "gold": "Lo SDI ci mette anche cinque giorni a consegnare la fattura.", "ents": ["SDI"], "lang": "it"}
+{"say": "Mi dai il vostro codice esse di i per la fatturazione elettronica?", "gold": "Mi dai il vostro codice SDI per la fatturazione elettronica?", "ents": ["SDI"], "lang": "it"}
+{"say": "La ricevuta dello esse di i dice che il destinatario non è raggiungibile.", "gold": "La ricevuta dello SDI dice che il destinatario non è raggiungibile.", "ents": ["SDI"], "lang": "it"}
+{"say": "Il pos oggi non funziona, accettiamo solo contanti.", "gold": "Il POS oggi non funziona, accettiamo solo contanti.", "ents": ["POS"], "lang": "it"}
+{"say": "Abbiamo preso un pos portatile per le consegne a domicilio.", "gold": "Abbiamo preso un POS portatile per le consegne a domicilio.", "ents": ["POS"], "lang": "it"}
+{"say": "Le commissioni del pos ci costano quasi duecento euro al mese.", "gold": "Le commissioni del POS ci costano quasi duecento euro al mese.", "ents": ["POS"], "lang": "it"}
+{"say": "Passa la carta sul pos e aspetta il segnale.", "gold": "Passa la carta sul POS e aspetta il segnale.", "ents": ["POS"], "lang": "it"}
+{"say": "Il tassista mi ha detto che il pos era rotto, ovviamente.", "gold": "Il tassista mi ha detto che il POS era rotto, ovviamente.", "ents": ["POS"], "lang": "it"}
+{"say": "Ti arriva un codice o ti pi via messaggio, inseriscilo nella pagina.", "gold": "Ti arriva un codice OTP via messaggio, inseriscilo nella pagina.", "ents": ["OTP"], "lang": "it"}
+{"say": "L'o ti pi scade dopo trenta secondi, devi fare in fretta.", "gold": "L'OTP scade dopo trenta secondi, devi fare in fretta.", "ents": ["OTP"], "lang": "it"}
+{"say": "Non mi è arrivato l'o ti pi, puoi rimandarmelo?", "gold": "Non mi è arrivato l'OTP, puoi rimandarmelo?", "ents": ["OTP"], "lang": "it"}
+{"say": "Per confermare il bonifico serve l'o ti pi generato dall'app.", "gold": "Per confermare il bonifico serve l'OTP generato dall'app.", "ents": ["OTP"], "lang": "it"}
+{"say": "Abbiamo aggiunto l'o ti pi al login per maggiore sicurezza.", "gold": "Abbiamo aggiunto l'OTP al login per maggiore sicurezza.", "ents": ["OTP"], "lang": "it"}
+{"say": "Puoi accedere al sito anche con la ci i e e il lettore del telefono.", "gold": "Puoi accedere al sito anche con la CIE e il lettore del telefono.", "ents": ["CIE"], "lang": "it"}
+{"say": "Ho rinnovato la ci i e in comune, ci hanno messo due settimane.", "gold": "Ho rinnovato la CIE in comune, ci hanno messo due settimane.", "ents": ["CIE"], "lang": "it"}
+{"say": "Il codice della ci i e lo trovi sulla lettera che ti hanno spedito.", "gold": "Il codice della CIE lo trovi sulla lettera che ti hanno spedito.", "ents": ["CIE"], "lang": "it"}
+{"say": "Appoggia la ci i e sul retro del telefono per la lettura.", "gold": "Appoggia la CIE sul retro del telefono per la lettura.", "ents": ["CIE"], "lang": "it"}
+{"say": "Per la ci i e devi prenotare l'appuntamento con mesi di anticipo.", "gold": "Per la CIE devi prenotare l'appuntamento con mesi di anticipo.", "ents": ["CIE"], "lang": "it"}
+{"say": "Il progetto è finanziato con i fondi del pi enne erre erre.", "gold": "Il progetto è finanziato con i fondi del PNRR.", "ents": ["PNRR"], "lang": "it"}
+{"say": "Il bando pi enne erre erre per la digitalizzazione chiude a fine mese.", "gold": "Il bando PNRR per la digitalizzazione chiude a fine mese.", "ents": ["PNRR"], "lang": "it"}
+{"say": "Dobbiamo rendicontare le spese del pi enne erre erre entro marzo.", "gold": "Dobbiamo rendicontare le spese del PNRR entro marzo.", "ents": ["PNRR"], "lang": "it"}
+{"say": "Con il pi enne erre erre il comune ha rifatto tutta la scuola elementare.", "gold": "Con il PNRR il comune ha rifatto tutta la scuola elementare.", "ents": ["PNRR"], "lang": "it"}
+{"say": "Le scadenze del pi enne erre erre sono strette e non ammettono proroghe.", "gold": "Le scadenze del PNRR sono strette e non ammettono proroghe.", "ents": ["PNRR"], "lang": "it"}
+{"say": "Ho chiamato la a esse elle per cambiare il medico di base.", "gold": "Ho chiamato la ASL per cambiare il medico di base.", "ents": ["ASL"], "lang": "it"}
+{"say": "La a esse elle mi ha fissato la visita tra quattro mesi.", "gold": "La ASL mi ha fissato la visita tra quattro mesi.", "ents": ["ASL"], "lang": "it"}
+{"say": "Devi portare il modulo alla asl di zona con la tessera sanitaria.", "gold": "Devi portare il modulo alla ASL di zona con la tessera sanitaria.", "ents": ["ASL"], "lang": "it"}
+{"say": "L'ispezione della a esse elle in cucina è andata bene.", "gold": "L'ispezione della ASL in cucina è andata bene.", "ents": ["ASL"], "lang": "it"}
+{"say": "Il certificato lo rilascia la a esse elle, non il medico privato.", "gold": "Il certificato lo rilascia la ASL, non il medico privato.", "ents": ["ASL"], "lang": "it"}
+{"say": "Il modulo di iscrizione deve essere conforme al gi di pi erre.", "gold": "Il modulo di iscrizione deve essere conforme al GDPR.", "ents": ["GDPR"], "lang": "it"}
+{"say": "Per il gi di pi erre dobbiamo cancellare i dati su richiesta dell'utente.", "gold": "Per il GDPR dobbiamo cancellare i dati su richiesta dell'utente.", "ents": ["GDPR"], "lang": "it"}
+{"say": "Il consulente gi di pi erre ha rivisto tutta l'informativa.", "gold": "Il consulente GDPR ha rivisto tutta l'informativa.", "ents": ["GDPR"], "lang": "it"}
+{"say": "Con il gi di pi erre le multe arrivano fino al quattro per cento del fatturato.", "gold": "Con il GDPR le multe arrivano fino al quattro per cento del fatturato.", "ents": ["GDPR"], "lang": "it"}
+{"say": "Abbiamo nominato un responsabile esterno come richiede il gi di pi erre.", "gold": "Abbiamo nominato un responsabile esterno come richiede il GDPR.", "ents": ["GDPR"], "lang": "it"}
+{"say": "Mi copi l'u erre elle della pagina così la apro dal computer?", "gold": "Mi copi l'URL della pagina così la apro dal computer?", "ents": ["URL"], "lang": "it"}
+{"say": "L'u erre elle è troppo lungo, usa un accorciatore.", "gold": "L'URL è troppo lungo, usa un accorciatore.", "ents": ["URL"], "lang": "it"}
+{"say": "Controlla che l'u erre elle inizi con la versione sicura del protocollo.", "gold": "Controlla che l'URL inizi con la versione sicura del protocollo.", "ents": ["URL"], "lang": "it"}
+{"say": "Ho cambiato l'u erre elle dell'articolo e ora il vecchio dà errore.", "gold": "Ho cambiato l'URL dell'articolo e ora il vecchio dà errore.", "ents": ["URL"], "lang": "it"}
+{"say": "Incolla l'u erre elle nel messaggio, si genera l'anteprima da sola.", "gold": "Incolla l'URL nel messaggio, si genera l'anteprima da sola.", "ents": ["URL"], "lang": "it"}
+{"say": "Ho scritto una query esse cu elle per tirare fuori gli ordini di maggio.", "gold": "Ho scritto una query SQL per tirare fuori gli ordini di maggio.", "ents": ["SQL"], "lang": "it"}
+{"say": "Il nuovo analista conosce bene esse cu elle ma poco altro.", "gold": "Il nuovo analista conosce bene SQL ma poco altro.", "ents": ["SQL"], "lang": "it"}
+{"say": "Quella query esse cu elle ci mette due minuti, va ottimizzata.", "gold": "Quella query SQL ci mette due minuti, va ottimizzata.", "ents": ["SQL"], "lang": "it"}
+{"say": "Sto facendo un corso di esse cu elle la sera dopo il lavoro.", "gold": "Sto facendo un corso di SQL la sera dopo il lavoro.", "ents": ["SQL"], "lang": "it"}
+{"say": "Puoi estrarre i dati con esse cu elle senza passare dal gestionale?", "gold": "Puoi estrarre i dati con SQL senza passare dal gestionale?", "ents": ["SQL"], "lang": "it"}
+{"say": "Esporta l'elenco clienti in ci esse vu e mandamelo.", "gold": "Esporta l'elenco clienti in CSV e mandamelo.", "ents": ["CSV"], "lang": "it"}
+{"say": "Il ci esse vu ha il punto e virgola come separatore, attento.", "gold": "Il CSV ha il punto e virgola come separatore, attento.", "ents": ["CSV"], "lang": "it"}
+{"say": "Ho importato il ci esse vu ma gli accenti sono tutti sbagliati.", "gold": "Ho importato il CSV ma gli accenti sono tutti sbagliati.", "ents": ["CSV"], "lang": "it"}
+{"say": "La banca ti lascia scaricare i movimenti in ci esse vu.", "gold": "La banca ti lascia scaricare i movimenti in CSV.", "ents": ["CSV"], "lang": "it"}
+{"say": "Apri il ci esse vu con un editor di testo per vedere com'è fatto.", "gold": "Apri il CSV con un editor di testo per vedere com'è fatto.", "ents": ["CSV"], "lang": "it"}
+{"say": "Per entrare nel gestionale da casa devi accendere la vu pi enne.", "gold": "Per entrare nel gestionale da casa devi accendere la VPN.", "ents": ["VPN"], "lang": "it"}
+{"say": "La vu pi enne aziendale oggi è lentissima, non riesco a lavorare.", "gold": "La VPN aziendale oggi è lentissima, non riesco a lavorare.", "ents": ["VPN"], "lang": "it"}
+{"say": "Ho dimenticato la vu pi enne attiva e mi vedeva collegato dall'Olanda.", "gold": "Ho dimenticato la VPN attiva e mi vedeva collegato dall'Olanda.", "ents": ["VPN"], "lang": "it"}
+{"say": "Senza vu pi enne il server interno non è raggiungibile.", "gold": "Senza VPN il server interno non è raggiungibile.", "ents": ["VPN"], "lang": "it"}
+{"say": "L'informatico mi ha configurato la vu pi enne sul portatile nuovo.", "gold": "L'informatico mi ha configurato la VPN sul portatile nuovo.", "ents": ["VPN"], "lang": "it"}
+{"say": "Abbiamo assunto un consulente seo per il sito nuovo.", "gold": "Abbiamo assunto un consulente SEO per il sito nuovo.", "ents": ["SEO"], "lang": "it"}
+{"say": "Il titolo va riscritto in ottica seo, è troppo generico.", "gold": "Il titolo va riscritto in ottica SEO, è troppo generico.", "ents": ["SEO"], "lang": "it"}
+{"say": "La seo porta risultati dopo mesi, non subito.", "gold": "La SEO porta risultati dopo mesi, non subito.", "ents": ["SEO"], "lang": "it"}
+{"say": "Fai un controllo seo delle pagine prodotto prima del lancio.", "gold": "Fai un controllo SEO delle pagine prodotto prima del lancio.", "ents": ["SEO"], "lang": "it"}
+{"say": "Il traffico è calato dopo l'aggiornamento, serve un'analisi seo.", "gold": "Il traffico è calato dopo l'aggiornamento, serve un'analisi SEO.", "ents": ["SEO"], "lang": "it"}
+{"say": "Vendiamo un sas per la gestione degli studi dentistici.", "gold": "Vendiamo un SaaS per la gestione degli studi dentistici.", "ents": ["SaaS"], "lang": "it"}
+{"say": "Il modello sas ci garantisce entrate ricorrenti ogni mese.", "gold": "Il modello SaaS ci garantisce entrate ricorrenti ogni mese.", "ents": ["SaaS"], "lang": "it"}
+{"say": "Ho lavorato cinque anni in una startup sas a Berlino.", "gold": "Ho lavorato cinque anni in una startup SaaS a Berlino.", "ents": ["SaaS"], "lang": "it"}
+{"say": "Per un sas il tasso di abbandono è il numero più importante.", "gold": "Per un SaaS il tasso di abbandono è il numero più importante.", "ents": ["SaaS"], "lang": "it"}
+{"say": "Stanno passando dalla licenza perpetua a un sas in abbonamento.", "gold": "Stanno passando dalla licenza perpetua a un SaaS in abbonamento.", "ents": ["SaaS"], "lang": "it"}
+{"say": "Il ci i o vuole vedere i numeri prima della riunione di giovedì.", "gold": "Il CEO vuole vedere i numeri prima della riunione di giovedì.", "ents": ["CEO"], "lang": "it"}
+{"say": "Ho parlato direttamente con la ci i o e ha approvato il budget.", "gold": "Ho parlato direttamente con la CEO e ha approvato il budget.", "ents": ["CEO"], "lang": "it"}
+{"say": "Il nuovo ci i o arriva da una multinazionale americana.", "gold": "Il nuovo CEO arriva da una multinazionale americana.", "ents": ["CEO"], "lang": "it"}
+{"say": "La mail del ci i o ha creato un po' di panico in ufficio.", "gold": "La mail del CEO ha creato un po' di panico in ufficio.", "ents": ["CEO"], "lang": "it"}
+{"say": "Serve la firma del ci i o per contratti sopra i centomila euro.", "gold": "Serve la firma del CEO per contratti sopra i centomila euro.", "ents": ["CEO"], "lang": "it"}
+{"say": "Devi mandare il certificato di malattia a acca erre entro oggi.", "gold": "Devi mandare il certificato di malattia a HR entro oggi.", "ents": ["HR"], "lang": "it"}
+{"say": "La collega di acca erre mi ha spiegato come funzionano i permessi.", "gold": "La collega di HR mi ha spiegato come funzionano i permessi.", "ents": ["HR"], "lang": "it"}
+{"say": "Ho un colloquio con acca erre domani alle tre.", "gold": "Ho un colloquio con HR domani alle tre.", "ents": ["HR"], "lang": "it"}
+{"say": "Chiedi a acca erre se il buono pasto vale anche in smart working.", "gold": "Chiedi a HR se il buono pasto vale anche in smart working.", "ents": ["HR"], "lang": "it"}
+{"say": "Il reparto acca erre sta cercando due sviluppatori e un grafico.", "gold": "Il reparto HR sta cercando due sviluppatori e un grafico.", "ents": ["HR"], "lang": "it"}
+{"say": "Inquadra il codice cu erre sul tavolo per vedere il menù.", "gold": "Inquadra il codice QR sul tavolo per vedere il menù.", "ents": ["QR"], "lang": "it"}
+{"say": "Ho messo un cu erre sul volantino che porta al sito.", "gold": "Ho messo un QR sul volantino che porta al sito.", "ents": ["QR"], "lang": "it"}
+{"say": "Il biglietto ha un cu erre che il controllore legge col telefono.", "gold": "Il biglietto ha un QR che il controllore legge col telefono.", "ents": ["QR"], "lang": "it"}
+{"say": "Paghi inquadrando il cu erre alla cassa, è velocissimo.", "gold": "Paghi inquadrando il QR alla cassa, è velocissimo.", "ents": ["QR"], "lang": "it"}
+{"say": "Il codice cu erre stampato è troppo piccolo, non si legge.", "gold": "Il codice QR stampato è troppo piccolo, non si legge.", "ents": ["QR"], "lang": "it"}
+{"say": "Ho già inviato il sette trenta precompilato senza modifiche.", "gold": "Ho già inviato il 730 precompilato senza modifiche.", "ents": ["730"], "lang": "it"}
+{"say": "Il rimborso del sette e trenta arriva in busta paga a luglio.", "gold": "Il rimborso del 730 arriva in busta paga a luglio.", "ents": ["730"], "lang": "it"}
+{"say": "Nel sette trenta puoi scaricare anche le spese del veterinario.", "gold": "Nel 730 puoi scaricare anche le spese del veterinario.", "ents": ["730"], "lang": "it"}
+{"say": "Devo ancora raccogliere gli scontrini della farmacia per il sette trenta.", "gold": "Devo ancora raccogliere gli scontrini della farmacia per il 730.", "ents": ["730"], "lang": "it"}
+{"say": "Quest'anno il sette trenta lo faccio da solo sul sito.", "gold": "Quest'anno il 730 lo faccio da solo sul sito.", "ents": ["730"], "lang": "it"}
+{"say": "La scadenza per presentare il sette trenta è a fine settembre.", "gold": "La scadenza per presentare il 730 è a fine settembre.", "ents": ["730"], "lang": "it"}
+{"say": "Ho caricato il codice su ghit ab, dai un'occhiata quando puoi.", "gold": "Ho caricato il codice su GitHub, dai un'occhiata quando puoi.", "ents": ["GitHub"], "lang": "it"}
+{"say": "Apri una segnalazione su ghit ab così non ce la perdiamo.", "gold": "Apri una segnalazione su GitHub così non ce la perdiamo.", "ents": ["GitHub"], "lang": "it"}
+{"say": "Il progetto è pubblico su git ab e ha già mille stelle.", "gold": "Il progetto è pubblico su GitHub e ha già mille stelle.", "ents": ["GitHub"], "lang": "it"}
+{"say": "Ti ho aggiunto al repository su ghit ab come collaboratore.", "gold": "Ti ho aggiunto al repository su GitHub come collaboratore.", "ents": ["GitHub"], "lang": "it"}
+{"say": "Su ghit ab trovi anche le istruzioni per l'installazione.", "gold": "Su GitHub trovi anche le istruzioni per l'installazione.", "ents": ["GitHub"], "lang": "it"}
+{"say": "Le modifiche le vedi nella cronologia su git ab.", "gold": "Le modifiche le vedi nella cronologia su GitHub.", "ents": ["GitHub"], "lang": "it"}
+{"say": "Il mockup aggiornato è su figma, nella pagina delle bozze.", "gold": "Il mockup aggiornato è su Figma, nella pagina delle bozze.", "ents": ["Figma"], "lang": "it"}
+{"say": "Lasciami un commento direttamente su figma accanto al bottone.", "gold": "Lasciami un commento direttamente su Figma accanto al bottone.", "ents": ["Figma"], "lang": "it"}
+{"say": "Ho rifatto tutta la schermata in figma in mezza giornata.", "gold": "Ho rifatto tutta la schermata in Figma in mezza giornata.", "ents": ["Figma"], "lang": "it"}
+{"say": "Mi condividi il file figma con permesso di modifica?", "gold": "Mi condividi il file Figma con permesso di modifica?", "ents": ["Figma"], "lang": "it"}
+{"say": "I colori li prendi dalla libreria che abbiamo in figma.", "gold": "I colori li prendi dalla libreria che abbiamo in Figma.", "ents": ["Figma"], "lang": "it"}
+{"say": "Il prototipo cliccabile l'ho fatto tutto in figma.", "gold": "Il prototipo cliccabile l'ho fatto tutto in Figma.", "ents": ["Figma"], "lang": "it"}
+{"say": "Scrivimi su slack se hai bisogno, lo guardo spesso.", "gold": "Scrivimi su Slack se hai bisogno, lo guardo spesso.", "ents": ["Slack"], "lang": "it"}
+{"say": "Ho messo l'annuncio nel canale generale di slack.", "gold": "Ho messo l'annuncio nel canale generale di Slack.", "ents": ["Slack"], "lang": "it"}
+{"say": "Su slack oggi c'è un silenzio che fa quasi paura.", "gold": "Su Slack oggi c'è un silenzio che fa quasi paura.", "ents": ["Slack"], "lang": "it"}
+{"say": "Disattivo le notifiche di slec dopo le sette di sera.", "gold": "Disattivo le notifiche di Slack dopo le sette di sera.", "ents": ["Slack"], "lang": "it"}
+{"say": "Te l'ho mandato in privato su slec dieci minuti fa.", "gold": "Te l'ho mandato in privato su Slack dieci minuti fa.", "ents": ["Slack"], "lang": "it"}
+{"say": "Abbiamo troppi canali su slack, bisogna fare pulizia.", "gold": "Abbiamo troppi canali su Slack, bisogna fare pulizia.", "ents": ["Slack"], "lang": "it"}
+{"say": "Gli appunti della riunione sono su noscion nella pagina del progetto.", "gold": "Gli appunti della riunione sono su Notion nella pagina del progetto.", "ents": ["Notion"], "lang": "it"}
+{"say": "Ho creato un database in notion per tenere traccia dei clienti.", "gold": "Ho creato un database in Notion per tenere traccia dei clienti.", "ents": ["Notion"], "lang": "it"}
+{"say": "Su notion trovi la guida per i nuovi arrivati.", "gold": "Su Notion trovi la guida per i nuovi arrivati.", "ents": ["Notion"], "lang": "it"}
+{"say": "Aggiorna la tabella su notion quando chiudi un'attività.", "gold": "Aggiorna la tabella su Notion quando chiudi un'attività.", "ents": ["Notion"], "lang": "it"}
+{"say": "Uso notion anche per la lista della spesa, ormai.", "gold": "Uso Notion anche per la lista della spesa, ormai.", "ents": ["Notion"], "lang": "it"}
+{"say": "Ho spostato tutta la documentazione su notion durante il fine settimana.", "gold": "Ho spostato tutta la documentazione su Notion durante il fine settimana.", "ents": ["Notion"], "lang": "it"}
+{"say": "Ho aperto un ticket su jira per il problema del login.", "gold": "Ho aperto un ticket su Jira per il problema del login.", "ents": ["Jira"], "lang": "it"}
+{"say": "Sposta la scheda su jira nella colonna dei completati.", "gold": "Sposta la scheda su Jira nella colonna dei completati.", "ents": ["Jira"], "lang": "it"}
+{"say": "Su jira ci sono quaranta segnalazioni ancora da assegnare.", "gold": "Su Jira ci sono quaranta segnalazioni ancora da assegnare.", "ents": ["Jira"], "lang": "it"}
+{"say": "Il cliente vuole vedere l'avanzamento direttamente su jira.", "gold": "Il cliente vuole vedere l'avanzamento direttamente su Jira.", "ents": ["Jira"], "lang": "it"}
+{"say": "Ogni mattina controllo jira prima di iniziare a lavorare.", "gold": "Ogni mattina controllo Jira prima di iniziare a lavorare.", "ents": ["Jira"], "lang": "it"}
+{"say": "Chiudi il ticket su gira solo dopo la verifica del cliente.", "gold": "Chiudi il ticket su Jira solo dopo la verifica del cliente.", "ents": ["Jira"], "lang": "it"}
+{"say": "Ti mando il file ecsel con i conti del mese.", "gold": "Ti mando il file Excel con i conti del mese.", "ents": ["Excel"], "lang": "it"}
+{"say": "Ho fatto una tabella pivot in ecsel per riassumere le vendite.", "gold": "Ho fatto una tabella pivot in Excel per riassumere le vendite.", "ents": ["Excel"], "lang": "it"}
+{"say": "La formula in excel dà errore perché la cella è vuota.", "gold": "La formula in Excel dà errore perché la cella è vuota.", "ents": ["Excel"], "lang": "it"}
+{"say": "Teniamo ancora il magazzino su un foglio ecsel, purtroppo.", "gold": "Teniamo ancora il magazzino su un foglio Excel, purtroppo.", "ents": ["Excel"], "lang": "it"}
+{"say": "Apri excel e filtra la colonna per data.", "gold": "Apri Excel e filtra la colonna per data.", "ents": ["Excel"], "lang": "it"}
+{"say": "Mi serve una macro in ecsel per unire i due fogli.", "gold": "Mi serve una macro in Excel per unire i due fogli.", "ents": ["Excel"], "lang": "it"}
+{"say": "Sto finendo la presentazione in pauer point per domani.", "gold": "Sto finendo la presentazione in PowerPoint per domani.", "ents": ["PowerPoint"], "lang": "it"}
+{"say": "Mi mandi il pauer point della riunione di ieri?", "gold": "Mi mandi il PowerPoint della riunione di ieri?", "ents": ["PowerPoint"], "lang": "it"}
+{"say": "Ha fatto un pauer point di ottanta slide, nessuno l'ha letto.", "gold": "Ha fatto un PowerPoint di ottanta slide, nessuno l'ha letto.", "ents": ["PowerPoint"], "lang": "it"}
+{"say": "Aggiungi il grafico nell'ultima pagina del pauer point.", "gold": "Aggiungi il grafico nell'ultima pagina del PowerPoint.", "ents": ["PowerPoint"], "lang": "it"}
+{"say": "Il modello pauer point aziendale è nella cartella condivisa.", "gold": "Il modello PowerPoint aziendale è nella cartella condivisa.", "ents": ["PowerPoint"], "lang": "it"}
+{"say": "Converti il pauer point prima di mandarlo, così non si sformatta.", "gold": "Converti il PowerPoint prima di mandarlo, così non si sformatta.", "ents": ["PowerPoint"], "lang": "it"}
+{"say": "Ho caricato le foto su gugol draiv, ti mando il link.", "gold": "Ho caricato le foto su Google Drive, ti mando il link.", "ents": ["Google Drive"], "lang": "it"}
+{"say": "Il contratto è nella cartella condivisa su gugol draiv.", "gold": "Il contratto è nella cartella condivisa su Google Drive.", "ents": ["Google Drive"], "lang": "it"}
+{"say": "Lo spazio su gugol draiv è quasi finito, devo cancellare qualcosa.", "gold": "Lo spazio su Google Drive è quasi finito, devo cancellare qualcosa.", "ents": ["Google Drive"], "lang": "it"}
+{"say": "Salva il documento su gugol draiv così lo vediamo tutti.", "gold": "Salva il documento su Google Drive così lo vediamo tutti.", "ents": ["Google Drive"], "lang": "it"}
+{"say": "Non trovo più quel file su gugol draiv, l'hai spostato tu?", "gold": "Non trovo più quel file su Google Drive, l'hai spostato tu?", "ents": ["Google Drive"], "lang": "it"}
+{"say": "Ti ho dato l'accesso alla cartella su gugol draiv come editor.", "gold": "Ti ho dato l'accesso alla cartella su Google Drive come editor.", "ents": ["Google Drive"], "lang": "it"}
+{"say": "Ci sentiamo su zum alle quattro, ti mando l'invito.", "gold": "Ci sentiamo su Zoom alle quattro, ti mando l'invito.", "ents": ["Zoom"], "lang": "it"}
+{"say": "Il link di zum non funziona, ne creo uno nuovo.", "gold": "Il link di Zoom non funziona, ne creo uno nuovo.", "ents": ["Zoom"], "lang": "it"}
+{"say": "Ho passato tutta la giornata in chiamata su zum.", "gold": "Ho passato tutta la giornata in chiamata su Zoom.", "ents": ["Zoom"], "lang": "it"}
+{"say": "Registra la riunione su zum per chi non può esserci.", "gold": "Registra la riunione su Zoom per chi non può esserci.", "ents": ["Zoom"], "lang": "it"}
+{"say": "Su zum ti si vede ma non ti si sente.", "gold": "Su Zoom ti si vede ma non ti si sente.", "ents": ["Zoom"], "lang": "it"}
+{"say": "La versione gratuita di zum chiude la chiamata dopo quaranta minuti.", "gold": "La versione gratuita di Zoom chiude la chiamata dopo quaranta minuti.", "ents": ["Zoom"], "lang": "it"}
+{"say": "Ho preparato la lavagna su miro per il workshop.", "gold": "Ho preparato la lavagna su Miro per il workshop.", "ents": ["Miro"], "lang": "it"}
+{"say": "Mettete i vostri post-it su miro prima della riunione.", "gold": "Mettete i vostri post-it su Miro prima della riunione.", "ents": ["Miro"], "lang": "it"}
+{"say": "La mappa del percorso utente è su miro, guardala.", "gold": "La mappa del percorso utente è su Miro, guardala.", "ents": ["Miro"], "lang": "it"}
+{"say": "Su miro puoi votare le idee con i pallini.", "gold": "Su Miro puoi votare le idee con i pallini.", "ents": ["Miro"], "lang": "it"}
+{"say": "Ti ho condiviso la board di miro per il brainstorming.", "gold": "Ti ho condiviso la board di Miro per il brainstorming.", "ents": ["Miro"], "lang": "it"}
+{"say": "Esporto la lavagna di miro come immagine e te la mando.", "gold": "Esporto la lavagna di Miro come immagine e te la mando.", "ents": ["Miro"], "lang": "it"}
+{"say": "Il sito è pubblicato su versel e si aggiorna a ogni modifica.", "gold": "Il sito è pubblicato su Vercel e si aggiorna a ogni modifica.", "ents": ["Vercel"], "lang": "it"}
+{"say": "L'anteprima su versel è pronta, ti giro il collegamento.", "gold": "L'anteprima su Vercel è pronta, ti giro il collegamento.", "ents": ["Vercel"], "lang": "it"}
+{"say": "Su vercel il deploy è fallito per una variabile mancante.", "gold": "Su Vercel il deploy è fallito per una variabile mancante.", "ents": ["Vercel"], "lang": "it"}
+{"say": "Abbiamo spostato il frontend su vercel il mese scorso.", "gold": "Abbiamo spostato il frontend su Vercel il mese scorso.", "ents": ["Vercel"], "lang": "it"}
+{"say": "Controlla i log su vercel per capire cosa è andato storto.", "gold": "Controlla i log su Vercel per capire cosa è andato storto.", "ents": ["Vercel"], "lang": "it"}
+{"say": "Il dominio nuovo l'ho già collegato al progetto su vercel.", "gold": "Il dominio nuovo l'ho già collegato al progetto su Vercel.", "ents": ["Vercel"], "lang": "it"}
+{"say": "Su sentri è comparso un errore nuovo dopo il rilascio.", "gold": "Su Sentry è comparso un errore nuovo dopo il rilascio.", "ents": ["Sentry"], "lang": "it"}
+{"say": "Guarda sentri, ci sono cinquanta crash nell'ultima ora.", "gold": "Guarda Sentry, ci sono cinquanta crash nell'ultima ora.", "ents": ["Sentry"], "lang": "it"}
+{"say": "Ho collegato sentri all'app per ricevere gli avvisi.", "gold": "Ho collegato Sentry all'app per ricevere gli avvisi.", "ents": ["Sentry"], "lang": "it"}
+{"say": "L'errore su sentri riguarda solo gli utenti con il telefono vecchio.", "gold": "L'errore su Sentry riguarda solo gli utenti con il telefono vecchio.", "ents": ["Sentry"], "lang": "it"}
+{"say": "Mi arriva una notifica da sentri ogni volta che qualcosa si rompe.", "gold": "Mi arriva una notifica da Sentry ogni volta che qualcosa si rompe.", "ents": ["Sentry"], "lang": "it"}
+{"say": "Imposta un avviso su sentri se gli errori superano la soglia.", "gold": "Imposta un avviso su Sentry se gli errori superano la soglia.", "ents": ["Sentry"], "lang": "it"}
+{"say": "Ho chiesto a ciat gi pi ti di riassumermi il documento.", "gold": "Ho chiesto a ChatGPT di riassumermi il documento.", "ents": ["ChatGPT"], "lang": "it"}
+{"say": "La bozza della mail l'ha scritta ciat gi pi ti, io l'ho solo sistemata.", "gold": "La bozza della mail l'ha scritta ChatGPT, io l'ho solo sistemata.", "ents": ["ChatGPT"], "lang": "it"}
+{"say": "Mio figlio usa ciat gi pi ti per ripassare storia.", "gold": "Mio figlio usa ChatGPT per ripassare storia.", "ents": ["ChatGPT"], "lang": "it"}
+{"say": "Prova a chiedere a ciat gi pi ti una ricetta con quello che hai in frigo.", "gold": "Prova a chiedere a ChatGPT una ricetta con quello che hai in frigo.", "ents": ["ChatGPT"], "lang": "it"}
+{"say": "Secondo ciat gi pi ti la formula giusta è un'altra.", "gold": "Secondo ChatGPT la formula giusta è un'altra.", "ents": ["ChatGPT"], "lang": "it"}
+{"say": "Non fidarti ciecamente di ciat gi pi ti, ricontrolla sempre le date.", "gold": "Non fidarti ciecamente di ChatGPT, ricontrolla sempre le date.", "ents": ["ChatGPT"], "lang": "it"}
+{"say": "Ho fatto rivedere il contratto a claud prima di firmare.", "gold": "Ho fatto rivedere il contratto a Claude prima di firmare.", "ents": ["Claude"], "lang": "it"}
+{"say": "Chiedi a clod di tradurre il testo in inglese.", "gold": "Chiedi a Claude di tradurre il testo in inglese.", "ents": ["Claude"], "lang": "it"}
+{"say": "Con clod ho sistemato il codice in dieci minuti.", "gold": "Con Claude ho sistemato il codice in dieci minuti.", "ents": ["Claude"], "lang": "it"}
+{"say": "La risposta di claud era più chiara di quella del manuale.", "gold": "La risposta di Claude era più chiara di quella del manuale.", "ents": ["Claude"], "lang": "it"}
+{"say": "Uso clod tutti i giorni per scrivere le mail difficili.", "gold": "Uso Claude tutti i giorni per scrivere le mail difficili.", "ents": ["Claude"], "lang": "it"}
+{"say": "Ho dato a clod il verbale e mi ha tirato fuori le decisioni.", "gold": "Ho dato a Claude il verbale e mi ha tirato fuori le decisioni.", "ents": ["Claude"], "lang": "it"}
+{"say": "Ho dettato tutto il verbale con deisi mentre camminavo.", "gold": "Ho dettato tutto il verbale con Daisy mentre camminavo.", "ents": ["Daisy"], "lang": "it"}
+{"say": "Con desi scrivo i messaggi senza toccare la tastiera.", "gold": "Con Daisy scrivo i messaggi senza toccare la tastiera.", "ents": ["Daisy"], "lang": "it"}
+{"say": "La trascrizione della riunione l'ha fatta deisi in automatico.", "gold": "La trascrizione della riunione l'ha fatta Daisy in automatico.", "ents": ["Daisy"], "lang": "it"}
+{"say": "Apri deisi e inizia a parlare, il testo compare da solo.", "gold": "Apri Daisy e inizia a parlare, il testo compare da solo.", "ents": ["Daisy"], "lang": "it"}
+{"say": "Da quando uso deisi rispondo alle mail in metà tempo.", "gold": "Da quando uso Daisy rispondo alle mail in metà tempo.", "ents": ["Daisy"], "lang": "it"}
+{"say": "Ho aggiunto i nomi dei colleghi al dizionario di deisi.", "gold": "Ho aggiunto i nomi dei colleghi al dizionario di Daisy.", "ents": ["Daisy"], "lang": "it"}
+{"say": "Le mail di lavoro le leggo su pidgo ormai.", "gold": "Le mail di lavoro le leggo su Pidgo ormai.", "ents": ["Pidgo"], "lang": "it"}
+{"say": "Ho collegato la casella nuova a pidgo stamattina.", "gold": "Ho collegato la casella nuova a Pidgo stamattina.", "ents": ["Pidgo"], "lang": "it"}
+{"say": "Su pidgo il suono della posta in arrivo è molto discreto.", "gold": "Su Pidgo il suono della posta in arrivo è molto discreto.", "ents": ["Pidgo"], "lang": "it"}
+{"say": "Apri pidgo e cerca il messaggio del commercialista.", "gold": "Apri Pidgo e cerca il messaggio del commercialista.", "ents": ["Pidgo"], "lang": "it"}
+{"say": "Ti ho risposto da pigio, controlla se è arrivata.", "gold": "Ti ho risposto da Pidgo, controlla se è arrivata.", "ents": ["Pidgo"], "lang": "it"}
+{"say": "Con pidgo tengo separate la posta personale e quella di lavoro.", "gold": "Con Pidgo tengo separate la posta personale e quella di lavoro.", "ents": ["Pidgo"], "lang": "it"}
+{"say": "Ho segnato l'attività su carto così non me la scordo.", "gold": "Ho segnato l'attività su Karto così non me la scordo.", "ents": ["Karto"], "lang": "it"}
+{"say": "Su carto vedo cosa stanno facendo gli agenti in questo momento.", "gold": "Su Karto vedo cosa stanno facendo gli agenti in questo momento.", "ents": ["Karto"], "lang": "it"}
+{"say": "Apri carto e guarda cosa ha bisogno di te oggi.", "gold": "Apri Karto e guarda cosa ha bisogno di te oggi.", "ents": ["Karto"], "lang": "it"}
+{"say": "Il progetto nuovo l'ho creato su carto ieri sera.", "gold": "Il progetto nuovo l'ho creato su Karto ieri sera.", "ents": ["Karto"], "lang": "it"}
+{"say": "Le note della riunione finiscono su carto in automatico.", "gold": "Le note della riunione finiscono su Karto in automatico.", "ents": ["Karto"], "lang": "it"}
+{"say": "Ho chiesto a carto di ricordarmi la scadenza di venerdì.", "gold": "Ho chiesto a Karto di ricordarmi la scadenza di venerdì.", "ents": ["Karto"], "lang": "it"}
+{"say": "Mi ha scritto un recruiter su linchedin per una posizione a Milano.", "gold": "Mi ha scritto un recruiter su LinkedIn per una posizione a Milano.", "ents": ["LinkedIn"], "lang": "it"}
+{"say": "Ho aggiornato il profilo linchedin con il nuovo lavoro.", "gold": "Ho aggiornato il profilo LinkedIn con il nuovo lavoro.", "ents": ["LinkedIn"], "lang": "it"}
+{"say": "Pubblichiamo l'annuncio su linchedin lunedì mattina.", "gold": "Pubblichiamo l'annuncio su LinkedIn lunedì mattina.", "ents": ["LinkedIn"], "lang": "it"}
+{"say": "Su linchedin sembrano tutti felici del proprio lavoro.", "gold": "Su LinkedIn sembrano tutti felici del proprio lavoro.", "ents": ["LinkedIn"], "lang": "it"}
+{"say": "Ti ho mandato la richiesta di collegamento su linchedin.", "gold": "Ti ho mandato la richiesta di collegamento su LinkedIn.", "ents": ["LinkedIn"], "lang": "it"}
+{"say": "Il post su linchedin ha ricevuto più commenti del previsto.", "gold": "Il post su LinkedIn ha ricevuto più commenti del previsto.", "ents": ["LinkedIn"], "lang": "it"}
+{"say": "Ti mando la posizione su uozzap appena arrivo.", "gold": "Ti mando la posizione su WhatsApp appena arrivo.", "ents": ["WhatsApp"], "lang": "it"}
+{"say": "Ho creato un gruppo uatsap per organizzare la cena.", "gold": "Ho creato un gruppo WhatsApp per organizzare la cena.", "ents": ["WhatsApp"], "lang": "it"}
+{"say": "Mi ha lasciato un vocale di sei minuti su uozzap.", "gold": "Mi ha lasciato un vocale di sei minuti su WhatsApp.", "ents": ["WhatsApp"], "lang": "it"}
+{"say": "Il cliente preferisce essere contattato su uatsap.", "gold": "Il cliente preferisce essere contattato su WhatsApp.", "ents": ["WhatsApp"], "lang": "it"}
+{"say": "Scrivimi su uozzap, le mail le leggo poco.", "gold": "Scrivimi su WhatsApp, le mail le leggo poco.", "ents": ["WhatsApp"], "lang": "it"}
+{"say": "Ho silenziato il gruppo uozzap dei genitori per un anno.", "gold": "Ho silenziato il gruppo WhatsApp dei genitori per un anno.", "ents": ["WhatsApp"], "lang": "it"}
+{"say": "Posso pagare con satispei o solo contanti?", "gold": "Posso pagare con Satispay o solo contanti?", "ents": ["Satispay"], "lang": "it"}
+{"say": "Ti giro i dieci euro su satispei stasera.", "gold": "Ti giro i dieci euro su Satispay stasera.", "ents": ["Satispay"], "lang": "it"}
+{"say": "Il bar sotto l'ufficio accetta satispei da anni.", "gold": "Il bar sotto l'ufficio accetta Satispay da anni.", "ents": ["Satispay"], "lang": "it"}
+{"say": "Ho ricaricato satispei con il budget della settimana.", "gold": "Ho ricaricato Satispay con il budget della settimana.", "ents": ["Satispay"], "lang": "it"}
+{"say": "Dividiamo il conto e ognuno manda la sua parte con satispei.", "gold": "Dividiamo il conto e ognuno manda la sua parte con Satispay.", "ents": ["Satispay"], "lang": "it"}
+{"say": "Il mercato del sabato ormai accetta satispei a quasi tutti i banchi.", "gold": "Il mercato del sabato ormai accetta Satispay a quasi tutti i banchi.", "ents": ["Satispay"], "lang": "it"}
+{"say": "Ho preso il biglietto sul sito di trenitalia per le otto.", "gold": "Ho preso il biglietto sul sito di Trenitalia per le otto.", "ents": ["Trenitalia"], "lang": "it"}
+{"say": "L'app di trenitalia dice che il treno ha quaranta minuti di ritardo.", "gold": "L'app di Trenitalia dice che il treno ha quaranta minuti di ritardo.", "ents": ["Trenitalia"], "lang": "it"}
+{"say": "trenitalia mi ha rimborsato metà del biglietto.", "gold": "Trenitalia mi ha rimborsato metà del biglietto.", "ents": ["Trenitalia"], "lang": "it"}
+{"say": "Con la carta di trenitalia accumuli punti a ogni viaggio.", "gold": "Con la carta di Trenitalia accumuli punti a ogni viaggio.", "ents": ["Trenitalia"], "lang": "it"}
+{"say": "Controlla su trenitalia se c'è un regionale dopo le sei.", "gold": "Controlla su Trenitalia se c'è un regionale dopo le sei.", "ents": ["Trenitalia"], "lang": "it"}
+{"say": "Ho chiesto il rimborso a trenitalia per il ritardo di ieri.", "gold": "Ho chiesto il rimborso a Trenitalia per il ritardo di ieri.", "ents": ["Trenitalia"], "lang": "it"}
+{"say": "La riunione è su tims, il link è nell'invito.", "gold": "La riunione è su Teams, il link è nell'invito.", "ents": ["Teams"], "lang": "it"}
+{"say": "Ti chiamo su tims tra dieci minuti.", "gold": "Ti chiamo su Teams tra dieci minuti.", "ents": ["Teams"], "lang": "it"}
+{"say": "Ho condiviso lo schermo su tims ma non si vedeva niente.", "gold": "Ho condiviso lo schermo su Teams ma non si vedeva niente.", "ents": ["Teams"], "lang": "it"}
+{"say": "Scrivimi in chat su tims quando sei libero.", "gold": "Scrivimi in chat su Teams quando sei libero.", "ents": ["Teams"], "lang": "it"}
+{"say": "Su tims risulto assente anche se sono al computer.", "gold": "Su Teams risulto assente anche se sono al computer.", "ents": ["Teams"], "lang": "it"}
+{"say": "Il canale del progetto su tims è pieno di file duplicati.", "gold": "Il canale del progetto su Teams è pieno di file duplicati.", "ents": ["Teams"], "lang": "it"}
+{"say": "Ti ho mandato l'invito dal calendario di autluc.", "gold": "Ti ho mandato l'invito dal calendario di Outlook.", "ents": ["Outlook"], "lang": "it"}
+{"say": "La mail è finita nella posta indesiderata di autluc.", "gold": "La mail è finita nella posta indesiderata di Outlook.", "ents": ["Outlook"], "lang": "it"}
+{"say": "Imposta la risposta automatica su autluc prima delle ferie.", "gold": "Imposta la risposta automatica su Outlook prima delle ferie.", "ents": ["Outlook"], "lang": "it"}
+{"say": "Su autluc non riesco a trovare la conversazione di marzo.", "gold": "Su Outlook non riesco a trovare la conversazione di marzo.", "ents": ["Outlook"], "lang": "it"}
+{"say": "autluc si blocca ogni volta che apro un allegato pesante.", "gold": "Outlook si blocca ogni volta che apro un allegato pesante.", "ents": ["Outlook"], "lang": "it"}
+{"say": "Mandami tutto all'indirizzo gi meil, quello aziendale non funziona.", "gold": "Mandami tutto all'indirizzo Gmail, quello aziendale non funziona.", "ents": ["Gmail"], "lang": "it"}
+{"say": "Ho creato un filtro su gi meil per le newsletter.", "gold": "Ho creato un filtro su Gmail per le newsletter.", "ents": ["Gmail"], "lang": "it"}
+{"say": "La conferma è arrivata su gi meil nella scheda promozioni.", "gold": "La conferma è arrivata su Gmail nella scheda promozioni.", "ents": ["Gmail"], "lang": "it"}
+{"say": "Su gi meil puoi programmare l'invio per domani mattina.", "gold": "Su Gmail puoi programmare l'invio per domani mattina.", "ents": ["Gmail"], "lang": "it"}
+{"say": "Ho finito lo spazio su gi meil, non ricevo più niente.", "gold": "Ho finito lo spazio su Gmail, non ricevo più niente.", "ents": ["Gmail"], "lang": "it"}
+{"say": "I file del progetto sono in una cartella su dropbocs.", "gold": "I file del progetto sono in una cartella su Dropbox.", "ents": ["Dropbox"], "lang": "it"}
+{"say": "Ti mando il link di dropbocs per scaricare il video.", "gold": "Ti mando il link di Dropbox per scaricare il video.", "ents": ["Dropbox"], "lang": "it"}
+{"say": "Ho recuperato la versione vecchia del file da dropbocs.", "gold": "Ho recuperato la versione vecchia del file da Dropbox.", "ents": ["Dropbox"], "lang": "it"}
+{"say": "Lo studio usa ancora dropbocs per scambiarsi i disegni.", "gold": "Lo studio usa ancora Dropbox per scambiarsi i disegni.", "ents": ["Dropbox"], "lang": "it"}
+{"say": "Carica le foto su dropbocs, per mail sono troppo pesanti.", "gold": "Carica le foto su Dropbox, per mail sono troppo pesanti.", "ents": ["Dropbox"], "lang": "it"}
+{"say": "Ho spostato la scheda su trello nella lista in corso.", "gold": "Ho spostato la scheda su Trello nella lista in corso.", "ents": ["Trello"], "lang": "it"}
+{"say": "Usiamo trello per organizzare il calendario editoriale.", "gold": "Usiamo Trello per organizzare il calendario editoriale.", "ents": ["Trello"], "lang": "it"}
+{"say": "Aggiungi la scadenza alla scheda su trello.", "gold": "Aggiungi la scadenza alla scheda su Trello.", "ents": ["Trello"], "lang": "it"}
+{"say": "Sulla bacheca di trello vedi chi sta facendo cosa.", "gold": "Sulla bacheca di Trello vedi chi sta facendo cosa.", "ents": ["Trello"], "lang": "it"}
+{"say": "Ti ho assegnato due attività su trello per questa settimana.", "gold": "Ti ho assegnato due attività su Trello per questa settimana.", "ents": ["Trello"], "lang": "it"}
+{"say": "Ho fatto la locandina con canva in venti minuti.", "gold": "Ho fatto la locandina con Canva in venti minuti.", "ents": ["Canva"], "lang": "it"}
+{"say": "Su canva trovi un sacco di modelli già pronti.", "gold": "Su Canva trovi un sacco di modelli già pronti.", "ents": ["Canva"], "lang": "it"}
+{"say": "Il post per i social lo preparo su canva stasera.", "gold": "Il post per i social lo preparo su Canva stasera.", "ents": ["Canva"], "lang": "it"}
+{"say": "Ti condivido il progetto di canva così cambi il testo.", "gold": "Ti condivido il progetto di Canva così cambi il testo.", "ents": ["Canva"], "lang": "it"}
+{"say": "Con canva anche chi non è grafico riesce a fare un volantino.", "gold": "Con Canva anche chi non è grafico riesce a fare un volantino.", "ents": ["Canva"], "lang": "it"}
+{"say": "Ho ritoccato la foto con fotosciop per togliere lo sfondo.", "gold": "Ho ritoccato la foto con Photoshop per togliere lo sfondo.", "ents": ["Photoshop"], "lang": "it"}
+{"say": "Mi serve il file originale di fotosciop con i livelli.", "gold": "Mi serve il file originale di Photoshop con i livelli.", "ents": ["Photoshop"], "lang": "it"}
+{"say": "Quella foto è chiaramente modificata con fotosciop.", "gold": "Quella foto è chiaramente modificata con Photoshop.", "ents": ["Photoshop"], "lang": "it"}
+{"say": "Sto imparando fotosciop guardando i video la sera.", "gold": "Sto imparando Photoshop guardando i video la sera.", "ents": ["Photoshop"], "lang": "it"}
+{"say": "Apri l'immagine in fotosciop e ritagliala in formato quadrato.", "gold": "Apri l'immagine in Photoshop e ritagliala in formato quadrato.", "ents": ["Photoshop"], "lang": "it"}
+{"say": "Il sito è fatto con uordpress, lo aggiorno io da solo.", "gold": "Il sito è fatto con WordPress, lo aggiorno io da solo.", "ents": ["WordPress"], "lang": "it"}
+{"say": "Devo aggiornare i plugin di uordpress prima che si rompa qualcosa.", "gold": "Devo aggiornare i plugin di WordPress prima che si rompa qualcosa.", "ents": ["WordPress"], "lang": "it"}
+{"say": "Ho pubblicato l'articolo su uordpress ma non compare in home.", "gold": "Ho pubblicato l'articolo su WordPress ma non compare in home.", "ents": ["WordPress"], "lang": "it"}
+{"say": "Il tema di uordpress che abbiamo scelto è troppo lento.", "gold": "Il tema di WordPress che abbiamo scelto è troppo lento.", "ents": ["WordPress"], "lang": "it"}
+{"say": "Ti creo un utente su uordpress così carichi i testi.", "gold": "Ti creo un utente su WordPress così carichi i testi.", "ents": ["WordPress"], "lang": "it"}
+{"say": "Abbiamo aperto il negozio online su sciopifai a settembre.", "gold": "Abbiamo aperto il negozio online su Shopify a settembre.", "ents": ["Shopify"], "lang": "it"}
+{"say": "Gli ordini arrivano da sciopifai direttamente al magazzino.", "gold": "Gli ordini arrivano da Shopify direttamente al magazzino.", "ents": ["Shopify"], "lang": "it"}
+{"say": "Su sciopifai ho impostato la spedizione gratuita sopra i cinquanta euro.", "gold": "Su Shopify ho impostato la spedizione gratuita sopra i cinquanta euro.", "ents": ["Shopify"], "lang": "it"}
+{"say": "Le commissioni di sciopifai si sentono, ma è comodo.", "gold": "Le commissioni di Shopify si sentono, ma è comodo.", "ents": ["Shopify"], "lang": "it"}
+{"say": "Aggiungi il prodotto nuovo su sciopifai con tutte le foto.", "gold": "Aggiungi il prodotto nuovo su Shopify con tutte le foto.", "ents": ["Shopify"], "lang": "it"}
+{"say": "I pagamenti con carta passano tutti da straip.", "gold": "I pagamenti con carta passano tutti da Stripe.", "ents": ["Stripe"], "lang": "it"}
+{"say": "Su straip vedo che il rinnovo del cliente è fallito.", "gold": "Su Stripe vedo che il rinnovo del cliente è fallito.", "ents": ["Stripe"], "lang": "it"}
+{"say": "Ho configurato gli abbonamenti su straip con prova gratuita.", "gold": "Ho configurato gli abbonamenti su Stripe con prova gratuita.", "ents": ["Stripe"], "lang": "it"}
+{"say": "Il rimborso lo faccio da straip, arriva in pochi giorni.", "gold": "Il rimborso lo faccio da Stripe, arriva in pochi giorni.", "ents": ["Stripe"], "lang": "it"}
+{"say": "straip ci accredita gli incassi ogni lunedì.", "gold": "Stripe ci accredita gli incassi ogni lunedì.", "ents": ["Stripe"], "lang": "it"}
+{"say": "Ti pago con peipal, mandami l'indirizzo.", "gold": "Ti pago con PayPal, mandami l'indirizzo.", "ents": ["PayPal"], "lang": "it"}
+{"say": "Ho ancora venti euro sul conto peipal da mesi.", "gold": "Ho ancora venti euro sul conto PayPal da mesi.", "ents": ["PayPal"], "lang": "it"}
+{"say": "Il cliente ha aperto una contestazione su peipal.", "gold": "Il cliente ha aperto una contestazione su PayPal.", "ents": ["PayPal"], "lang": "it"}
+{"say": "Con peipal puoi dividere l'acquisto in tre rate.", "gold": "Con PayPal puoi dividere l'acquisto in tre rate.", "ents": ["PayPal"], "lang": "it"}
+{"say": "Preferisco peipal perché non devo inserire la carta ogni volta.", "gold": "Preferisco PayPal perché non devo inserire la carta ogni volta.", "ents": ["PayPal"], "lang": "it"}
+{"say": "All'estero uso revolut per non pagare le commissioni di cambio.", "gold": "All'estero uso Revolut per non pagare le commissioni di cambio.", "ents": ["Revolut"], "lang": "it"}
+{"say": "Ti mando i soldi su revolut, arrivano subito.", "gold": "Ti mando i soldi su Revolut, arrivano subito.", "ents": ["Revolut"], "lang": "it"}
+{"say": "Ho bloccato la carta revolut dall'app in due secondi.", "gold": "Ho bloccato la carta Revolut dall'app in due secondi.", "ents": ["Revolut"], "lang": "it"}
+{"say": "Con revolut ho messo da parte i soldi per le vacanze.", "gold": "Con Revolut ho messo da parte i soldi per le vacanze.", "ents": ["Revolut"], "lang": "it"}
+{"say": "Mi hanno accreditato lo stipendio su revolut questo mese.", "gold": "Mi hanno accreditato lo stipendio su Revolut questo mese.", "ents": ["Revolut"], "lang": "it"}
+{"say": "Ho trovato un canale telegram con le offerte dei voli.", "gold": "Ho trovato un canale Telegram con le offerte dei voli.", "ents": ["Telegram"], "lang": "it"}
+{"say": "Mandami il file su telegram, lì non perde qualità.", "gold": "Mandami il file su Telegram, lì non perde qualità.", "ents": ["Telegram"], "lang": "it"}
+{"say": "Il gruppo del condominio è su telegram, per fortuna.", "gold": "Il gruppo del condominio è su Telegram, per fortuna.", "ents": ["Telegram"], "lang": "it"}
+{"say": "Uso un bot di telegram che mi ricorda le scadenze.", "gold": "Uso un bot di Telegram che mi ricorda le scadenze.", "ents": ["Telegram"], "lang": "it"}
+{"say": "Su telegram puoi modificare il messaggio dopo averlo inviato.", "gold": "Su Telegram puoi modificare il messaggio dopo averlo inviato.", "ents": ["Telegram"], "lang": "it"}
+{"say": "Ho visto su instagram che siete stati in Sardegna.", "gold": "Ho visto su Instagram che siete stati in Sardegna.", "ents": ["Instagram"], "lang": "it"}
+{"say": "Pubblichiamo il video su instagram domani a mezzogiorno.", "gold": "Pubblichiamo il video su Instagram domani a mezzogiorno.", "ents": ["Instagram"], "lang": "it"}
+{"say": "Il ristorante l'ho trovato grazie a una storia su instagram.", "gold": "Il ristorante l'ho trovato grazie a una storia su Instagram.", "ents": ["Instagram"], "lang": "it"}
+{"say": "Mi ha risposto in privato su instagram dopo due settimane.", "gold": "Mi ha risposto in privato su Instagram dopo due settimane.", "ents": ["Instagram"], "lang": "it"}
+{"say": "Il profilo instagram del negozio ha superato i diecimila follower.", "gold": "Il profilo Instagram del negozio ha superato i diecimila follower.", "ents": ["Instagram"], "lang": "it"}
+{"say": "Mia nipote passa le serate a guardare tic toc.", "gold": "Mia nipote passa le serate a guardare TikTok.", "ents": ["TikTok"], "lang": "it"}
+{"say": "Il video su tic toc ha fatto un milione di visualizzazioni.", "gold": "Il video su TikTok ha fatto un milione di visualizzazioni.", "ents": ["TikTok"], "lang": "it"}
+{"say": "Vogliono aprire un profilo tic toc anche per lo studio legale.", "gold": "Vogliono aprire un profilo TikTok anche per lo studio legale.", "ents": ["TikTok"], "lang": "it"}
+{"say": "Quella ricetta l'ho vista su tic toc e funziona davvero.", "gold": "Quella ricetta l'ho vista su TikTok e funziona davvero.", "ents": ["TikTok"], "lang": "it"}
+{"say": "Su tic toc il pubblico è molto più giovane del nostro.", "gold": "Su TikTok il pubblico è molto più giovane del nostro.", "ents": ["TikTok"], "lang": "it"}
+{"say": "Ho imparato a montare la mensola guardando un video su iutub.", "gold": "Ho imparato a montare la mensola guardando un video su YouTube.", "ents": ["YouTube"], "lang": "it"}
+{"say": "Carichiamo la registrazione del webinar su iutub.", "gold": "Carichiamo la registrazione del webinar su YouTube.", "ents": ["YouTube"], "lang": "it"}
+{"say": "Il canale iutub dell'azienda è fermo da due anni.", "gold": "Il canale YouTube dell'azienda è fermo da due anni.", "ents": ["YouTube"], "lang": "it"}
+{"say": "Cerca su iutub come si cambia il filtro della lavastoviglie.", "gold": "Cerca su YouTube come si cambia il filtro della lavastoviglie.", "ents": ["YouTube"], "lang": "it"}
+{"say": "Su iutub c'è il concerto intero, te lo consiglio.", "gold": "Su YouTube c'è il concerto intero, te lo consiglio.", "ents": ["YouTube"], "lang": "it"}
+{"say": "Ti ho mandato la playlist su spotifai per il viaggio.", "gold": "Ti ho mandato la playlist su Spotify per il viaggio.", "ents": ["Spotify"], "lang": "it"}
+{"say": "Ho disdetto l'abbonamento a spotifai e me ne sono già pentito.", "gold": "Ho disdetto l'abbonamento a Spotify e me ne sono già pentito.", "ents": ["Spotify"], "lang": "it"}
+{"say": "Il podcast lo trovi su spotifai ogni giovedì.", "gold": "Il podcast lo trovi su Spotify ogni giovedì.", "ents": ["Spotify"], "lang": "it"}
+{"say": "spotifai mi propone sempre le stesse dieci canzoni.", "gold": "Spotify mi propone sempre le stesse dieci canzoni.", "ents": ["Spotify"], "lang": "it"}
+{"say": "Abbiamo il piano famiglia di spotifai in sei.", "gold": "Abbiamo il piano famiglia di Spotify in sei.", "ents": ["Spotify"], "lang": "it"}
+{"say": "Ho prenotato l'albergo su buching con cancellazione gratuita.", "gold": "Ho prenotato l'albergo su Booking con cancellazione gratuita.", "ents": ["Booking"], "lang": "it"}
+{"say": "Le recensioni su buching dicono che la colazione è ottima.", "gold": "Le recensioni su Booking dicono che la colazione è ottima.", "ents": ["Booking"], "lang": "it"}
+{"say": "Su buching costava venti euro in meno che sul sito dell'hotel.", "gold": "Su Booking costava venti euro in meno che sul sito dell'hotel.", "ents": ["Booking"], "lang": "it"}
+{"say": "Controlla su buching se c'è qualcosa vicino alla stazione.", "gold": "Controlla su Booking se c'è qualcosa vicino alla stazione.", "ents": ["Booking"], "lang": "it"}
+{"say": "La conferma di buching mi è arrivata subito per mail.", "gold": "La conferma di Booking mi è arrivata subito per mail.", "ents": ["Booking"], "lang": "it"}
+{"say": "Abbiamo preso un appartamento su er bi en bi in centro a Lisbona.", "gold": "Abbiamo preso un appartamento su Airbnb in centro a Lisbona.", "ents": ["Airbnb"], "lang": "it"}
+{"say": "Il proprietario dell'er bi en bi ci ha lasciato le chiavi nella cassetta.", "gold": "Il proprietario dell'Airbnb ci ha lasciato le chiavi nella cassetta.", "ents": ["Airbnb"], "lang": "it"}
+{"say": "Affitto la casa dei nonni su er bi en bi durante l'estate.", "gold": "Affitto la casa dei nonni su Airbnb durante l'estate.", "ents": ["Airbnb"], "lang": "it"}
+{"say": "Su er bi en bi le spese di pulizia fanno salire parecchio il prezzo.", "gold": "Su Airbnb le spese di pulizia fanno salire parecchio il prezzo.", "ents": ["Airbnb"], "lang": "it"}
+{"say": "Ho lasciato cinque stelle all'er bi en bi dove siamo stati.", "gold": "Ho lasciato cinque stelle all'Airbnb dove siamo stati.", "ents": ["Airbnb"], "lang": "it"}
+{"say": "Stasera non cucino, ordino qualcosa con glovo.", "gold": "Stasera non cucino, ordino qualcosa con Glovo.", "ents": ["Glovo"], "lang": "it"}
+{"say": "Il rider di glovo è arrivato in dieci minuti.", "gold": "Il rider di Glovo è arrivato in dieci minuti.", "ents": ["Glovo"], "lang": "it"}
+{"say": "Ho un codice sconto per glovo che scade domani.", "gold": "Ho un codice sconto per Glovo che scade domani.", "ents": ["Glovo"], "lang": "it"}
+{"say": "Su glovo puoi farti portare anche la spesa del supermercato.", "gold": "Su Glovo puoi farti portare anche la spesa del supermercato.", "ents": ["Glovo"], "lang": "it"}
+{"say": "L'ordine di glovo è arrivato freddo e senza posate.", "gold": "L'ordine di Glovo è arrivato freddo e senza posate.", "ents": ["Glovo"], "lang": "it"}
+{"say": "Ti ricarico la postepei dal tabaccaio domani mattina.", "gold": "Ti ricarico la Postepay dal tabaccaio domani mattina.", "ents": ["Postepay"], "lang": "it"}
+{"say": "Ho pagato il biglietto del concerto con la postepei.", "gold": "Ho pagato il biglietto del concerto con la Postepay.", "ents": ["Postepay"], "lang": "it"}
+{"say": "Mi dai il numero della postepei così ti restituisco i soldi?", "gold": "Mi dai il numero della Postepay così ti restituisco i soldi?", "ents": ["Postepay"], "lang": "it"}
+{"say": "La postepei di mio figlio è scaduta il mese scorso.", "gold": "La Postepay di mio figlio è scaduta il mese scorso.", "ents": ["Postepay"], "lang": "it"}
+{"say": "Con la postepei evoluta puoi ricevere anche lo stipendio.", "gold": "Con la Postepay evoluta puoi ricevere anche lo stipendio.", "ents": ["Postepay"], "lang": "it"}
+{"say": "Ho il mutuo con unicredit a tasso fisso.", "gold": "Ho il mutuo con UniCredit a tasso fisso.", "ents": ["UniCredit"], "lang": "it"}
+{"say": "La filiale unicredit sotto casa ha chiuso l'anno scorso.", "gold": "La filiale UniCredit sotto casa ha chiuso l'anno scorso.", "ents": ["UniCredit"], "lang": "it"}
+{"say": "L'app di unicredit mi chiede di aggiornare i documenti.", "gold": "L'app di UniCredit mi chiede di aggiornare i documenti.", "ents": ["UniCredit"], "lang": "it"}
+{"say": "Il bonifico da unicredit dovrebbe arrivare domani.", "gold": "Il bonifico da UniCredit dovrebbe arrivare domani.", "ents": ["UniCredit"], "lang": "it"}
+{"say": "Ho appuntamento in unicredit giovedì per il prestito.", "gold": "Ho appuntamento in UniCredit giovedì per il prestito.", "ents": ["UniCredit"], "lang": "it"}
+{"say": "Ho aperto il conto con fineco perché non ha spese.", "gold": "Ho aperto il conto con Fineco perché non ha spese.", "ents": ["Fineco"], "lang": "it"}
+{"say": "Compro i fondi direttamente dalla piattaforma di fineco.", "gold": "Compro i fondi direttamente dalla piattaforma di Fineco.", "ents": ["Fineco"], "lang": "it"}
+{"say": "Il consulente di fineco mi ha proposto un piano di accumulo.", "gold": "Il consulente di Fineco mi ha proposto un piano di accumulo.", "ents": ["Fineco"], "lang": "it"}
+{"say": "Con fineco prelevi gratis sopra i cento euro.", "gold": "Con Fineco prelevi gratis sopra i cento euro.", "ents": ["Fineco"], "lang": "it"}
+{"say": "Ti faccio il bonifico da fineco, è istantaneo.", "gold": "Ti faccio il bonifico da Fineco, è istantaneo.", "ents": ["Fineco"], "lang": "it"}
+{"say": "Passo all'esselunga dopo il lavoro, ti serve qualcosa?", "gold": "Passo all'Esselunga dopo il lavoro, ti serve qualcosa?", "ents": ["Esselunga"], "lang": "it"}
+{"say": "Ho ordinato la spesa online da esselunga per sabato.", "gold": "Ho ordinato la spesa online da Esselunga per sabato.", "ents": ["Esselunga"], "lang": "it"}
+{"say": "All'esselunga di viale Piave c'è sempre parcheggio.", "gold": "All'Esselunga di viale Piave c'è sempre parcheggio.", "ents": ["Esselunga"], "lang": "it"}
+{"say": "Con i punti della carta esselunga ho preso una padella.", "gold": "Con i punti della carta Esselunga ho preso una padella.", "ents": ["Esselunga"], "lang": "it"}
+{"say": "La focaccia dell'esselunga è più buona di quella del forno.", "gold": "La focaccia dell'Esselunga è più buona di quella del forno.", "ents": ["Esselunga"], "lang": "it"}
+{"say": "Fai partire il database con docher e sei a posto.", "gold": "Fai partire il database con Docker e sei a posto.", "ents": ["Docker"], "lang": "it"}
+{"say": "L'immagine docher pesa due giga, va alleggerita.", "gold": "L'immagine Docker pesa due giga, va alleggerita.", "ents": ["Docker"], "lang": "it"}
+{"say": "Sul mio computer funziona, quindi mettiamolo in docher.", "gold": "Sul mio computer funziona, quindi mettiamolo in Docker.", "ents": ["Docker"], "lang": "it"}
+{"say": "Ho aggiornato il file di configurazione di docher stamattina.", "gold": "Ho aggiornato il file di configurazione di Docker stamattina.", "ents": ["Docker"], "lang": "it"}
+{"say": "Il container docher si riavvia da solo ogni cinque minuti.", "gold": "Il container Docker si riavvia da solo ogni cinque minuti.", "ents": ["Docker"], "lang": "it"}
+{"say": "Ho scritto uno script in paiton per rinominare i file.", "gold": "Ho scritto uno script in Python per rinominare i file.", "ents": ["Python"], "lang": "it"}
+{"say": "Sto imparando paiton con un corso online gratuito.", "gold": "Sto imparando Python con un corso online gratuito.", "ents": ["Python"], "lang": "it"}
+{"say": "La versione di paiton sul server è troppo vecchia.", "gold": "La versione di Python sul server è troppo vecchia.", "ents": ["Python"], "lang": "it"}
+{"say": "Con dieci righe di paiton hai risolto un lavoro di ore.", "gold": "Con dieci righe di Python hai risolto un lavoro di ore.", "ents": ["Python"], "lang": "it"}
+{"say": "Cerchiamo uno sviluppatore paiton con tre anni di esperienza.", "gold": "Cerchiamo uno sviluppatore Python con tre anni di esperienza.", "ents": ["Python"], "lang": "it"}
+{"say": "Il menù non si apre per un errore di giavascript.", "gold": "Il menù non si apre per un errore di JavaScript.", "ents": ["JavaScript"], "lang": "it"}
+{"say": "Ho disattivato giavascript nel browser e il sito è sparito.", "gold": "Ho disattivato JavaScript nel browser e il sito è sparito.", "ents": ["JavaScript"], "lang": "it"}
+{"say": "Sa scrivere bene in giavascript ma non conosce il backend.", "gold": "Sa scrivere bene in JavaScript ma non conosce il backend.", "ents": ["JavaScript"], "lang": "it"}
+{"say": "La libreria giavascript che usiamo non è più mantenuta.", "gold": "La libreria JavaScript che usiamo non è più mantenuta.", "ents": ["JavaScript"], "lang": "it"}
+{"say": "Tutta l'animazione è fatta in giavascript, senza plugin.", "gold": "Tutta l'animazione è fatta in JavaScript, senza plugin.", "ents": ["JavaScript"], "lang": "it"}
+{"say": "Ho creato la campagna mail dentro ab spot.", "gold": "Ho creato la campagna mail dentro HubSpot.", "ents": ["HubSpot"], "lang": "it"}
+{"say": "Il contatto è già presente su ab spot con tutte le note.", "gold": "Il contatto è già presente su HubSpot con tutte le note.", "ents": ["HubSpot"], "lang": "it"}
+{"say": "Da ab spot vedo chi ha aperto la proposta.", "gold": "Da HubSpot vedo chi ha aperto la proposta.", "ents": ["HubSpot"], "lang": "it"}
+{"say": "Colleghiamo il modulo del sito a ab spot così i lead entrano da soli.", "gold": "Colleghiamo il modulo del sito a HubSpot così i lead entrano da soli.", "ents": ["HubSpot"], "lang": "it"}
+{"say": "Il report di ab spot dice che le aperture sono in calo.", "gold": "Il report di HubSpot dice che le aperture sono in calo.", "ents": ["HubSpot"], "lang": "it"}
+{"say": "Aggiorna l'opportunità su seilsfors prima della riunione.", "gold": "Aggiorna l'opportunità su Salesforce prima della riunione.", "ents": ["Salesforce"], "lang": "it"}
+{"say": "Il commerciale non compila mai i campi di seilsfors.", "gold": "Il commerciale non compila mai i campi di Salesforce.", "ents": ["Salesforce"], "lang": "it"}
+{"say": "Abbiamo un consulente che ci personalizza seilsfors.", "gold": "Abbiamo un consulente che ci personalizza Salesforce.", "ents": ["Salesforce"], "lang": "it"}
+{"say": "Su seilsfors il cliente risulta ancora in fase di trattativa.", "gold": "Su Salesforce il cliente risulta ancora in fase di trattativa.", "ents": ["Salesforce"], "lang": "it"}
+{"say": "La licenza di seilsfors costa una follia per utente.", "gold": "La licenza di Salesforce costa una follia per utente.", "ents": ["Salesforce"], "lang": "it"}
+{"say": "La newsletter la mandiamo con meilcimp ogni martedì.", "gold": "La newsletter la mandiamo con Mailchimp ogni martedì.", "ents": ["Mailchimp"], "lang": "it"}
+{"say": "Ho importato la lista degli iscritti su meilcimp.", "gold": "Ho importato la lista degli iscritti su Mailchimp.", "ents": ["Mailchimp"], "lang": "it"}
+{"say": "Su meilcimp vedi quante persone hanno cliccato il link.", "gold": "Su Mailchimp vedi quante persone hanno cliccato il link.", "ents": ["Mailchimp"], "lang": "it"}
+{"say": "Il modello della mail l'ho rifatto da zero in meilcimp.", "gold": "Il modello della mail l'ho rifatto da zero in Mailchimp.", "ents": ["Mailchimp"], "lang": "it"}
+{"say": "meilcimp ha segnalato duecento indirizzi non validi.", "gold": "Mailchimp ha segnalato duecento indirizzi non validi.", "ents": ["Mailchimp"], "lang": "it"}
+{"say": "Teniamo l'elenco dei fornitori su ertebol.", "gold": "Teniamo l'elenco dei fornitori su Airtable.", "ents": ["Airtable"], "lang": "it"}
+{"say": "Ho fatto una vista a calendario in ertebol per le consegne.", "gold": "Ho fatto una vista a calendario in Airtable per le consegne.", "ents": ["Airtable"], "lang": "it"}
+{"say": "Il modulo salva le risposte direttamente su ertebol.", "gold": "Il modulo salva le risposte direttamente su Airtable.", "ents": ["Airtable"], "lang": "it"}
+{"say": "Su ertebol puoi collegare una tabella all'altra facilmente.", "gold": "Su Airtable puoi collegare una tabella all'altra facilmente.", "ents": ["Airtable"], "lang": "it"}
+{"say": "Ti do l'accesso alla base di ertebol in sola lettura.", "gold": "Ti do l'accesso alla base di Airtable in sola lettura.", "ents": ["Airtable"], "lang": "it"}
+{"say": "Prenota una chiamata dal mio calendli quando vuoi.", "gold": "Prenota una chiamata dal mio Calendly quando vuoi.", "ents": ["Calendly"], "lang": "it"}
+{"say": "Ti mando il link di calendli così scegli l'orario.", "gold": "Ti mando il link di Calendly così scegli l'orario.", "ents": ["Calendly"], "lang": "it"}
+{"say": "Su calendli ho bloccato tutti i venerdì pomeriggio.", "gold": "Su Calendly ho bloccato tutti i venerdì pomeriggio.", "ents": ["Calendly"], "lang": "it"}
+{"say": "Il cliente ha fissato la demo tramite calendli per lunedì.", "gold": "Il cliente ha fissato la demo tramite Calendly per lunedì.", "ents": ["Calendly"], "lang": "it"}
+{"say": "Con calendli ho smesso di scambiare dieci mail per un appuntamento.", "gold": "Con Calendly ho smesso di scambiare dieci mail per un appuntamento.", "ents": ["Calendly"], "lang": "it"}
+{"say": "Emetto le fatture con fatture in claud dal telefono.", "gold": "Emetto le fatture con Fatture in Cloud dal telefono.", "ents": ["Fatture in Cloud"], "lang": "it"}
+{"say": "Il commercialista scarica tutto da fatture in claud a fine mese.", "gold": "Il commercialista scarica tutto da Fatture in Cloud a fine mese.", "ents": ["Fatture in Cloud"], "lang": "it"}
+{"say": "Su fatture in claud vedo subito chi non ha ancora pagato.", "gold": "Su Fatture in Cloud vedo subito chi non ha ancora pagato.", "ents": ["Fatture in Cloud"], "lang": "it"}
+{"say": "Ho collegato il conto corrente a fatture in claud.", "gold": "Ho collegato il conto corrente a Fatture in Cloud.", "ents": ["Fatture in Cloud"], "lang": "it"}
+{"say": "Il preventivo l'ho creato su fatture in claud e poi convertito.", "gold": "Il preventivo l'ho creato su Fatture in Cloud e poi convertito.", "ents": ["Fatture in Cloud"], "lang": "it"}
+{"say": "Domani ho una riunione a regio emilia con il fornitore.", "gold": "Domani ho una riunione a Reggio Emilia con il fornitore.", "ents": ["Reggio Emilia"], "lang": "it"}
+{"say": "Il treno per reggio emilia parte alle sette e dieci.", "gold": "Il treno per Reggio Emilia parte alle sette e dieci.", "ents": ["Reggio Emilia"], "lang": "it"}
+{"say": "Abbiamo aperto una nuova sede a reggio emilia.", "gold": "Abbiamo aperto una nuova sede a Reggio Emilia.", "ents": ["Reggio Emilia"], "lang": "it"}
+{"say": "Mia sorella si è trasferita a regio emilia per lavoro.", "gold": "Mia sorella si è trasferita a Reggio Emilia per lavoro.", "ents": ["Reggio Emilia"], "lang": "it"}
+{"say": "Da regio emilia a Milano ci metti meno di un'ora in treno.", "gold": "Da Reggio Emilia a Milano ci metti meno di un'ora in treno.", "ents": ["Reggio Emilia"], "lang": "it"}
+{"say": "La stazione dell'alta velocità di regio emilia è fuori città.", "gold": "La stazione dell'alta velocità di Reggio Emilia è fuori città.", "ents": ["Reggio Emilia"], "lang": "it"}
+{"say": "Il cliente di bolzano vuole la documentazione anche in tedesco.", "gold": "Il cliente di Bolzano vuole la documentazione anche in tedesco.", "ents": ["Bolzano"], "lang": "it"}
+{"say": "A dicembre andiamo ai mercatini di bolzano.", "gold": "A dicembre andiamo ai mercatini di Bolzano.", "ents": ["Bolzano"], "lang": "it"}
+{"say": "Ho un collega che fa avanti e indietro da bolzano ogni settimana.", "gold": "Ho un collega che fa avanti e indietro da Bolzano ogni settimana.", "ents": ["Bolzano"], "lang": "it"}
+{"say": "A bolzano gli affitti sono più alti che a Milano.", "gold": "A Bolzano gli affitti sono più alti che a Milano.", "ents": ["Bolzano"], "lang": "it"}
+{"say": "La fiera di bolzano quest'anno è a metà ottobre.", "gold": "La fiera di Bolzano quest'anno è a metà ottobre.", "ents": ["Bolzano"], "lang": "it"}
+{"say": "Il volo per bolzano c'è solo due volte a settimana.", "gold": "Il volo per Bolzano c'è solo due volte a settimana.", "ents": ["Bolzano"], "lang": "it"}
+{"say": "Quest'estate facciamo due settimane in abruzo, tra mare e montagna.", "gold": "Quest'estate facciamo due settimane in Abruzzo, tra mare e montagna.", "ents": ["Abruzzo"], "lang": "it"}
+{"say": "I miei nonni vengono da un paesino dell'abruzzo.", "gold": "I miei nonni vengono da un paesino dell'Abruzzo.", "ents": ["Abruzzo"], "lang": "it"}
+{"say": "In abruzzo si mangiano gli arrosticini migliori del mondo.", "gold": "In Abruzzo si mangiano gli arrosticini migliori del mondo.", "ents": ["Abruzzo"], "lang": "it"}
+{"say": "Il nuovo agente copre le Marche e l'abruzzo.", "gold": "Il nuovo agente copre le Marche e l'Abruzzo.", "ents": ["Abruzzo"], "lang": "it"}
+{"say": "Ha nevicato tantissimo in abruzo questo fine settimana.", "gold": "Ha nevicato tantissimo in Abruzzo questo fine settimana.", "ents": ["Abruzzo"], "lang": "it"}
+{"say": "Abbiamo fatto un trekking bellissimo nel parco nazionale d'abruzo.", "gold": "Abbiamo fatto un trekking bellissimo nel parco nazionale d'Abruzzo.", "ents": ["Abruzzo"], "lang": "it"}
+{"say": "La nave parte da civita vecchia alle dieci di sera.", "gold": "La nave parte da Civitavecchia alle dieci di sera.", "ents": ["Civitavecchia"], "lang": "it"}
+{"say": "Dal porto di civita vecchia a Roma c'è un treno ogni mezz'ora.", "gold": "Dal porto di Civitavecchia a Roma c'è un treno ogni mezz'ora.", "ents": ["Civitavecchia"], "lang": "it"}
+{"say": "La merce è ferma alla dogana di civita vecchia da lunedì.", "gold": "La merce è ferma alla dogana di Civitavecchia da lunedì.", "ents": ["Civitavecchia"], "lang": "it"}
+{"say": "Abbiamo lasciato la macchina in un parcheggio a civita vecchia.", "gold": "Abbiamo lasciato la macchina in un parcheggio a Civitavecchia.", "ents": ["Civitavecchia"], "lang": "it"}
+{"say": "Il traghetto per la Sardegna lo prendiamo a civita vecchia.", "gold": "Il traghetto per la Sardegna lo prendiamo a Civitavecchia.", "ents": ["Civitavecchia"], "lang": "it"}
+{"say": "Il regionale per domo d'ossola ferma in tutte le stazioni.", "gold": "Il regionale per Domodossola ferma in tutte le stazioni.", "ents": ["Domodossola"], "lang": "it"}
+{"say": "Mio zio ha una baita sopra domo d'ossola.", "gold": "Mio zio ha una baita sopra Domodossola.", "ents": ["Domodossola"], "lang": "it"}
+{"say": "Da domo d'ossola passi in Svizzera in mezz'ora.", "gold": "Da Domodossola passi in Svizzera in mezz'ora.", "ents": ["Domodossola"], "lang": "it"}
+{"say": "Il magazzino del cliente è appena fuori domo d'ossola.", "gold": "Il magazzino del cliente è appena fuori Domodossola.", "ents": ["Domodossola"], "lang": "it"}
+{"say": "Ho fatto il militare a domo d'ossola tanti anni fa.", "gold": "Ho fatto il militare a Domodossola tanti anni fa.", "ents": ["Domodossola"], "lang": "it"}
+{"say": "La sede legale è a caltanisetta ma operano in tutta la Sicilia.", "gold": "La sede legale è a Caltanissetta ma operano in tutta la Sicilia.", "ents": ["Caltanissetta"], "lang": "it"}
+{"say": "Mio padre è nato a caltanisetta e ci torna ogni estate.", "gold": "Mio padre è nato a Caltanissetta e ci torna ogni estate.", "ents": ["Caltanissetta"], "lang": "it"}
+{"say": "Il corriere per caltanisetta ci mette un giorno in più.", "gold": "Il corriere per Caltanissetta ci mette un giorno in più.", "ents": ["Caltanissetta"], "lang": "it"}
+{"say": "Ho un'udienza al tribunale di caltanisetta giovedì.", "gold": "Ho un'udienza al tribunale di Caltanissetta giovedì.", "ents": ["Caltanissetta"], "lang": "it"}
+{"say": "Da Palermo a caltanisetta sono quasi due ore di macchina.", "gold": "Da Palermo a Caltanissetta sono quasi due ore di macchina.", "ents": ["Caltanissetta"], "lang": "it"}
+{"say": "Domenica andiamo a mangiare il pesce a chiogia.", "gold": "Domenica andiamo a mangiare il pesce a Chioggia.", "ents": ["Chioggia"], "lang": "it"}
+{"say": "Il fornitore di chiogia consegna solo il martedì.", "gold": "Il fornitore di Chioggia consegna solo il martedì.", "ents": ["Chioggia"], "lang": "it"}
+{"say": "Abbiamo preso casa a chiogia per il mese di agosto.", "gold": "Abbiamo preso casa a Chioggia per il mese di agosto.", "ents": ["Chioggia"], "lang": "it"}
+{"say": "Il mercato del pesce di chiogia apre prestissimo.", "gold": "Il mercato del pesce di Chioggia apre prestissimo.", "ents": ["Chioggia"], "lang": "it"}
+{"say": "Da Venezia a chiogia puoi andare anche in vaporetto.", "gold": "Da Venezia a Chioggia puoi andare anche in vaporetto.", "ents": ["Chioggia"], "lang": "it"}
+{"say": "Le piastrelle le compriamo direttamente a sassuolo.", "gold": "Le piastrelle le compriamo direttamente a Sassuolo.", "ents": ["Sassuolo"], "lang": "it"}
+{"say": "Il distretto della ceramica di sassuolo esporta in tutto il mondo.", "gold": "Il distretto della ceramica di Sassuolo esporta in tutto il mondo.", "ents": ["Sassuolo"], "lang": "it"}
+{"say": "Domani sono in visita da un cliente a sassuolo.", "gold": "Domani sono in visita da un cliente a Sassuolo.", "ents": ["Sassuolo"], "lang": "it"}
+{"say": "Ieri sera il sassuolo ha vinto in casa due a zero.", "gold": "Ieri sera il Sassuolo ha vinto in casa due a zero.", "ents": ["Sassuolo"], "lang": "it"}
+{"say": "Lo stabilimento di sassuolo chiude per ferie ad agosto.", "gold": "Lo stabilimento di Sassuolo chiude per ferie ad agosto.", "ents": ["Sassuolo"], "lang": "it"}
+{"say": "Mia cugina abita a pozzoli, vicino al porto.", "gold": "Mia cugina abita a Pozzuoli, vicino al porto.", "ents": ["Pozzuoli"], "lang": "it"}
+{"say": "Stanotte a pozzoli c'è stata un'altra scossa.", "gold": "Stanotte a Pozzuoli c'è stata un'altra scossa.", "ents": ["Pozzuoli"], "lang": "it"}
+{"say": "Il traghetto per Ischia parte anche da pozzoli.", "gold": "Il traghetto per Ischia parte anche da Pozzuoli.", "ents": ["Pozzuoli"], "lang": "it"}
+{"say": "Lo stabilimento di pozzoli assume venti operai.", "gold": "Lo stabilimento di Pozzuoli assume venti operai.", "ents": ["Pozzuoli"], "lang": "it"}
+{"say": "A pozzoli ho mangiato la frittura di pesce più buona della vita.", "gold": "A Pozzuoli ho mangiato la frittura di pesce più buona della vita.", "ents": ["Pozzuoli"], "lang": "it"}
+{"say": "L'azienda è una piccola realtà della brianza che fa mobili.", "gold": "L'azienda è una piccola realtà della Brianza che fa mobili.", "ents": ["Brianza"], "lang": "it"}
+{"say": "Sono cresciuto in brianza e lavoro a Milano.", "gold": "Sono cresciuto in Brianza e lavoro a Milano.", "ents": ["Brianza"], "lang": "it"}
+{"say": "In brianza trovi ancora artigiani bravissimi.", "gold": "In Brianza trovi ancora artigiani bravissimi.", "ents": ["Brianza"], "lang": "it"}
+{"say": "Il traffico per tornare in brianza la sera è infernale.", "gold": "Il traffico per tornare in Brianza la sera è infernale.", "ents": ["Brianza"], "lang": "it"}
+{"say": "Abbiamo tre clienti importanti tra Monza e la brianza.", "gold": "Abbiamo tre clienti importanti tra Monza e la Brianza.", "ents": ["Brianza"], "lang": "it"}
+{"say": "Il magazzino è a busto arsizzio, vicino all'autostrada.", "gold": "Il magazzino è a Busto Arsizio, vicino all'autostrada.", "ents": ["Busto Arsizio"], "lang": "it"}
+{"say": "Prendo il treno da busto arsizzio tutte le mattine.", "gold": "Prendo il treno da Busto Arsizio tutte le mattine.", "ents": ["Busto Arsizio"], "lang": "it"}
+{"say": "Il tribunale competente è quello di busto arsizzio.", "gold": "Il tribunale competente è quello di Busto Arsizio.", "ents": ["Busto Arsizio"], "lang": "it"}
+{"say": "A busto arsizzio hanno aperto un nuovo centro commerciale.", "gold": "A Busto Arsizio hanno aperto un nuovo centro commerciale.", "ents": ["Busto Arsizio"], "lang": "it"}
+{"say": "La consegna a busto arsizzio è prevista per mercoledì.", "gold": "La consegna a Busto Arsizio è prevista per mercoledì.", "ents": ["Busto Arsizio"], "lang": "it"}
+{"say": "I miei suoceri vivono a vibo valenzia.", "gold": "I miei suoceri vivono a Vibo Valentia.", "ents": ["Vibo Valentia"], "lang": "it"}
+{"say": "Il cliente ha due punti vendita in provincia di vibo valenzia.", "gold": "Il cliente ha due punti vendita in provincia di Vibo Valentia.", "ents": ["Vibo Valentia"], "lang": "it"}
+{"say": "Atterriamo a Lamezia e poi andiamo in macchina a vibo valenzia.", "gold": "Atterriamo a Lamezia e poi andiamo in macchina a Vibo Valentia.", "ents": ["Vibo Valentia"], "lang": "it"}
+{"say": "La cipolla rossa arriva dalla zona di vibo valenzia.", "gold": "La cipolla rossa arriva dalla zona di Vibo Valentia.", "ents": ["Vibo Valentia"], "lang": "it"}
+{"say": "Ho passato tutte le estati da bambino a vibo valenzia.", "gold": "Ho passato tutte le estati da bambino a Vibo Valentia.", "ents": ["Vibo Valentia"], "lang": "it"}
+{"say": "Abbiamo prenotato tre notti a bresanone per capodanno.", "gold": "Abbiamo prenotato tre notti a Bressanone per capodanno.", "ents": ["Bressanone"], "lang": "it"}
+{"say": "Il convegno si tiene a bresanone a fine settembre.", "gold": "Il convegno si tiene a Bressanone a fine settembre.", "ents": ["Bressanone"], "lang": "it"}
+{"say": "A bresanone parlano quasi tutti tedesco.", "gold": "A Bressanone parlano quasi tutti tedesco.", "ents": ["Bressanone"], "lang": "it"}
+{"say": "Il mercatino di bresanone è più piccolo ma più bello.", "gold": "Il mercatino di Bressanone è più piccolo ma più bello.", "ents": ["Bressanone"], "lang": "it"}
+{"say": "Scendiamo dal treno a bresanone e poi prendiamo l'autobus.", "gold": "Scendiamo dal treno a Bressanone e poi prendiamo l'autobus.", "ents": ["Bressanone"], "lang": "it"}
+{"say": "L'ufficio nuovo è a cinisello balsamo, comodo con la metro.", "gold": "L'ufficio nuovo è a Cinisello Balsamo, comodo con la metro.", "ents": ["Cinisello Balsamo"], "lang": "it"}
+{"say": "Abito a cinisello balsamo da quando mi sono sposato.", "gold": "Abito a Cinisello Balsamo da quando mi sono sposato.", "ents": ["Cinisello Balsamo"], "lang": "it"}
+{"say": "Il corso di formazione si tiene a cinisello balsamo.", "gold": "Il corso di formazione si tiene a Cinisello Balsamo.", "ents": ["Cinisello Balsamo"], "lang": "it"}
+{"say": "Il fornitore ha il capannone a cinisello balsamo.", "gold": "Il fornitore ha il capannone a Cinisello Balsamo.", "ents": ["Cinisello Balsamo"], "lang": "it"}
+{"say": "Da cinisello balsamo al centro ci vogliono quaranta minuti.", "gold": "Da Cinisello Balsamo al centro ci vogliono quaranta minuti.", "ents": ["Cinisello Balsamo"], "lang": "it"}
+{"say": "Cambio treno a galarate e arrivo per le nove.", "gold": "Cambio treno a Gallarate e arrivo per le nove.", "ents": ["Gallarate"], "lang": "it"}
+{"say": "Lo studio del notaio è a galarate, in centro.", "gold": "Lo studio del notaio è a Gallarate, in centro.", "ents": ["Gallarate"], "lang": "it"}
+{"say": "Il nuovo collega viene da galarate tutte le mattine.", "gold": "Il nuovo collega viene da Gallarate tutte le mattine.", "ents": ["Gallarate"], "lang": "it"}
+{"say": "A galarate c'è l'uscita dell'autostrada più comoda.", "gold": "A Gallarate c'è l'uscita dell'autostrada più comoda.", "ents": ["Gallarate"], "lang": "it"}
+{"say": "Ho comprato la macchina da un concessionario di galarate.", "gold": "Ho comprato la macchina da un concessionario di Gallarate.", "ents": ["Gallarate"], "lang": "it"}
+{"say": "La ditta ha sede ad abbiate grasso dal dopoguerra.", "gold": "La ditta ha sede ad Abbiategrasso dal dopoguerra.", "ents": ["Abbiategrasso"], "lang": "it"}
+{"say": "Sabato facciamo un giro in bici fino ad abbiate grasso.", "gold": "Sabato facciamo un giro in bici fino ad Abbiategrasso.", "ents": ["Abbiategrasso"], "lang": "it"}
+{"say": "Il treno da abbiate grasso è sempre pieno la mattina.", "gold": "Il treno da Abbiategrasso è sempre pieno la mattina.", "ents": ["Abbiategrasso"], "lang": "it"}
+{"say": "Abbiamo un cliente storico ad abbiate grasso.", "gold": "Abbiamo un cliente storico ad Abbiategrasso.", "ents": ["Abbiategrasso"], "lang": "it"}
+{"say": "Mi sono trasferito ad abbiate grasso perché le case costano meno.", "gold": "Mi sono trasferito ad Abbiategrasso perché le case costano meno.", "ents": ["Abbiategrasso"], "lang": "it"}
+{"say": "Il volo parte da mal pensa alle sei e quaranta.", "gold": "Il volo parte da Malpensa alle sei e quaranta.", "ents": ["Malpensa"], "lang": "it"}
+{"say": "Ti vengo a prendere a mal pensa, dimmi il terminal.", "gold": "Ti vengo a prendere a Malpensa, dimmi il terminal.", "ents": ["Malpensa"], "lang": "it"}
+{"say": "Per arrivare a mal pensa in treno ci vuole un'ora.", "gold": "Per arrivare a Malpensa in treno ci vuole un'ora.", "ents": ["Malpensa"], "lang": "it"}
+{"say": "Ho lasciato la macchina al parcheggio di mal pensa.", "gold": "Ho lasciato la macchina al parcheggio di Malpensa.", "ents": ["Malpensa"], "lang": "it"}
+{"say": "Atterro a mal pensa domani sera verso le dieci.", "gold": "Atterro a Malpensa domani sera verso le dieci.", "ents": ["Malpensa"], "lang": "it"}
+{"say": "Lo sciopero ha bloccato metà dei voli a mal pensa.", "gold": "Lo sciopero ha bloccato metà dei voli a Malpensa.", "ents": ["Malpensa"], "lang": "it"}
+{"say": "Il volo per Londra parte da orio al serio.", "gold": "Il volo per Londra parte da Orio al Serio.", "ents": ["Orio al Serio"], "lang": "it"}
+{"say": "C'è un autobus diretto dalla stazione a orio al serio.", "gold": "C'è un autobus diretto dalla stazione a Orio al Serio.", "ents": ["Orio al Serio"], "lang": "it"}
+{"say": "Atterriamo a orio al serio a mezzanotte passata.", "gold": "Atterriamo a Orio al Serio a mezzanotte passata.", "ents": ["Orio al Serio"], "lang": "it"}
+{"say": "Da orio al serio i biglietti costano la metà.", "gold": "Da Orio al Serio i biglietti costano la metà.", "ents": ["Orio al Serio"], "lang": "it"}
+{"say": "Il centro commerciale di fronte a orio al serio è enorme.", "gold": "Il centro commerciale di fronte a Orio al Serio è enorme.", "ents": ["Orio al Serio"], "lang": "it"}
+{"say": "Arrivo a fiumicino alle tre, poi prendo il treno.", "gold": "Arrivo a Fiumicino alle tre, poi prendo il treno.", "ents": ["Fiumicino"], "lang": "it"}
+{"say": "Il taxi da fiumicino al centro ha la tariffa fissa.", "gold": "Il taxi da Fiumicino al centro ha la tariffa fissa.", "ents": ["Fiumicino"], "lang": "it"}
+{"say": "Ho la coincidenza a fiumicino con solo quaranta minuti.", "gold": "Ho la coincidenza a Fiumicino con solo quaranta minuti.", "ents": ["Fiumicino"], "lang": "it"}
+{"say": "A fiumicino ci hanno perso una valigia.", "gold": "A Fiumicino ci hanno perso una valigia.", "ents": ["Fiumicino"], "lang": "it"}
+{"say": "Mangiamo pesce a fiumicino prima di partire?", "gold": "Mangiamo pesce a Fiumicino prima di partire?", "ents": ["Fiumicino"], "lang": "it"}
+{"say": "Ci vediamo a cena a tras tevere verso le nove.", "gold": "Ci vediamo a cena a Trastevere verso le nove.", "ents": ["Trastevere"], "lang": "it"}
+{"say": "Ho trovato un monolocale a tras tevere ma costa tantissimo.", "gold": "Ho trovato un monolocale a Trastevere ma costa tantissimo.", "ents": ["Trastevere"], "lang": "it"}
+{"say": "La stazione di tras tevere è comoda per l'aeroporto.", "gold": "La stazione di Trastevere è comoda per l'aeroporto.", "ents": ["Trastevere"], "lang": "it"}
+{"say": "A tras tevere il sabato sera non si cammina.", "gold": "A Trastevere il sabato sera non si cammina.", "ents": ["Trastevere"], "lang": "it"}
+{"say": "Lo studio è in un vicolo di tras tevere, difficile da trovare.", "gold": "Lo studio è in un vicolo di Trastevere, difficile da trovare.", "ents": ["Trastevere"], "lang": "it"}
+{"say": "Ho parlato con la dottoressa mazucchelli e conferma l'appuntamento.", "gold": "Ho parlato con la dottoressa Mazzucchelli e conferma l'appuntamento.", "ents": ["Mazzucchelli"], "lang": "it"}
+{"say": "Il preventivo va intestato al signor mazzuchelli.", "gold": "Il preventivo va intestato al signor Mazzucchelli.", "ents": ["Mazzucchelli"], "lang": "it"}
+{"say": "Chiama mazucchelli e chiedigli se ha ricevuto i documenti.", "gold": "Chiama Mazzucchelli e chiedigli se ha ricevuto i documenti.", "ents": ["Mazzucchelli"], "lang": "it"}
+{"say": "La signora mazzuchelli del terzo piano ha chiesto dell'ascensore.", "gold": "La signora Mazzucchelli del terzo piano ha chiesto dell'ascensore.", "ents": ["Mazzucchelli"], "lang": "it"}
+{"say": "Metti in copia anche mazucchelli dell'amministrazione.", "gold": "Metti in copia anche Mazzucchelli dell'amministrazione.", "ents": ["Mazzucchelli"], "lang": "it"}
+{"say": "Il verbale lo firma mazzuchelli in qualità di presidente.", "gold": "Il verbale lo firma Mazzucchelli in qualità di presidente.", "ents": ["Mazzucchelli"], "lang": "it"}
+{"say": "L'avvocato gulielmi ci aspetta alle undici in studio.", "gold": "L'avvocato Guglielmi ci aspetta alle undici in studio.", "ents": ["Guglielmi"], "lang": "it"}
+{"say": "Ho inoltrato la mail a gulielmi per l'approvazione.", "gold": "Ho inoltrato la mail a Guglielmi per l'approvazione.", "ents": ["Guglielmi"], "lang": "it"}
+{"say": "Il signor gulielmi ha richiamato due volte stamattina.", "gold": "Il signor Guglielmi ha richiamato due volte stamattina.", "ents": ["Guglielmi"], "lang": "it"}
+{"say": "Secondo gulielmi il progetto è in ritardo di un mese.", "gold": "Secondo Guglielmi il progetto è in ritardo di un mese.", "ents": ["Guglielmi"], "lang": "it"}
+{"say": "La pratica la segue la dottoressa gulielmi.", "gold": "La pratica la segue la dottoressa Guglielmi.", "ents": ["Guglielmi"], "lang": "it"}
+{"say": "Il dottor scognamilio riceve solo il martedì pomeriggio.", "gold": "Il dottor Scognamiglio riceve solo il martedì pomeriggio.", "ents": ["Scognamiglio"], "lang": "it"}
+{"say": "Ho mandato il preventivo alla signora scognamilio.", "gold": "Ho mandato il preventivo alla signora Scognamiglio.", "ents": ["Scognamiglio"], "lang": "it"}
+{"say": "Chiedi a scognamilio se ha le chiavi del magazzino.", "gold": "Chiedi a Scognamiglio se ha le chiavi del magazzino.", "ents": ["Scognamiglio"], "lang": "it"}
+{"say": "La pizzeria di scognamilio è sempre piena il sabato.", "gold": "La pizzeria di Scognamiglio è sempre piena il sabato.", "ents": ["Scognamiglio"], "lang": "it"}
+{"say": "scognamilio mi ha confermato la consegna per venerdì.", "gold": "Scognamiglio mi ha confermato la consegna per venerdì.", "ents": ["Scognamiglio"], "lang": "it"}
+{"say": "Il ragionier brambila ha preparato il bilancio.", "gold": "Il ragionier Brambilla ha preparato il bilancio.", "ents": ["Brambilla"], "lang": "it"}
+{"say": "Ho un appuntamento con la signora brambila alle quattro.", "gold": "Ho un appuntamento con la signora Brambilla alle quattro.", "ents": ["Brambilla"], "lang": "it"}
+{"say": "La ditta brambila ci fornisce le viti da trent'anni.", "gold": "La ditta Brambilla ci fornisce le viti da trent'anni.", "ents": ["Brambilla"], "lang": "it"}
+{"say": "Senti brambila se può anticipare la riunione.", "gold": "Senti Brambilla se può anticipare la riunione.", "ents": ["Brambilla"], "lang": "it"}
+{"say": "Il capannone accanto è dei fratelli brambila.", "gold": "Il capannone accanto è dei fratelli Brambilla.", "ents": ["Brambilla"], "lang": "it"}
+{"say": "La dottoressa ghezi è in ferie fino a lunedì.", "gold": "La dottoressa Ghezzi è in ferie fino a lunedì.", "ents": ["Ghezzi"], "lang": "it"}
+{"say": "Inoltra la richiesta a ghezi dell'ufficio acquisti.", "gold": "Inoltra la richiesta a Ghezzi dell'ufficio acquisti.", "ents": ["Ghezzi"], "lang": "it"}
+{"say": "Ho pranzato con ghezi e mi ha raccontato del nuovo progetto.", "gold": "Ho pranzato con Ghezzi e mi ha raccontato del nuovo progetto.", "ents": ["Ghezzi"], "lang": "it"}
+{"say": "Il signor ghezi vuole un secondo preventivo.", "gold": "Il signor Ghezzi vuole un secondo preventivo.", "ents": ["Ghezzi"], "lang": "it"}
+{"say": "ghezi ha detto che firma solo dopo aver letto tutto.", "gold": "Ghezzi ha detto che firma solo dopo aver letto tutto.", "ents": ["Ghezzi"], "lang": "it"}
+{"say": "L'ingegner caccia puoti passa in cantiere domani mattina.", "gold": "L'ingegner Cacciapuoti passa in cantiere domani mattina.", "ents": ["Cacciapuoti"], "lang": "it"}
+{"say": "Ho lasciato un messaggio alla signora caccia puoti.", "gold": "Ho lasciato un messaggio alla signora Cacciapuoti.", "ents": ["Cacciapuoti"], "lang": "it"}
+{"say": "La fattura di caccia puoti è ancora da pagare.", "gold": "La fattura di Cacciapuoti è ancora da pagare.", "ents": ["Cacciapuoti"], "lang": "it"}
+{"say": "Chiedi a caccia puoti il numero del suo elettricista.", "gold": "Chiedi a Cacciapuoti il numero del suo elettricista.", "ents": ["Cacciapuoti"], "lang": "it"}
+{"say": "caccia puoti ha vinto la gara con un ribasso del dieci per cento.", "gold": "Cacciapuoti ha vinto la gara con un ribasso del dieci per cento.", "ents": ["Cacciapuoti"], "lang": "it"}
+{"say": "Il dottor qualiarella mi ha prescritto dieci sedute di fisioterapia.", "gold": "Il dottor Quagliarella mi ha prescritto dieci sedute di fisioterapia.", "ents": ["Quagliarella"], "lang": "it"}
+{"say": "Ho passato la pratica alla collega qualiarella.", "gold": "Ho passato la pratica alla collega Quagliarella.", "ents": ["Quagliarella"], "lang": "it"}
+{"say": "Quel gol di qualiarella me lo ricordo ancora.", "gold": "Quel gol di Quagliarella me lo ricordo ancora.", "ents": ["Quagliarella"], "lang": "it"}
+{"say": "Il signor qualiarella aspetta una risposta da martedì.", "gold": "Il signor Quagliarella aspetta una risposta da martedì.", "ents": ["Quagliarella"], "lang": "it"}
+{"say": "Chiama lo studio qualiarella e sposta l'appuntamento.", "gold": "Chiama lo studio Quagliarella e sposta l'appuntamento.", "ents": ["Quagliarella"], "lang": "it"}
+{"say": "Le buste paga le facciamo con il gestionale zuchetti.", "gold": "Le buste paga le facciamo con il gestionale Zucchetti.", "ents": ["Zucchetti"], "lang": "it"}
+{"say": "Timbro l'entrata dal portale zuchetti sul telefono.", "gold": "Timbro l'entrata dal portale Zucchetti sul telefono.", "ents": ["Zucchetti"], "lang": "it"}
+{"say": "Il consulente zuchetti viene giovedì per l'installazione.", "gold": "Il consulente Zucchetti viene giovedì per l'installazione.", "ents": ["Zucchetti"], "lang": "it"}
+{"say": "I cedolini li scarichi dall'area riservata di zuchetti.", "gold": "I cedolini li scarichi dall'area riservata di Zucchetti.", "ents": ["Zucchetti"], "lang": "it"}
+{"say": "L'assistenza zuchetti mi ha tenuto in attesa mezz'ora.", "gold": "L'assistenza Zucchetti mi ha tenuto in attesa mezz'ora.", "ents": ["Zucchetti"], "lang": "it"}
+{"say": "La professoressa schiavone ha spostato l'esame a giovedì.", "gold": "La professoressa Schiavone ha spostato l'esame a giovedì.", "ents": ["Schiavone"], "lang": "it"}
+{"say": "Ho mandato i documenti al geometra schiavone.", "gold": "Ho mandato i documenti al geometra Schiavone.", "ents": ["Schiavone"], "lang": "it"}
+{"say": "Il signor schiavone ha disdetto l'appuntamento di oggi.", "gold": "Il signor Schiavone ha disdetto l'appuntamento di oggi.", "ents": ["Schiavone"], "lang": "it"}
+{"say": "Chiedi a schiavone se il rogito è confermato.", "gold": "Chiedi a Schiavone se il rogito è confermato.", "ents": ["Schiavone"], "lang": "it"}
+{"say": "schiavone mi ha detto che il cantiere riparte lunedì.", "gold": "Schiavone mi ha detto che il cantiere riparte lunedì.", "ents": ["Schiavone"], "lang": "it"}
+{"say": "Il dottor dagostino visita anche il sabato mattina.", "gold": "Il dottor D'Agostino visita anche il sabato mattina.", "ents": ["D'Agostino"], "lang": "it"}
+{"say": "Ho parlato con dagostino e accetta le nostre condizioni.", "gold": "Ho parlato con D'Agostino e accetta le nostre condizioni.", "ents": ["D'Agostino"], "lang": "it"}
+{"say": "La signora dagostino ha chiesto un rimborso.", "gold": "La signora D'Agostino ha chiesto un rimborso.", "ents": ["D'Agostino"], "lang": "it"}
+{"say": "Passa il contratto a dagostino per la firma.", "gold": "Passa il contratto a D'Agostino per la firma.", "ents": ["D'Agostino"], "lang": "it"}
+{"say": "Lo studio dagostino ci segue la contabilità da sempre.", "gold": "Lo studio D'Agostino ci segue la contabilità da sempre.", "ents": ["D'Agostino"], "lang": "it"}
+{"say": "L'avvocato lo presti ha depositato il ricorso.", "gold": "L'avvocato Lo Presti ha depositato il ricorso.", "ents": ["Lo Presti"], "lang": "it"}
+{"say": "Il signor lo presti arriva in ritardo di mezz'ora.", "gold": "Il signor Lo Presti arriva in ritardo di mezz'ora.", "ents": ["Lo Presti"], "lang": "it"}
+{"say": "Ho fissato la chiamata con lo presti per domani.", "gold": "Ho fissato la chiamata con Lo Presti per domani.", "ents": ["Lo Presti"], "lang": "it"}
+{"say": "La dottoressa lo presti ha firmato il verbale.", "gold": "La dottoressa Lo Presti ha firmato il verbale.", "ents": ["Lo Presti"], "lang": "it"}
+{"say": "Chiedi a lo presti di mandarci la visura aggiornata.", "gold": "Chiedi a Lo Presti di mandarci la visura aggiornata.", "ents": ["Lo Presti"], "lang": "it"}
+{"say": "Il signor fuma galli ha confermato l'ordine per telefono.", "gold": "Il signor Fumagalli ha confermato l'ordine per telefono.", "ents": ["Fumagalli"], "lang": "it"}
+{"say": "La ditta fuma galli consegna il materiale giovedì.", "gold": "La ditta Fumagalli consegna il materiale giovedì.", "ents": ["Fumagalli"], "lang": "it"}
+{"say": "Ho passato la tua domanda a fuma galli dell'ufficio tecnico.", "gold": "Ho passato la tua domanda a Fumagalli dell'ufficio tecnico.", "ents": ["Fumagalli"], "lang": "it"}
+{"say": "La dottoressa fuma galli torna dalla maternità a marzo.", "gold": "La dottoressa Fumagalli torna dalla maternità a marzo.", "ents": ["Fumagalli"], "lang": "it"}
+{"say": "fuma galli mi deve ancora mandare il disegno definitivo.", "gold": "Fumagalli mi deve ancora mandare il disegno definitivo.", "ents": ["Fumagalli"], "lang": "it"}
+{"say": "Il geometra taglia bue passa per il sopralluogo alle nove.", "gold": "Il geometra Tagliabue passa per il sopralluogo alle nove.", "ents": ["Tagliabue"], "lang": "it"}
+{"say": "Ho sentito taglia bue e dice che per lui va bene.", "gold": "Ho sentito Tagliabue e dice che per lui va bene.", "ents": ["Tagliabue"], "lang": "it"}
+{"say": "La signora taglia bue ha lasciato un pacco in portineria.", "gold": "La signora Tagliabue ha lasciato un pacco in portineria.", "ents": ["Tagliabue"], "lang": "it"}
+{"say": "Il preventivo di taglia bue è il più basso dei tre.", "gold": "Il preventivo di Tagliabue è il più basso dei tre.", "ents": ["Tagliabue"], "lang": "it"}
+{"say": "Metti taglia bue in copia nella risposta al cliente.", "gold": "Metti Tagliabue in copia nella risposta al cliente.", "ents": ["Tagliabue"], "lang": "it"}
+{"say": "Il notaio giuffre ci riceve venerdì alle dieci.", "gold": "Il notaio Giuffrè ci riceve venerdì alle dieci.", "ents": ["Giuffrè"], "lang": "it"}
+{"say": "Ho chiesto un parere all'avvocato giuffre.", "gold": "Ho chiesto un parere all'avvocato Giuffrè.", "ents": ["Giuffrè"], "lang": "it"}
+{"say": "La signora giuffre ha saldato la fattura ieri.", "gold": "La signora Giuffrè ha saldato la fattura ieri.", "ents": ["Giuffrè"], "lang": "it"}
+{"say": "giuffre mi ha scritto che il documento è pronto.", "gold": "Giuffrè mi ha scritto che il documento è pronto.", "ents": ["Giuffrè"], "lang": "it"}
+{"say": "Il manuale lo trovi nel catalogo dell'editore giuffre.", "gold": "Il manuale lo trovi nel catalogo dell'editore Giuffrè.", "ents": ["Giuffrè"], "lang": "it"}
+{"say": "Il dottor scichitano ha firmato il referto.", "gold": "Il dottor Scicchitano ha firmato il referto.", "ents": ["Scicchitano"], "lang": "it"}
+{"say": "Ho inoltrato la richiesta alla signora scichitano.", "gold": "Ho inoltrato la richiesta alla signora Scicchitano.", "ents": ["Scicchitano"], "lang": "it"}
+{"say": "Senti scichitano se può venire alla riunione di domani.", "gold": "Senti Scicchitano se può venire alla riunione di domani.", "ents": ["Scicchitano"], "lang": "it"}
+{"say": "La ditta scichitano ha finito i lavori in anticipo.", "gold": "La ditta Scicchitano ha finito i lavori in anticipo.", "ents": ["Scicchitano"], "lang": "it"}
+{"say": "scichitano mi ha lasciato le chiavi in ufficio.", "gold": "Scicchitano mi ha lasciato le chiavi in ufficio.", "ents": ["Scicchitano"], "lang": "it"}
+{"say": "L'ingegner coleoni ha approvato il progetto definitivo.", "gold": "L'ingegner Colleoni ha approvato il progetto definitivo.", "ents": ["Colleoni"], "lang": "it"}
+{"say": "Ci vediamo in piazza davanti alla statua del coleoni.", "gold": "Ci vediamo in piazza davanti alla statua del Colleoni.", "ents": ["Colleoni"], "lang": "it"}
+{"say": "Ho mandato il contratto alla dottoressa coleoni.", "gold": "Ho mandato il contratto alla dottoressa Colleoni.", "ents": ["Colleoni"], "lang": "it"}
+{"say": "Il signor coleoni vuole essere richiamato dopo pranzo.", "gold": "Il signor Colleoni vuole essere richiamato dopo pranzo.", "ents": ["Colleoni"], "lang": "it"}
+{"say": "coleoni ha detto che il budget non si tocca.", "gold": "Colleoni ha detto che il budget non si tocca.", "ents": ["Colleoni"], "lang": "it"}
+{"say": "Le api stanno sparendo e nessuno se ne preoccupa abbastanza.", "gold": "Le api stanno sparendo e nessuno se ne preoccupa abbastanza.", "ents": [], "lang": "it"}
+{"say": "In giardino abbiamo due arnie piene di api.", "gold": "In giardino abbiamo due arnie piene di api.", "ents": [], "lang": "it"}
+{"say": "Mio nonno allevava le api e faceva un miele buonissimo.", "gold": "Mio nonno allevava le api e faceva un miele buonissimo.", "ents": [], "lang": "it"}
+{"say": "Attento che vicino alla lavanda ci sono sempre tante api.", "gold": "Attento che vicino alla lavanda ci sono sempre tante api.", "ents": [], "lang": "it"}
+{"say": "Senza le api non avremmo metà della frutta che mangiamo.", "gold": "Senza le api non avremmo metà della frutta che mangiamo.", "ents": [], "lang": "it"}
+{"say": "Una delle api mi ha punto sul braccio ieri pomeriggio.", "gold": "Una delle api mi ha punto sul braccio ieri pomeriggio.", "ents": [], "lang": "it"}
+{"say": "Il documentario sulle api era davvero interessante.", "gold": "Il documentario sulle api era davvero interessante.", "ents": [], "lang": "it"}
+{"say": "Hanno messo un alveare sul tetto dell'ufficio per salvare le api.", "gold": "Hanno messo un alveare sul tetto dell'ufficio per salvare le api.", "ents": [], "lang": "it"}
+{"say": "Per l'anniversario le ho regalato un fine settimana in una spa.", "gold": "Per l'anniversario le ho regalato un fine settimana in una spa.", "ents": [], "lang": "it"}
+{"say": "L'albergo ha una spa con sauna e bagno turco.", "gold": "L'albergo ha una spa con sauna e bagno turco.", "ents": [], "lang": "it"}
+{"say": "Dopo la sciata siamo andati a rilassarci nella spa dell'hotel.", "gold": "Dopo la sciata siamo andati a rilassarci nella spa dell'hotel.", "ents": [], "lang": "it"}
+{"say": "L'ingresso alla spa costa trenta euro in più.", "gold": "L'ingresso alla spa costa trenta euro in più.", "ents": [], "lang": "it"}
+{"say": "Ho prenotato un massaggio alla spa per le cinque.", "gold": "Ho prenotato un massaggio alla spa per le cinque.", "ents": [], "lang": "it"}
+{"say": "La spa chiude alle otto, quindi sbrighiamoci.", "gold": "La spa chiude alle otto, quindi sbrighiamoci.", "ents": [], "lang": "it"}
+{"say": "Quando gioco a freccette miro sempre troppo in alto.", "gold": "Quando gioco a freccette miro sempre troppo in alto.", "ents": [], "lang": "it"}
+{"say": "Non miro a diventare ricco, mi basta stare tranquillo.", "gold": "Non miro a diventare ricco, mi basta stare tranquillo.", "ents": [], "lang": "it"}
+{"say": "Se miro bene riesco a centrare il cestino da qui.", "gold": "Se miro bene riesco a centrare il cestino da qui.", "ents": [], "lang": "it"}
+{"say": "Io miro a finire tutto entro venerdì, poi si vedrà.", "gold": "Io miro a finire tutto entro venerdì, poi si vedrà.", "ents": [], "lang": "it"}
+{"say": "Ha mirato al centro ma ha preso il bordo.", "gold": "Ha mirato al centro ma ha preso il bordo.", "ents": [], "lang": "it"}
+{"say": "La voce gira già in tutto l'ufficio.", "gold": "La voce gira già in tutto l'ufficio.", "ents": [], "lang": "it"}
+{"say": "Gira a destra dopo il semaforo e sei arrivato.", "gold": "Gira a destra dopo il semaforo e sei arrivato.", "ents": [], "lang": "it"}
+{"say": "Mi gira la testa, forse devo mangiare qualcosa.", "gold": "Mi gira la testa, forse devo mangiare qualcosa.", "ents": [], "lang": "it"}
+{"say": "Oggi non mi gira per niente bene.", "gold": "Oggi non mi gira per niente bene.", "ents": [], "lang": "it"}
+{"say": "Il ventilatore gira ma non rinfresca niente.", "gold": "Il ventilatore gira ma non rinfresca niente.", "ents": [], "lang": "it"}
+{"say": "Tutto gira intorno ai soldi, alla fine.", "gold": "Tutto gira intorno ai soldi, alla fine.", "ents": [], "lang": "it"}
+{"say": "Gira la frittata prima che si bruci.", "gold": "Gira la frittata prima che si bruci.", "ents": [], "lang": "it"}
+{"say": "La ruota gira storta, va portata dal meccanico.", "gold": "La ruota gira storta, va portata dal meccanico.", "ents": [], "lang": "it"}
+{"say": "Mia figlia eccelle in matematica ma odia la storia.", "gold": "Mia figlia eccelle in matematica ma odia la storia.", "ents": [], "lang": "it"}
+{"say": "È una squadra che eccelle soprattutto in difesa.", "gold": "È una squadra che eccelle soprattutto in difesa.", "ents": [], "lang": "it"}
+{"say": "Quel ristorante eccelle nei primi di pesce.", "gold": "Quel ristorante eccelle nei primi di pesce.", "ents": [], "lang": "it"}
+{"say": "Chi eccelle in tutto di solito non esiste.", "gold": "Chi eccelle in tutto di solito non esiste.", "ents": [], "lang": "it"}
+{"say": "Non ho la minima nozione di come funzioni un motore.", "gold": "Non ho la minima nozione di come funzioni un motore.", "ents": [], "lang": "it"}
+{"say": "Ha perso la nozione del tempo e ha saltato la cena.", "gold": "Ha perso la nozione del tempo e ha saltato la cena.", "ents": [], "lang": "it"}
+{"say": "A scuola ci riempivano di nozioni senza spiegarci niente.", "gold": "A scuola ci riempivano di nozioni senza spiegarci niente.", "ents": [], "lang": "it"}
+{"say": "Serve qualche nozione di base di contabilità.", "gold": "Serve qualche nozione di base di contabilità.", "ents": [], "lang": "it"}
+{"say": "Le nozioni di primo soccorso possono salvare una vita.", "gold": "Le nozioni di primo soccorso possono salvare una vita.", "ents": [], "lang": "it"}
+{"say": "Allo zoo abbiamo visto un pitone lungo cinque metri.", "gold": "Allo zoo abbiamo visto un pitone lungo cinque metri.", "ents": [], "lang": "it"}
+{"say": "Il mio vicino tiene un pitone in casa, pensa te.", "gold": "Il mio vicino tiene un pitone in casa, pensa te.", "ents": [], "lang": "it"}
+{"say": "Hanno trovato un pitone in un giardino di periferia.", "gold": "Hanno trovato un pitone in un giardino di periferia.", "ents": [], "lang": "it"}
+{"say": "La borsa in pelle di pitone costava uno sproposito.", "gold": "La borsa in pelle di pitone costava uno sproposito.", "ents": [], "lang": "it"}
+{"say": "Ho comprato un globo luminoso per la camera del bambino.", "gold": "Ho comprato un globo luminoso per la camera del bambino.", "ents": [], "lang": "it"}
+{"say": "Viaggia in ogni angolo del globo per lavoro.", "gold": "Viaggia in ogni angolo del globo per lavoro.", "ents": [], "lang": "it"}
+{"say": "Il globo di vetro della lampada si è rotto.", "gold": "Il globo di vetro della lampada si è rotto.", "ents": [], "lang": "it"}
+{"say": "È uno degli sport più seguiti del globo.", "gold": "È uno degli sport più seguiti del globo.", "ents": [], "lang": "it"}
+{"say": "Ci vediamo alle tre e un quarto davanti al bar.", "gold": "Ci vediamo alle tre e un quarto davanti al bar.", "ents": [], "lang": "it"}
+{"say": "Abito al quarto piano senza ascensore.", "gold": "Abito al quarto piano senza ascensore.", "ents": [], "lang": "it"}
+{"say": "Butta il cartone della pizza nel bidone giusto.", "gold": "Butta il cartone della pizza nel bidone giusto.", "ents": [], "lang": "it"}
+{"say": "Mi serve un foglio di carta e una penna.", "gold": "Mi serve un foglio di carta e una penna.", "ents": [], "lang": "it"}
+{"say": "Ho comprato i quaderni in cartoleria stamattina.", "gold": "Ho comprato i quaderni in cartoleria stamattina.", "ents": [], "lang": "it"}
+{"say": "Siamo arrivati al quarto capitolo del libro.", "gold": "Siamo arrivati al quarto capitolo del libro.", "ents": [], "lang": "it"}
+{"say": "Ho comprato una canna da pesca nuova per le vacanze.", "gold": "Ho comprato una canna da pesca nuova per le vacanze.", "ents": [], "lang": "it"}
+{"say": "La canna fumaria va pulita prima dell'inverno.", "gold": "La canna fumaria va pulita prima dell'inverno.", "ents": [], "lang": "it"}
+{"say": "Dietro il paese c'è una vecchia cava di marmo.", "gold": "Dietro il paese c'è una vecchia cava di marmo.", "ents": [], "lang": "it"}
+{"say": "Lui se la cava sempre in qualche modo.", "gold": "Lui se la cava sempre in qualche modo.", "ents": [], "lang": "it"}
+{"say": "L'unica pecca dell'appartamento è che manca il balcone.", "gold": "L'unica pecca dell'appartamento è che manca il balcone.", "ents": [], "lang": "it"}
+{"say": "Il pacco è arrivato ma dentro mancava un pezzo.", "gold": "Il pacco è arrivato ma dentro mancava un pezzo.", "ents": [], "lang": "it"}
+{"say": "Il corriere ha lasciato il pacco dal vicino.", "gold": "Il corriere ha lasciato il pacco dal vicino.", "ents": [], "lang": "it"}
+{"say": "Non ci ha messo becco nessuno, ha deciso da solo.", "gold": "Non ci ha messo becco nessuno, ha deciso da solo.", "ents": [], "lang": "it"}
+{"say": "Il film è bello, ha solo la pecca di essere troppo lungo.", "gold": "Il film è bello, ha solo la pecca di essere troppo lungo.", "ents": [], "lang": "it"}
+{"say": "Il treno arriva tra dieci minuti al binario tre.", "gold": "Il treno arriva tra dieci minuti al binario tre.", "ents": [], "lang": "it"}
+{"say": "Abbiamo passeggiato in riva al lago fino al tramonto.", "gold": "Abbiamo passeggiato in riva al lago fino al tramonto.", "ents": [], "lang": "it"}
+{"say": "Evviva, finalmente è venerdì e possiamo riposarci un po'.", "gold": "Evviva, finalmente è venerdì e possiamo riposarci un po'.", "ents": [], "lang": "it"}
+{"say": "Quando arriva il tecnico fammi uno squillo.", "gold": "Quando arriva il tecnico fammi uno squillo.", "ents": [], "lang": "it"}
+{"say": "Sulla riva del fiume c'erano dei pescatori.", "gold": "Sulla riva del fiume c'erano dei pescatori.", "ents": [], "lang": "it"}
+{"say": "Quell'attrice si comporta da vera diva.", "gold": "Quell'attrice si comporta da vera diva.", "ents": [], "lang": "it"}
+{"say": "Prendiamo un caffè prima di cominciare?", "gold": "Prendiamo un caffè prima di cominciare?", "ents": [], "lang": "it"}
+{"say": "Ho finito il caffè, devo ricordarmi di comprarlo.", "gold": "Ho finito il caffè, devo ricordarmi di comprarlo.", "ents": [], "lang": "it"}
+{"say": "Ti offro un caffè al bar qui sotto.", "gold": "Ti offro un caffè al bar qui sotto.", "ents": [], "lang": "it"}
+{"say": "Senza il secondo caffè la mattina non connetto.", "gold": "Senza il secondo caffè la mattina non connetto.", "ents": [], "lang": "it"}
+{"say": "La macchinetta del caffè è di nuovo rotta.", "gold": "La macchinetta del caffè è di nuovo rotta.", "ents": [], "lang": "it"}
+{"say": "Mi fai un caffè macchiato per favore?", "gold": "Mi fai un caffè macchiato per favore?", "ents": [], "lang": "it"}
+{"say": "È stato un anno duro ma ne siamo usciti.", "gold": "È stato un anno duro ma ne siamo usciti.", "ents": [], "lang": "it"}
+{"say": "Il pane di ieri è diventato duro come un sasso.", "gold": "Il pane di ieri è diventato duro come un sasso.", "ents": [], "lang": "it"}
+{"say": "Ho mangiato in un ristorante turco vicino alla stazione.", "gold": "Ho mangiato in un ristorante turco vicino alla stazione.", "ents": [], "lang": "it"}
+{"say": "Abbiamo fatto il pollo allo spiedo per tutti.", "gold": "Abbiamo fatto il pollo allo spiedo per tutti.", "ents": [], "lang": "it"}
+{"say": "Ho spedito il pacco ieri, dovrebbe arrivare domani.", "gold": "Ho spedito il pacco ieri, dovrebbe arrivare domani.", "ents": [], "lang": "it"}
+{"say": "Il documento l'ho già spedito per raccomandata.", "gold": "Il documento l'ho già spedito per raccomandata.", "ents": [], "lang": "it"}
+{"say": "Gli spiedini di carne erano un po' asciutti.", "gold": "Gli spiedini di carne erano un po' asciutti.", "ents": [], "lang": "it"}
+{"say": "Posso richiamarti tra cinque minuti, sono in riunione?", "gold": "Posso richiamarti tra cinque minuti, sono in riunione?", "ents": [], "lang": "it"}
+{"say": "Non trovo posto per parcheggiare da mezz'ora.", "gold": "Non trovo posto per parcheggiare da mezz'ora.", "ents": [], "lang": "it"}
+{"say": "Tienimi un posto vicino al finestrino.", "gold": "Tienimi un posto vicino al finestrino.", "ents": [], "lang": "it"}
+{"say": "Prima finiamo questo, poi pensiamo al resto.", "gold": "Prima finiamo questo, poi pensiamo al resto.", "ents": [], "lang": "it"}
+{"say": "Non posso venire stasera, ho un impegno.", "gold": "Non posso venire stasera, ho un impegno.", "ents": [], "lang": "it"}
+{"say": "Arrivo verso le otto, cioè dopo il lavoro.", "gold": "Arrivo verso le otto, cioè dopo il lavoro.", "ents": [], "lang": "it"}
+{"say": "Cioè, fammi capire, hai detto di sì senza chiedermelo?", "gold": "Cioè, fammi capire, hai detto di sì senza chiedermelo?", "ents": [], "lang": "it"}
+{"say": "Costa il doppio, cioè quasi duecento euro.", "gold": "Costa il doppio, cioè quasi duecento euro.", "ents": [], "lang": "it"}
+{"say": "Lunedì, cioè dopodomani, parto per le ferie.", "gold": "Lunedì, cioè dopodomani, parto per le ferie.", "ents": [], "lang": "it"}
+{"say": "Il costo reale è molto più alto di quello dichiarato.", "gold": "Il costo reale è molto più alto di quello dichiarato.", "ents": [], "lang": "it"}
+{"say": "Mio cugino corre nei rally da quando aveva vent'anni.", "gold": "Mio cugino corre nei rally da quando aveva vent'anni.", "ents": [], "lang": "it"}
+{"say": "Non è un problema reale, è solo una sua paura.", "gold": "Non è un problema reale, è solo una sua paura.", "ents": [], "lang": "it"}
+{"say": "Passami l'imbuto che travaso l'olio nella bottiglia.", "gold": "Passami l'imbuto che travaso l'olio nella bottiglia.", "ents": [], "lang": "it"}
+{"say": "Allo zoo c'era un emù che rincorreva i bambini.", "gold": "Allo zoo c'era un emù che rincorreva i bambini.", "ents": [], "lang": "it"}
+{"say": "Vieni alle sei o alle sette, come preferisci.", "gold": "Vieni alle sei o alle sette, come preferisci.", "ents": [], "lang": "it"}
+{"say": "Se ho tempo passo a trovarti nel pomeriggio.", "gold": "Se ho tempo passo a trovarti nel pomeriggio.", "ents": [], "lang": "it"}
+{"say": "Non so se ho chiuso il gas prima di uscire.", "gold": "Non so se ho chiuso il gas prima di uscire.", "ents": [], "lang": "it"}
+{"say": "Siamo in sei o in sette a cena stasera?", "gold": "Siamo in sei o in sette a cena stasera?", "ents": [], "lang": "it"}
+{"say": "Ho preso un sasso sul parabrezza in autostrada.", "gold": "Ho preso un sasso sul parabrezza in autostrada.", "ents": [], "lang": "it"}
+{"say": "Il bambino tirava i sassi nel fiume.", "gold": "Il bambino tirava i sassi nel fiume.", "ents": [], "lang": "it"}
+{"say": "Sono rimasto di sasso quando me l'ha detto.", "gold": "Sono rimasto di sasso quando me l'ha detto.", "ents": [], "lang": "it"}
+{"say": "Mi sta a cuore che tu stia bene.", "gold": "Mi sta a cuore che tu stia bene.", "ents": [], "lang": "it"}
+{"say": "Ti ringrazio di cuore per l'aiuto di ieri.", "gold": "Ti ringrazio di cuore per l'aiuto di ieri.", "ents": [], "lang": "it"}
+{"say": "Ha un cuore grande, aiuta sempre tutti.", "gold": "Ha un cuore grande, aiuta sempre tutti.", "ents": [], "lang": "it"}
+{"say": "Ho sentito un urlo provenire dalle scale.", "gold": "Ho sentito un urlo provenire dalle scale.", "ents": [], "lang": "it"}
+{"say": "Il vicino urla al telefono tutte le sere.", "gold": "Il vicino urla al telefono tutte le sere.", "ents": [], "lang": "it"}
+{"say": "Non serve che urli, ti sento benissimo.", "gold": "Non serve che urli, ti sento benissimo.", "ents": [], "lang": "it"}
+{"say": "Dalla curva arrivavano le urla dei tifosi.", "gold": "Dalla curva arrivavano le urla dei tifosi.", "ents": [], "lang": "it"}
+{"say": "Ha lanciato un urlo quando ha visto il ragno.", "gold": "Ha lanciato un urlo quando ha visto il ragno.", "ents": [], "lang": "it"}
+{"say": "La sveglia suona alle sette e trenta ogni mattina.", "gold": "La sveglia suona alle sette e trenta ogni mattina.", "ents": [], "lang": "it"}
+{"say": "Ci vediamo alle sette e trenta davanti al cinema.", "gold": "Ci vediamo alle sette e trenta davanti al cinema.", "ents": [], "lang": "it"}
+{"say": "Il treno parte alle sette e trenta, non fare tardi.", "gold": "Il treno parte alle sette e trenta, non fare tardi.", "ents": [], "lang": "it"}
+{"say": "Ho prenotato il tavolo per le sette e trenta.", "gold": "Ho prenotato il tavolo per le sette e trenta.", "ents": [], "lang": "it"}
+{"say": "La riunione inizia alle sette e trenta di sera, purtroppo.", "gold": "La riunione inizia alle sette e trenta di sera, purtroppo.", "ents": [], "lang": "it"}
+{"say": "Alle sette e trenta sono già in macchina verso l'ufficio.", "gold": "Alle sette e trenta sono già in macchina verso l'ufficio.", "ents": [], "lang": "it"}
+{"say": "Il supermercato è aperto ventiquattro ore su ventiquattro.", "gold": "Il supermercato è aperto ventiquattro ore su ventiquattro.", "ents": [], "lang": "it"}
+{"say": "Mi hanno dato ventiquattro ore per decidere.", "gold": "Mi hanno dato ventiquattro ore per decidere.", "ents": [], "lang": "it"}
+{"say": "Compie ventiquattro anni il mese prossimo.", "gold": "Compie ventiquattro anni il mese prossimo.", "ents": [], "lang": "it"}
+{"say": "Mi cola il naso da tre giorni.", "gold": "Mi cola il naso da tre giorni.", "ents": [], "lang": "it"}
+{"say": "Ho comprato due nastri colorati per i pacchetti.", "gold": "Ho comprato due nastri colorati per i pacchetti.", "ents": [], "lang": "it"}
+{"say": "Porto la bambina all'asilo e poi vengo in ufficio.", "gold": "Porto la bambina all'asilo e poi vengo in ufficio.", "ents": [], "lang": "it"}
+{"say": "L'asilo chiude alle quattro, devo scappare.", "gold": "L'asilo chiude alle quattro, devo scappare.", "ents": [], "lang": "it"}
+{"say": "Si è strappata l'asola della camicia nuova.", "gold": "Si è strappata l'asola della camicia nuova.", "ents": [], "lang": "it"}
+{"say": "Le maestre dell'asilo sono bravissime con i bambini.", "gold": "Le maestre dell'asilo sono bravissime con i bambini.", "ents": [], "lang": "it"}
+{"say": "I sei mesi di prova finiscono a marzo.", "gold": "I sei mesi di prova finiscono a marzo.", "ents": [], "lang": "it"}
+{"say": "Abbiamo visitato le isole in barca a vela.", "gold": "Abbiamo visitato le isole in barca a vela.", "ents": [], "lang": "it"}
+{"say": "Di tutti i candidati, i sei migliori passano al colloquio.", "gold": "Di tutti i candidati, i sei migliori passano al colloquio.", "ents": [], "lang": "it"}
+{"say": "Slacciati la cintura solo quando l'aereo è fermo.", "gold": "Slacciati la cintura solo quando l'aereo è fermo.", "ents": [], "lang": "it"}
+{"say": "Mi si è slacciata la scarpa mentre correvo.", "gold": "Mi si è slacciata la scarpa mentre correvo.", "ents": [], "lang": "it"}
+{"say": "Slega il cane, qui può correre libero.", "gold": "Slega il cane, qui può correre libero.", "ents": [], "lang": "it"}
+{"say": "Abbiamo seguito i sentieri segnati fino al rifugio.", "gold": "Abbiamo seguito i sentieri segnati fino al rifugio.", "ents": [], "lang": "it"}
+{"say": "I sentieri del parco sono chiusi per la neve.", "gold": "I sentieri del parco sono chiusi per la neve.", "ents": [], "lang": "it"}
+{"say": "Fatti sentire quando torni dalle vacanze.", "gold": "Fatti sentire quando torni dalle vacanze.", "ents": [], "lang": "it"}
+{"say": "I centri commerciali la domenica sono un incubo.", "gold": "I centri commerciali la domenica sono un incubo.", "ents": [], "lang": "it"}
+{"say": "Non voglio più sentire scuse, voglio i fatti.", "gold": "Non voglio più sentire scuse, voglio i fatti.", "ents": [], "lang": "it"}
+{"say": "Il sentiero nel bosco era pieno di fango.", "gold": "Il sentiero nel bosco era pieno di fango.", "ents": [], "lang": "it"}
+{"say": "Claudio mi ha detto che arriva dopo cena.", "gold": "Claudio mi ha detto che arriva dopo cena.", "ents": [], "lang": "it"}
+{"say": "Hai sentito Claudia per il regalo di compleanno?", "gold": "Hai sentito Claudia per il regalo di compleanno?", "ents": [], "lang": "it"}
+{"say": "L'acqua della piscina sa troppo di cloro.", "gold": "L'acqua della piscina sa troppo di cloro.", "ents": [], "lang": "it"}
+{"say": "Lo zio Claudio compie settant'anni domenica.", "gold": "Lo zio Claudio compie settant'anni domenica.", "ents": [], "lang": "it"}
+{"say": "Il cloro mi fa diventare gli occhi rossi.", "gold": "Il cloro mi fa diventare gli occhi rossi.", "ents": [], "lang": "it"}
+{"say": "Dimmi cosa desideri per cena e lo preparo.", "gold": "Dimmi cosa desideri per cena e lo preparo.", "ents": [], "lang": "it"}
+{"say": "Siamo decisi a partire anche se piove.", "gold": "Siamo decisi a partire anche se piove.", "ents": [], "lang": "it"}
+{"say": "Ha espresso tre desideri davanti alla torta.", "gold": "Ha espresso tre desideri davanti alla torta.", "ents": [], "lang": "it"}
+{"say": "Abbiamo raccolto più dei sì che dei no.", "gold": "Abbiamo raccolto più dei sì che dei no.", "ents": [], "lang": "it"}
+{"say": "La domenica sono troppo pigro per cucinare.", "gold": "La domenica sono troppo pigro per cucinare.", "ents": [], "lang": "it"}
+{"say": "Il gatto è talmente pigro che non insegue nemmeno le mosche.", "gold": "Il gatto è talmente pigro che non insegue nemmeno le mosche.", "ents": [], "lang": "it"}
+{"say": "Ha affrontato la riunione con un piglio deciso.", "gold": "Ha affrontato la riunione con un piglio deciso.", "ents": [], "lang": "it"}
+{"say": "Se pigio questo tasto si spegne tutto.", "gold": "Se pigio questo tasto si spegne tutto.", "ents": [], "lang": "it"}
+{"say": "Il nostro team è composto da cinque persone.", "gold": "Il nostro team è composto da cinque persone.", "ents": [], "lang": "it"}
+{"say": "Aggiungi un po' di timo alle patate al forno.", "gold": "Aggiungi un po' di timo alle patate al forno.", "ents": [], "lang": "it"}
+{"say": "Manca il timbro sul modulo, devi tornare allo sportello.", "gold": "Manca il timbro sul modulo, devi tornare allo sportello.", "ents": [], "lang": "it"}
+{"say": "Benvenuta nel team, siamo contenti di averti con noi.", "gold": "Benvenuta nel team, siamo contenti di averti con noi.", "ents": [], "lang": "it"}
+{"say": "Mi è sembrato di sentire il trillo del campanello.", "gold": "Mi è sembrato di sentire il trillo del campanello.", "ents": [], "lang": "it"}
+{"say": "Era un tranello e ci siamo cascati tutti.", "gold": "Era un tranello e ci siamo cascati tutti.", "ents": [], "lang": "it"}
+{"say": "Ho lasciato due cose nel carrello e non ho ancora pagato.", "gold": "Ho lasciato due cose nel carrello e non ho ancora pagato.", "ents": [], "lang": "it"}
+{"say": "Mio fratello si sposa a giugno.", "gold": "Mio fratello si sposa a giugno.", "ents": [], "lang": "it"}
+{"say": "Prendi un carrello che la spesa oggi è grossa.", "gold": "Prendi un carrello che la spesa oggi è grossa.", "ents": [], "lang": "it"}
+{"say": "Alla fine abbiamo deciso di restare a casa.", "gold": "Alla fine abbiamo deciso di restare a casa.", "ents": [], "lang": "it"}
+{"say": "Ho fatto l'insalata con arance e finocchio.", "gold": "Ho fatto l'insalata con arance e finocchio.", "ents": [], "lang": "it"}
+{"say": "Arrivo fino a casa tua e poi torno indietro.", "gold": "Arrivo fino a casa tua e poi torno indietro.", "ents": [], "lang": "it"}
+{"say": "Faccio una doccia veloce e scendo.", "gold": "Faccio una doccia veloce e scendo.", "ents": [], "lang": "it"}
+{"say": "La doccia perde acqua, bisogna chiamare l'idraulico.", "gold": "La doccia perde acqua, bisogna chiamare l'idraulico.", "ents": [], "lang": "it"}
+{"say": "Dopo la corsa ci vuole proprio una doccia fredda.", "gold": "Dopo la corsa ci vuole proprio una doccia fredda.", "ents": [], "lang": "it"}
+{"say": "Mi dai uno strappo fino alla stazione?", "gold": "Mi dai uno strappo fino alla stazione?", "ents": [], "lang": "it"}
+{"say": "Attraversa sulle strisce, non in mezzo alla strada.", "gold": "Attraversa sulle strisce, non in mezzo alla strada.", "ents": [], "lang": "it"}
+{"say": "Mi sono fatto uno strappo al polpaccio giocando a calcetto.", "gold": "Mi sono fatto uno strappo al polpaccio giocando a calcetto.", "ents": [], "lang": "it"}
+{"say": "La maglia a strisce blu ti sta benissimo.", "gold": "La maglia a strisce blu ti sta benissimo.", "ents": [], "lang": "it"}
+{"say": "La strada è piena di buchi dopo l'inverno.", "gold": "La strada è piena di buchi dopo l'inverno.", "ents": [], "lang": "it"}
+{"say": "Devo stendere il bucato prima che piova.", "gold": "Devo stendere il bucato prima che piova.", "ents": [], "lang": "it"}
+{"say": "Ho i calzini pieni di buchi, devo comprarne di nuovi.", "gold": "Ho i calzini pieni di buchi, devo comprarne di nuovi.", "ents": [], "lang": "it"}
+{"say": "Manca solo la tua firma in fondo alla pagina.", "gold": "Manca solo la tua firma in fondo alla pagina.", "ents": [], "lang": "it"}
+{"say": "Mia figlia inizia le elementari a settembre.", "gold": "Mia figlia inizia le elementari a settembre.", "ents": [], "lang": "it"}
+{"say": "Metti una firma qui e una sull'ultima pagina.", "gold": "Metti una firma qui e una sull'ultima pagina.", "ents": [], "lang": "it"}
+{"say": "Come abbia fatto resta un enigma per tutti.", "gold": "Come abbia fatto resta un enigma per tutti.", "ents": [], "lang": "it"}
+{"say": "Sua figlia studia medicina a Padova.", "gold": "Sua figlia studia medicina a Padova.", "ents": [], "lang": "it"}
+{"say": "Ho risolto l'enigma del giornale in dieci minuti.", "gold": "Ho risolto l'enigma del giornale in dieci minuti.", "ents": [], "lang": "it"}
+{"say": "Puoi versare l'acqua nei bicchieri per favore?", "gold": "Puoi versare l'acqua nei bicchieri per favore?", "ents": [], "lang": "it"}
+{"say": "Ci vediamo verso le sei sotto casa tua.", "gold": "Ci vediamo verso le sei sotto casa tua.", "ents": [], "lang": "it"}
+{"say": "Verso sera si alza sempre un po' di vento.", "gold": "Verso sera si alza sempre un po' di vento.", "ents": [], "lang": "it"}
+{"say": "Ho versato il caffè sulla tastiera, che disastro.", "gold": "Ho versato il caffè sulla tastiera, che disastro.", "ents": [], "lang": "it"}
+{"say": "Devo versare la caparra entro la fine della settimana.", "gold": "Devo versare la caparra entro la fine della settimana.", "ents": [], "lang": "it"}
+{"say": "Ti ho scritto una mail ieri, l'hai vista?", "gold": "Ti ho scritto una mail ieri, l'hai vista?", "ents": [], "lang": "it"}
+{"say": "Rispondo alle mail dopo pranzo, adesso non riesco.", "gold": "Rispondo alle mail dopo pranzo, adesso non riesco.", "ents": [], "lang": "it"}
+{"say": "Mi è arrivata una mail strana, sembra una truffa.", "gold": "Mi è arrivata una mail strana, sembra una truffa.", "ents": [], "lang": "it"}
+{"say": "Mandami tutto per mail così non mi dimentico.", "gold": "Mandami tutto per mail così non mi dimentico.", "ents": [], "lang": "it"}
+{"say": "Ha cambiato look, quasi non la riconoscevo.", "gold": "Ha cambiato look, quasi non la riconoscevo.", "ents": [], "lang": "it"}
+{"say": "Per il matrimonio vorrei un look elegante ma semplice.", "gold": "Per il matrimonio vorrei un look elegante ma semplice.", "ents": [], "lang": "it"}
+{"say": "Aspetta un istante che finisco la telefonata.", "gold": "Aspetta un istante che finisco la telefonata.", "ents": [], "lang": "it"}
+{"say": "Mi dia duecento grammi di prosciutto crudo.", "gold": "Mi dia duecento grammi di prosciutto crudo.", "ents": [], "lang": "it"}
+{"say": "Per la torta servono trecento grammi di farina.", "gold": "Per la torta servono trecento grammi di farina.", "ents": [], "lang": "it"}
+{"say": "Mia nonna conserva ancora il telegramma del suo matrimonio.", "gold": "Mia nonna conserva ancora il telegramma del suo matrimonio.", "ents": [], "lang": "it"}
+{"say": "Una volta per le condoglianze si mandava un telegramma.", "gold": "Una volta per le condoglianze si mandava un telegramma.", "ents": [], "lang": "it"}
+{"say": "Ha risposto con due parole, sembrava un telegramma.", "gold": "Ha risposto con due parole, sembrava un telegramma.", "ents": [], "lang": "it"}
+{"say": "Il tic tac dell'orologio non mi fa dormire.", "gold": "Il tic tac dell'orologio non mi fa dormire.", "ents": [], "lang": "it"}
+{"say": "Ha un tic all'occhio quando è nervoso.", "gold": "Ha un tic all'occhio quando è nervoso.", "ents": [], "lang": "it"}
+{"say": "Sento un ticchettio strano venire dal motore.", "gold": "Sento un ticchettio strano venire dal motore.", "ents": [], "lang": "it"}
+{"say": "Lo spot della birra in televisione fa davvero ridere.", "gold": "Lo spot della birra in televisione fa davvero ridere.", "ents": [], "lang": "it"}
+{"say": "Hanno girato uno spot pubblicitario nella nostra via.", "gold": "Hanno girato uno spot pubblicitario nella nostra via.", "ents": [], "lang": "it"}
+{"say": "Devo passare alle poste a ritirare una raccomandata.", "gold": "Devo passare alle poste a ritirare una raccomandata.", "ents": [], "lang": "it"}
+{"say": "Alle poste c'era una fila di un'ora.", "gold": "Alle poste c'era una fila di un'ora.", "ents": [], "lang": "it"}
+{"say": "Controlla la cassetta della posta quando rientri.", "gold": "Controlla la cassetta della posta quando rientri.", "ents": [], "lang": "it"}
+{"say": "È arrivata posta per te, te l'ho messa sul tavolo.", "gold": "È arrivata posta per te, te l'ho messa sul tavolo.", "ents": [], "lang": "it"}
+{"say": "La strada è lunga, conviene partire presto.", "gold": "La strada è lunga, conviene partire presto.", "ents": [], "lang": "it"}
+{"say": "La coda alla cassa è lunga, cambiamo fila.", "gold": "La coda alla cassa è lunga, cambiamo fila.", "ents": [], "lang": "it"}
+{"say": "È una storia lunga, te la racconto a cena.", "gold": "È una storia lunga, te la racconto a cena.", "ents": [], "lang": "it"}
+{"say": "Ho finito il credito sul telefono.", "gold": "Ho finito il credito sul telefono.", "ents": [], "lang": "it"}
+{"say": "È l'unico che mi ha risposto subito.", "gold": "È l'unico che mi ha risposto subito.", "ents": [], "lang": "it"}
+{"say": "La banca non gli ha concesso il credito.", "gold": "La banca non gli ha concesso il credito.", "ents": [], "lang": "it"}
+{"say": "I treni oggi sono tutti in ritardo per lo sciopero.", "gold": "I treni oggi sono tutti in ritardo per lo sciopero.", "ents": [], "lang": "it"}
+{"say": "Viaggiare in treno in Italia può essere un'avventura.", "gold": "Viaggiare in treno in Italia può essere un'avventura.", "ents": [], "lang": "it"}
+{"say": "Ho perso il treno per un minuto.", "gold": "Ho perso il treno per un minuto.", "ents": [], "lang": "it"}
+{"say": "I treni regionali d'estate sono senza aria condizionata.", "gold": "I treni regionali d'estate sono senza aria condizionata.", "ents": [], "lang": "it"}
+{"say": "Abbiamo visitato la reggia e i suoi giardini.", "gold": "Abbiamo visitato la reggia e i suoi giardini.", "ents": [], "lang": "it"}
+{"say": "La reggia di Caserta merita almeno mezza giornata.", "gold": "La reggia di Caserta merita almeno mezza giornata.", "ents": [], "lang": "it"}
+{"say": "Il regio decreto risale alla fine dell'ottocento.", "gold": "Il regio decreto risale alla fine dell'ottocento.", "ents": [], "lang": "it"}
+{"say": "Ha fatto una bolla di sapone enorme.", "gold": "Ha fatto una bolla di sapone enorme.", "ents": [], "lang": "it"}
+{"say": "Dammi un abbraccio prima di partire.", "gold": "Dammi un abbraccio prima di partire.", "ents": [], "lang": "it"}
+{"say": "Le ho portato un mazzo di fiori per scusarmi.", "gold": "Le ho portato un mazzo di fiori per scusarmi.", "ents": [], "lang": "it"}
+{"say": "Ho perso il mazzo di chiavi di casa.", "gold": "Ho perso il mazzo di chiavi di casa.", "ents": [], "lang": "it"}
+{"say": "Di notte si sente una civetta nel bosco.", "gold": "Di notte si sente una civetta nel bosco.", "ents": [], "lang": "it"}
+{"say": "La chioccia difende i suoi pulcini da chiunque.", "gold": "La chioccia difende i suoi pulcini da chiunque.", "ents": [], "lang": "it"}
+{"say": "Hanno scavato un pozzo in fondo al campo.", "gold": "Hanno scavato un pozzo in fondo al campo.", "ents": [], "lang": "it"}
+{"say": "Il pozzo del cortile è asciutto da anni.", "gold": "Il pozzo del cortile è asciutto da anni.", "ents": [], "lang": "it"}
+{"say": "Al museo c'è un busto in marmo di un imperatore.", "gold": "Al museo c'è un busto in marmo di un imperatore.", "ents": [], "lang": "it"}
+{"say": "Dopo lo shampoo metto sempre il balsamo.", "gold": "Dopo lo shampoo metto sempre il balsamo.", "ents": [], "lang": "it"}
+{"say": "Ho finito il balsamo, me lo presti?", "gold": "Ho finito il balsamo, me lo presti?", "ents": [], "lang": "it"}
+{"say": "Parlo sul serio, non sto scherzando.", "gold": "Parlo sul serio, non sto scherzando.", "ents": [], "lang": "it"}
+{"say": "È un ragazzo serio e molto preparato.", "gold": "È un ragazzo serio e molto preparato.", "ents": [], "lang": "it"}
+{"say": "Il fiume si è ingrossato dopo le piogge.", "gold": "Il fiume si è ingrossato dopo le piogge.", "ents": [], "lang": "it"}
+{"say": "Hai pensato male, non volevo offenderti.", "gold": "Hai pensato male, non volevo offenderti.", "ents": [], "lang": "it"}
+{"say": "Chi mal pensa di solito sbaglia per primo.", "gold": "Chi mal pensa di solito sbaglia per primo.", "ents": [], "lang": "it"}
+{"say": "Togli il grasso dalla carne prima di cuocerla.", "gold": "Togli il grasso dalla carne prima di cuocerla.", "ents": [], "lang": "it"}
+{"say": "Sono schiavo del telefono, lo ammetto.", "gold": "Sono schiavo del telefono, lo ammetto.", "ents": [], "lang": "it"}
+{"say": "Ad agosto la città è completamente vuota.", "gold": "Ad agosto la città è completamente vuota.", "ents": [], "lang": "it"}
+{"say": "Me lo presti il caricabatterie fino a domani?", "gold": "Me lo presti il caricabatterie fino a domani?", "ents": [], "lang": "it"}
+{"say": "Il trapano, se non ti serve, me lo presti sabato?", "gold": "Il trapano, se non ti serve, me lo presti sabato?", "ents": [], "lang": "it"}
+{"say": "Arrivo presto così ti aiuto a preparare.", "gold": "Arrivo presto così ti aiuto a preparare.", "ents": [], "lang": "it"}
+{"say": "Che taglia porti di pantaloni, la quarantasei?", "gold": "Che taglia porti di pantaloni, la quarantasei?", "ents": [], "lang": "it"}
+{"say": "Mi taglia i capelli sempre lo stesso barbiere.", "gold": "Mi taglia i capelli sempre lo stesso barbiere.", "ents": [], "lang": "it"}
+{"say": "Mio padre fuma ancora un pacchetto al giorno.", "gold": "Mio padre fuma ancora un pacchetto al giorno.", "ents": [], "lang": "it"}
+{"say": "Al mattino i galli del vicino mi svegliano alle cinque.", "gold": "Al mattino i galli del vicino mi svegliano alle cinque.", "ents": [], "lang": "it"}
+{"say": "La casa è in cima a un colle con una vista stupenda.", "gold": "La casa è in cima a un colle con una vista stupenda.", "ents": [], "lang": "it"}
+{"say": "Metti un cucchiaino di zucchero nel tè?", "gold": "Metti un cucchiaino di zucchero nel tè?", "ents": [], "lang": "it"}
+{"say": "Ho comprato le zucchine al mercato per la frittata.", "gold": "Ho comprato le zucchine al mercato per la frittata.", "ents": [], "lang": "it"}
+{"say": "Mio zio va a caccia di funghi ogni autunno.", "gold": "Mio zio va a caccia di funghi ogni autunno.", "ents": [], "lang": "it"}
+{"say": "Sono a caccia di un regalo per mia madre.", "gold": "Sono a caccia di un regalo per mia madre.", "ents": [], "lang": "it"}
+{"say": "Ha ordinato quaglie arrosto con le patate.", "gold": "Ha ordinato quaglie arrosto con le patate.", "ents": [], "lang": "it"}
+{"say": "La guglia del duomo si vede da lontano.", "gold": "La guglia del duomo si vede da lontano.", "ents": [], "lang": "it"}
+{"say": "Il traforo è una lunga galleria sotto la montagna.", "gold": "Il traforo è una lunga galleria sotto la montagna.", "ents": [], "lang": "it"}
+{"say": "Nella stalla c'erano un bue e due cavalli.", "gold": "Nella stalla c'erano un bue e due cavalli.", "ents": [], "lang": "it"}

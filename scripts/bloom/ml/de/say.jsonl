@@ -1,0 +1,909 @@
+{"say": "Wir haben letzte Woche die ge em be ha beim Notar gegründet.", "gold": "Wir haben letzte Woche die GmbH beim Notar gegründet.", "ents": ["GmbH"], "lang": "de"}
+{"say": "Schick mir bitte den Handelsregisterauszug von der ge em be ha rüber.", "gold": "Schick mir bitte den Handelsregisterauszug von der GmbH rüber.", "ents": ["GmbH"], "lang": "de"}
+{"say": "Ist die ge em be ha eigentlich schon im Handelsregister eingetragen?", "gold": "Ist die GmbH eigentlich schon im Handelsregister eingetragen?", "ents": ["GmbH"], "lang": "de"}
+{"say": "Der Vertrag läuft über die ge em be ha, nicht über mich privat.", "gold": "Der Vertrag läuft über die GmbH, nicht über mich privat.", "ents": ["GmbH"], "lang": "de"}
+{"say": "Für die ge em be ha brauchen wir noch ein eigenes Geschäftskonto.", "gold": "Für die GmbH brauchen wir noch ein eigenes Geschäftskonto.", "ents": ["GmbH"], "lang": "de"}
+{"say": "Am Anfang reicht uns eine u ge mit wenig Stammkapital.", "gold": "Am Anfang reicht uns eine UG mit wenig Stammkapital.", "ents": ["UG"], "lang": "de"}
+{"say": "Wollen wir die u ge später in eine größere Gesellschaft umwandeln?", "gold": "Wollen wir die UG später in eine größere Gesellschaft umwandeln?", "ents": ["UG"], "lang": "de"}
+{"say": "Die u ge muss jedes Jahr Rücklagen bilden, vergiss das nicht.", "gold": "Die UG muss jedes Jahr Rücklagen bilden, vergiss das nicht.", "ents": ["UG"], "lang": "de"}
+{"say": "Er hat seine u ge nach zwei Jahren wieder aufgelöst.", "gold": "Er hat seine UG nach zwei Jahren wieder aufgelöst.", "ents": ["UG"], "lang": "de"}
+{"say": "Schreib auf die Rechnung bitte den vollen Namen der u ge.", "gold": "Schreib auf die Rechnung bitte den vollen Namen der UG.", "ents": ["UG"], "lang": "de"}
+{"say": "Die a ge hat gestern ihre Quartalszahlen veröffentlicht.", "gold": "Die AG hat gestern ihre Quartalszahlen veröffentlicht.", "ents": ["AG"], "lang": "de"}
+{"say": "Der Vorstand der a ge trifft sich am Donnerstag um zehn.", "gold": "Der Vorstand der AG trifft sich am Donnerstag um zehn.", "ents": ["AG"], "lang": "de"}
+{"say": "Seit dem Börsengang ist die Firma eine a ge.", "gold": "Seit dem Börsengang ist die Firma eine AG.", "ents": ["AG"], "lang": "de"}
+{"say": "Frag mal nach, wer bei der a ge für den Einkauf zuständig ist.", "gold": "Frag mal nach, wer bei der AG für den Einkauf zuständig ist.", "ents": ["AG"], "lang": "de"}
+{"say": "Unser größter Kunde ist eine a ge aus München.", "gold": "Unser größter Kunde ist eine AG aus München.", "ents": ["AG"], "lang": "de"}
+{"say": "Die u es te weisen wir auf der Rechnung separat aus.", "gold": "Die USt weisen wir auf der Rechnung separat aus.", "ents": ["USt"], "lang": "de"}
+{"say": "Hast du die u es te für das letzte Quartal schon abgeführt?", "gold": "Hast du die USt für das letzte Quartal schon abgeführt?", "ents": ["USt"], "lang": "de"}
+{"say": "Als Kleinunternehmer berechne ich keine u es te.", "gold": "Als Kleinunternehmer berechne ich keine USt.", "ents": ["USt"], "lang": "de"}
+{"say": "Bitte prüf, ob die u es te auf der Gutschrift stimmt.", "gold": "Bitte prüf, ob die USt auf der Gutschrift stimmt.", "ents": ["USt"], "lang": "de"}
+{"say": "Die Voranmeldung für die u es te ist am zehnten fällig.", "gold": "Die Voranmeldung für die USt ist am zehnten fällig.", "ents": ["USt"], "lang": "de"}
+{"say": "Der Preis versteht sich inklusive em we es te und Versand.", "gold": "Der Preis versteht sich inklusive MwSt und Versand.", "ents": ["MwSt"], "lang": "de"}
+{"say": "Kommen da noch neunzehn Prozent em we es te obendrauf?", "gold": "Kommen da noch neunzehn Prozent MwSt obendrauf?", "ents": ["MwSt"], "lang": "de"}
+{"say": "Auf Bücher gilt der ermäßigte Satz von sieben Prozent em we es te.", "gold": "Auf Bücher gilt der ermäßigte Satz von sieben Prozent MwSt.", "ents": ["MwSt"], "lang": "de"}
+{"say": "Schreib das Angebot bitte netto und weise die em we es te extra aus.", "gold": "Schreib das Angebot bitte netto und weise die MwSt extra aus.", "ents": ["MwSt"], "lang": "de"}
+{"say": "Ohne em we es te sind das knapp vierhundert Euro.", "gold": "Ohne MwSt sind das knapp vierhundert Euro.", "ents": ["MwSt"], "lang": "de"}
+{"say": "Kannst du mir kurz deine iban schicken?", "gold": "Kannst du mir kurz deine IBAN schicken?", "ents": ["IBAN"], "lang": "de"}
+{"say": "Die iban auf der Rechnung ist leider falsch.", "gold": "Die IBAN auf der Rechnung ist leider falsch.", "ents": ["IBAN"], "lang": "de"}
+{"say": "Ich überweise das heute noch, mir fehlt nur die iban.", "gold": "Ich überweise das heute noch, mir fehlt nur die IBAN.", "ents": ["IBAN"], "lang": "de"}
+{"say": "Bitte trag die neue iban im Kundenkonto ein.", "gold": "Bitte trag die neue IBAN im Kundenkonto ein.", "ents": ["IBAN"], "lang": "de"}
+{"say": "Stimmt die iban noch, die ich von dir gespeichert habe?", "gold": "Stimmt die IBAN noch, die ich von dir gespeichert habe?", "ents": ["IBAN"], "lang": "de"}
+{"say": "Für die Überweisung ins Ausland brauche ich auch den bick.", "gold": "Für die Überweisung ins Ausland brauche ich auch den BIC.", "ents": ["BIC"], "lang": "de"}
+{"say": "Der bick steht unten auf dem Briefpapier.", "gold": "Der BIC steht unten auf dem Briefpapier.", "ents": ["BIC"], "lang": "de"}
+{"say": "Reicht die Kontonummer oder braucht ihr zusätzlich den bick?", "gold": "Reicht die Kontonummer oder braucht ihr zusätzlich den BIC?", "ents": ["BIC"], "lang": "de"}
+{"say": "Ich habe den bick der Bank gerade nachgeschaut.", "gold": "Ich habe den BIC der Bank gerade nachgeschaut.", "ents": ["BIC"], "lang": "de"}
+{"say": "Im Formular ist das Feld für den bick ein Pflichtfeld.", "gold": "Im Formular ist das Feld für den BIC ein Pflichtfeld.", "ents": ["BIC"], "lang": "de"}
+{"say": "Das müssen wir wegen der de es ge fau o erst mit dem Datenschutzbeauftragten klären.", "gold": "Das müssen wir wegen der DSGVO erst mit dem Datenschutzbeauftragten klären.", "ents": ["DSGVO"], "lang": "de"}
+{"say": "Ist das Formular überhaupt konform mit der de es ge fau o?", "gold": "Ist das Formular überhaupt konform mit der DSGVO?", "ents": ["DSGVO"], "lang": "de"}
+{"say": "Laut de es ge fau o dürfen wir die Daten nicht so lange speichern.", "gold": "Laut DSGVO dürfen wir die Daten nicht so lange speichern.", "ents": ["DSGVO"], "lang": "de"}
+{"say": "Der Kunde hat eine Auskunft nach de es ge fau o angefordert.", "gold": "Der Kunde hat eine Auskunft nach DSGVO angefordert.", "ents": ["DSGVO"], "lang": "de"}
+{"say": "Wir brauchen für das Tool noch eine Prüfung nach de es ge fau o.", "gold": "Wir brauchen für das Tool noch eine Prüfung nach DSGVO.", "ents": ["DSGVO"], "lang": "de"}
+{"say": "Steht das nicht irgendwo in unseren a ge be?", "gold": "Steht das nicht irgendwo in unseren AGB?", "ents": ["AGB"], "lang": "de"}
+{"say": "Die a ge be müssen vor dem Kauf bestätigt werden.", "gold": "Die AGB müssen vor dem Kauf bestätigt werden.", "ents": ["AGB"], "lang": "de"}
+{"say": "Unser Anwalt überarbeitet gerade die a ge be für den Shop.", "gold": "Unser Anwalt überarbeitet gerade die AGB für den Shop.", "ents": ["AGB"], "lang": "de"}
+{"say": "Hast du die a ge be vom Anbieter wirklich gelesen?", "gold": "Hast du die AGB vom Anbieter wirklich gelesen?", "ents": ["AGB"], "lang": "de"}
+{"say": "Bitte verlinke die a ge be unten im Footer.", "gold": "Bitte verlinke die AGB unten im Footer.", "ents": ["AGB"], "lang": "de"}
+{"say": "Wir haben den Kredit bei der ka ef we beantragt.", "gold": "Wir haben den Kredit bei der KfW beantragt.", "ents": ["KfW"], "lang": "de"}
+{"say": "Gibt es für die Sanierung eine Förderung von der ka ef we?", "gold": "Gibt es für die Sanierung eine Förderung von der KfW?", "ents": ["KfW"], "lang": "de"}
+{"say": "Der Antrag bei der ka ef we läuft über die Hausbank.", "gold": "Der Antrag bei der KfW läuft über die Hausbank.", "ents": ["KfW"], "lang": "de"}
+{"say": "Die ka ef we hat die Zusage gestern geschickt.", "gold": "Die KfW hat die Zusage gestern geschickt.", "ents": ["KfW"], "lang": "de"}
+{"say": "Ohne das Darlehen der ka ef we wäre der Umbau zu teuer.", "gold": "Ohne das Darlehen der KfW wäre der Umbau zu teuer.", "ents": ["KfW"], "lang": "de"}
+{"say": "Die Prüfung bei der i ha ka ist im Mai.", "gold": "Die Prüfung bei der IHK ist im Mai.", "ents": ["IHK"], "lang": "de"}
+{"say": "Hast du den Beitrag an die i ha ka schon bezahlt?", "gold": "Hast du den Beitrag an die IHK schon bezahlt?", "ents": ["IHK"], "lang": "de"}
+{"say": "Die i ha ka bietet nächste Woche ein Seminar zur Gründung an.", "gold": "Die IHK bietet nächste Woche ein Seminar zur Gründung an.", "ents": ["IHK"], "lang": "de"}
+{"say": "Unsere Auszubildende hat ihren Abschluss bei der i ha ka gemacht.", "gold": "Unsere Auszubildende hat ihren Abschluss bei der IHK gemacht.", "ents": ["IHK"], "lang": "de"}
+{"say": "Frag doch mal bei der i ha ka nach, die beraten kostenlos.", "gold": "Frag doch mal bei der IHK nach, die beraten kostenlos.", "ents": ["IHK"], "lang": "de"}
+{"say": "Ich reiche die Steuererklärung heute Abend über elster ein.", "gold": "Ich reiche die Steuererklärung heute Abend über ELSTER ein.", "ents": ["ELSTER"], "lang": "de"}
+{"say": "Hast du dein Zertifikat für elster noch?", "gold": "Hast du dein Zertifikat für ELSTER noch?", "ents": ["ELSTER"], "lang": "de"}
+{"say": "Die Voranmeldung geht direkt über elster ans Finanzamt.", "gold": "Die Voranmeldung geht direkt über ELSTER ans Finanzamt.", "ents": ["ELSTER"], "lang": "de"}
+{"say": "Bei elster bin ich schon wieder ausgeloggt worden.", "gold": "Bei ELSTER bin ich schon wieder ausgeloggt worden.", "ents": ["ELSTER"], "lang": "de"}
+{"say": "Den Bescheid kann man in elster als Datei abrufen.", "gold": "Den Bescheid kann man in ELSTER als Datei abrufen.", "ents": ["ELSTER"], "lang": "de"}
+{"say": "Wir ziehen den Betrag per sepa Lastschrift ein.", "gold": "Wir ziehen den Betrag per SEPA Lastschrift ein.", "ents": ["SEPA"], "lang": "de"}
+{"say": "Hast du das Mandat für sepa schon unterschrieben?", "gold": "Hast du das Mandat für SEPA schon unterschrieben?", "ents": ["SEPA"], "lang": "de"}
+{"say": "Die Überweisung per sepa dauert höchstens einen Tag.", "gold": "Die Überweisung per SEPA dauert höchstens einen Tag.", "ents": ["SEPA"], "lang": "de"}
+{"say": "Innerhalb von sepa kostet die Überweisung nichts extra.", "gold": "Innerhalb von SEPA kostet die Überweisung nichts extra.", "ents": ["SEPA"], "lang": "de"}
+{"say": "Bitte füll das Formular für sepa aus und schick es zurück.", "gold": "Bitte füll das Formular für SEPA aus und schick es zurück.", "ents": ["SEPA"], "lang": "de"}
+{"say": "Sie bekommt seit dem ersten Semester bafög.", "gold": "Sie bekommt seit dem ersten Semester BAföG.", "ents": ["BAföG"], "lang": "de"}
+{"say": "Der Antrag auf bafök muss bis Ende des Monats raus.", "gold": "Der Antrag auf BAföG muss bis Ende des Monats raus.", "ents": ["BAföG"], "lang": "de"}
+{"say": "Wie viel bafög musst du am Ende zurückzahlen?", "gold": "Wie viel BAföG musst du am Ende zurückzahlen?", "ents": ["BAföG"], "lang": "de"}
+{"say": "Ohne bafög hätte ich mir das Studium nicht leisten können.", "gold": "Ohne BAföG hätte ich mir das Studium nicht leisten können.", "ents": ["BAföG"], "lang": "de"}
+{"say": "Das Amt für bafög hat schon wieder Unterlagen nachgefordert.", "gold": "Das Amt für BAföG hat schon wieder Unterlagen nachgefordert.", "ents": ["BAföG"], "lang": "de"}
+{"say": "Die Belege müssen nach go be de unveränderbar archiviert werden.", "gold": "Die Belege müssen nach GoBD unveränderbar archiviert werden.", "ents": ["GoBD"], "lang": "de"}
+{"say": "Ist unsere Kassensoftware eigentlich konform zur go be de?", "gold": "Ist unsere Kassensoftware eigentlich konform zur GoBD?", "ents": ["GoBD"], "lang": "de"}
+{"say": "Der Steuerberater hat nach der Verfahrensdokumentation gemäß go be de gefragt.", "gold": "Der Steuerberater hat nach der Verfahrensdokumentation gemäß GoBD gefragt.", "ents": ["GoBD"], "lang": "de"}
+{"say": "Wegen der go be de dürfen wir Rechnungen nicht einfach überschreiben.", "gold": "Wegen der GoBD dürfen wir Rechnungen nicht einfach überschreiben.", "ents": ["GoBD"], "lang": "de"}
+{"say": "Lies dir mal die Anforderungen der go be de zum Thema Archivierung durch.", "gold": "Lies dir mal die Anforderungen der GoBD zum Thema Archivierung durch.", "ents": ["GoBD"], "lang": "de"}
+{"say": "Der Abschluss wird nach ha ge be aufgestellt.", "gold": "Der Abschluss wird nach HGB aufgestellt.", "ents": ["HGB"], "lang": "de"}
+{"say": "Nach ha ge be müssen wir die Unterlagen zehn Jahre aufbewahren.", "gold": "Nach HGB müssen wir die Unterlagen zehn Jahre aufbewahren.", "ents": ["HGB"], "lang": "de"}
+{"say": "Bilanziert ihr nach ha ge be oder nach internationalen Standards?", "gold": "Bilanziert ihr nach HGB oder nach internationalen Standards?", "ents": ["HGB"], "lang": "de"}
+{"say": "Das steht so im ha ge be, da gibt es keinen Spielraum.", "gold": "Das steht so im HGB, da gibt es keinen Spielraum.", "ents": ["HGB"], "lang": "de"}
+{"say": "Im Studium mussten wir das halbe ha ge be auswendig lernen.", "gold": "Im Studium mussten wir das halbe HGB auswendig lernen.", "ents": ["HGB"], "lang": "de"}
+{"say": "Welcher kei pi ei ist für dieses Quartal am wichtigsten?", "gold": "Welcher KPI ist für dieses Quartal am wichtigsten?", "ents": ["KPI"], "lang": "de"}
+{"say": "Der wichtigste ka pe i ist bei uns die Wiederkaufrate.", "gold": "Der wichtigste KPI ist bei uns die Wiederkaufrate.", "ents": ["KPI"], "lang": "de"}
+{"say": "Wir brauchen einen klaren kei pi ei für das Onboarding.", "gold": "Wir brauchen einen klaren KPI für das Onboarding.", "ents": ["KPI"], "lang": "de"}
+{"say": "Dieser kei pi ei sagt leider wenig über die Qualität aus.", "gold": "Dieser KPI sagt leider wenig über die Qualität aus.", "ents": ["KPI"], "lang": "de"}
+{"say": "Bitte ergänze im Bericht noch den kei pi ei zur Kundenzufriedenheit.", "gold": "Bitte ergänze im Bericht noch den KPI zur Kundenzufriedenheit.", "ents": ["KPI"], "lang": "de"}
+{"say": "Schick mir das Angebot bitte als pe de ef.", "gold": "Schick mir das Angebot bitte als PDF.", "ents": ["PDF"], "lang": "de"}
+{"say": "Das pe de ef lässt sich auf dem Handy nicht öffnen.", "gold": "Das PDF lässt sich auf dem Handy nicht öffnen.", "ents": ["PDF"], "lang": "de"}
+{"say": "Kannst du die Folien als pe de ef exportieren?", "gold": "Kannst du die Folien als PDF exportieren?", "ents": ["PDF"], "lang": "de"}
+{"say": "Ich habe das pe de ef unterschrieben und zurückgeschickt.", "gold": "Ich habe das PDF unterschrieben und zurückgeschickt.", "ents": ["PDF"], "lang": "de"}
+{"say": "Im Anhang findest du die Rechnung als pe de ef.", "gold": "Im Anhang findest du die Rechnung als PDF.", "ents": ["PDF"], "lang": "de"}
+{"say": "Die ei pi ei vom Zahlungsanbieter antwortet gerade sehr langsam.", "gold": "Die API vom Zahlungsanbieter antwortet gerade sehr langsam.", "ents": ["API"], "lang": "de"}
+{"say": "Gibt es dafür eine öffentliche a pe i?", "gold": "Gibt es dafür eine öffentliche API?", "ents": ["API"], "lang": "de"}
+{"say": "Wir holen die Daten nachts über die a pe i ab.", "gold": "Wir holen die Daten nachts über die API ab.", "ents": ["API"], "lang": "de"}
+{"say": "Die Dokumentation der a pe i ist leider veraltet.", "gold": "Die Dokumentation der API ist leider veraltet.", "ents": ["API"], "lang": "de"}
+{"say": "Der Schlüssel für die a pe i läuft morgen ab.", "gold": "Der Schlüssel für die API läuft morgen ab.", "ents": ["API"], "lang": "de"}
+{"say": "Trag den Kontakt bitte direkt ins ze er em ein.", "gold": "Trag den Kontakt bitte direkt ins CRM ein.", "ents": ["CRM"], "lang": "de"}
+{"say": "Im ze er em steht noch die alte Adresse vom Kunden.", "gold": "Im CRM steht noch die alte Adresse vom Kunden.", "ents": ["CRM"], "lang": "de"}
+{"say": "Welches ze er em nutzt ihr eigentlich im Vertrieb?", "gold": "Welches CRM nutzt ihr eigentlich im Vertrieb?", "ents": ["CRM"], "lang": "de"}
+{"say": "Das neue ze er em wird nächsten Monat eingeführt.", "gold": "Das neue CRM wird nächsten Monat eingeführt.", "ents": ["CRM"], "lang": "de"}
+{"say": "Ich finde das Gespräch im ze er em nicht mehr.", "gold": "Ich finde das Gespräch im CRM nicht mehr.", "ents": ["CRM"], "lang": "de"}
+{"say": "Die Bestellung ist im e er pe noch nicht verbucht.", "gold": "Die Bestellung ist im ERP noch nicht verbucht.", "ents": ["ERP"], "lang": "de"}
+{"say": "Wir stellen nächstes Jahr auf ein neues e er pe um.", "gold": "Wir stellen nächstes Jahr auf ein neues ERP um.", "ents": ["ERP"], "lang": "de"}
+{"say": "Kommt der Lagerbestand direkt aus dem e er pe?", "gold": "Kommt der Lagerbestand direkt aus dem ERP?", "ents": ["ERP"], "lang": "de"}
+{"say": "Das e er pe war heute Morgen eine Stunde nicht erreichbar.", "gold": "Das ERP war heute Morgen eine Stunde nicht erreichbar.", "ents": ["ERP"], "lang": "de"}
+{"say": "Ohne Schnittstelle zum e er pe müssen wir alles doppelt pflegen.", "gold": "Ohne Schnittstelle zum ERP müssen wir alles doppelt pflegen.", "ents": ["ERP"], "lang": "de"}
+{"say": "Die Rechnung muss noch in es a pe gebucht werden.", "gold": "Die Rechnung muss noch in SAP gebucht werden.", "ents": ["SAP"], "lang": "de"}
+{"say": "Hast du schon Zugriff auf es a pe bekommen?", "gold": "Hast du schon Zugriff auf SAP bekommen?", "ents": ["SAP"], "lang": "de"}
+{"say": "Bei uns läuft die ganze Buchhaltung über es a pe.", "gold": "Bei uns läuft die ganze Buchhaltung über SAP.", "ents": ["SAP"], "lang": "de"}
+{"say": "In es a pe finde ich den Auftrag unter dieser Nummer nicht.", "gold": "In SAP finde ich den Auftrag unter dieser Nummer nicht.", "ents": ["SAP"], "lang": "de"}
+{"say": "Die Schulung für es a pe dauert drei volle Tage.", "gold": "Die Schulung für SAP dauert drei volle Tage.", "ents": ["SAP"], "lang": "de"}
+{"say": "Mein Auto muss nächsten Monat zum tüf.", "gold": "Mein Auto muss nächsten Monat zum TÜV.", "ents": ["TÜV"], "lang": "de"}
+{"say": "Der tüf hat die Anlage ohne Mängel abgenommen.", "gold": "Der TÜV hat die Anlage ohne Mängel abgenommen.", "ents": ["TÜV"], "lang": "de"}
+{"say": "Hast du schon einen Termin beim tüf gemacht?", "gold": "Hast du schon einen Termin beim TÜV gemacht?", "ents": ["TÜV"], "lang": "de"}
+{"say": "Ohne Siegel vom tüf dürfen wir das Gerät nicht verkaufen.", "gold": "Ohne Siegel vom TÜV dürfen wir das Gerät nicht verkaufen.", "ents": ["TÜV"], "lang": "de"}
+{"say": "Der Wagen ist leider nicht durch den tüf gekommen.", "gold": "Der Wagen ist leider nicht durch den TÜV gekommen.", "ents": ["TÜV"], "lang": "de"}
+{"say": "Die Belege lade ich jeden Montag bei datef hoch.", "gold": "Die Belege lade ich jeden Montag bei DATEV hoch.", "ents": ["DATEV"], "lang": "de"}
+{"say": "Unser Steuerberater arbeitet nur mit datef.", "gold": "Unser Steuerberater arbeitet nur mit DATEV.", "ents": ["DATEV"], "lang": "de"}
+{"say": "Gibt es einen Export für datef in der Software?", "gold": "Gibt es einen Export für DATEV in der Software?", "ents": ["DATEV"], "lang": "de"}
+{"say": "Die Lohnabrechnung kommt direkt aus datef.", "gold": "Die Lohnabrechnung kommt direkt aus DATEV.", "ents": ["DATEV"], "lang": "de"}
+{"say": "Ich brauche noch deinen Zugang zu datef Unternehmen online.", "gold": "Ich brauche noch deinen Zugang zu DATEV Unternehmen online.", "ents": ["DATEV"], "lang": "de"}
+{"say": "Auf der Rechnung fehlt noch die umsatzsteuer i de nummer vom Kunden.", "gold": "Auf der Rechnung fehlt noch die USt-IdNr vom Kunden.", "ents": ["USt-IdNr"], "lang": "de"}
+{"say": "Hast du die umsatzsteuer i de nummer schon beim Bundeszentralamt beantragt?", "gold": "Hast du die USt-IdNr schon beim Bundeszentralamt beantragt?", "ents": ["USt-IdNr"], "lang": "de"}
+{"say": "Bitte prüf die u es te i de nummer, bevor du die Rechnung rausschickst.", "gold": "Bitte prüf die USt-IdNr, bevor du die Rechnung rausschickst.", "ents": ["USt-IdNr"], "lang": "de"}
+{"say": "Ohne gültige umsatzsteuer i de nummer müssen wir Umsatzsteuer berechnen.", "gold": "Ohne gültige USt-IdNr müssen wir Umsatzsteuer berechnen.", "ents": ["USt-IdNr"], "lang": "de"}
+{"say": "Die umsatzsteuer i de nummer steht bei uns im Impressum.", "gold": "Die USt-IdNr steht bei uns im Impressum.", "ents": ["USt-IdNr"], "lang": "de"}
+{"say": "Wir haben zu zweit eine ge be er gegründet.", "gold": "Wir haben zu zweit eine GbR gegründet.", "ents": ["GbR"], "lang": "de"}
+{"say": "Für eine ge be er braucht man keinen Notar.", "gold": "Für eine GbR braucht man keinen Notar.", "ents": ["GbR"], "lang": "de"}
+{"say": "Haftet man in der ge be er wirklich mit dem Privatvermögen?", "gold": "Haftet man in der GbR wirklich mit dem Privatvermögen?", "ents": ["GbR"], "lang": "de"}
+{"say": "Die ge be er läuft erstmal weiter, bis der Auftrag fertig ist.", "gold": "Die GbR läuft erstmal weiter, bis der Auftrag fertig ist.", "ents": ["GbR"], "lang": "de"}
+{"say": "Die Rechnung geht an die ge be er von den beiden Architekten.", "gold": "Die Rechnung geht an die GbR von den beiden Architekten.", "ents": ["GbR"], "lang": "de"}
+{"say": "Der Sportverein ist als e fau eingetragen.", "gold": "Der Sportverein ist als e.V. eingetragen.", "ents": ["e.V."], "lang": "de"}
+{"say": "Wir wollen aus der Initiative einen e fau machen.", "gold": "Wir wollen aus der Initiative einen e.V. machen.", "ents": ["e.V."], "lang": "de"}
+{"say": "Als e fau brauchen wir mindestens sieben Mitglieder.", "gold": "Als e.V. brauchen wir mindestens sieben Mitglieder.", "ents": ["e.V."], "lang": "de"}
+{"say": "Ist der Förderverein ein e fau oder nur eine lose Gruppe?", "gold": "Ist der Förderverein ein e.V. oder nur eine lose Gruppe?", "ents": ["e.V."], "lang": "de"}
+{"say": "Spenden an den e fau kann man von der Steuer absetzen.", "gold": "Spenden an den e.V. kann man von der Steuer absetzen.", "ents": ["e.V."], "lang": "de"}
+{"say": "Die Firma ist eine ka ge mit drei Kommanditisten.", "gold": "Die Firma ist eine KG mit drei Kommanditisten.", "ents": ["KG"], "lang": "de"}
+{"say": "Er ist letztes Jahr als Gesellschafter in die ka ge eingestiegen.", "gold": "Er ist letztes Jahr als Gesellschafter in die KG eingestiegen.", "ents": ["KG"], "lang": "de"}
+{"say": "Bei einer ka ge haftet nur der Komplementär voll.", "gold": "Bei einer KG haftet nur der Komplementär voll.", "ents": ["KG"], "lang": "de"}
+{"say": "Die ka ge gehört seit Generationen derselben Familie.", "gold": "Die KG gehört seit Generationen derselben Familie.", "ents": ["KG"], "lang": "de"}
+{"say": "Schick den Vertrag bitte an die ka ge in Hamburg.", "gold": "Schick den Vertrag bitte an die KG in Hamburg.", "ents": ["KG"], "lang": "de"}
+{"say": "Das Widerrufsrecht ist im be ge be geregelt.", "gold": "Das Widerrufsrecht ist im BGB geregelt.", "ents": ["BGB"], "lang": "de"}
+{"say": "Laut be ge be beträgt die Verjährungsfrist drei Jahre.", "gold": "Laut BGB beträgt die Verjährungsfrist drei Jahre.", "ents": ["BGB"], "lang": "de"}
+{"say": "Schau mal im be ge be nach, was zur Gewährleistung drinsteht.", "gold": "Schau mal im BGB nach, was zur Gewährleistung drinsteht.", "ents": ["BGB"], "lang": "de"}
+{"say": "Der Mietvertrag richtet sich einfach nach dem be ge be.", "gold": "Der Mietvertrag richtet sich einfach nach dem BGB.", "ents": ["BGB"], "lang": "de"}
+{"say": "Das be ge be kennt dafür eine ziemlich klare Regel.", "gold": "Das BGB kennt dafür eine ziemlich klare Regel.", "ents": ["BGB"], "lang": "de"}
+{"say": "Ich bin seit der Ausbildung bei der a o ka versichert.", "gold": "Ich bin seit der Ausbildung bei der AOK versichert.", "ents": ["AOK"], "lang": "de"}
+{"say": "Die a o ka hat die Kosten für die Kur übernommen.", "gold": "Die AOK hat die Kosten für die Kur übernommen.", "ents": ["AOK"], "lang": "de"}
+{"say": "Hast du die Bescheinigung von der a o ka schon bekommen?", "gold": "Hast du die Bescheinigung von der AOK schon bekommen?", "ents": ["AOK"], "lang": "de"}
+{"say": "Ruf bitte bei der a o ka an und frag nach dem Formular.", "gold": "Ruf bitte bei der AOK an und frag nach dem Formular.", "ents": ["AOK"], "lang": "de"}
+{"say": "Die Krankmeldung geht automatisch an die a o ka.", "gold": "Die Krankmeldung geht automatisch an die AOK.", "ents": ["AOK"], "lang": "de"}
+{"say": "Wir mussten auf der Autobahn den a de a ze rufen.", "gold": "Wir mussten auf der Autobahn den ADAC rufen.", "ents": ["ADAC"], "lang": "de"}
+{"say": "Bist du eigentlich Mitglied im a de a ze?", "gold": "Bist du eigentlich Mitglied im ADAC?", "ents": ["ADAC"], "lang": "de"}
+{"say": "Der a de a ze war nach zwanzig Minuten da.", "gold": "Der ADAC war nach zwanzig Minuten da.", "ents": ["ADAC"], "lang": "de"}
+{"say": "Laut a de a ze gibt es am Wochenende viel Stau Richtung Süden.", "gold": "Laut ADAC gibt es am Wochenende viel Stau Richtung Süden.", "ents": ["ADAC"], "lang": "de"}
+{"say": "Die Mitgliedskarte vom a de a ze liegt im Handschuhfach.", "gold": "Die Mitgliedskarte vom ADAC liegt im Handschuhfach.", "ents": ["ADAC"], "lang": "de"}
+{"say": "Dafür brauchen wir eine Erlaubnis von der bafin.", "gold": "Dafür brauchen wir eine Erlaubnis von der BaFin.", "ents": ["BaFin"], "lang": "de"}
+{"say": "Die bafin hat das Geschäftsmodell genau geprüft.", "gold": "Die BaFin hat das Geschäftsmodell genau geprüft.", "ents": ["BaFin"], "lang": "de"}
+{"say": "Ist der Anbieter überhaupt bei der bafin registriert?", "gold": "Ist der Anbieter überhaupt bei der BaFin registriert?", "ents": ["BaFin"], "lang": "de"}
+{"say": "Wir warten noch auf die Rückmeldung der bafin.", "gold": "Wir warten noch auf die Rückmeldung der BaFin.", "ents": ["BaFin"], "lang": "de"}
+{"say": "Die bafin warnt gerade vor dieser Plattform.", "gold": "Die BaFin warnt gerade vor dieser Plattform.", "ents": ["BaFin"], "lang": "de"}
+{"say": "Der Vermieter will eine Auskunft von der schufa sehen.", "gold": "Der Vermieter will eine Auskunft von der SCHUFA sehen.", "ents": ["SCHUFA"], "lang": "de"}
+{"say": "Hast du einen negativen Eintrag bei der schufa?", "gold": "Hast du einen negativen Eintrag bei der SCHUFA?", "ents": ["SCHUFA"], "lang": "de"}
+{"say": "Die Auskunft der schufa kann man einmal im Jahr kostenlos anfordern.", "gold": "Die Auskunft der SCHUFA kann man einmal im Jahr kostenlos anfordern.", "ents": ["SCHUFA"], "lang": "de"}
+{"say": "Ohne saubere schufa bekommst du den Kredit nicht.", "gold": "Ohne saubere SCHUFA bekommst du den Kredit nicht.", "ents": ["SCHUFA"], "lang": "de"}
+{"say": "Die Bank fragt vor dem Vertrag immer bei der schufa an.", "gold": "Die Bank fragt vor dem Vertrag immer bei der SCHUFA an.", "ents": ["SCHUFA"], "lang": "de"}
+{"say": "Für die Musik auf der Feier müssen wir gema zahlen.", "gold": "Für die Musik auf der Feier müssen wir GEMA zahlen.", "ents": ["GEMA"], "lang": "de"}
+{"say": "Ist der Song frei von gema oder kostet das etwas?", "gold": "Ist der Song frei von GEMA oder kostet das etwas?", "ents": ["GEMA"], "lang": "de"}
+{"say": "Die gema hat uns eine Rechnung für das Sommerfest geschickt.", "gold": "Die GEMA hat uns eine Rechnung für das Sommerfest geschickt.", "ents": ["GEMA"], "lang": "de"}
+{"say": "Melde die Veranstaltung bitte rechtzeitig bei der gema an.", "gold": "Melde die Veranstaltung bitte rechtzeitig bei der GEMA an.", "ents": ["GEMA"], "lang": "de"}
+{"say": "Wegen der gema nehmen wir lieber lizenzfreie Musik fürs Video.", "gold": "Wegen der GEMA nehmen wir lieber lizenzfreie Musik fürs Video.", "ents": ["GEMA"], "lang": "de"}
+{"say": "Der Steuerberater schickt die be we a immer zum Monatsanfang.", "gold": "Der Steuerberater schickt die BWA immer zum Monatsanfang.", "ents": ["BWA"], "lang": "de"}
+{"say": "Die Bank möchte für den Kredit die aktuelle be we a sehen.", "gold": "Die Bank möchte für den Kredit die aktuelle BWA sehen.", "ents": ["BWA"], "lang": "de"}
+{"say": "Laut be we a lagen die Kosten im März deutlich höher.", "gold": "Laut BWA lagen die Kosten im März deutlich höher.", "ents": ["BWA"], "lang": "de"}
+{"say": "Kannst du mir die be we a vom letzten Quartal weiterleiten?", "gold": "Kannst du mir die BWA vom letzten Quartal weiterleiten?", "ents": ["BWA"], "lang": "de"}
+{"say": "In der be we a fehlt noch die Abschreibung für die Maschinen.", "gold": "In der BWA fehlt noch die Abschreibung für die Maschinen.", "ents": ["BWA"], "lang": "de"}
+{"say": "Als Freiberufler mache ich nur eine e ü er.", "gold": "Als Freiberufler mache ich nur eine EÜR.", "ents": ["EÜR"], "lang": "de"}
+{"say": "Die e ü er für letztes Jahr ist fast fertig.", "gold": "Die EÜR für letztes Jahr ist fast fertig.", "ents": ["EÜR"], "lang": "de"}
+{"say": "Reicht bei dem Umsatz noch eine e ü er oder brauchen wir eine Bilanz?", "gold": "Reicht bei dem Umsatz noch eine EÜR oder brauchen wir eine Bilanz?", "ents": ["EÜR"], "lang": "de"}
+{"say": "Ich trage die Fahrtkosten gleich in die e ü er ein.", "gold": "Ich trage die Fahrtkosten gleich in die EÜR ein.", "ents": ["EÜR"], "lang": "de"}
+{"say": "Die Anlage e ü er muss mit der Steuererklärung abgegeben werden.", "gold": "Die Anlage EÜR muss mit der Steuererklärung abgegeben werden.", "ents": ["EÜR"], "lang": "de"}
+{"say": "Den Laptop schreiben wir über die afa auf drei Jahre ab.", "gold": "Den Laptop schreiben wir über die AfA auf drei Jahre ab.", "ents": ["AfA"], "lang": "de"}
+{"say": "Wie hoch ist die afa für das Firmenauto pro Jahr?", "gold": "Wie hoch ist die AfA für das Firmenauto pro Jahr?", "ents": ["AfA"], "lang": "de"}
+{"say": "Die afa für das Gebäude läuft noch zwanzig Jahre.", "gold": "Die AfA für das Gebäude läuft noch zwanzig Jahre.", "ents": ["AfA"], "lang": "de"}
+{"say": "Schau in der Tabelle für die afa nach der Nutzungsdauer.", "gold": "Schau in der Tabelle für die AfA nach der Nutzungsdauer.", "ents": ["AfA"], "lang": "de"}
+{"say": "Durch die afa sinkt der Gewinn in diesem Jahr deutlich.", "gold": "Durch die AfA sinkt der Gewinn in diesem Jahr deutlich.", "ents": ["AfA"], "lang": "de"}
+{"say": "Das musst du mit ha er abstimmen, bevor du zusagst.", "gold": "Das musst du mit HR abstimmen, bevor du zusagst.", "ents": ["HR"], "lang": "de"}
+{"say": "Die Kollegin aus ha er meldet sich wegen dem Vertrag.", "gold": "Die Kollegin aus HR meldet sich wegen dem Vertrag.", "ents": ["HR"], "lang": "de"}
+{"say": "Hat eitsch ar die Stellenanzeige schon freigegeben?", "gold": "Hat HR die Stellenanzeige schon freigegeben?", "ents": ["HR"], "lang": "de"}
+{"say": "Schick den Urlaubsantrag bitte direkt an eitsch ar.", "gold": "Schick den Urlaubsantrag bitte direkt an HR.", "ents": ["HR"], "lang": "de"}
+{"say": "Laut ha er startet der neue Kollege am ersten März.", "gold": "Laut HR startet der neue Kollege am ersten März.", "ents": ["HR"], "lang": "de"}
+{"say": "Ohne fau pe en komme ich nicht auf das Laufwerk.", "gold": "Ohne VPN komme ich nicht auf das Laufwerk.", "ents": ["VPN"], "lang": "de"}
+{"say": "Ist dein fau pe en gerade verbunden oder nicht?", "gold": "Ist dein VPN gerade verbunden oder nicht?", "ents": ["VPN"], "lang": "de"}
+{"say": "Das fau pe en bricht im Zug ständig ab.", "gold": "Das VPN bricht im Zug ständig ab.", "ents": ["VPN"], "lang": "de"}
+{"say": "Bitte schalte das fau pe en ein, bevor du dich anmeldest.", "gold": "Bitte schalte das VPN ein, bevor du dich anmeldest.", "ents": ["VPN"], "lang": "de"}
+{"say": "Die IT richtet dir morgen den Zugang zum fau pe en ein.", "gold": "Die IT richtet dir morgen den Zugang zum VPN ein.", "ents": ["VPN"], "lang": "de"}
+{"say": "Die Auswertung habe ich schnell in siekwel geschrieben.", "gold": "Die Auswertung habe ich schnell in SQL geschrieben.", "ents": ["SQL"], "lang": "de"}
+{"say": "Kannst du die Abfrage in siekwel noch mal prüfen?", "gold": "Kannst du die Abfrage in SQL noch mal prüfen?", "ents": ["SQL"], "lang": "de"}
+{"say": "Für den Job solltest du etwas es ku el können.", "gold": "Für den Job solltest du etwas SQL können.", "ents": ["SQL"], "lang": "de"}
+{"say": "Ich lerne gerade siekwel, um die Berichte selbst zu bauen.", "gold": "Ich lerne gerade SQL, um die Berichte selbst zu bauen.", "ents": ["SQL"], "lang": "de"}
+{"say": "Mit siekwel geht das in zwei Zeilen.", "gold": "Mit SQL geht das in zwei Zeilen.", "ents": ["SQL"], "lang": "de"}
+{"say": "Schick mir bitte die u er el von der Testseite.", "gold": "Schick mir bitte die URL von der Testseite.", "ents": ["URL"], "lang": "de"}
+{"say": "Die u er el in der Mail führt ins Leere.", "gold": "Die URL in der Mail führt ins Leere.", "ents": ["URL"], "lang": "de"}
+{"say": "Unter welcher u er el finde ich das Formular?", "gold": "Unter welcher URL finde ich das Formular?", "ents": ["URL"], "lang": "de"}
+{"say": "Kopier die u er el einfach in den Browser.", "gold": "Kopier die URL einfach in den Browser.", "ents": ["URL"], "lang": "de"}
+{"say": "Wir müssen die alte u er el auf die neue Seite umleiten.", "gold": "Wir müssen die alte URL auf die neue Seite umleiten.", "ents": ["URL"], "lang": "de"}
+{"say": "Wir verkaufen die Software als sass im Abo.", "gold": "Wir verkaufen die Software als SaaS im Abo.", "ents": ["SaaS"], "lang": "de"}
+{"say": "Das Geschäftsmodell ist klassisches sass für kleine Betriebe.", "gold": "Das Geschäftsmodell ist klassisches SaaS für kleine Betriebe.", "ents": ["SaaS"], "lang": "de"}
+{"say": "Im Bereich sass sind die Margen ziemlich hoch.", "gold": "Im Bereich SaaS sind die Margen ziemlich hoch.", "ents": ["SaaS"], "lang": "de"}
+{"say": "Er hat zehn Jahre Erfahrung im Vertrieb von sass.", "gold": "Er hat zehn Jahre Erfahrung im Vertrieb von SaaS.", "ents": ["SaaS"], "lang": "de"}
+{"say": "Lohnt sich sass für uns oder kaufen wir lieber eine Lizenz?", "gold": "Lohnt sich SaaS für uns oder kaufen wir lieber eine Lizenz?", "ents": ["SaaS"], "lang": "de"}
+{"say": "Wir konzentrieren uns komplett auf bi tu bi.", "gold": "Wir konzentrieren uns komplett auf B2B.", "ents": ["B2B"], "lang": "de"}
+{"say": "Im bi tu bi dauern die Verkaufszyklen deutlich länger.", "gold": "Im B2B dauern die Verkaufszyklen deutlich länger.", "ents": ["B2B"], "lang": "de"}
+{"say": "Ist das Produkt eher für bi tu bi oder für Endkunden gedacht?", "gold": "Ist das Produkt eher für B2B oder für Endkunden gedacht?", "ents": ["B2B"], "lang": "de"}
+{"say": "Unser Shop für bi tu bi geht nächste Woche online.", "gold": "Unser Shop für B2B geht nächste Woche online.", "ents": ["B2B"], "lang": "de"}
+{"say": "Sie leitet bei uns den Vertrieb für bi tu bi.", "gold": "Sie leitet bei uns den Vertrieb für B2B.", "ents": ["B2B"], "lang": "de"}
+{"say": "Hast du dein o ka er für das nächste Quartal schon formuliert?", "gold": "Hast du dein OKR für das nächste Quartal schon formuliert?", "ents": ["OKR"], "lang": "de"}
+{"say": "Das o ka er vom Marketing ist viel zu ehrgeizig.", "gold": "Das OKR vom Marketing ist viel zu ehrgeizig.", "ents": ["OKR"], "lang": "de"}
+{"say": "Wir besprechen jedes o ka er am Montag im Team.", "gold": "Wir besprechen jedes OKR am Montag im Team.", "ents": ["OKR"], "lang": "de"}
+{"say": "Zu diesem o ka er fehlt noch ein messbares Ergebnis.", "gold": "Zu diesem OKR fehlt noch ein messbares Ergebnis.", "ents": ["OKR"], "lang": "de"}
+{"say": "Mein wichtigstes o ka er ist die Senkung der Kündigungsquote.", "gold": "Mein wichtigstes OKR ist die Senkung der Kündigungsquote.", "ents": ["OKR"], "lang": "de"}
+{"say": "Vor dem Gespräch müssen beide Seiten ein en de a unterschreiben.", "gold": "Vor dem Gespräch müssen beide Seiten ein NDA unterschreiben.", "ents": ["NDA"], "lang": "de"}
+{"say": "Hast du das en de a schon an den Kunden geschickt?", "gold": "Hast du das NDA schon an den Kunden geschickt?", "ents": ["NDA"], "lang": "de"}
+{"say": "Ohne en de a zeigen wir die Zahlen nicht.", "gold": "Ohne NDA zeigen wir die Zahlen nicht.", "ents": ["NDA"], "lang": "de"}
+{"say": "Das en de a gilt für zwei Jahre nach Projektende.", "gold": "Das NDA gilt für zwei Jahre nach Projektende.", "ents": ["NDA"], "lang": "de"}
+{"say": "Unser Anwalt hat das en de a noch mal angepasst.", "gold": "Unser Anwalt hat das NDA noch mal angepasst.", "ents": ["NDA"], "lang": "de"}
+{"say": "Das Paket kommt morgen mit de ha el.", "gold": "Das Paket kommt morgen mit DHL.", "ents": ["DHL"], "lang": "de"}
+{"say": "Die Sendung liegt laut de ha el in der Filiale.", "gold": "Die Sendung liegt laut DHL in der Filiale.", "ents": ["DHL"], "lang": "de"}
+{"say": "Hast du die Nummer zur Verfolgung von de ha el?", "gold": "Hast du die Nummer zur Verfolgung von DHL?", "ents": ["DHL"], "lang": "de"}
+{"say": "Der Bote von de ha el hat wieder nicht geklingelt.", "gold": "Der Bote von DHL hat wieder nicht geklingelt.", "ents": ["DHL"], "lang": "de"}
+{"say": "Wir verschicken alles mit de ha el, das klappt am besten.", "gold": "Wir verschicken alles mit DHL, das klappt am besten.", "ents": ["DHL"], "lang": "de"}
+{"say": "Ich nehme den i ze e um acht nach Berlin.", "gold": "Ich nehme den ICE um acht nach Berlin.", "ents": ["ICE"], "lang": "de"}
+{"say": "Der i ze e hat schon wieder vierzig Minuten Verspätung.", "gold": "Der ICE hat schon wieder vierzig Minuten Verspätung.", "ents": ["ICE"], "lang": "de"}
+{"say": "Sitzt du schon im i ze e oder noch am Bahnhof?", "gold": "Sitzt du schon im ICE oder noch am Bahnhof?", "ents": ["ICE"], "lang": "de"}
+{"say": "Im i ze e gibt es zum Glück Strom am Platz.", "gold": "Im ICE gibt es zum Glück Strom am Platz.", "ents": ["ICE"], "lang": "de"}
+{"say": "Mit dem i ze e bist du in vier Stunden in München.", "gold": "Mit dem ICE bist du in vier Stunden in München.", "ents": ["ICE"], "lang": "de"}
+{"say": "Wie lautet das Passwort für das we lan?", "gold": "Wie lautet das Passwort für das WLAN?", "ents": ["WLAN"], "lang": "de"}
+{"say": "Das we lan im Büro ist heute extrem langsam.", "gold": "Das WLAN im Büro ist heute extrem langsam.", "ents": ["WLAN"], "lang": "de"}
+{"say": "Gibt es im Hotel kostenloses we lan?", "gold": "Gibt es im Hotel kostenloses WLAN?", "ents": ["WLAN"], "lang": "de"}
+{"say": "Ich bin gerade nicht im we lan, ich rufe später an.", "gold": "Ich bin gerade nicht im WLAN, ich rufe später an.", "ents": ["WLAN"], "lang": "de"}
+{"say": "Der Drucker verbindet sich nicht mehr mit dem we lan.", "gold": "Der Drucker verbindet sich nicht mehr mit dem WLAN.", "ents": ["WLAN"], "lang": "de"}
+{"say": "Ich habe den Code gerade auf githab hochgeladen.", "gold": "Ich habe den Code gerade auf GitHub hochgeladen.", "ents": ["GitHub"], "lang": "de"}
+{"say": "Kannst du dir die Änderung auf githab anschauen?", "gold": "Kannst du dir die Änderung auf GitHub anschauen?", "ents": ["GitHub"], "lang": "de"}
+{"say": "Das Projekt liegt öffentlich auf githab.", "gold": "Das Projekt liegt öffentlich auf GitHub.", "ents": ["GitHub"], "lang": "de"}
+{"say": "Leg bitte ein Ticket auf githab an, sonst vergessen wir das.", "gold": "Leg bitte ein Ticket auf GitHub an, sonst vergessen wir das.", "ents": ["GitHub"], "lang": "de"}
+{"say": "Bei githab läuft der Test gerade noch durch.", "gold": "Bei GitHub läuft der Test gerade noch durch.", "ents": ["GitHub"], "lang": "de"}
+{"say": "Die neuen Entwürfe liegen in figma.", "gold": "Die neuen Entwürfe liegen in Figma.", "ents": ["Figma"], "lang": "de"}
+{"say": "Hast du in figma schon die Kommentare gesehen?", "gold": "Hast du in Figma schon die Kommentare gesehen?", "ents": ["Figma"], "lang": "de"}
+{"say": "Ich schicke dir gleich den Link zu figma.", "gold": "Ich schicke dir gleich den Link zu Figma.", "ents": ["Figma"], "lang": "de"}
+{"say": "In figma fehlt noch die mobile Ansicht.", "gold": "In Figma fehlt noch die mobile Ansicht.", "ents": ["Figma"], "lang": "de"}
+{"say": "Wir bauen den Prototyp direkt in figma.", "gold": "Wir bauen den Prototyp direkt in Figma.", "ents": ["Figma"], "lang": "de"}
+{"say": "Schreib mir das bitte kurz auf släck.", "gold": "Schreib mir das bitte kurz auf Slack.", "ents": ["Slack"], "lang": "de"}
+{"say": "Ich habe es im Kanal auf släck gepostet.", "gold": "Ich habe es im Kanal auf Slack gepostet.", "ents": ["Slack"], "lang": "de"}
+{"say": "Auf släck ist heute wieder die Hölle los.", "gold": "Auf Slack ist heute wieder die Hölle los.", "ents": ["Slack"], "lang": "de"}
+{"say": "Bist du gerade auf släck erreichbar?", "gold": "Bist du gerade auf Slack erreichbar?", "ents": ["Slack"], "lang": "de"}
+{"say": "Die Benachrichtigungen von släck schalte ich abends aus.", "gold": "Die Benachrichtigungen von Slack schalte ich abends aus.", "ents": ["Slack"], "lang": "de"}
+{"say": "Das Protokoll steht in nouschen unter Meetings.", "gold": "Das Protokoll steht in Notion unter Meetings.", "ents": ["Notion"], "lang": "de"}
+{"say": "Ich lege dafür eine Seite in nouschen an.", "gold": "Ich lege dafür eine Seite in Notion an.", "ents": ["Notion"], "lang": "de"}
+{"say": "Hast du den Plan in nouschen schon aktualisiert?", "gold": "Hast du den Plan in Notion schon aktualisiert?", "ents": ["Notion"], "lang": "de"}
+{"say": "Unsere ganze Dokumentation liegt in nouschen.", "gold": "Unsere ganze Dokumentation liegt in Notion.", "ents": ["Notion"], "lang": "de"}
+{"say": "In nouschen finde ich die Aufgabenliste nicht mehr.", "gold": "In Notion finde ich die Aufgabenliste nicht mehr.", "ents": ["Notion"], "lang": "de"}
+{"say": "Leg dafür bitte ein Ticket in dschira an.", "gold": "Leg dafür bitte ein Ticket in Jira an.", "ents": ["Jira"], "lang": "de"}
+{"say": "Das Ticket in dschira ist noch offen.", "gold": "Das Ticket in Jira ist noch offen.", "ents": ["Jira"], "lang": "de"}
+{"say": "Ich habe den Fehler in dschira dokumentiert.", "gold": "Ich habe den Fehler in Jira dokumentiert.", "ents": ["Jira"], "lang": "de"}
+{"say": "Wer pflegt eigentlich das Board in dschira?", "gold": "Wer pflegt eigentlich das Board in Jira?", "ents": ["Jira"], "lang": "de"}
+{"say": "In dschira steht die Aufgabe schon auf erledigt.", "gold": "In Jira steht die Aufgabe schon auf erledigt.", "ents": ["Jira"], "lang": "de"}
+{"say": "Die Anleitung findest du in konfluenz.", "gold": "Die Anleitung findest du in Confluence.", "ents": ["Confluence"], "lang": "de"}
+{"say": "Ich schreibe die Entscheidung noch in konfluenz auf.", "gold": "Ich schreibe die Entscheidung noch in Confluence auf.", "ents": ["Confluence"], "lang": "de"}
+{"say": "In konfluenz ist die Seite leider völlig veraltet.", "gold": "In Confluence ist die Seite leider völlig veraltet.", "ents": ["Confluence"], "lang": "de"}
+{"say": "Hast du Schreibrechte für den Bereich in konfluenz?", "gold": "Hast du Schreibrechte für den Bereich in Confluence?", "ents": ["Confluence"], "lang": "de"}
+{"say": "Verlinke das Konzept bitte in konfluenz.", "gold": "Verlinke das Konzept bitte in Confluence.", "ents": ["Confluence"], "lang": "de"}
+{"say": "Ich schicke dir die Liste als exel Datei.", "gold": "Ich schicke dir die Liste als Excel Datei.", "ents": ["Excel"], "lang": "de"}
+{"say": "Die Kalkulation habe ich in exel gebaut.", "gold": "Die Kalkulation habe ich in Excel gebaut.", "ents": ["Excel"], "lang": "de"}
+{"say": "Kannst du die Zahlen aus exel ins System übertragen?", "gold": "Kannst du die Zahlen aus Excel ins System übertragen?", "ents": ["Excel"], "lang": "de"}
+{"say": "In exel ist die Formel in Spalte C kaputt.", "gold": "In Excel ist die Formel in Spalte C kaputt.", "ents": ["Excel"], "lang": "de"}
+{"say": "Mach mir bitte eine kurze Übersicht in exel.", "gold": "Mach mir bitte eine kurze Übersicht in Excel.", "ents": ["Excel"], "lang": "de"}
+{"say": "Die Präsentation mache ich heute Abend in pauerpeunt fertig.", "gold": "Die Präsentation mache ich heute Abend in PowerPoint fertig.", "ents": ["PowerPoint"], "lang": "de"}
+{"say": "Schick mir die Folien bitte als pauerpeunt.", "gold": "Schick mir die Folien bitte als PowerPoint.", "ents": ["PowerPoint"], "lang": "de"}
+{"say": "In pauerpeunt verrutschen ständig die Bilder.", "gold": "In PowerPoint verrutschen ständig die Bilder.", "ents": ["PowerPoint"], "lang": "de"}
+{"say": "Brauchen wir wirklich wieder vierzig Folien in pauerpeunt?", "gold": "Brauchen wir wirklich wieder vierzig Folien in PowerPoint?", "ents": ["PowerPoint"], "lang": "de"}
+{"say": "Die Vorlage für pauerpeunt liegt im gemeinsamen Ordner.", "gold": "Die Vorlage für PowerPoint liegt im gemeinsamen Ordner.", "ents": ["PowerPoint"], "lang": "de"}
+{"say": "Ich habe die Datei in gugel dreif abgelegt.", "gold": "Ich habe die Datei in Google Drive abgelegt.", "ents": ["Google Drive"], "lang": "de"}
+{"say": "Der Ordner in gugel dreif ist für alle freigegeben.", "gold": "Der Ordner in Google Drive ist für alle freigegeben.", "ents": ["Google Drive"], "lang": "de"}
+{"say": "Lade die Fotos bitte in gugel dreif hoch.", "gold": "Lade die Fotos bitte in Google Drive hoch.", "ents": ["Google Drive"], "lang": "de"}
+{"say": "Hast du Zugriff auf den Vertrag in gugel dreif?", "gold": "Hast du Zugriff auf den Vertrag in Google Drive?", "ents": ["Google Drive"], "lang": "de"}
+{"say": "In gugel dreif finde ich die alte Version nicht mehr.", "gold": "In Google Drive finde ich die alte Version nicht mehr.", "ents": ["Google Drive"], "lang": "de"}
+{"say": "Wir treffen uns um drei bei suum.", "gold": "Wir treffen uns um drei bei Zoom.", "ents": ["Zoom"], "lang": "de"}
+{"say": "Schickst du mir noch den Link für suum?", "gold": "Schickst du mir noch den Link für Zoom?", "ents": ["Zoom"], "lang": "de"}
+{"say": "Der Anruf über suum ist ständig abgebrochen.", "gold": "Der Anruf über Zoom ist ständig abgebrochen.", "ents": ["Zoom"], "lang": "de"}
+{"say": "Ich bin schon im Raum bei suum und warte.", "gold": "Ich bin schon im Raum bei Zoom und warte.", "ents": ["Zoom"], "lang": "de"}
+{"say": "Das Seminar findet nur über suum statt.", "gold": "Das Seminar findet nur über Zoom statt.", "ents": ["Zoom"], "lang": "de"}
+{"say": "Lass uns die Ideen auf dem Board in miro sammeln.", "gold": "Lass uns die Ideen auf dem Board in Miro sammeln.", "ents": ["Miro"], "lang": "de"}
+{"say": "Ich habe den Ablauf in miro aufgezeichnet.", "gold": "Ich habe den Ablauf in Miro aufgezeichnet.", "ents": ["Miro"], "lang": "de"}
+{"say": "Der Link zu miro steht in der Einladung.", "gold": "Der Link zu Miro steht in der Einladung.", "ents": ["Miro"], "lang": "de"}
+{"say": "In miro kann jeder gleichzeitig Zettel kleben.", "gold": "In Miro kann jeder gleichzeitig Zettel kleben.", "ents": ["Miro"], "lang": "de"}
+{"say": "Hast du das Board in miro schon aufgeräumt?", "gold": "Hast du das Board in Miro schon aufgeräumt?", "ents": ["Miro"], "lang": "de"}
+{"say": "Die Seite wird automatisch über wörsel ausgeliefert.", "gold": "Die Seite wird automatisch über Vercel ausgeliefert.", "ents": ["Vercel"], "lang": "de"}
+{"say": "Bei versel ist der letzte Build fehlgeschlagen.", "gold": "Bei Vercel ist der letzte Build fehlgeschlagen.", "ents": ["Vercel"], "lang": "de"}
+{"say": "Ich habe die Domain gerade bei versel eingetragen.", "gold": "Ich habe die Domain gerade bei Vercel eingetragen.", "ents": ["Vercel"], "lang": "de"}
+{"say": "Schau mal in die Logs bei wörsel.", "gold": "Schau mal in die Logs bei Vercel.", "ents": ["Vercel"], "lang": "de"}
+{"say": "Die Vorschau von versel kannst du dem Kunden zeigen.", "gold": "Die Vorschau von Vercel kannst du dem Kunden zeigen.", "ents": ["Vercel"], "lang": "de"}
+{"say": "Der Fehler taucht seit gestern in sentri auf.", "gold": "Der Fehler taucht seit gestern in Sentry auf.", "ents": ["Sentry"], "lang": "de"}
+{"say": "Schau bitte in sentri nach, wie oft das passiert.", "gold": "Schau bitte in Sentry nach, wie oft das passiert.", "ents": ["Sentry"], "lang": "de"}
+{"say": "sentri meldet schon wieder einen Absturz beim Login.", "gold": "Sentry meldet schon wieder einen Absturz beim Login.", "ents": ["Sentry"], "lang": "de"}
+{"say": "Ich habe den Alarm in sentri stummgeschaltet.", "gold": "Ich habe den Alarm in Sentry stummgeschaltet.", "ents": ["Sentry"], "lang": "de"}
+{"say": "Laut sentri betrifft das nur alte Versionen.", "gold": "Laut Sentry betrifft das nur alte Versionen.", "ents": ["Sentry"], "lang": "de"}
+{"say": "Ich habe den Text kurz von tschätt dschi pi ti glätten lassen.", "gold": "Ich habe den Text kurz von ChatGPT glätten lassen.", "ents": ["ChatGPT"], "lang": "de"}
+{"say": "Frag doch einfach tschätt dschi pi ti nach einer Vorlage.", "gold": "Frag doch einfach ChatGPT nach einer Vorlage.", "ents": ["ChatGPT"], "lang": "de"}
+{"say": "tschätt dschi pi ti hat mir die Formel in einer Minute erklärt.", "gold": "ChatGPT hat mir die Formel in einer Minute erklärt.", "ents": ["ChatGPT"], "lang": "de"}
+{"say": "Die Zusammenfassung von chat ge pe te war leider ungenau.", "gold": "Die Zusammenfassung von ChatGPT war leider ungenau.", "ents": ["ChatGPT"], "lang": "de"}
+{"say": "Nutzt ihr tschätt dschi pi ti auch für Kundenmails?", "gold": "Nutzt ihr ChatGPT auch für Kundenmails?", "ents": ["ChatGPT"], "lang": "de"}
+{"say": "Ich lasse klod gerade den Vertrag zusammenfassen.", "gold": "Ich lasse Claude gerade den Vertrag zusammenfassen.", "ents": ["Claude"], "lang": "de"}
+{"say": "klod hat den Fehler im Code sofort gefunden.", "gold": "Claude hat den Fehler im Code sofort gefunden.", "ents": ["Claude"], "lang": "de"}
+{"say": "Frag mal klod, ob die Übersetzung so passt.", "gold": "Frag mal Claude, ob die Übersetzung so passt.", "ents": ["Claude"], "lang": "de"}
+{"say": "Mit klod habe ich heute den ganzen Bericht überarbeitet.", "gold": "Mit Claude habe ich heute den ganzen Bericht überarbeitet.", "ents": ["Claude"], "lang": "de"}
+{"say": "Hast du das schon mal klod ausprobieren lassen?", "gold": "Hast du das schon mal Claude ausprobieren lassen?", "ents": ["Claude"], "lang": "de"}
+{"say": "Ich diktiere meine Notizen inzwischen nur noch mit däsi.", "gold": "Ich diktiere meine Notizen inzwischen nur noch mit Daisy.", "ents": ["Daisy"], "lang": "de"}
+{"say": "däsi hat das Meeting komplett mitgeschrieben.", "gold": "Daisy hat das Meeting komplett mitgeschrieben.", "ents": ["Daisy"], "lang": "de"}
+{"say": "Die Zusammenfassung von däsi schicke ich dir gleich.", "gold": "Die Zusammenfassung von Daisy schicke ich dir gleich.", "ents": ["Daisy"], "lang": "de"}
+{"say": "Mit däsi geht das Protokoll viel schneller.", "gold": "Mit Daisy geht das Protokoll viel schneller.", "ents": ["Daisy"], "lang": "de"}
+{"say": "Hast du däsi schon auf dem neuen Rechner installiert?", "gold": "Hast du Daisy schon auf dem neuen Rechner installiert?", "ents": ["Daisy"], "lang": "de"}
+{"say": "Die Mail habe ich gerade in pidscho beantwortet.", "gold": "Die Mail habe ich gerade in Pidgo beantwortet.", "ents": ["Pidgo"], "lang": "de"}
+{"say": "pidscho sortiert meine Post schon ganz ordentlich.", "gold": "Pidgo sortiert meine Post schon ganz ordentlich.", "ents": ["Pidgo"], "lang": "de"}
+{"say": "Hast du das Konto in pidscho schon verbunden?", "gold": "Hast du das Konto in Pidgo schon verbunden?", "ents": ["Pidgo"], "lang": "de"}
+{"say": "In pidscho sehe ich die Nachricht vom Kunden nicht.", "gold": "In Pidgo sehe ich die Nachricht vom Kunden nicht.", "ents": ["Pidgo"], "lang": "de"}
+{"say": "Seit ich pidscho nutze, ist mein Posteingang leer.", "gold": "Seit ich Pidgo nutze, ist mein Posteingang leer.", "ents": ["Pidgo"], "lang": "de"}
+{"say": "Die Aufgabe liegt in karto unter diesem Projekt.", "gold": "Die Aufgabe liegt in Karto unter diesem Projekt.", "ents": ["Karto"], "lang": "de"}
+{"say": "Ich habe das in karto als erledigt markiert.", "gold": "Ich habe das in Karto als erledigt markiert.", "ents": ["Karto"], "lang": "de"}
+{"say": "Schau mal in karto nach, was heute ansteht.", "gold": "Schau mal in Karto nach, was heute ansteht.", "ents": ["Karto"], "lang": "de"}
+{"say": "karto zeigt mir gerade drei offene Fragen an.", "gold": "Karto zeigt mir gerade drei offene Fragen an.", "ents": ["Karto"], "lang": "de"}
+{"say": "Leg den Punkt bitte in karto an.", "gold": "Leg den Punkt bitte in Karto an.", "ents": ["Karto"], "lang": "de"}
+{"say": "Ich habe sie über linkt in angeschrieben.", "gold": "Ich habe sie über LinkedIn angeschrieben.", "ents": ["LinkedIn"], "lang": "de"}
+{"say": "Die Stelle ist seit gestern auf linkt in ausgeschrieben.", "gold": "Die Stelle ist seit gestern auf LinkedIn ausgeschrieben.", "ents": ["LinkedIn"], "lang": "de"}
+{"say": "Hast du den Beitrag auf linkt in gesehen?", "gold": "Hast du den Beitrag auf LinkedIn gesehen?", "ents": ["LinkedIn"], "lang": "de"}
+{"say": "Er postet jeden Tag irgendwas auf linkt in.", "gold": "Er postet jeden Tag irgendwas auf LinkedIn.", "ents": ["LinkedIn"], "lang": "de"}
+{"say": "Schick mir bitte ihr Profil auf linkt in.", "gold": "Schick mir bitte ihr Profil auf LinkedIn.", "ents": ["LinkedIn"], "lang": "de"}
+{"say": "Schreib mir einfach kurz auf wotsäpp.", "gold": "Schreib mir einfach kurz auf WhatsApp.", "ents": ["WhatsApp"], "lang": "de"}
+{"say": "Ich habe dir die Fotos per wotsäpp geschickt.", "gold": "Ich habe dir die Fotos per WhatsApp geschickt.", "ents": ["WhatsApp"], "lang": "de"}
+{"say": "In der Gruppe auf wotsäpp steht die Adresse.", "gold": "In der Gruppe auf WhatsApp steht die Adresse.", "ents": ["WhatsApp"], "lang": "de"}
+{"say": "Hast du meine Nachricht auf wotsäpp gelesen?", "gold": "Hast du meine Nachricht auf WhatsApp gelesen?", "ents": ["WhatsApp"], "lang": "de"}
+{"say": "Die Kunden melden sich immer öfter über wotsäpp.", "gold": "Die Kunden melden sich immer öfter über WhatsApp.", "ents": ["WhatsApp"], "lang": "de"}
+{"say": "Wollen wir heute Mittag bei lieferando bestellen?", "gold": "Wollen wir heute Mittag bei Lieferando bestellen?", "ents": ["Lieferando"], "lang": "de"}
+{"say": "Das Essen von lieferando kam eine Stunde zu spät.", "gold": "Das Essen von Lieferando kam eine Stunde zu spät.", "ents": ["Lieferando"], "lang": "de"}
+{"say": "Ich habe noch einen Gutschein für lieferando.", "gold": "Ich habe noch einen Gutschein für Lieferando.", "ents": ["Lieferando"], "lang": "de"}
+{"say": "Der Fahrer von lieferando steht unten vor der Tür.", "gold": "Der Fahrer von Lieferando steht unten vor der Tür.", "ents": ["Lieferando"], "lang": "de"}
+{"say": "Bei lieferando gibt es den Laden leider nicht.", "gold": "Bei Lieferando gibt es den Laden leider nicht.", "ents": ["Lieferando"], "lang": "de"}
+{"say": "Den Urlaub trägst du bitte in personio ein.", "gold": "Den Urlaub trägst du bitte in Personio ein.", "ents": ["Personio"], "lang": "de"}
+{"say": "Die Abrechnung findest du in personio unter Dokumente.", "gold": "Die Abrechnung findest du in Personio unter Dokumente.", "ents": ["Personio"], "lang": "de"}
+{"say": "Hast du deine Krankmeldung schon in personio hochgeladen?", "gold": "Hast du deine Krankmeldung schon in Personio hochgeladen?", "ents": ["Personio"], "lang": "de"}
+{"say": "In personio fehlt noch meine neue Adresse.", "gold": "In Personio fehlt noch meine neue Adresse.", "ents": ["Personio"], "lang": "de"}
+{"say": "Die Bewerbungen laufen alle über personio.", "gold": "Die Bewerbungen laufen alle über Personio.", "ents": ["Personio"], "lang": "de"}
+{"say": "Mein Konto ist seit drei Jahren bei en sechsundzwanzig.", "gold": "Mein Konto ist seit drei Jahren bei N26.", "ents": ["N26"], "lang": "de"}
+{"say": "Die Karte von en sechsundzwanzig funktioniert auch im Ausland ohne Gebühren.", "gold": "Die Karte von N26 funktioniert auch im Ausland ohne Gebühren.", "ents": ["N26"], "lang": "de"}
+{"say": "Bei en sechsundzwanzig sehe ich die Buchung sofort auf dem Handy.", "gold": "Bei N26 sehe ich die Buchung sofort auf dem Handy.", "ents": ["N26"], "lang": "de"}
+{"say": "Hast du die Überweisung von en sechsundzwanzig schon bekommen?", "gold": "Hast du die Überweisung von N26 schon bekommen?", "ents": ["N26"], "lang": "de"}
+{"say": "Ich überlege, mit dem Geschäftskonto zu en sechsundzwanzig zu wechseln.", "gold": "Ich überlege, mit dem Geschäftskonto zu N26 zu wechseln.", "ents": ["N26"], "lang": "de"}
+{"say": "Ich habe dir den Termin in autluck eingestellt.", "gold": "Ich habe dir den Termin in Outlook eingestellt.", "ents": ["Outlook"], "lang": "de"}
+{"say": "Die Einladung müsste schon in autluck sein.", "gold": "Die Einladung müsste schon in Outlook sein.", "ents": ["Outlook"], "lang": "de"}
+{"say": "autluck hat die Mail in den Spam verschoben.", "gold": "Outlook hat die Mail in den Spam verschoben.", "ents": ["Outlook"], "lang": "de"}
+{"say": "Schau bitte in meinem Kalender in autluck nach.", "gold": "Schau bitte in meinem Kalender in Outlook nach.", "ents": ["Outlook"], "lang": "de"}
+{"say": "Mein autluck stürzt seit dem Update ständig ab.", "gold": "Mein Outlook stürzt seit dem Update ständig ab.", "ents": ["Outlook"], "lang": "de"}
+{"say": "Die Karte ist in trello schon in der Spalte erledigt.", "gold": "Die Karte ist in Trello schon in der Spalte erledigt.", "ents": ["Trello"], "lang": "de"}
+{"say": "Ich habe die Aufgaben in trello neu sortiert.", "gold": "Ich habe die Aufgaben in Trello neu sortiert.", "ents": ["Trello"], "lang": "de"}
+{"say": "Hängst du die Datei bitte in trello an?", "gold": "Hängst du die Datei bitte in Trello an?", "ents": ["Trello"], "lang": "de"}
+{"say": "In trello sieht man gut, wer woran arbeitet.", "gold": "In Trello sieht man gut, wer woran arbeitet.", "ents": ["Trello"], "lang": "de"}
+{"say": "Wir planen den Umzug mit einem Board in trello.", "gold": "Wir planen den Umzug mit einem Board in Trello.", "ents": ["Trello"], "lang": "de"}
+{"say": "Die Aufgabe ist dir in asana zugewiesen.", "gold": "Die Aufgabe ist dir in Asana zugewiesen.", "ents": ["Asana"], "lang": "de"}
+{"say": "Trag die Frist bitte in asana ein.", "gold": "Trag die Frist bitte in Asana ein.", "ents": ["Asana"], "lang": "de"}
+{"say": "In asana sind noch zwölf Punkte offen.", "gold": "In Asana sind noch zwölf Punkte offen.", "ents": ["Asana"], "lang": "de"}
+{"say": "Ich kommentiere das gleich in asana.", "gold": "Ich kommentiere das gleich in Asana.", "ents": ["Asana"], "lang": "de"}
+{"say": "Nutzt euer Team asana oder etwas anderes?", "gold": "Nutzt euer Team Asana oder etwas anderes?", "ents": ["Asana"], "lang": "de"}
+{"say": "Die Fotos liegen in der dropbox.", "gold": "Die Fotos liegen in der Dropbox.", "ents": ["Dropbox"], "lang": "de"}
+{"say": "Ich teile den Ordner über dropbox mit dir.", "gold": "Ich teile den Ordner über Dropbox mit dir.", "ents": ["Dropbox"], "lang": "de"}
+{"say": "Meine dropbox ist schon wieder voll.", "gold": "Meine Dropbox ist schon wieder voll.", "ents": ["Dropbox"], "lang": "de"}
+{"say": "Kannst du die Datei aus der dropbox herunterladen?", "gold": "Kannst du die Datei aus der Dropbox herunterladen?", "ents": ["Dropbox"], "lang": "de"}
+{"say": "Der Link zur dropbox ist leider abgelaufen.", "gold": "Der Link zur Dropbox ist leider abgelaufen.", "ents": ["Dropbox"], "lang": "de"}
+{"say": "Der Kontakt ist in habspot schon angelegt.", "gold": "Der Kontakt ist in HubSpot schon angelegt.", "ents": ["HubSpot"], "lang": "de"}
+{"say": "Die Kampagne verschicken wir über habspot.", "gold": "Die Kampagne verschicken wir über HubSpot.", "ents": ["HubSpot"], "lang": "de"}
+{"say": "In habspot sehe ich, wer die Mail geöffnet hat.", "gold": "In HubSpot sehe ich, wer die Mail geöffnet hat.", "ents": ["HubSpot"], "lang": "de"}
+{"say": "Hast du den Deal in habspot aktualisiert?", "gold": "Hast du den Deal in HubSpot aktualisiert?", "ents": ["HubSpot"], "lang": "de"}
+{"say": "Die Formulare auf der Seite kommen von habspot.", "gold": "Die Formulare auf der Seite kommen von HubSpot.", "ents": ["HubSpot"], "lang": "de"}
+{"say": "Trag das Gespräch bitte in sälsfors ein.", "gold": "Trag das Gespräch bitte in Salesforce ein.", "ents": ["Salesforce"], "lang": "de"}
+{"say": "In sälsfors steht der Kunde noch als Interessent.", "gold": "In Salesforce steht der Kunde noch als Interessent.", "ents": ["Salesforce"], "lang": "de"}
+{"say": "Der Bericht aus sälsfors stimmt nicht mit der Buchhaltung überein.", "gold": "Der Bericht aus Salesforce stimmt nicht mit der Buchhaltung überein.", "ents": ["Salesforce"], "lang": "de"}
+{"say": "Wer hat bei uns Adminrechte in sälsfors?", "gold": "Wer hat bei uns Adminrechte in Salesforce?", "ents": ["Salesforce"], "lang": "de"}
+{"say": "Die Zahlen ziehe ich jeden Freitag aus sälsfors.", "gold": "Die Zahlen ziehe ich jeden Freitag aus Salesforce.", "ents": ["Salesforce"], "lang": "de"}
+{"say": "Unser Shop läuft seit letztem Jahr auf schoppifei.", "gold": "Unser Shop läuft seit letztem Jahr auf Shopify.", "ents": ["Shopify"], "lang": "de"}
+{"say": "Die Bestellung ist in schoppifei schon als bezahlt markiert.", "gold": "Die Bestellung ist in Shopify schon als bezahlt markiert.", "ents": ["Shopify"], "lang": "de"}
+{"say": "Ich habe das neue Produkt in schoppifei angelegt.", "gold": "Ich habe das neue Produkt in Shopify angelegt.", "ents": ["Shopify"], "lang": "de"}
+{"say": "Bei schoppifei kann man den Versand ziemlich einfach einstellen.", "gold": "Bei Shopify kann man den Versand ziemlich einfach einstellen.", "ents": ["Shopify"], "lang": "de"}
+{"say": "Kommen die Zahlen direkt aus schoppifei?", "gold": "Kommen die Zahlen direkt aus Shopify?", "ents": ["Shopify"], "lang": "de"}
+{"say": "Die Zahlungen laufen bei uns über streip.", "gold": "Die Zahlungen laufen bei uns über Stripe.", "ents": ["Stripe"], "lang": "de"}
+{"say": "streip hat die Auszahlung für heute angekündigt.", "gold": "Stripe hat die Auszahlung für heute angekündigt.", "ents": ["Stripe"], "lang": "de"}
+{"say": "Im Konto bei streip sehe ich eine Rückbuchung.", "gold": "Im Konto bei Stripe sehe ich eine Rückbuchung.", "ents": ["Stripe"], "lang": "de"}
+{"say": "Hast du den Schlüssel für streip schon eingetragen?", "gold": "Hast du den Schlüssel für Stripe schon eingetragen?", "ents": ["Stripe"], "lang": "de"}
+{"say": "Die Gebühren von streip ziehen wir vom Umsatz ab.", "gold": "Die Gebühren von Stripe ziehen wir vom Umsatz ab.", "ents": ["Stripe"], "lang": "de"}
+{"say": "Ich schicke dir das Geld per päipäl.", "gold": "Ich schicke dir das Geld per PayPal.", "ents": ["PayPal"], "lang": "de"}
+{"say": "Kann man bei euch auch mit päipäl bezahlen?", "gold": "Kann man bei euch auch mit PayPal bezahlen?", "ents": ["PayPal"], "lang": "de"}
+{"say": "Das Geld ist schon auf meinem Konto bei päipäl.", "gold": "Das Geld ist schon auf meinem Konto bei PayPal.", "ents": ["PayPal"], "lang": "de"}
+{"say": "päipäl hat die Zahlung vorübergehend zurückgehalten.", "gold": "PayPal hat die Zahlung vorübergehend zurückgehalten.", "ents": ["PayPal"], "lang": "de"}
+{"say": "Hast du meine Adresse für päipäl noch?", "gold": "Hast du meine Adresse für PayPal noch?", "ents": ["PayPal"], "lang": "de"}
+{"say": "Viele Kunden zahlen bei uns über klarna auf Rechnung.", "gold": "Viele Kunden zahlen bei uns über Klarna auf Rechnung.", "ents": ["Klarna"], "lang": "de"}
+{"say": "Die Mahnung von klarna kam ohne Vorwarnung.", "gold": "Die Mahnung von Klarna kam ohne Vorwarnung.", "ents": ["Klarna"], "lang": "de"}
+{"say": "Ich habe die Schuhe mit klarna bezahlt.", "gold": "Ich habe die Schuhe mit Klarna bezahlt.", "ents": ["Klarna"], "lang": "de"}
+{"say": "Bietet der Shop auch Ratenzahlung über klarna an?", "gold": "Bietet der Shop auch Ratenzahlung über Klarna an?", "ents": ["Klarna"], "lang": "de"}
+{"say": "Die Rechnung von klarna ist erst in dreißig Tagen fällig.", "gold": "Die Rechnung von Klarna ist erst in dreißig Tagen fällig.", "ents": ["Klarna"], "lang": "de"}
+{"say": "Ich habe ihn vor ein paar Tagen auf ksing gefunden.", "gold": "Ich habe ihn vor ein paar Tagen auf Xing gefunden.", "ents": ["Xing"], "lang": "de"}
+{"say": "Bist du noch auf ksing aktiv?", "gold": "Bist du noch auf Xing aktiv?", "ents": ["Xing"], "lang": "de"}
+{"say": "Die Anfrage kam über ksing von einem Personalberater.", "gold": "Die Anfrage kam über Xing von einem Personalberater.", "ents": ["Xing"], "lang": "de"}
+{"say": "Mein Profil auf ksing ist seit Jahren nicht gepflegt.", "gold": "Mein Profil auf Xing ist seit Jahren nicht gepflegt.", "ents": ["Xing"], "lang": "de"}
+{"say": "In Deutschland schauen manche Firmen noch auf ksing.", "gold": "In Deutschland schauen manche Firmen noch auf Xing.", "ents": ["Xing"], "lang": "de"}
+{"say": "Dazu gibt es eine gute Anleitung auf jutjub.", "gold": "Dazu gibt es eine gute Anleitung auf YouTube.", "ents": ["YouTube"], "lang": "de"}
+{"say": "Wir laden das Video morgen bei jutjub hoch.", "gold": "Wir laden das Video morgen bei YouTube hoch.", "ents": ["YouTube"], "lang": "de"}
+{"say": "Ich habe das auf jutjub in zehn Minuten gelernt.", "gold": "Ich habe das auf YouTube in zehn Minuten gelernt.", "ents": ["YouTube"], "lang": "de"}
+{"say": "Der Kanal auf jutjub hat schon tausend Abonnenten.", "gold": "Der Kanal auf YouTube hat schon tausend Abonnenten.", "ents": ["YouTube"], "lang": "de"}
+{"say": "Schick mir den Link zu dem Video auf jutjub.", "gold": "Schick mir den Link zu dem Video auf YouTube.", "ents": ["YouTube"], "lang": "de"}
+{"say": "Wir posten die Fotos heute Abend auf instagramm.", "gold": "Wir posten die Fotos heute Abend auf Instagram.", "ents": ["Instagram"], "lang": "de"}
+{"say": "Sie hat uns über instagramm gefunden.", "gold": "Sie hat uns über Instagram gefunden.", "ents": ["Instagram"], "lang": "de"}
+{"say": "Der Beitrag auf instagramm lief richtig gut.", "gold": "Der Beitrag auf Instagram lief richtig gut.", "ents": ["Instagram"], "lang": "de"}
+{"say": "Hast du die Story auf instagramm gesehen?", "gold": "Hast du die Story auf Instagram gesehen?", "ents": ["Instagram"], "lang": "de"}
+{"say": "Auf instagramm folgen uns inzwischen fünftausend Leute.", "gold": "Auf Instagram folgen uns inzwischen fünftausend Leute.", "ents": ["Instagram"], "lang": "de"}
+{"say": "Das Video ist auf tik tok durch die Decke gegangen.", "gold": "Das Video ist auf TikTok durch die Decke gegangen.", "ents": ["TikTok"], "lang": "de"}
+{"say": "Sollen wir für die Marke auch tik tok bespielen?", "gold": "Sollen wir für die Marke auch TikTok bespielen?", "ents": ["TikTok"], "lang": "de"}
+{"say": "Meine Tochter hängt den ganzen Abend auf tik tok.", "gold": "Meine Tochter hängt den ganzen Abend auf TikTok.", "ents": ["TikTok"], "lang": "de"}
+{"say": "Auf tik tok erreichen wir vor allem junge Leute.", "gold": "Auf TikTok erreichen wir vor allem junge Leute.", "ents": ["TikTok"], "lang": "de"}
+{"say": "Den Trend habe ich zuerst auf tik tok gesehen.", "gold": "Den Trend habe ich zuerst auf TikTok gesehen.", "ents": ["TikTok"], "lang": "de"}
+{"say": "Ich höre den Podcast immer auf spottifei.", "gold": "Ich höre den Podcast immer auf Spotify.", "ents": ["Spotify"], "lang": "de"}
+{"say": "Die Liste auf spottifei schicke ich dir gleich.", "gold": "Die Liste auf Spotify schicke ich dir gleich.", "ents": ["Spotify"], "lang": "de"}
+{"say": "Unser neues Lied ist ab Freitag auf spottifei.", "gold": "Unser neues Lied ist ab Freitag auf Spotify.", "ents": ["Spotify"], "lang": "de"}
+{"say": "Hast du das Abo für spottifei gekündigt?", "gold": "Hast du das Abo für Spotify gekündigt?", "ents": ["Spotify"], "lang": "de"}
+{"say": "Bei spottifei läuft bei mir den ganzen Tag Musik.", "gold": "Bei Spotify läuft bei mir den ganzen Tag Musik.", "ents": ["Spotify"], "lang": "de"}
+{"say": "Den Flyer habe ich schnell in känwa gebaut.", "gold": "Den Flyer habe ich schnell in Canva gebaut.", "ents": ["Canva"], "lang": "de"}
+{"say": "Die Vorlage in känwa kannst du einfach kopieren.", "gold": "Die Vorlage in Canva kannst du einfach kopieren.", "ents": ["Canva"], "lang": "de"}
+{"say": "Mach die Grafik für den Beitrag bitte in känwa.", "gold": "Mach die Grafik für den Beitrag bitte in Canva.", "ents": ["Canva"], "lang": "de"}
+{"say": "In känwa gibt es dafür fertige Formate.", "gold": "In Canva gibt es dafür fertige Formate.", "ents": ["Canva"], "lang": "de"}
+{"say": "Ich teile den Entwurf aus känwa mit dir.", "gold": "Ich teile den Entwurf aus Canva mit dir.", "ents": ["Canva"], "lang": "de"}
+{"say": "Das Bild bearbeite ich noch kurz in fotoschop.", "gold": "Das Bild bearbeite ich noch kurz in Photoshop.", "ents": ["Photoshop"], "lang": "de"}
+{"say": "Kannst du den Hintergrund in fotoschop entfernen?", "gold": "Kannst du den Hintergrund in Photoshop entfernen?", "ents": ["Photoshop"], "lang": "de"}
+{"say": "Die Datei aus fotoschop ist riesig und lädt ewig.", "gold": "Die Datei aus Photoshop ist riesig und lädt ewig.", "ents": ["Photoshop"], "lang": "de"}
+{"say": "Ohne fotoschop bekomme ich das Logo nicht freigestellt.", "gold": "Ohne Photoshop bekomme ich das Logo nicht freigestellt.", "ents": ["Photoshop"], "lang": "de"}
+{"say": "Sie arbeitet seit zwanzig Jahren mit fotoschop.", "gold": "Sie arbeitet seit zwanzig Jahren mit Photoshop.", "ents": ["Photoshop"], "lang": "de"}
+{"say": "Die Seite vom Verein läuft auf wördpress.", "gold": "Die Seite vom Verein läuft auf WordPress.", "ents": ["WordPress"], "lang": "de"}
+{"say": "Ich muss in wördpress noch die Erweiterungen aktualisieren.", "gold": "Ich muss in WordPress noch die Erweiterungen aktualisieren.", "ents": ["WordPress"], "lang": "de"}
+{"say": "Den Artikel kannst du direkt in wördpress einstellen.", "gold": "Den Artikel kannst du direkt in WordPress einstellen.", "ents": ["WordPress"], "lang": "de"}
+{"say": "Hast du die Zugangsdaten für wördpress?", "gold": "Hast du die Zugangsdaten für WordPress?", "ents": ["WordPress"], "lang": "de"}
+{"say": "Das Thema für wördpress haben wir gekauft.", "gold": "Das Thema für WordPress haben wir gekauft.", "ents": ["WordPress"], "lang": "de"}
+{"say": "Lokal starte ich alles mit docker.", "gold": "Lokal starte ich alles mit Docker.", "ents": ["Docker"], "lang": "de"}
+{"say": "Der Container in docker fährt nicht mehr hoch.", "gold": "Der Container in Docker fährt nicht mehr hoch.", "ents": ["Docker"], "lang": "de"}
+{"say": "Hast du docker auf dem neuen Rechner installiert?", "gold": "Hast du Docker auf dem neuen Rechner installiert?", "ents": ["Docker"], "lang": "de"}
+{"say": "Mit docker läuft die Datenbank in einer Minute.", "gold": "Mit Docker läuft die Datenbank in einer Minute.", "ents": ["Docker"], "lang": "de"}
+{"say": "Das Abbild für docker ist viel zu groß geworden.", "gold": "Das Abbild für Docker ist viel zu groß geworden.", "ents": ["Docker"], "lang": "de"}
+{"say": "Die Dienste laufen bei uns in kubernetis.", "gold": "Die Dienste laufen bei uns in Kubernetes.", "ents": ["Kubernetes"], "lang": "de"}
+{"say": "Für so ein kleines Projekt ist kubernetis übertrieben.", "gold": "Für so ein kleines Projekt ist Kubernetes übertrieben.", "ents": ["Kubernetes"], "lang": "de"}
+{"say": "Wer kennt sich im Team mit kubernetis aus?", "gold": "Wer kennt sich im Team mit Kubernetes aus?", "ents": ["Kubernetes"], "lang": "de"}
+{"say": "In kubernetis startet ein Dienst ständig neu.", "gold": "In Kubernetes startet ein Dienst ständig neu.", "ents": ["Kubernetes"], "lang": "de"}
+{"say": "Wir ziehen die Anwendung nächsten Monat auf kubernetis um.", "gold": "Wir ziehen die Anwendung nächsten Monat auf Kubernetes um.", "ents": ["Kubernetes"], "lang": "de"}
+{"say": "Die Server stehen bei a we es in Frankfurt.", "gold": "Die Server stehen bei AWS in Frankfurt.", "ents": ["AWS"], "lang": "de"}
+{"say": "Die Rechnung von a we es war diesen Monat doppelt so hoch.", "gold": "Die Rechnung von AWS war diesen Monat doppelt so hoch.", "ents": ["AWS"], "lang": "de"}
+{"say": "Wir speichern die Sicherungen bei a we es.", "gold": "Wir speichern die Sicherungen bei AWS.", "ents": ["AWS"], "lang": "de"}
+{"say": "Hast du Zugriff auf die Konsole von a we es?", "gold": "Hast du Zugriff auf die Konsole von AWS?", "ents": ["AWS"], "lang": "de"}
+{"say": "Gestern gab es bei a we es einen größeren Ausfall.", "gold": "Gestern gab es bei AWS einen größeren Ausfall.", "ents": ["AWS"], "lang": "de"}
+{"say": "Der Kunde möchte alles in äschur betreiben.", "gold": "Der Kunde möchte alles in Azure betreiben.", "ents": ["Azure"], "lang": "de"}
+{"say": "Die Anmeldung läuft über das Konto bei äschur.", "gold": "Die Anmeldung läuft über das Konto bei Azure.", "ents": ["Azure"], "lang": "de"}
+{"say": "In äschur sind die Kosten schwer zu durchschauen.", "gold": "In Azure sind die Kosten schwer zu durchschauen.", "ents": ["Azure"], "lang": "de"}
+{"say": "Wir haben die Datenbank nach äschur verschoben.", "gold": "Wir haben die Datenbank nach Azure verschoben.", "ents": ["Azure"], "lang": "de"}
+{"say": "Kennst du dich mit den Rechten in äschur aus?", "gold": "Kennst du dich mit den Rechten in Azure aus?", "ents": ["Azure"], "lang": "de"}
+{"say": "Wir nutzen dafür die Schnittstelle von open ei ei.", "gold": "Wir nutzen dafür die Schnittstelle von OpenAI.", "ents": ["OpenAI"], "lang": "de"}
+{"say": "Die Rechnung von open ei ei ist diesen Monat explodiert.", "gold": "Die Rechnung von OpenAI ist diesen Monat explodiert.", "ents": ["OpenAI"], "lang": "de"}
+{"say": "open ei ei hat gestern ein neues Modell vorgestellt.", "gold": "OpenAI hat gestern ein neues Modell vorgestellt.", "ents": ["OpenAI"], "lang": "de"}
+{"say": "Der Schlüssel für open ei ei liegt im Tresor.", "gold": "Der Schlüssel für OpenAI liegt im Tresor.", "ents": ["OpenAI"], "lang": "de"}
+{"say": "Hängt die Funktion komplett von open ei ei ab?", "gold": "Hängt die Funktion komplett von OpenAI ab?", "ents": ["OpenAI"], "lang": "de"}
+{"say": "Die Rechnungen schreibe ich in lex office.", "gold": "Die Rechnungen schreibe ich in Lexoffice.", "ents": ["Lexoffice"], "lang": "de"}
+{"say": "In lex office ist das Bankkonto schon verbunden.", "gold": "In Lexoffice ist das Bankkonto schon verbunden.", "ents": ["Lexoffice"], "lang": "de"}
+{"say": "Hast du den Beleg in lex office hochgeladen?", "gold": "Hast du den Beleg in Lexoffice hochgeladen?", "ents": ["Lexoffice"], "lang": "de"}
+{"say": "Der Steuerberater bekommt den Export aus lex office.", "gold": "Der Steuerberater bekommt den Export aus Lexoffice.", "ents": ["Lexoffice"], "lang": "de"}
+{"say": "Mit lex office dauert die Voranmeldung nur ein paar Minuten.", "gold": "Mit Lexoffice dauert die Voranmeldung nur ein paar Minuten.", "ents": ["Lexoffice"], "lang": "de"}
+{"say": "Das Angebot habe ich in sef desk erstellt.", "gold": "Das Angebot habe ich in sevDesk erstellt.", "ents": ["sevDesk"], "lang": "de"}
+{"say": "Die Mahnung geht automatisch aus sef desk raus.", "gold": "Die Mahnung geht automatisch aus sevDesk raus.", "ents": ["sevDesk"], "lang": "de"}
+{"say": "In sef desk fehlt noch der Beleg vom Hotel.", "gold": "In sevDesk fehlt noch der Beleg vom Hotel.", "ents": ["sevDesk"], "lang": "de"}
+{"say": "Nutzt ihr sef desk oder ein anderes Programm für Rechnungen?", "gold": "Nutzt ihr sevDesk oder ein anderes Programm für Rechnungen?", "ents": ["sevDesk"], "lang": "de"}
+{"say": "Ich habe den Kunden gerade in sef desk angelegt.", "gold": "Ich habe den Kunden gerade in sevDesk angelegt.", "ents": ["sevDesk"], "lang": "de"}
+{"say": "Ich habe die Jacke bei salando bestellt.", "gold": "Ich habe die Jacke bei Zalando bestellt.", "ents": ["Zalando"], "lang": "de"}
+{"say": "Das Paket von salando geht morgen zurück.", "gold": "Das Paket von Zalando geht morgen zurück.", "ents": ["Zalando"], "lang": "de"}
+{"say": "Bei salando ist die Größe leider ausverkauft.", "gold": "Bei Zalando ist die Größe leider ausverkauft.", "ents": ["Zalando"], "lang": "de"}
+{"say": "Die Rücksendung an salando ist kostenlos.", "gold": "Die Rücksendung an Zalando ist kostenlos.", "ents": ["Zalando"], "lang": "de"}
+{"say": "Sie arbeitet seit zwei Jahren bei salando in Berlin.", "gold": "Sie arbeitet seit zwei Jahren bei Zalando in Berlin.", "ents": ["Zalando"], "lang": "de"}
+{"say": "Die Fotos sind alle in der ei klaud gesichert.", "gold": "Die Fotos sind alle in der iCloud gesichert.", "ents": ["iCloud"], "lang": "de"}
+{"say": "Mein Speicher in der ei klaud ist voll.", "gold": "Mein Speicher in der iCloud ist voll.", "ents": ["iCloud"], "lang": "de"}
+{"say": "Ich habe das Dokument über ei klaud geteilt.", "gold": "Ich habe das Dokument über iCloud geteilt.", "ents": ["iCloud"], "lang": "de"}
+{"say": "Melde dich bitte einmal neu bei ei klaud an.", "gold": "Melde dich bitte einmal neu bei iCloud an.", "ents": ["iCloud"], "lang": "de"}
+{"say": "Die Kontakte kommen automatisch aus der ei klaud.", "gold": "Die Kontakte kommen automatisch aus der iCloud.", "ents": ["iCloud"], "lang": "de"}
+{"say": "Mein mäckbuck ist gerade in der Reparatur.", "gold": "Mein MacBook ist gerade in der Reparatur.", "ents": ["MacBook"], "lang": "de"}
+{"say": "Ich habe das neue mäckbuck gestern abgeholt.", "gold": "Ich habe das neue MacBook gestern abgeholt.", "ents": ["MacBook"], "lang": "de"}
+{"say": "Der Akku vom mäckbuck hält den ganzen Tag.", "gold": "Der Akku vom MacBook hält den ganzen Tag.", "ents": ["MacBook"], "lang": "de"}
+{"say": "Kannst du dein mäckbuck zum Termin mitbringen?", "gold": "Kannst du dein MacBook zum Termin mitbringen?", "ents": ["MacBook"], "lang": "de"}
+{"say": "Auf dem mäckbuck läuft das Programm deutlich schneller.", "gold": "Auf dem MacBook läuft das Programm deutlich schneller.", "ents": ["MacBook"], "lang": "de"}
+{"say": "Buch dir einfach einen Termin über kalendli.", "gold": "Buch dir einfach einen Termin über Calendly.", "ents": ["Calendly"], "lang": "de"}
+{"say": "Der Link zu kalendli steht in meiner Signatur.", "gold": "Der Link zu Calendly steht in meiner Signatur.", "ents": ["Calendly"], "lang": "de"}
+{"say": "Über kalendli sind diese Woche fünf Gespräche reingekommen.", "gold": "Über Calendly sind diese Woche fünf Gespräche reingekommen.", "ents": ["Calendly"], "lang": "de"}
+{"say": "In kalendli habe ich den Freitag gesperrt.", "gold": "In Calendly habe ich den Freitag gesperrt.", "ents": ["Calendly"], "lang": "de"}
+{"say": "Schick dem Kunden bitte deinen Link von kalendli.", "gold": "Schick dem Kunden bitte deinen Link von Calendly.", "ents": ["Calendly"], "lang": "de"}
+{"say": "Ich habe den Text erst mal durch diep el gejagt.", "gold": "Ich habe den Text erst mal durch DeepL gejagt.", "ents": ["DeepL"], "lang": "de"}
+{"say": "diep el übersetzt das besser als erwartet.", "gold": "DeepL übersetzt das besser als erwartet.", "ents": ["DeepL"], "lang": "de"}
+{"say": "Die Übersetzung von diep el musst du noch gegenlesen.", "gold": "Die Übersetzung von DeepL musst du noch gegenlesen.", "ents": ["DeepL"], "lang": "de"}
+{"say": "Für die englische Version nehme ich diep el.", "gold": "Für die englische Version nehme ich DeepL.", "ents": ["DeepL"], "lang": "de"}
+{"say": "Hast du die Lizenz für diep el verlängert?", "gold": "Hast du die Lizenz für DeepL verlängert?", "ents": ["DeepL"], "lang": "de"}
+{"say": "Das neue Modul schreiben wir in teip skript.", "gold": "Das neue Modul schreiben wir in TypeScript.", "ents": ["TypeScript"], "lang": "de"}
+{"say": "Der Fehler kommt von den Typen in teip skript.", "gold": "Der Fehler kommt von den Typen in TypeScript.", "ents": ["TypeScript"], "lang": "de"}
+{"say": "Kannst du gut genug teip skript für das Projekt?", "gold": "Kannst du gut genug TypeScript für das Projekt?", "ents": ["TypeScript"], "lang": "de"}
+{"say": "Wir stellen die alte Anwendung langsam auf teip skript um.", "gold": "Wir stellen die alte Anwendung langsam auf TypeScript um.", "ents": ["TypeScript"], "lang": "de"}
+{"say": "In teip skript fällt so ein Fehler sofort auf.", "gold": "In TypeScript fällt so ein Fehler sofort auf.", "ents": ["TypeScript"], "lang": "de"}
+{"say": "Das Update von ix kot lädt seit einer Stunde.", "gold": "Das Update von Xcode lädt seit einer Stunde.", "ents": ["Xcode"], "lang": "de"}
+{"say": "In ix kot schlägt der Build ohne Meldung fehl.", "gold": "In Xcode schlägt der Build ohne Meldung fehl.", "ents": ["Xcode"], "lang": "de"}
+{"say": "Ich öffne das Projekt gleich in ix kot.", "gold": "Ich öffne das Projekt gleich in Xcode.", "ents": ["Xcode"], "lang": "de"}
+{"say": "Hast du die neue Version von ix kot schon installiert?", "gold": "Hast du die neue Version von Xcode schon installiert?", "ents": ["Xcode"], "lang": "de"}
+{"say": "Der Simulator in ix kot startet nicht mehr.", "gold": "Der Simulator in Xcode startet nicht mehr.", "ents": ["Xcode"], "lang": "de"}
+{"say": "Wir fahren im Sommer nach schleswig holstein an die Ostsee.", "gold": "Wir fahren im Sommer nach Schleswig-Holstein an die Ostsee.", "ents": ["Schleswig-Holstein"], "lang": "de"}
+{"say": "In schleswig holstein sind die Ferien schon vorbei.", "gold": "In Schleswig-Holstein sind die Ferien schon vorbei.", "ents": ["Schleswig-Holstein"], "lang": "de"}
+{"say": "Der Kunde sitzt irgendwo in schleswig holstein bei Kiel.", "gold": "Der Kunde sitzt irgendwo in Schleswig-Holstein bei Kiel.", "ents": ["Schleswig-Holstein"], "lang": "de"}
+{"say": "Meine Großeltern kommen beide aus schleswig holstein.", "gold": "Meine Großeltern kommen beide aus Schleswig-Holstein.", "ents": ["Schleswig-Holstein"], "lang": "de"}
+{"say": "Gilt die Regel auch für schleswig holstein?", "gold": "Gilt die Regel auch für Schleswig-Holstein?", "ents": ["Schleswig-Holstein"], "lang": "de"}
+{"say": "Das Ferienhaus liegt in mecklenburg vorpommern direkt am See.", "gold": "Das Ferienhaus liegt in Mecklenburg-Vorpommern direkt am See.", "ents": ["Mecklenburg-Vorpommern"], "lang": "de"}
+{"say": "In mecklenburg vorpommern ist das Netz oft schlecht.", "gold": "In Mecklenburg-Vorpommern ist das Netz oft schlecht.", "ents": ["Mecklenburg-Vorpommern"], "lang": "de"}
+{"say": "Wir liefern auch nach mecklenburg vorpommern, das dauert nur länger.", "gold": "Wir liefern auch nach Mecklenburg-Vorpommern, das dauert nur länger.", "ents": ["Mecklenburg-Vorpommern"], "lang": "de"}
+{"say": "Sie ist in mecklenburg vorpommern auf dem Land aufgewachsen.", "gold": "Sie ist in Mecklenburg-Vorpommern auf dem Land aufgewachsen.", "ents": ["Mecklenburg-Vorpommern"], "lang": "de"}
+{"say": "Fährst du über mecklenburg vorpommern oder über Brandenburg?", "gold": "Fährst du über Mecklenburg-Vorpommern oder über Brandenburg?", "ents": ["Mecklenburg-Vorpommern"], "lang": "de"}
+{"say": "Unsere Zentrale ist seit jeher in baden württemberg.", "gold": "Unsere Zentrale ist seit jeher in Baden-Württemberg.", "ents": ["Baden-Württemberg"], "lang": "de"}
+{"say": "In baden württemberg ist am Donnerstag Feiertag.", "gold": "In Baden-Württemberg ist am Donnerstag Feiertag.", "ents": ["Baden-Württemberg"], "lang": "de"}
+{"say": "Der Lieferant kommt aus baden württemberg, irgendwo bei Stuttgart.", "gold": "Der Lieferant kommt aus Baden-Württemberg, irgendwo bei Stuttgart.", "ents": ["Baden-Württemberg"], "lang": "de"}
+{"say": "Die Förderung gibt es nur für Firmen in baden württemberg.", "gold": "Die Förderung gibt es nur für Firmen in Baden-Württemberg.", "ents": ["Baden-Württemberg"], "lang": "de"}
+{"say": "Wann beginnen die Sommerferien in baden württemberg?", "gold": "Wann beginnen die Sommerferien in Baden-Württemberg?", "ents": ["Baden-Württemberg"], "lang": "de"}
+{"say": "Die meisten unserer Kunden sitzen in nordrhein westfalen.", "gold": "Die meisten unserer Kunden sitzen in Nordrhein-Westfalen.", "ents": ["Nordrhein-Westfalen"], "lang": "de"}
+{"say": "In nordrhein westfalen ist morgen kein Feiertag.", "gold": "In Nordrhein-Westfalen ist morgen kein Feiertag.", "ents": ["Nordrhein-Westfalen"], "lang": "de"}
+{"say": "Sie zieht für die Stelle nach nordrhein westfalen.", "gold": "Sie zieht für die Stelle nach Nordrhein-Westfalen.", "ents": ["Nordrhein-Westfalen"], "lang": "de"}
+{"say": "Der Antrag geht an das Land nordrhein westfalen.", "gold": "Der Antrag geht an das Land Nordrhein-Westfalen.", "ents": ["Nordrhein-Westfalen"], "lang": "de"}
+{"say": "Wie viele Filialen haben wir in nordrhein westfalen?", "gold": "Wie viele Filialen haben wir in Nordrhein-Westfalen?", "ents": ["Nordrhein-Westfalen"], "lang": "de"}
+{"say": "Das Weingut liegt in rheinland pfalz an der Mosel.", "gold": "Das Weingut liegt in Rheinland-Pfalz an der Mosel.", "ents": ["Rheinland-Pfalz"], "lang": "de"}
+{"say": "In rheinland pfalz gelten dafür andere Fristen.", "gold": "In Rheinland-Pfalz gelten dafür andere Fristen.", "ents": ["Rheinland-Pfalz"], "lang": "de"}
+{"say": "Wir machen den Ausflug nach rheinland pfalz im September.", "gold": "Wir machen den Ausflug nach Rheinland-Pfalz im September.", "ents": ["Rheinland-Pfalz"], "lang": "de"}
+{"say": "Der neue Kollege pendelt jeden Tag aus rheinland pfalz.", "gold": "Der neue Kollege pendelt jeden Tag aus Rheinland-Pfalz.", "ents": ["Rheinland-Pfalz"], "lang": "de"}
+{"say": "Gehört Mainz eigentlich zu rheinland pfalz oder zu Hessen?", "gold": "Gehört Mainz eigentlich zu Rheinland-Pfalz oder zu Hessen?", "ents": ["Rheinland-Pfalz"], "lang": "de"}
+{"say": "Das Lager steht in sachsen anhalt bei Magdeburg.", "gold": "Das Lager steht in Sachsen-Anhalt bei Magdeburg.", "ents": ["Sachsen-Anhalt"], "lang": "de"}
+{"say": "In sachsen anhalt ist der Reformationstag frei.", "gold": "In Sachsen-Anhalt ist der Reformationstag frei.", "ents": ["Sachsen-Anhalt"], "lang": "de"}
+{"say": "Die Baustelle in sachsen anhalt wird im Herbst fertig.", "gold": "Die Baustelle in Sachsen-Anhalt wird im Herbst fertig.", "ents": ["Sachsen-Anhalt"], "lang": "de"}
+{"say": "Er hat lange in sachsen anhalt gearbeitet.", "gold": "Er hat lange in Sachsen-Anhalt gearbeitet.", "ents": ["Sachsen-Anhalt"], "lang": "de"}
+{"say": "Liefert der Händler auch nach sachsen anhalt?", "gold": "Liefert der Händler auch nach Sachsen-Anhalt?", "ents": ["Sachsen-Anhalt"], "lang": "de"}
+{"say": "Die Reha findet in bad öhnhausen statt.", "gold": "Die Reha findet in Bad Oeynhausen statt.", "ents": ["Bad Oeynhausen"], "lang": "de"}
+{"say": "Auf der Autobahn bei bad öhnhausen ist wieder Stau.", "gold": "Auf der Autobahn bei Bad Oeynhausen ist wieder Stau.", "ents": ["Bad Oeynhausen"], "lang": "de"}
+{"say": "Mein Onkel wohnt seit Jahren in bad öhnhausen.", "gold": "Mein Onkel wohnt seit Jahren in Bad Oeynhausen.", "ents": ["Bad Oeynhausen"], "lang": "de"}
+{"say": "Der Termin in bad öhnhausen ist auf Dienstag verschoben.", "gold": "Der Termin in Bad Oeynhausen ist auf Dienstag verschoben.", "ents": ["Bad Oeynhausen"], "lang": "de"}
+{"say": "Fährt der Zug eigentlich über bad öhnhausen?", "gold": "Fährt der Zug eigentlich über Bad Oeynhausen?", "ents": ["Bad Oeynhausen"], "lang": "de"}
+{"say": "Der Container liegt noch im Hafen in düsburg.", "gold": "Der Container liegt noch im Hafen in Duisburg.", "ents": ["Duisburg"], "lang": "de"}
+{"say": "Ich steige in düsburg um und bin gegen neun da.", "gold": "Ich steige in Duisburg um und bin gegen neun da.", "ents": ["Duisburg"], "lang": "de"}
+{"say": "Unser Lager in düsburg ist komplett voll.", "gold": "Unser Lager in Duisburg ist komplett voll.", "ents": ["Duisburg"], "lang": "de"}
+{"say": "Kommst du morgen zum Termin nach düsburg?", "gold": "Kommst du morgen zum Termin nach Duisburg?", "ents": ["Duisburg"], "lang": "de"}
+{"say": "Sie hat in düsburg studiert und ist dort geblieben.", "gold": "Sie hat in Duisburg studiert und ist dort geblieben.", "ents": ["Duisburg"], "lang": "de"}
+{"say": "Der Kunde hat seinen Sitz in sohst.", "gold": "Der Kunde hat seinen Sitz in Soest.", "ents": ["Soest"], "lang": "de"}
+{"say": "Am Wochenende sind wir auf der Kirmes in sohst.", "gold": "Am Wochenende sind wir auf der Kirmes in Soest.", "ents": ["Soest"], "lang": "de"}
+{"say": "Von sohst aus brauche ich eine Stunde ins Büro.", "gold": "Von Soest aus brauche ich eine Stunde ins Büro.", "ents": ["Soest"], "lang": "de"}
+{"say": "Die Werkstatt in sohst hat den Wagen repariert.", "gold": "Die Werkstatt in Soest hat den Wagen repariert.", "ents": ["Soest"], "lang": "de"}
+{"say": "Kennst du jemanden in sohst, der uns helfen kann?", "gold": "Kennst du jemanden in Soest, der uns helfen kann?", "ents": ["Soest"], "lang": "de"}
+{"say": "Die Lieferung geht an das Werk in trohsdorf.", "gold": "Die Lieferung geht an das Werk in Troisdorf.", "ents": ["Troisdorf"], "lang": "de"}
+{"say": "Ich wohne in trohsdorf, direkt am Bahnhof.", "gold": "Ich wohne in Troisdorf, direkt am Bahnhof.", "ents": ["Troisdorf"], "lang": "de"}
+{"say": "Der Zug hält zum Glück auch in trohsdorf.", "gold": "Der Zug hält zum Glück auch in Troisdorf.", "ents": ["Troisdorf"], "lang": "de"}
+{"say": "Unser Büro in trohsdorf zieht nächsten Monat um.", "gold": "Unser Büro in Troisdorf zieht nächsten Monat um.", "ents": ["Troisdorf"], "lang": "de"}
+{"say": "Kannst du die Muster in trohsdorf abholen?", "gold": "Kannst du die Muster in Troisdorf abholen?", "ents": ["Troisdorf"], "lang": "de"}
+{"say": "Die Tagung findet dieses Jahr in itzeho statt.", "gold": "Die Tagung findet dieses Jahr in Itzehoe statt.", "ents": ["Itzehoe"], "lang": "de"}
+{"say": "Meine Schwester arbeitet im Krankenhaus in itzeho.", "gold": "Meine Schwester arbeitet im Krankenhaus in Itzehoe.", "ents": ["Itzehoe"], "lang": "de"}
+{"say": "Von Hamburg nach itzeho ist es nicht weit.", "gold": "Von Hamburg nach Itzehoe ist es nicht weit.", "ents": ["Itzehoe"], "lang": "de"}
+{"say": "Der Monteur kommt aus itzeho und braucht eine Stunde.", "gold": "Der Monteur kommt aus Itzehoe und braucht eine Stunde.", "ents": ["Itzehoe"], "lang": "de"}
+{"say": "Wart ihr schon mal in itzeho?", "gold": "Wart ihr schon mal in Itzehoe?", "ents": ["Itzehoe"], "lang": "de"}
+{"say": "Die Firma sitzt in kohsfeld im Münsterland.", "gold": "Die Firma sitzt in Coesfeld im Münsterland.", "ents": ["Coesfeld"], "lang": "de"}
+{"say": "Wir haben einen neuen Kunden in kohsfeld.", "gold": "Wir haben einen neuen Kunden in Coesfeld.", "ents": ["Coesfeld"], "lang": "de"}
+{"say": "Ich bin in kohsfeld zur Schule gegangen.", "gold": "Ich bin in Coesfeld zur Schule gegangen.", "ents": ["Coesfeld"], "lang": "de"}
+{"say": "Der Termin beim Amt in kohsfeld ist um neun.", "gold": "Der Termin beim Amt in Coesfeld ist um neun.", "ents": ["Coesfeld"], "lang": "de"}
+{"say": "Holst du mich am Bahnhof in kohsfeld ab?", "gold": "Holst du mich am Bahnhof in Coesfeld ab?", "ents": ["Coesfeld"], "lang": "de"}
+{"say": "Das große Kraftwerk steht in grevenbroch.", "gold": "Das große Kraftwerk steht in Grevenbroich.", "ents": ["Grevenbroich"], "lang": "de"}
+{"say": "Er pendelt jeden Tag von grevenbroch nach Köln.", "gold": "Er pendelt jeden Tag von Grevenbroich nach Köln.", "ents": ["Grevenbroich"], "lang": "de"}
+{"say": "Die Spedition aus grevenbroch liefert am Freitag.", "gold": "Die Spedition aus Grevenbroich liefert am Freitag.", "ents": ["Grevenbroich"], "lang": "de"}
+{"say": "In grevenbroch habe ich meine Ausbildung gemacht.", "gold": "In Grevenbroich habe ich meine Ausbildung gemacht.", "ents": ["Grevenbroich"], "lang": "de"}
+{"say": "Ist das Lager in grevenbroch schon geräumt?", "gold": "Ist das Lager in Grevenbroich schon geräumt?", "ents": ["Grevenbroich"], "lang": "de"}
+{"say": "Die Messe ist dieses Jahr in kemnitz.", "gold": "Die Messe ist dieses Jahr in Chemnitz.", "ents": ["Chemnitz"], "lang": "de"}
+{"say": "Unser Werk in kemnitz stellt gerade Leute ein.", "gold": "Unser Werk in Chemnitz stellt gerade Leute ein.", "ents": ["Chemnitz"], "lang": "de"}
+{"say": "Ich fahre morgen früh mit dem Zug nach kemnitz.", "gold": "Ich fahre morgen früh mit dem Zug nach Chemnitz.", "ents": ["Chemnitz"], "lang": "de"}
+{"say": "Sie hat an der Uni in kemnitz Maschinenbau studiert.", "gold": "Sie hat an der Uni in Chemnitz Maschinenbau studiert.", "ents": ["Chemnitz"], "lang": "de"}
+{"say": "Wie lange braucht man von Leipzig nach kemnitz?", "gold": "Wie lange braucht man von Leipzig nach Chemnitz?", "ents": ["Chemnitz"], "lang": "de"}
+{"say": "Das Spiel in kottbus fällt wegen Schnee aus.", "gold": "Das Spiel in Cottbus fällt wegen Schnee aus.", "ents": ["Cottbus"], "lang": "de"}
+{"say": "Der Kunde aus kottbus hat sich wieder gemeldet.", "gold": "Der Kunde aus Cottbus hat sich wieder gemeldet.", "ents": ["Cottbus"], "lang": "de"}
+{"say": "Ich bin am Wochenende bei meinen Eltern in kottbus.", "gold": "Ich bin am Wochenende bei meinen Eltern in Cottbus.", "ents": ["Cottbus"], "lang": "de"}
+{"say": "Von Berlin nach kottbus fährt jede Stunde ein Zug.", "gold": "Von Berlin nach Cottbus fährt jede Stunde ein Zug.", "ents": ["Cottbus"], "lang": "de"}
+{"say": "Die Filiale in kottbus macht zum Jahresende zu.", "gold": "Die Filiale in Cottbus macht zum Jahresende zu.", "ents": ["Cottbus"], "lang": "de"}
+{"say": "Er kommt ursprünglich aus kastrop rauxel, glaube ich.", "gold": "Er kommt ursprünglich aus Castrop-Rauxel, glaube ich.", "ents": ["Castrop-Rauxel"], "lang": "de"}
+{"say": "Die Baustelle in kastrop rauxel dauert noch bis März.", "gold": "Die Baustelle in Castrop-Rauxel dauert noch bis März.", "ents": ["Castrop-Rauxel"], "lang": "de"}
+{"say": "Wir haben in kastrop rauxel einen neuen Standort eröffnet.", "gold": "Wir haben in Castrop-Rauxel einen neuen Standort eröffnet.", "ents": ["Castrop-Rauxel"], "lang": "de"}
+{"say": "Auf der Autobahn bei kastrop rauxel staut es sich wieder.", "gold": "Auf der Autobahn bei Castrop-Rauxel staut es sich wieder.", "ents": ["Castrop-Rauxel"], "lang": "de"}
+{"say": "Kennst du das Schwimmbad in kastrop rauxel?", "gold": "Kennst du das Schwimmbad in Castrop-Rauxel?", "ents": ["Castrop-Rauxel"], "lang": "de"}
+{"say": "Wir machen einen Ausflug nach kwedlinburg im Harz.", "gold": "Wir machen einen Ausflug nach Quedlinburg im Harz.", "ents": ["Quedlinburg"], "lang": "de"}
+{"say": "Die Altstadt von kwedlinburg ist wirklich sehenswert.", "gold": "Die Altstadt von Quedlinburg ist wirklich sehenswert.", "ents": ["Quedlinburg"], "lang": "de"}
+{"say": "Das Hotel in kwedlinburg ist schon gebucht.", "gold": "Das Hotel in Quedlinburg ist schon gebucht.", "ents": ["Quedlinburg"], "lang": "de"}
+{"say": "Warst du schon mal auf dem Weihnachtsmarkt in kwedlinburg?", "gold": "Warst du schon mal auf dem Weihnachtsmarkt in Quedlinburg?", "ents": ["Quedlinburg"], "lang": "de"}
+{"say": "Der Handwerker kommt extra aus kwedlinburg.", "gold": "Der Handwerker kommt extra aus Quedlinburg.", "ents": ["Quedlinburg"], "lang": "de"}
+{"say": "Meine Tante wohnt seit der Rente in bukstehude.", "gold": "Meine Tante wohnt seit der Rente in Buxtehude.", "ents": ["Buxtehude"], "lang": "de"}
+{"say": "Die Bahn fährt von Hamburg direkt nach bukstehude.", "gold": "Die Bahn fährt von Hamburg direkt nach Buxtehude.", "ents": ["Buxtehude"], "lang": "de"}
+{"say": "Der neue Standort in bukstehude wird im Mai eröffnet.", "gold": "Der neue Standort in Buxtehude wird im Mai eröffnet.", "ents": ["Buxtehude"], "lang": "de"}
+{"say": "Das Paket liegt in einer Filiale in bukstehude.", "gold": "Das Paket liegt in einer Filiale in Buxtehude.", "ents": ["Buxtehude"], "lang": "de"}
+{"say": "Kommt der Bewerber wirklich aus bukstehude?", "gold": "Kommt der Bewerber wirklich aus Buxtehude?", "ents": ["Buxtehude"], "lang": "de"}
+{"say": "Wir fahren über Pfingsten nach kuxhafen ans Meer.", "gold": "Wir fahren über Pfingsten nach Cuxhaven ans Meer.", "ents": ["Cuxhaven"], "lang": "de"}
+{"say": "Die Fähre ab kuxhafen fällt wegen Sturm aus.", "gold": "Die Fähre ab Cuxhaven fällt wegen Sturm aus.", "ents": ["Cuxhaven"], "lang": "de"}
+{"say": "In kuxhafen kann man bei Ebbe durchs Watt laufen.", "gold": "In Cuxhaven kann man bei Ebbe durchs Watt laufen.", "ents": ["Cuxhaven"], "lang": "de"}
+{"say": "Der Fisch kommt frisch aus kuxhafen.", "gold": "Der Fisch kommt frisch aus Cuxhaven.", "ents": ["Cuxhaven"], "lang": "de"}
+{"say": "Habt ihr die Ferienwohnung in kuxhafen schon gebucht?", "gold": "Habt ihr die Ferienwohnung in Cuxhaven schon gebucht?", "ents": ["Cuxhaven"], "lang": "de"}
+{"say": "Der Schulausflug geht zu den Römern nach ksanten.", "gold": "Der Schulausflug geht zu den Römern nach Xanten.", "ents": ["Xanten"], "lang": "de"}
+{"say": "Am See in ksanten kann man gut segeln.", "gold": "Am See in Xanten kann man gut segeln.", "ents": ["Xanten"], "lang": "de"}
+{"say": "Wir treffen uns am Samstag in ksanten am Dom.", "gold": "Wir treffen uns am Samstag in Xanten am Dom.", "ents": ["Xanten"], "lang": "de"}
+{"say": "Sie hat eine kleine Praxis in ksanten eröffnet.", "gold": "Sie hat eine kleine Praxis in Xanten eröffnet.", "ents": ["Xanten"], "lang": "de"}
+{"say": "Wie weit ist es von hier nach ksanten?", "gold": "Wie weit ist es von hier nach Xanten?", "ents": ["Xanten"], "lang": "de"}
+{"say": "Hast du Karten für die Festspiele in beireut bekommen?", "gold": "Hast du Karten für die Festspiele in Bayreuth bekommen?", "ents": ["Bayreuth"], "lang": "de"}
+{"say": "Er studiert seit dem Herbst in beireut.", "gold": "Er studiert seit dem Herbst in Bayreuth.", "ents": ["Bayreuth"], "lang": "de"}
+{"say": "Die Tagung in beireut dauert drei Tage.", "gold": "Die Tagung in Bayreuth dauert drei Tage.", "ents": ["Bayreuth"], "lang": "de"}
+{"say": "Von Nürnberg nach beireut fährt eine Regionalbahn.", "gold": "Von Nürnberg nach Bayreuth fährt eine Regionalbahn.", "ents": ["Bayreuth"], "lang": "de"}
+{"say": "Unser Partner in beireut hat das Angebot bestätigt.", "gold": "Unser Partner in Bayreuth hat das Angebot bestätigt.", "ents": ["Bayreuth"], "lang": "de"}
+{"say": "Die Praxis ist letzten Monat nach mörs umgezogen.", "gold": "Die Praxis ist letzten Monat nach Moers umgezogen.", "ents": ["Moers"], "lang": "de"}
+{"say": "Ich hole die Sachen morgen in mörs ab.", "gold": "Ich hole die Sachen morgen in Moers ab.", "ents": ["Moers"], "lang": "de"}
+{"say": "Das Festival in mörs ist immer an Pfingsten.", "gold": "Das Festival in Moers ist immer an Pfingsten.", "ents": ["Moers"], "lang": "de"}
+{"say": "Der Kollege aus mörs kommt heute später.", "gold": "Der Kollege aus Moers kommt heute später.", "ents": ["Moers"], "lang": "de"}
+{"say": "Wohnt deine Schwester noch in mörs?", "gold": "Wohnt deine Schwester noch in Moers?", "ents": ["Moers"], "lang": "de"}
+{"say": "Das Lager befindet sich im Hafen von neuß.", "gold": "Das Lager befindet sich im Hafen von Neuss.", "ents": ["Neuss"], "lang": "de"}
+{"say": "Ich arbeite in Düsseldorf und wohne in neuß.", "gold": "Ich arbeite in Düsseldorf und wohne in Neuss.", "ents": ["Neuss"], "lang": "de"}
+{"say": "Der Termin beim Kunden in neuß ist um elf.", "gold": "Der Termin beim Kunden in Neuss ist um elf.", "ents": ["Neuss"], "lang": "de"}
+{"say": "Von neuß aus ist man schnell am Flughafen.", "gold": "Von Neuss aus ist man schnell am Flughafen.", "ents": ["Neuss"], "lang": "de"}
+{"say": "Fährt die Bahn heute überhaupt bis neuß?", "gold": "Fährt die Bahn heute überhaupt bis Neuss?", "ents": ["Neuss"], "lang": "de"}
+{"say": "Wir haben für den Sommer ein Haus auf sült gemietet.", "gold": "Wir haben für den Sommer ein Haus auf Sylt gemietet.", "ents": ["Sylt"], "lang": "de"}
+{"say": "Der Zug nach sült war völlig überfüllt.", "gold": "Der Zug nach Sylt war völlig überfüllt.", "ents": ["Sylt"], "lang": "de"}
+{"say": "Auf sült ist es im Herbst am schönsten.", "gold": "Auf Sylt ist es im Herbst am schönsten.", "ents": ["Sylt"], "lang": "de"}
+{"say": "Fahrt ihr dieses Jahr wieder nach sült?", "gold": "Fahrt ihr dieses Jahr wieder nach Sylt?", "ents": ["Sylt"], "lang": "de"}
+{"say": "Die Preise auf sült sind wirklich verrückt.", "gold": "Die Preise auf Sylt sind wirklich verrückt.", "ents": ["Sylt"], "lang": "de"}
+{"say": "Sie ist in heuerswerda geboren und aufgewachsen.", "gold": "Sie ist in Hoyerswerda geboren und aufgewachsen.", "ents": ["Hoyerswerda"], "lang": "de"}
+{"say": "Die Fahrt nach heuerswerda dauert gut zwei Stunden.", "gold": "Die Fahrt nach Hoyerswerda dauert gut zwei Stunden.", "ents": ["Hoyerswerda"], "lang": "de"}
+{"say": "Unser Monteur ist heute beim Kunden in heuerswerda.", "gold": "Unser Monteur ist heute beim Kunden in Hoyerswerda.", "ents": ["Hoyerswerda"], "lang": "de"}
+{"say": "Das Klinikum in heuerswerda sucht dringend Personal.", "gold": "Das Klinikum in Hoyerswerda sucht dringend Personal.", "ents": ["Hoyerswerda"], "lang": "de"}
+{"say": "Gibt es in heuerswerda einen Bahnhof mit Anschluss nach Dresden?", "gold": "Gibt es in Hoyerswerda einen Bahnhof mit Anschluss nach Dresden?", "ents": ["Hoyerswerda"], "lang": "de"}
+{"say": "Über Silvester sind wir in garmisch partenkirchen zum Skifahren.", "gold": "Über Silvester sind wir in Garmisch-Partenkirchen zum Skifahren.", "ents": ["Garmisch-Partenkirchen"], "lang": "de"}
+{"say": "Die Tagung findet in einem Hotel in garmisch partenkirchen statt.", "gold": "Die Tagung findet in einem Hotel in Garmisch-Partenkirchen statt.", "ents": ["Garmisch-Partenkirchen"], "lang": "de"}
+{"say": "Von München nach garmisch partenkirchen braucht der Zug gut eine Stunde.", "gold": "Von München nach Garmisch-Partenkirchen braucht der Zug gut eine Stunde.", "ents": ["Garmisch-Partenkirchen"], "lang": "de"}
+{"say": "In garmisch partenkirchen liegt schon ein halber Meter Schnee.", "gold": "In Garmisch-Partenkirchen liegt schon ein halber Meter Schnee.", "ents": ["Garmisch-Partenkirchen"], "lang": "de"}
+{"say": "Kennst du eine gute Unterkunft in garmisch partenkirchen?", "gold": "Kennst du eine gute Unterkunft in Garmisch-Partenkirchen?", "ents": ["Garmisch-Partenkirchen"], "lang": "de"}
+{"say": "Mein Kollege wohnt mit seiner Familie in ohr erkenschwick.", "gold": "Mein Kollege wohnt mit seiner Familie in Oer-Erkenschwick.", "ents": ["Oer-Erkenschwick"], "lang": "de"}
+{"say": "Der Verein aus ohr erkenschwick hat das Turnier gewonnen.", "gold": "Der Verein aus Oer-Erkenschwick hat das Turnier gewonnen.", "ents": ["Oer-Erkenschwick"], "lang": "de"}
+{"say": "Wo genau liegt ohr erkenschwick eigentlich, weißt du das?", "gold": "Wo genau liegt Oer-Erkenschwick eigentlich, weißt du das?", "ents": ["Oer-Erkenschwick"], "lang": "de"}
+{"say": "Die Lieferung geht an einen Betrieb in ohr erkenschwick.", "gold": "Die Lieferung geht an einen Betrieb in Oer-Erkenschwick.", "ents": ["Oer-Erkenschwick"], "lang": "de"}
+{"say": "Ich bin in ohr erkenschwick groß geworden.", "gold": "Ich bin in Oer-Erkenschwick groß geworden.", "ents": ["Oer-Erkenschwick"], "lang": "de"}
+{"say": "In der Schule mussten wir ein Gedicht von göte auswendig lernen.", "gold": "In der Schule mussten wir ein Gedicht von Goethe auswendig lernen.", "ents": ["Goethe"], "lang": "de"}
+{"say": "Das Zitat stammt angeblich von göte.", "gold": "Das Zitat stammt angeblich von Goethe.", "ents": ["Goethe"], "lang": "de"}
+{"say": "Wir haben in Weimar das Haus von göte besucht.", "gold": "Wir haben in Weimar das Haus von Goethe besucht.", "ents": ["Goethe"], "lang": "de"}
+{"say": "Hast du jemals den Faust von göte ganz gelesen?", "gold": "Hast du jemals den Faust von Goethe ganz gelesen?", "ents": ["Goethe"], "lang": "de"}
+{"say": "Die Schule in unserem Viertel ist nach göte benannt.", "gold": "Die Schule in unserem Viertel ist nach Goethe benannt.", "ents": ["Goethe"], "lang": "de"}
+{"say": "Er zitiert in jeder Rede mindestens einmal nitsche.", "gold": "Er zitiert in jeder Rede mindestens einmal Nietzsche.", "ents": ["Nietzsche"], "lang": "de"}
+{"say": "Im Seminar lesen wir gerade nitsche.", "gold": "Im Seminar lesen wir gerade Nietzsche.", "ents": ["Nietzsche"], "lang": "de"}
+{"say": "Das Buch über nitsche liegt seit Wochen auf meinem Nachttisch.", "gold": "Das Buch über Nietzsche liegt seit Wochen auf meinem Nachttisch.", "ents": ["Nietzsche"], "lang": "de"}
+{"say": "Von nitsche stammt der Satz mit dem Abgrund.", "gold": "Von Nietzsche stammt der Satz mit dem Abgrund.", "ents": ["Nietzsche"], "lang": "de"}
+{"say": "Hast du in der Schule auch nitsche gelesen?", "gold": "Hast du in der Schule auch Nietzsche gelesen?", "ents": ["Nietzsche"], "lang": "de"}
+{"say": "Die Uni in Hannover ist nach leibnitz benannt.", "gold": "Die Uni in Hannover ist nach Leibniz benannt.", "ents": ["Leibniz"], "lang": "de"}
+{"say": "Im Studium haben wir uns lange mit leibnitz beschäftigt.", "gold": "Im Studium haben wir uns lange mit Leibniz beschäftigt.", "ents": ["Leibniz"], "lang": "de"}
+{"say": "Der Vortrag über leibnitz beginnt um achtzehn Uhr.", "gold": "Der Vortrag über Leibniz beginnt um achtzehn Uhr.", "ents": ["Leibniz"], "lang": "de"}
+{"say": "Das Rechnen mit zwei Ziffern geht auf leibnitz zurück.", "gold": "Das Rechnen mit zwei Ziffern geht auf Leibniz zurück.", "ents": ["Leibniz"], "lang": "de"}
+{"say": "Hast du gewusst, dass leibnitz auch Jurist war?", "gold": "Hast du gewusst, dass Leibniz auch Jurist war?", "ents": ["Leibniz"], "lang": "de"}
+{"say": "Frau fogt ruft dich heute Nachmittag zurück.", "gold": "Frau Voigt ruft dich heute Nachmittag zurück.", "ents": ["Voigt"], "lang": "de"}
+{"say": "Bitte schick das Angebot an Herrn fogt.", "gold": "Bitte schick das Angebot an Herrn Voigt.", "ents": ["Voigt"], "lang": "de"}
+{"say": "Der Termin mit Frau fogt ist auf Mittwoch verschoben.", "gold": "Der Termin mit Frau Voigt ist auf Mittwoch verschoben.", "ents": ["Voigt"], "lang": "de"}
+{"say": "Ich habe das mit Herrn fogt schon besprochen.", "gold": "Ich habe das mit Herrn Voigt schon besprochen.", "ents": ["Voigt"], "lang": "de"}
+{"say": "Hat Frau fogt den Vertrag unterschrieben?", "gold": "Hat Frau Voigt den Vertrag unterschrieben?", "ents": ["Voigt"], "lang": "de"}
+{"say": "Im Radio lief gerade ein Gespräch mit bärbock.", "gold": "Im Radio lief gerade ein Gespräch mit Baerbock.", "ents": ["Baerbock"], "lang": "de"}
+{"say": "Hast du die Rede von bärbock gestern gesehen?", "gold": "Hast du die Rede von Baerbock gestern gesehen?", "ents": ["Baerbock"], "lang": "de"}
+{"say": "In der Sendung saß auch bärbock auf dem Podium.", "gold": "In der Sendung saß auch Baerbock auf dem Podium.", "ents": ["Baerbock"], "lang": "de"}
+{"say": "Der Artikel zitiert bärbock gleich im ersten Absatz.", "gold": "Der Artikel zitiert Baerbock gleich im ersten Absatz.", "ents": ["Baerbock"], "lang": "de"}
+{"say": "Die Zeitung hat ein langes Gespräch mit bärbock gedruckt.", "gold": "Die Zeitung hat ein langes Gespräch mit Baerbock gedruckt.", "ents": ["Baerbock"], "lang": "de"}
+{"say": "Das Buch von scheuble habe ich im Urlaub gelesen.", "gold": "Das Buch von Schäuble habe ich im Urlaub gelesen.", "ents": ["Schäuble"], "lang": "de"}
+{"say": "Im Fernsehen kam eine Doku über scheuble.", "gold": "Im Fernsehen kam eine Doku über Schäuble.", "ents": ["Schäuble"], "lang": "de"}
+{"say": "Herr scheuble vom Einkauf meldet sich morgen bei dir.", "gold": "Herr Schäuble vom Einkauf meldet sich morgen bei dir.", "ents": ["Schäuble"], "lang": "de"}
+{"say": "Mein Vater hat immer große Stücke auf scheuble gehalten.", "gold": "Mein Vater hat immer große Stücke auf Schäuble gehalten.", "ents": ["Schäuble"], "lang": "de"}
+{"say": "War das noch die Zeit, als scheuble Finanzminister war?", "gold": "War das noch die Zeit, als Schäuble Finanzminister war?", "ents": ["Schäuble"], "lang": "de"}
+{"say": "Im Interview hat hönes wieder ordentlich ausgeteilt.", "gold": "Im Interview hat Hoeneß wieder ordentlich ausgeteilt.", "ents": ["Hoeneß"], "lang": "de"}
+{"say": "Was sagt eigentlich hönes zu dem Transfer?", "gold": "Was sagt eigentlich Hoeneß zu dem Transfer?", "ents": ["Hoeneß"], "lang": "de"}
+{"say": "Mein Opa redet beim Fußball immer nur über hönes.", "gold": "Mein Opa redet beim Fußball immer nur über Hoeneß.", "ents": ["Hoeneß"], "lang": "de"}
+{"say": "Die Rede von hönes auf der Versammlung war legendär.", "gold": "Die Rede von Hoeneß auf der Versammlung war legendär.", "ents": ["Hoeneß"], "lang": "de"}
+{"say": "Gestern saß hönes wieder auf der Tribüne.", "gold": "Gestern saß Hoeneß wieder auf der Tribüne.", "ents": ["Hoeneß"], "lang": "de"}
+{"say": "Herr ötzdemir übernimmt ab Montag das Projekt.", "gold": "Herr Özdemir übernimmt ab Montag das Projekt.", "ents": ["Özdemir"], "lang": "de"}
+{"say": "Bitte setz Frau ötzdemir bei der Mail in Kopie.", "gold": "Bitte setz Frau Özdemir bei der Mail in Kopie.", "ents": ["Özdemir"], "lang": "de"}
+{"say": "Ich habe den Termin mit Herrn ötzdemir bestätigt.", "gold": "Ich habe den Termin mit Herrn Özdemir bestätigt.", "ents": ["Özdemir"], "lang": "de"}
+{"say": "Im Fernsehen wurde gestern ötzdemir zum Thema Landwirtschaft befragt.", "gold": "Im Fernsehen wurde gestern Özdemir zum Thema Landwirtschaft befragt.", "ents": ["Özdemir"], "lang": "de"}
+{"say": "Hat Frau ötzdemir die Unterlagen schon bekommen?", "gold": "Hat Frau Özdemir die Unterlagen schon bekommen?", "ents": ["Özdemir"], "lang": "de"}
+{"say": "Der Pass von kros war wieder perfekt.", "gold": "Der Pass von Kroos war wieder perfekt.", "ents": ["Kroos"], "lang": "de"}
+{"say": "Ohne kros fehlt dem Mittelfeld die Ruhe.", "gold": "Ohne Kroos fehlt dem Mittelfeld die Ruhe.", "ents": ["Kroos"], "lang": "de"}
+{"say": "Hast du das letzte Spiel von kros gesehen?", "gold": "Hast du das letzte Spiel von Kroos gesehen?", "ents": ["Kroos"], "lang": "de"}
+{"say": "Mein Sohn wünscht sich ein Trikot von kros.", "gold": "Mein Sohn wünscht sich ein Trikot von Kroos.", "ents": ["Kroos"], "lang": "de"}
+{"say": "Im Podcast erzählt kros von seiner Zeit in Madrid.", "gold": "Im Podcast erzählt Kroos von seiner Zeit in Madrid.", "ents": ["Kroos"], "lang": "de"}
+{"say": "Herr käser hat den Termin für morgen abgesagt.", "gold": "Herr Kaeser hat den Termin für morgen abgesagt.", "ents": ["Kaeser"], "lang": "de"}
+{"say": "Der Vortrag von käser auf der Konferenz war ziemlich deutlich.", "gold": "Der Vortrag von Kaeser auf der Konferenz war ziemlich deutlich.", "ents": ["Kaeser"], "lang": "de"}
+{"say": "Bitte leite die Mail an Frau käser weiter.", "gold": "Bitte leite die Mail an Frau Kaeser weiter.", "ents": ["Kaeser"], "lang": "de"}
+{"say": "Ich warte noch auf die Freigabe von Herrn käser.", "gold": "Ich warte noch auf die Freigabe von Herrn Kaeser.", "ents": ["Kaeser"], "lang": "de"}
+{"say": "Hat Frau käser schon auf das Angebot geantwortet?", "gold": "Hat Frau Kaeser schon auf das Angebot geantwortet?", "ents": ["Kaeser"], "lang": "de"}
+{"say": "In der Schule haben wir eine Erzählung von böl gelesen.", "gold": "In der Schule haben wir eine Erzählung von Böll gelesen.", "ents": ["Böll"], "lang": "de"}
+{"say": "Das Zitat ist von böl, glaube ich.", "gold": "Das Zitat ist von Böll, glaube ich.", "ents": ["Böll"], "lang": "de"}
+{"say": "Die Stiftung ist nach böl benannt.", "gold": "Die Stiftung ist nach Böll benannt.", "ents": ["Böll"], "lang": "de"}
+{"say": "Kennst du den Roman von böl über den Clown?", "gold": "Kennst du den Roman von Böll über den Clown?", "ents": ["Böll"], "lang": "de"}
+{"say": "Meine Lehrerin hat ständig böl zitiert.", "gold": "Meine Lehrerin hat ständig Böll zitiert.", "ents": ["Böll"], "lang": "de"}
+{"say": "Seit ich regelmäßig laufe, bin ich deutlich schlanker geworden.", "gold": "Seit ich regelmäßig laufe, bin ich deutlich schlanker geworden.", "ents": [], "lang": "de"}
+{"say": "Der neue Schrank ist schlank genug für den Flur.", "gold": "Der neue Schrank ist schlank genug für den Flur.", "ents": [], "lang": "de"}
+{"say": "Die Figur im Film war mir von Anfang an unsympathisch.", "gold": "Die Figur im Film war mir von Anfang an unsympathisch.", "ents": [], "lang": "de"}
+{"say": "Auf dem Regal steht eine kleine Figur aus Holz.", "gold": "Auf dem Regal steht eine kleine Figur aus Holz.", "ents": [], "lang": "de"}
+{"say": "Am Sonntag gehen wir mit den Kindern in den Zoo.", "gold": "Am Sonntag gehen wir mit den Kindern in den Zoo.", "ents": [], "lang": "de"}
+{"say": "Im Zoo gibt es seit dem Frühjahr zwei kleine Elefanten.", "gold": "Im Zoo gibt es seit dem Frühjahr zwei kleine Elefanten.", "ents": [], "lang": "de"}
+{"say": "Mir ist heute irgendwie den ganzen Tag kalt.", "gold": "Mir ist heute irgendwie den ganzen Tag kalt.", "ents": [], "lang": "de"}
+{"say": "Mir ist so warm, mach bitte das Fenster auf.", "gold": "Mir ist so warm, mach bitte das Fenster auf.", "ents": [], "lang": "de"}
+{"say": "Kannst du mir so gegen fünf Bescheid geben?", "gold": "Kannst du mir so gegen fünf Bescheid geben?", "ents": [], "lang": "de"}
+{"say": "Irgendwer klaut ständig meinen Joghurt aus dem Kühlschrank.", "gold": "Irgendwer klaut ständig meinen Joghurt aus dem Kühlschrank.", "ents": [], "lang": "de"}
+{"say": "Der Nachbar klaut angeblich Äpfel aus unserem Garten.", "gold": "Der Nachbar klaut angeblich Äpfel aus unserem Garten.", "ents": [], "lang": "de"}
+{"say": "Am Himmel hängt eine riesige dunkle Wolke.", "gold": "Am Himmel hängt eine riesige dunkle Wolke.", "ents": [], "lang": "de"}
+{"say": "Klaus kommt heute etwas später ins Büro.", "gold": "Klaus kommt heute etwas später ins Büro.", "ents": [], "lang": "de"}
+{"say": "Ich habe vor Aufregung einen Kloß im Hals.", "gold": "Ich habe vor Aufregung einen Kloß im Hals.", "ents": [], "lang": "de"}
+{"say": "Eine Elster hat den Ring vom Balkon geholt.", "gold": "Eine Elster hat den Ring vom Balkon geholt.", "ents": [], "lang": "de"}
+{"say": "Auf dem Dach sitzt schon wieder die Elster und schimpft.", "gold": "Auf dem Dach sitzt schon wieder die Elster und schimpft.", "ents": [], "lang": "de"}
+{"say": "Unsere Firma zieht im Herbst in ein größeres Gebäude.", "gold": "Unsere Firma zieht im Herbst in ein größeres Gebäude.", "ents": [], "lang": "de"}
+{"say": "Die Firma von meinem Bruder baut Küchen.", "gold": "Die Firma von meinem Bruder baut Küchen.", "ents": [], "lang": "de"}
+{"say": "Ich schreibe mir dazu schnell eine Notiz.", "gold": "Ich schreibe mir dazu schnell eine Notiz.", "ents": [], "lang": "de"}
+{"say": "Hast du meine Notizen von gestern irgendwo gesehen?", "gold": "Hast du meine Notizen von gestern irgendwo gesehen?", "ents": [], "lang": "de"}
+{"say": "Die ganze Nation hat das Finale geschaut.", "gold": "Die ganze Nation hat das Finale geschaut.", "ents": [], "lang": "de"}
+{"say": "Die Kinder naschen heimlich vom Teig.", "gold": "Die Kinder naschen heimlich vom Teig.", "ents": [], "lang": "de"}
+{"say": "Zeig mir das bitte mal auf der Karte.", "gold": "Zeig mir das bitte mal auf der Karte.", "ents": [], "lang": "de"}
+{"say": "Die Karte für das Konzert habe ich schon gekauft.", "gold": "Die Karte für das Konzert habe ich schon gekauft.", "ents": [], "lang": "de"}
+{"say": "Die alte Kartei im Archiv ist noch komplett auf Papier.", "gold": "Die alte Kartei im Archiv ist noch komplett auf Papier.", "ents": [], "lang": "de"}
+{"say": "Das Wasser ist an dieser Stelle ziemlich tief.", "gold": "Das Wasser ist an dieser Stelle ziemlich tief.", "ents": [], "lang": "de"}
+{"say": "Atme einmal tief durch und fang dann an.", "gold": "Atme einmal tief durch und fang dann an.", "ents": [], "lang": "de"}
+{"say": "Mach bitte die Tür zu, es zieht.", "gold": "Mach bitte die Tür zu, es zieht.", "ents": [], "lang": "de"}
+{"say": "Auf den ersten Blick sieht das gut aus.", "gold": "Auf den ersten Blick sieht das gut aus.", "ents": [], "lang": "de"}
+{"say": "Vom Balkon hat man einen tollen Blick aufs Meer.", "gold": "Vom Balkon hat man einen tollen Blick aufs Meer.", "ents": [], "lang": "de"}
+{"say": "Der Hund ist ganz schön dick geworden.", "gold": "Der Hund ist ganz schön dick geworden.", "ents": [], "lang": "de"}
+{"say": "Iwan kommt heute nicht zum Training.", "gold": "Iwan kommt heute nicht zum Training.", "ents": [], "lang": "de"}
+{"say": "Die Getränke rechnen wir separat ab.", "gold": "Die Getränke rechnen wir separat ab.", "ents": [], "lang": "de"}
+{"say": "Bitte pack die Gläser separat ein, sonst gehen sie kaputt.", "gold": "Bitte pack die Gläser separat ein, sonst gehen sie kaputt.", "ents": [], "lang": "de"}
+{"say": "Geh mal bitte kurz zur Seite.", "gold": "Geh mal bitte kurz zur Seite.", "ents": [], "lang": "de"}
+{"say": "Geh mal ans Telefon, ich habe nasse Hände.", "gold": "Geh mal ans Telefon, ich habe nasse Hände.", "ents": [], "lang": "de"}
+{"say": "Er schuftet seit Wochen jeden Abend im Garten.", "gold": "Er schuftet seit Wochen jeden Abend im Garten.", "ents": [], "lang": "de"}
+{"say": "Wer schuf eigentlich dieses Denkmal am Marktplatz?", "gold": "Wer schuf eigentlich dieses Denkmal am Marktplatz?", "ents": [], "lang": "de"}
+{"say": "Der Affe im Tierpark hat mir die Mütze weggenommen.", "gold": "Der Affe im Tierpark hat mir die Mütze weggenommen.", "ents": [], "lang": "de"}
+{"say": "Die Kinder turnen wie die Affen auf dem Sofa.", "gold": "Die Kinder turnen wie die Affen auf dem Sofa.", "ents": [], "lang": "de"}
+{"say": "Im Urlaub haben wir vom Boot aus einen Delfin gesehen.", "gold": "Im Urlaub haben wir vom Boot aus einen Delfin gesehen.", "ents": [], "lang": "de"}
+{"say": "Nach dieser Präposition steht der Dativ.", "gold": "Nach dieser Präposition steht der Dativ.", "ents": [], "lang": "de"}
+{"say": "Verwechselst du auch manchmal Dativ und Akkusativ?", "gold": "Verwechselst du auch manchmal Dativ und Akkusativ?", "ents": [], "lang": "de"}
+{"say": "Wollen wir nachher noch ein Eis essen gehen?", "gold": "Wollen wir nachher noch ein Eis essen gehen?", "ents": [], "lang": "de"}
+{"say": "Auf der Straße liegt heute Morgen Eis, fahr vorsichtig.", "gold": "Auf der Straße liegt heute Morgen Eis, fahr vorsichtig.", "ents": [], "lang": "de"}
+{"say": "Sie saß den ganzen Abend allein am Fenster.", "gold": "Sie saß den ganzen Abend allein am Fenster.", "ents": [], "lang": "de"}
+{"say": "Gestern saß ich drei Stunden beim Arzt im Wartezimmer.", "gold": "Gestern saß ich drei Stunden beim Arzt im Wartezimmer.", "ents": [], "lang": "de"}
+{"say": "Das hat mir heute richtig Spaß gemacht.", "gold": "Das hat mir heute richtig Spaß gemacht.", "ents": [], "lang": "de"}
+{"say": "Der Efeu wächst schon bis zum Dach.", "gold": "Der Efeu wächst schon bis zum Dach.", "ents": [], "lang": "de"}
+{"say": "Wir müssen den Efeu an der Mauer schneiden.", "gold": "Wir müssen den Efeu an der Mauer schneiden.", "ents": [], "lang": "de"}
+{"say": "Komm bitte mal kurz her zu mir.", "gold": "Komm bitte mal kurz her zu mir.", "ents": [], "lang": "de"}
+{"say": "Der Herr am Empfang hilft Ihnen gern weiter.", "gold": "Der Herr am Empfang hilft Ihnen gern weiter.", "ents": [], "lang": "de"}
+{"say": "Wo kommt der Lärm eigentlich her?", "gold": "Wo kommt der Lärm eigentlich her?", "ents": [], "lang": "de"}
+{"say": "Vergiss die Creme für die Sonne nicht.", "gold": "Vergiss die Creme für die Sonne nicht.", "ents": [], "lang": "de"}
+{"say": "Das Haus ist ein Erbe von ihrer Großmutter.", "gold": "Das Haus ist ein Erbe von ihrer Großmutter.", "ents": [], "lang": "de"}
+{"say": "Um das Erbe gab es jahrelang Streit in der Familie.", "gold": "Um das Erbe gab es jahrelang Streit in der Familie.", "ents": [], "lang": "de"}
+{"say": "Möchtest du lieber Saft oder Wasser?", "gold": "Möchtest du lieber Saft oder Wasser?", "ents": [], "lang": "de"}
+{"say": "Im Drucker ist schon wieder kein Papier mehr.", "gold": "Im Drucker ist schon wieder kein Papier mehr.", "ents": [], "lang": "de"}
+{"say": "Besonders glücklich war sie über das Geschenk nicht gerade.", "gold": "Besonders glücklich war sie über das Geschenk nicht gerade.", "ents": [], "lang": "de"}
+{"say": "Um wie viel Uhr fängt der Film an?", "gold": "Um wie viel Uhr fängt der Film an?", "ents": [], "lang": "de"}
+{"say": "Im Urlaub lese ich endlich mal wieder ein paar Romane.", "gold": "Im Urlaub lese ich endlich mal wieder ein paar Romane.", "ents": [], "lang": "de"}
+{"say": "Die Wand im Flur streichen wir in Ocker.", "gold": "Die Wand im Flur streichen wir in Ocker.", "ents": [], "lang": "de"}
+{"say": "Am Ende da hinten ist noch ein Platz frei.", "gold": "Am Ende da hinten ist noch ein Platz frei.", "ents": [], "lang": "de"}
+{"say": "Ist das euer Hund da draußen?", "gold": "Ist das euer Hund da draußen?", "ents": [], "lang": "de"}
+{"say": "Euer Kuchen war wirklich lecker, danke noch mal!", "gold": "Euer Kuchen war wirklich lecker, danke noch mal!", "ents": [], "lang": "de"}
+{"say": "Ist es okay, wenn ich etwas später komme?", "gold": "Ist es okay, wenn ich etwas später komme?", "ents": [], "lang": "de"}
+{"say": "Im Märchen versteckt der Kobold das Gold unter der Brücke.", "gold": "Im Märchen versteckt der Kobold das Gold unter der Brücke.", "ents": [], "lang": "de"}
+{"say": "Die Welle an Anfragen hat uns völlig überrascht.", "gold": "Die Welle an Anfragen hat uns völlig überrascht.", "ents": [], "lang": "de"}
+{"say": "Ich brauche zwei Kilogramm Mehl für den Teig.", "gold": "Ich brauche zwei Kilogramm Mehl für den Teig.", "ents": [], "lang": "de"}
+{"say": "Die Waschküche ist bei uns im Untergeschoss.", "gold": "Die Waschküche ist bei uns im Untergeschoss.", "ents": [], "lang": "de"}
+{"say": "Der Lieferant kommt heute erst am Nachmittag.", "gold": "Der Lieferant kommt heute erst am Nachmittag.", "ents": [], "lang": "de"}
+{"say": "Wann liefern Sie den Schrank, den wir bestellt haben?", "gold": "Wann liefern Sie den Schrank, den wir bestellt haben?", "ents": [], "lang": "de"}
+{"say": "Wie viele Personen kommen am Samstag zum Essen?", "gold": "Wie viele Personen kommen am Samstag zum Essen?", "ents": [], "lang": "de"}
+{"say": "Im Krankenhaus fehlt zurzeit überall Personal.", "gold": "Im Krankenhaus fehlt zurzeit überall Personal.", "ents": [], "lang": "de"}
+{"say": "Sie ist eine sehr ruhige Person.", "gold": "Sie ist eine sehr ruhige Person.", "ents": [], "lang": "de"}
+{"say": "Vom Turm hat man einen herrlichen Ausblick.", "gold": "Vom Turm hat man einen herrlichen Ausblick.", "ents": [], "lang": "de"}
+{"say": "Zum Schluss gebe ich noch einen kurzen Ausblick auf nächstes Jahr.", "gold": "Zum Schluss gebe ich noch einen kurzen Ausblick auf nächstes Jahr.", "ents": [], "lang": "de"}
+{"say": "Meine Tochter lernt seit einem Jahr Cello.", "gold": "Meine Tochter lernt seit einem Jahr Cello.", "ents": [], "lang": "de"}
+{"say": "Der Trailer zum Film sah vielversprechend aus.", "gold": "Der Trailer zum Film sah vielversprechend aus.", "ents": [], "lang": "de"}
+{"say": "Nach dem Schwimmen gehen wir noch in die Sauna.", "gold": "Nach dem Schwimmen gehen wir noch in die Sauna.", "ents": [], "lang": "de"}
+{"say": "Auf die Pizza gehört für mich keine Ananas.", "gold": "Auf die Pizza gehört für mich keine Ananas.", "ents": [], "lang": "de"}
+{"say": "Stell die Box mit dem Werkzeug bitte in den Keller.", "gold": "Stell die Box mit dem Werkzeug bitte in den Keller.", "ents": [], "lang": "de"}
+{"say": "Lass das Glas bloß nicht fallen!", "gold": "Lass das Glas bloß nicht fallen!", "ents": [], "lang": "de"}
+{"say": "Den Spott der Kollegen musste er lange ertragen.", "gold": "Den Spott der Kollegen musste er lange ertragen.", "ents": [], "lang": "de"}
+{"say": "Er spottet gern über seine eigenen Fehler.", "gold": "Er spottet gern über seine eigenen Fehler.", "ents": [], "lang": "de"}
+{"say": "Abends trinken wir auf der Terrasse noch einen Schoppen Wein.", "gold": "Abends trinken wir auf der Terrasse noch einen Schoppen Wein.", "ents": [], "lang": "de"}
+{"say": "Am Samstag gehen wir in der Stadt shoppen.", "gold": "Am Samstag gehen wir in der Stadt shoppen.", "ents": [], "lang": "de"}
+{"say": "Das Hemd mit den blauen Streifen steht dir gut.", "gold": "Das Hemd mit den blauen Streifen steht dir gut.", "ents": [], "lang": "de"}
+{"say": "Wegen dem Streik fahren heute keine Busse.", "gold": "Wegen dem Streik fahren heute keine Busse.", "ents": [], "lang": "de"}
+{"say": "Streich bitte den letzten Satz aus dem Brief.", "gold": "Streich bitte den letzten Satz aus dem Brief.", "ents": [], "lang": "de"}
+{"say": "Papa holt dich nach dem Training ab.", "gold": "Papa holt dich nach dem Training ab.", "ents": [], "lang": "de"}
+{"say": "Na klar, das mache ich gern für dich.", "gold": "Na klar, das mache ich gern für dich.", "ents": [], "lang": "de"}
+{"say": "Ist dir eigentlich klar, was das kostet?", "gold": "Ist dir eigentlich klar, was das kostet?", "ents": [], "lang": "de"}
+{"say": "Klar, na dann sehen wir uns morgen.", "gold": "Klar, na dann sehen wir uns morgen.", "ents": [], "lang": "de"}
+{"say": "Er ging einfach, ohne etwas zu sagen.", "gold": "Er ging einfach, ohne etwas zu sagen.", "ents": [], "lang": "de"}
+{"say": "Die Kinder singen im Chor der Schule.", "gold": "Die Kinder singen im Chor der Schule.", "ents": [], "lang": "de"}
+{"say": "Die Tube mit der Zahnpasta ist schon wieder leer.", "gold": "Die Tube mit der Zahnpasta ist schon wieder leer.", "ents": [], "lang": "de"}
+{"say": "Für den Kuchen brauchst du zweihundert Gramm Butter.", "gold": "Für den Kuchen brauchst du zweihundert Gramm Butter.", "ents": [], "lang": "de"}
+{"say": "Das Telegramm kam damals aus Amerika.", "gold": "Das Telegramm kam damals aus Amerika.", "ents": [], "lang": "de"}
+{"say": "Die Uhr im Flur tickt viel zu laut.", "gold": "Die Uhr im Flur tickt viel zu laut.", "ents": [], "lang": "de"}
+{"say": "Bei dem tickt es wohl nicht ganz richtig.", "gold": "Bei dem tickt es wohl nicht ganz richtig.", "ents": [], "lang": "de"}
+{"say": "Die Kanne war noch halb voll mit Tee.", "gold": "Die Kanne war noch halb voll mit Tee.", "ents": [], "lang": "de"}
+{"say": "Ich habe mich an der Kante vom Tisch gestoßen.", "gold": "Ich habe mich an der Kante vom Tisch gestoßen.", "ents": [], "lang": "de"}
+{"say": "Das Foto vom Strand hängt jetzt im Flur.", "gold": "Das Foto vom Strand hängt jetzt im Flur.", "ents": [], "lang": "de"}
+{"say": "Im Laden um die Ecke gibt es schöne Rahmen für Fotos.", "gold": "Im Laden um die Ecke gibt es schöne Rahmen für Fotos.", "ents": [], "lang": "de"}
+{"say": "Die Presse hat ausführlich über den Fall berichtet.", "gold": "Die Presse hat ausführlich über den Fall berichtet.", "ents": [], "lang": "de"}
+{"say": "Mir fällt das richtige Wort gerade nicht ein.", "gold": "Mir fällt das richtige Wort gerade nicht ein.", "ents": [], "lang": "de"}
+{"say": "Der Doktor hat mir eine Woche Ruhe verordnet.", "gold": "Der Doktor hat mir eine Woche Ruhe verordnet.", "ents": [], "lang": "de"}
+{"say": "Unser Dackel bellt jeden Briefträger an.", "gold": "Unser Dackel bellt jeden Briefträger an.", "ents": [], "lang": "de"}
+{"say": "Der Hocker in der Küche wackelt.", "gold": "Der Hocker in der Küche wackelt.", "ents": [], "lang": "de"}
+{"say": "Unser Azubi hat die Prüfung mit einer Eins bestanden.", "gold": "Unser Azubi hat die Prüfung mit einer Eins bestanden.", "ents": [], "lang": "de"}
+{"say": "Das Meer war an dem Tag fast azurblau.", "gold": "Das Meer war an dem Tag fast azurblau.", "ents": [], "lang": "de"}
+{"say": "Lass das Fenster bitte noch ein bisschen offen.", "gold": "Lass das Fenster bitte noch ein bisschen offen.", "ents": [], "lang": "de"}
+{"say": "Früher haben wir sowas im Lexikon nachgeschlagen.", "gold": "Früher haben wir sowas im Lexikon nachgeschlagen.", "ents": [], "lang": "de"}
+{"say": "Die Pässe liegen im Safe vom Hotel.", "gold": "Die Pässe liegen im Safe vom Hotel.", "ents": [], "lang": "de"}
+{"say": "Auf meinem Schreibtisch herrscht gerade Chaos.", "gold": "Auf meinem Schreibtisch herrscht gerade Chaos.", "ents": [], "lang": "de"}
+{"say": "Zum Fisch mache ich einen grünen Salat.", "gold": "Zum Fisch mache ich einen grünen Salat.", "ents": [], "lang": "de"}
+{"say": "Das Buch habe ich an einem Wochenende gelesen.", "gold": "Das Buch habe ich an einem Wochenende gelesen.", "ents": [], "lang": "de"}
+{"say": "Ich schaue kurz in meinen Kalender, ob ich da kann.", "gold": "Ich schaue kurz in meinen Kalender, ob ich da kann.", "ents": [], "lang": "de"}
+{"say": "Im Kalender steht für Freitag noch nichts.", "gold": "Im Kalender steht für Freitag noch nichts.", "ents": [], "lang": "de"}
+{"say": "Für das Regal brauche ich noch Dübel und Schrauben.", "gold": "Für das Regal brauche ich noch Dübel und Schrauben.", "ents": [], "lang": "de"}
+{"say": "Er hat sein Diplom in Physik gemacht.", "gold": "Er hat sein Diplom in Physik gemacht.", "ents": [], "lang": "de"}
+{"say": "Das Skript für die Vorlesung liegt im Kopierladen.", "gold": "Das Skript für die Vorlesung liegt im Kopierladen.", "ents": [], "lang": "de"}
+{"say": "Der Typ an der Kasse war sehr freundlich.", "gold": "Der Typ an der Kasse war sehr freundlich.", "ents": [], "lang": "de"}
+{"say": "Den Code für die Tür kennt nur der Hausmeister.", "gold": "Den Code für die Tür kennt nur der Hausmeister.", "ents": [], "lang": "de"}
+{"say": "Das Gehalt geht jeden Monat auf mein Girokonto.", "gold": "Das Gehalt geht jeden Monat auf mein Girokonto.", "ents": [], "lang": "de"}
+{"say": "Die Gier nach immer mehr hat ihn am Ende ruiniert.", "gold": "Die Gier nach immer mehr hat ihn am Ende ruiniert.", "ents": [], "lang": "de"}
+{"say": "Im Zentrum findet man abends keinen Parkplatz.", "gold": "Im Zentrum findet man abends keinen Parkplatz.", "ents": [], "lang": "de"}
+{"say": "Der Sender bringt heute Abend eine Doku über Wale.", "gold": "Der Sender bringt heute Abend eine Doku über Wale.", "ents": [], "lang": "de"}
+{"say": "Ich bin im Wald über eine Wurzel gestolpert.", "gold": "Ich bin im Wald über eine Wurzel gestolpert.", "ents": [], "lang": "de"}
+{"say": "Das habe ich leider aus Versehen gelöscht.", "gold": "Das habe ich leider aus Versehen gelöscht.", "ents": [], "lang": "de"}
+{"say": "Die Ferse tut mir seit dem Lauf weh.", "gold": "Die Ferse tut mir seit dem Lauf weh.", "ents": [], "lang": "de"}
+{"say": "Die Konferenz beginnt um neun im großen Saal.", "gold": "Die Konferenz beginnt um neun im großen Saal.", "ents": [], "lang": "de"}
+{"say": "Das Wetter hat großen Einfluss auf den Umsatz.", "gold": "Das Wetter hat großen Einfluss auf den Umsatz.", "ents": [], "lang": "de"}
+{"say": "Der Dichter lebte viele Jahre im Exil.", "gold": "Der Dichter lebte viele Jahre im Exil.", "ents": [], "lang": "de"}
+{"say": "Axel bringt morgen den Kuchen mit.", "gold": "Axel bringt morgen den Kuchen mit.", "ents": [], "lang": "de"}
+{"say": "Das Essen gestern Abend war wirklich exzellent.", "gold": "Das Essen gestern Abend war wirklich exzellent.", "ents": [], "lang": "de"}
+{"say": "Der Punkt geht eindeutig an dich.", "gold": "Der Punkt geht eindeutig an dich.", "ents": [], "lang": "de"}
+{"say": "Mir fehlt heute einfach die Kraft zum Aufräumen.", "gold": "Mir fehlt heute einfach die Kraft zum Aufräumen.", "ents": [], "lang": "de"}
+{"say": "Ich muss noch schnell zum Bäcker.", "gold": "Ich muss noch schnell zum Bäcker.", "ents": [], "lang": "de"}
+{"say": "Kommst du nachher mit zum See?", "gold": "Kommst du nachher mit zum See?", "ents": [], "lang": "de"}
+{"say": "Zum Glück hat es am Wochenende nicht geregnet.", "gold": "Zum Glück hat es am Wochenende nicht geregnet.", "ents": [], "lang": "de"}
+{"say": "Ich hoffe, dass sie heute pünktlich kommt.", "gold": "Ich hoffe, dass sie heute pünktlich kommt.", "ents": [], "lang": "de"}
+{"say": "Ich glaube, dass sie das schon längst weiß.", "gold": "Ich glaube, dass sie das schon längst weiß.", "ents": [], "lang": "de"}
+{"say": "Wir sind nach dem Gewitter pitschnass nach Hause gekommen.", "gold": "Wir sind nach dem Gewitter pitschnass nach Hause gekommen.", "ents": [], "lang": "de"}
+{"say": "Der Link in der Mail funktioniert leider nicht.", "gold": "Der Link in der Mail funktioniert leider nicht.", "ents": [], "lang": "de"}
+{"say": "Bieg an der nächsten Kreuzung links ein.", "gold": "Bieg an der nächsten Kreuzung links ein.", "ents": [], "lang": "de"}
+{"say": "Gib mir bitte was ab von der Schokolade.", "gold": "Gib mir bitte was ab von der Schokolade.", "ents": [], "lang": "de"}
+{"say": "Was geht denn hier schon wieder ab?", "gold": "Was geht denn hier schon wieder ab?", "ents": [], "lang": "de"}
+{"say": "Meine Schwester wird morgen sechsundzwanzig Jahre alt.", "gold": "Meine Schwester wird morgen sechsundzwanzig Jahre alt.", "ents": [], "lang": "de"}
+{"say": "Ich hab die Gitarre gestern Abend neu gestimmt.", "gold": "Ich hab die Gitarre gestern Abend neu gestimmt.", "ents": [], "lang": "de"}
+{"say": "Das Gitter am Kellerfenster ist verrostet.", "gold": "Das Gitter am Kellerfenster ist verrostet.", "ents": [], "lang": "de"}
+{"say": "Meine Güte, ist das spät geworden!", "gold": "Meine Güte, ist das spät geworden!", "ents": [], "lang": "de"}
+{"say": "Die Götter der Griechen kennt fast jedes Kind.", "gold": "Die Götter der Griechen kennt fast jedes Kind.", "ents": [], "lang": "de"}
+{"say": "Der Schrank passt genau in die Nische neben der Tür.", "gold": "Der Schrank passt genau in die Nische neben der Tür.", "ents": [], "lang": "de"}
+{"say": "Das Geschäft hat seine Nische gefunden.", "gold": "Das Geschäft hat seine Nische gefunden.", "ents": [], "lang": "de"}
+{"say": "Er ist mit Leib und Seele Lehrer.", "gold": "Er ist mit Leib und Seele Lehrer.", "ents": [], "lang": "de"}
+{"say": "Der Vogel sitzt jeden Morgen am Fenster und singt.", "gold": "Der Vogel sitzt jeden Morgen am Fenster und singt.", "ents": [], "lang": "de"}
+{"say": "Im Mittelalter trieb der Vogt die Abgaben ein.", "gold": "Im Mittelalter trieb der Vogt die Abgaben ein.", "ents": [], "lang": "de"}
+{"say": "Ich habe heute überhaupt keinen Bock auf Sport.", "gold": "Ich habe heute überhaupt keinen Bock auf Sport.", "ents": [], "lang": "de"}
+{"say": "Im Wald wurde angeblich ein Bär gesehen.", "gold": "Im Wald wurde angeblich ein Bär gesehen.", "ents": [], "lang": "de"}
+{"say": "Die Katze ist noch sehr scheu.", "gold": "Die Katze ist noch sehr scheu.", "ents": [], "lang": "de"}
+{"say": "In der Scheune lagert das Heu für den Winter.", "gold": "In der Scheune lagert das Heu für den Winter.", "ents": [], "lang": "de"}
+{"say": "Er lachte höhnisch und ging hinaus.", "gold": "Er lachte höhnisch und ging hinaus.", "ents": [], "lang": "de"}
+{"say": "Auf der Höhe wird die Luft langsam dünn.", "gold": "Auf der Höhe wird die Luft langsam dünn.", "ents": [], "lang": "de"}
+{"say": "Der Baum im Garten ist ganz schön groß geworden.", "gold": "Der Baum im Garten ist ganz schön groß geworden.", "ents": [], "lang": "de"}
+{"say": "Auf den Steinen am Bach wächst Moos.", "gold": "Auf den Steinen am Bach wächst Moos.", "ents": [], "lang": "de"}
+{"say": "Bring bitte Käse und Brot vom Markt mit.", "gold": "Bring bitte Käse und Brot vom Markt mit.", "ents": [], "lang": "de"}
+{"say": "Der Käser im Dorf macht alles noch von Hand.", "gold": "Der Käser im Dorf macht alles noch von Hand.", "ents": [], "lang": "de"}
+{"say": "Der Hund bellt, sobald es an der Tür klingelt.", "gold": "Der Hund bellt, sobald es an der Tür klingelt.", "ents": [], "lang": "de"}
+{"say": "Die Bälle liegen noch draußen im Garten.", "gold": "Die Bälle liegen noch draußen im Garten.", "ents": [], "lang": "de"}
+{"say": "Die Soße ist mir leider angebrannt.", "gold": "Die Soße ist mir leider angebrannt.", "ents": [], "lang": "de"}
+{"say": "Sonst noch etwas, das ich mitbringen soll?", "gold": "Sonst noch etwas, das ich mitbringen soll?", "ents": [], "lang": "de"}
+{"say": "Die Möhren aus dem Garten schmecken viel süßer.", "gold": "Die Möhren aus dem Garten schmecken viel süßer.", "ents": [], "lang": "de"}
+{"say": "Im Mörser zerstoße ich den Pfeffer immer frisch.", "gold": "Im Mörser zerstoße ich den Pfeffer immer frisch.", "ents": [], "lang": "de"}
+{"say": "Ich brauche dringend ein neues Fahrrad.", "gold": "Ich brauche dringend ein neues Fahrrad.", "ents": [], "lang": "de"}
+{"say": "Die Nuss ist wirklich schwer zu knacken.", "gold": "Die Nuss ist wirklich schwer zu knacken.", "ents": [], "lang": "de"}
+{"say": "Das Angebot gilt nur noch bis Freitag.", "gold": "Das Angebot gilt nur noch bis Freitag.", "ents": [], "lang": "de"}
+{"say": "Die Sülze von der Oma schmeckt am besten.", "gold": "Die Sülze von der Oma schmeckt am besten.", "ents": [], "lang": "de"}
+{"say": "Der Bus kommt heute zehn Minuten später.", "gold": "Der Bus kommt heute zehn Minuten später.", "ents": [], "lang": "de"}
+{"say": "In Chemie hatte ich immer schlechte Noten.", "gold": "In Chemie hatte ich immer schlechte Noten.", "ents": [], "lang": "de"}
+{"say": "Zwischen den beiden stimmt einfach die Chemie.", "gold": "Zwischen den beiden stimmt einfach die Chemie.", "ents": [], "lang": "de"}
+{"say": "Meine Tanten kommen am Sonntag zum Kaffee.", "gold": "Meine Tanten kommen am Sonntag zum Kaffee.", "ents": [], "lang": "de"}
+{"say": "Die Düse am Gartenschlauch ist verstopft.", "gold": "Die Düse am Gartenschlauch ist verstopft.", "ents": [], "lang": "de"}
+{"say": "Die Burg oberhalb der Stadt ist wirklich sehenswert.", "gold": "Die Burg oberhalb der Stadt ist wirklich sehenswert.", "ents": [], "lang": "de"}
+{"say": "Ich habe mir am Bett den kleinen Zeh gestoßen.", "gold": "Ich habe mir am Bett den kleinen Zeh gestoßen.", "ents": [], "lang": "de"}
+{"say": "Die Buchse für den Kopfhörer ist kaputt.", "gold": "Die Buchse für den Kopfhörer ist kaputt.", "ents": [], "lang": "de"}
+{"say": "Sie hat die Entscheidung bis heute nie bereut.", "gold": "Sie hat die Entscheidung bis heute nie bereut.", "ents": [], "lang": "de"}
+{"say": "Bereust du, dass du gekündigt hast?", "gold": "Bereust du, dass du gekündigt hast?", "ents": [], "lang": "de"}
+{"say": "Im Hafen liegen heute drei große Schiffe.", "gold": "Im Hafen liegen heute drei große Schiffe.", "ents": [], "lang": "de"}
+{"say": "Die Kinder wollen heute Nachmittag im See baden.", "gold": "Die Kinder wollen heute Nachmittag im See baden.", "ents": [], "lang": "de"}
+{"say": "In Sachsen sagt man dazu etwas anderes.", "gold": "In Sachsen sagt man dazu etwas anderes.", "ents": [], "lang": "de"}
+{"say": "Mir tut seit gestern das linke Ohr weh.", "gold": "Mir tut seit gestern das linke Ohr weh.", "ents": [], "lang": "de"}
+{"say": "Auf dem Feld hinter dem Haus wächst Mais.", "gold": "Auf dem Feld hinter dem Haus wächst Mais.", "ents": [], "lang": "de"}
+{"say": "In dem Dorf gibt es nicht mal einen Bäcker.", "gold": "In dem Dorf gibt es nicht mal einen Bäcker.", "ents": [], "lang": "de"}
+{"say": "In der Gegend gibt es viele alte Kirchen.", "gold": "In der Gegend gibt es viele alte Kirchen.", "ents": [], "lang": "de"}
+{"say": "Das Wasser kommt direkt aus der Quelle im Wald.", "gold": "Das Wasser kommt direkt aus der Quelle im Wald.", "ents": [], "lang": "de"}
+{"say": "Heuer fahren wir nicht in den Urlaub.", "gold": "Heuer fahren wir nicht in den Urlaub.", "ents": [], "lang": "de"}
+{"say": "Der Graben neben der Straße ist voll Wasser.", "gold": "Der Graben neben der Straße ist voll Wasser.", "ents": [], "lang": "de"}
+{"say": "Der Chat mit dem Kundendienst hat ewig gedauert.", "gold": "Der Chat mit dem Kundendienst hat ewig gedauert.", "ents": [], "lang": "de"}
+{"say": "Die Fortsetzung vom Film war deutlich schwächer.", "gold": "Die Fortsetzung vom Film war deutlich schwächer.", "ents": [], "lang": "de"}
+{"say": "Kai bringt die Getränke für die Feier mit.", "gold": "Kai bringt die Getränke für die Feier mit.", "ents": [], "lang": "de"}
+{"say": "Die Schnecke kriecht ganz langsam über den Weg.", "gold": "Die Schnecke kriecht ganz langsam über den Weg.", "ents": [], "lang": "de"}
+{"say": "Er schlägt vor, dass wir morgen früher anfangen.", "gold": "Er schlägt vor, dass wir morgen früher anfangen.", "ents": [], "lang": "de"}
