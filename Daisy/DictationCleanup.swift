@@ -183,9 +183,17 @@ nonisolated extension DictationCleanup {
     /// JSON envelope every text-shaped task gets.
     static func repliesInPlainText(_ kind: SummaryProviderKind) -> Bool {
         switch kind {
-        case .daisySubscription, .anthropic, .appleIntelligence: true
+        case .daisySubscription, .anthropic, .appleIntelligence, .daisyLocal: true
         default: false
         }
+    }
+
+    /// The local model with our polish (13.12.2026) answers in 1.5–2.5 s on
+    /// this Mac and takes a few seconds more to load after a pause: twice
+    /// the cloud's wait, so it isn't cut off mid-sentence.
+    static func deadline(forCharacters characters: Int, kind: SummaryProviderKind) -> Duration {
+        let base = deadline(forCharacters: characters)
+        return kind == .daisyLocal ? base * 2 : base
     }
 
     /// Too short to have a context, or too long to come back in time.

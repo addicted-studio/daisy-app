@@ -22,6 +22,7 @@
 //  the summary can wait for the meeting to end.
 //
 
+import DaisyCore
 import DaisyLLMKit
 import Foundation
 import os
@@ -76,6 +77,9 @@ nonisolated struct DaisyLocalSummarizer: SummaryProvider {
         task: SummaryTask
     ) async throws -> MeetingSummary {
         let trimmed = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        if task.isDictationCleanup {
+            return try await cleanDictation(trimmed, localeHint: localeHint, task: task)
+        }
         guard trimmed.count > 40 else { throw SummaryProviderError.transcriptTooShort }
         guard DaisyLLMClient.runsOnThisMac, isInstalled(), let modelFolder else {
             throw SummaryProviderError.modelUnavailable(
@@ -129,6 +133,48 @@ nonisolated struct DaisyLocalSummarizer: SummaryProvider {
         } catch {
             throw SummaryProviderError.parseFailed(provider: Self.providerName, message: error.localizedDescription)
         }
+    }
+
+    /// A dictation corrected by context on this Mac (13.12.2026): the
+    /// cleanup prompt every provider gets, the local model with our polish
+    /// adapter on it (`LocalPolishAdapter`), the text itself as the answer.
+    /// It never waits: on a ≤ 16 GB Mac during a recording it refuses at
+    /// once, and the dictation goes in as the rules left it.
+    private func cleanDictation(_ text: String, localeHint: String?, task: SummaryTask) async throws -> MeetingSummary {
+        guard DaisyLLMClient.runsOnThisMac, LocalPolishAdapter.isInstalled, let modelFolder,
+              let adapter = LocalPolishAdapter.directory else {
+            throw SummaryProviderError.modelUnavailable(
+                provider: Self.providerName, reason: Self.unavailableReason())
+        }
+        if Self.waitsForLiveRecordings(physicalMemory: physicalMemory), await recordingIsLive() {
+            throw SummaryProviderError.modelUnavailable(
+                provider: Self.providerName, reason: "A recording is live on this Mac")
+        }
+        let system = SummaryPrompt.systemInstructions(localeHint: localeHint, task: task, plainText: true)
+        let user = SummaryPrompt.userPrompt(title: "Dictation", transcript: text, task: task)
+        // As the adapter was trained and measured (scripts/bloom/polish_open.py):
+        // Qwen's chat turns written out, thinking closed, the most likely
+        // token each step — the helper's completion mode. The chat mode
+        // samples at 0.4, and on Egor's phrases that cost five terms of 53.
+        let prompt = "<|im_start|>system\n\(system)<|im_end|>\n<|im_start|>user\n\(user)<|im_end|>\n"
+            + "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+        let request = DaisyLLMRequest(
+            modelDirectory: modelFolder.path, systemPrompt: "", userPrompt: prompt, language: localeHint,
+            limits: DaisyLLMLimits(maxOutputTokens: DictationCleanup.maxTokens(userChars: user.count),
+                                   maxPromptTokens: 4096, prefillStepSize: 512),
+            adapterDirectory: adapter.path, completion: true)
+        let response: DaisyLLMResponse
+        do {
+            response = try await client.generate(request, timeout: .seconds(30))
+        } catch let failure as DaisyLLMFailure {
+            throw SummaryProviderError.modelUnavailable(provider: Self.providerName, reason: failure.localizedDescription)
+        }
+        var spend = TokenSpend()
+        spend.inputTokens = response.promptTokens
+        spend.outputTokens = response.outputTokens
+        recordSpend(.daisyLocal, LocalSummaryModel.displayName, spend)
+        let answer = response.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return MeetingSummary(summary: "", sections: [], actionItems: [], clientFollowUp: answer)
     }
 
     /// ≤ 16 GB: the model doesn't run beside live transcription.

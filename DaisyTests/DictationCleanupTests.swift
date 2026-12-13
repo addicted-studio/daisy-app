@@ -456,15 +456,17 @@ struct DictationCleanupGateTests {
         #expect(DictationCleanup.standingSkip(Standing(enabled: false, route: anthropic, allowed: true, paused: true)) == .off)
     }
 
-    @Test("providers that start a CLI per request, and the local model, are never asked")
+    @Test("providers that start a CLI per request, and the local model without its polish, are never asked")
     func providers() {
         for kind in SummaryProviderKind.allCases {
-            let direct = Summarizer.dictationCleanupProvider(interactive: kind, openAIViaAccount: false)
+            let direct = Summarizer.dictationCleanupProvider(interactive: kind, openAIViaAccount: false, localPolish: false)
             switch kind {
             case .agentCLI, .cursor, .daisyLocal: #expect(direct == nil, "\(kind)")
             default: #expect(direct == kind, "\(kind)")
             }
         }
+        // With our polish adapter beside it, the local model corrects dictation on this Mac (13.12.2026).
+        #expect(Summarizer.dictationCleanupProvider(interactive: .daisyLocal, openAIViaAccount: false, localPolish: true) == .daisyLocal)
         #expect(Summarizer.dictationCleanupProvider(interactive: .openai, openAIViaAccount: true) == nil)
         #expect(Summarizer.dictationCleanupProvider(interactive: .anthropic, openAIViaAccount: true) == .anthropic)
         // With the local model chosen the interactive route is the provider
@@ -606,7 +608,7 @@ struct DictationCleanupGateTests {
         #expect(DictationCleanup.lengthSkip(String(repeating: "a", count: 1200), kind: .anthropic) == nil)
         #expect(DictationCleanup.lengthSkip(String(repeating: "a", count: 1201), kind: .anthropic) == .long)
         for kind in SummaryProviderKind.allCases {
-            let plain = [.daisySubscription, .anthropic, .appleIntelligence].contains(kind)
+            let plain = [.daisySubscription, .anthropic, .appleIntelligence, .daisyLocal].contains(kind)
             #expect(DictationCleanup.repliesInPlainText(kind) == plain, "\(kind)")
         }
     }

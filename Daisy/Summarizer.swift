@@ -1103,9 +1103,13 @@ final class Summarizer {
     /// The provider that corrects a dictation by context: the interactive
     /// route's — someone is waiting — or nil when that one can't answer
     /// while they wait (`dictationCleanupProvider(interactive:openAIViaAccount:)`).
+    /// With the local model chosen and our polish beside it, the local
+    /// model itself (13.12.2026): it answers a dictation in a second or two,
+    /// unlike a summary, so it doesn't hand this to the interactive fallback.
     var dictationCleanupProviderKind: SummaryProviderKind? {
-        Self.dictationCleanupProvider(interactive: interactiveProviderKind,
-                                      openAIViaAccount: openAIConnectionMethod == .account)
+        if providerKind == .daisyLocal, LocalPolishAdapter.isInstalled { return .daisyLocal }
+        return Self.dictationCleanupProvider(interactive: interactiveProviderKind,
+                                             openAIViaAccount: openAIConnectionMethod == .account)
     }
 
     /// The rule, apart from the stored settings. A provider that starts a
@@ -1117,11 +1121,15 @@ final class Summarizer {
     /// with a provider recorded, that one is asked, with its own yes.
     /// No `default`: a new provider has to be decided here.
     nonisolated static func dictationCleanupProvider(
-        interactive kind: SummaryProviderKind, openAIViaAccount: Bool
+        interactive kind: SummaryProviderKind, openAIViaAccount: Bool,
+        localPolish: Bool = LocalPolishAdapter.isInstalled
     ) -> SummaryProviderKind? {
         switch kind {
-        case .agentCLI, .cursor, .daisyLocal:
+        case .agentCLI, .cursor:
             return nil
+        case .daisyLocal:
+            // With our polish adapter beside the local model (13.12.2026).
+            return localPolish ? kind : nil
         case .openai:
             return openAIViaAccount ? nil : kind
         case .appleIntelligence, .anthropic, .gemini, .kimi, .yandex, .gigachat, .deepseek, .grok,

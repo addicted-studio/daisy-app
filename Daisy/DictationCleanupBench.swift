@@ -216,7 +216,7 @@ nonisolated enum DictationCleanupBench {
         for _ in 0..<runs {
             for phrase in phrases {
                 let started = clock.now
-                let deadline = timed ? DictationCleanup.deadline(forCharacters: phrase.raw.utf16.count) : nil
+                let deadline = timed ? DictationCleanup.deadline(forCharacters: phrase.raw.utf16.count, kind: route.kind) : nil
                 let (text, outcome) = await process(phrase.raw, route: route, deadline: deadline, terms: terms, provider: provider)
                 let ms = DictationCleanup.milliseconds(started.duration(to: clock.now))
                 times.append(ms)
