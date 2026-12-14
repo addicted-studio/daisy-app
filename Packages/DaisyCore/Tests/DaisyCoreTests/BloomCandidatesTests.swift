@@ -155,4 +155,21 @@ struct BloomCandidatesTests {
         #expect(String(BloomCandidates.key("ИНН")) == String(BloomCandidates.key("и эн эн")))
         #expect(String(BloomCandidates.key("Figma")) == String(BloomCandidates.key("фигма")))
     }
+
+    @Test("A swear word is never offered as a term (Egor, 14.12)")
+    func swearWords() {
+        #expect(BloomCandidates.holdsSwearWord("блять"))
+        #expect(BloomCandidates.holdsSwearWord("Сейчас, блядь"))
+        #expect(BloomCandidates.holdsSwearWord("нихуя"))
+        #expect(BloomCandidates.holdsSwearWord("ЁБАНЫЙ"))
+        #expect(!BloomCandidates.holdsSwearWord("клод"))
+        #expect(!BloomCandidates.holdsSwearWord("хлебами"))
+        #expect(!BloomCandidates.holdsSwearWord("сукно"))
+        #expect(!BloomCandidates.holdsSwearWord("войско"))
+        // What Bloom put in on 14.12, and the offer it came from.
+        let d = BloomCandidates(entries: [("клод", "Claude")])
+        let offers = d.candidates(in: "что-то там блять вообще").map(\.span)
+        #expect(offers.contains("блять"))
+        #expect(offers.filter { !BloomCandidates.holdsSwearWord($0) }.isEmpty)
+    }
 }

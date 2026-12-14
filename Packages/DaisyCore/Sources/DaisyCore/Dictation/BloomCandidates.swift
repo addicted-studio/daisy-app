@@ -529,3 +529,48 @@ public nonisolated struct BloomCandidates: Sendable {
         return regex.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
     }
 }
+
+// MARK: - Words that are never a term
+
+nonisolated public extension BloomCandidates {
+    /// Swear words start like this. Said that often, one of them always
+    /// sounds a little like some term: «блять» is a letter from «клод»,
+    /// and the classifier put Claude in its place (Egor, 14.12.2026).
+    /// A span with such a word is not offered.
+    static let swearPrefixes = [
+        "бля", "хуй", "хуя", "хуе", "хуи", "хую", "нахуй", "нахуя", "нихуя", "нихуе", "похуй", "похуе",
+        "охуе", "охуи", "пизд", "распизд", "спизд", "еба", "ебл", "ебу", "ебн", "заеб", "наеб", "уеб",
+        "выеб", "съеб", "отъеб", "долбоеб", "сука", "суки", "суке", "суку", "сукой", "сучар", "мудак",
+        "мудил", "гандон", "говн",
+    ]
+
+    /// Whether `span` holds a swear word.
+    static func holdsSwearWord(_ span: String) -> Bool {
+        matches(wordRegex, in: span).contains { word in
+            let w = word.lowercased().replacingOccurrences(of: "ё", with: "е")
+            return swearPrefixes.contains { w.hasPrefix($0) }
+        }
+    }
+
+    /// 0…1, how alike `heard` and `term` sound: `key` against `key`, the
+    /// last word of `heard` also without its case ending, and the term
+    /// also with its capitals read apart («ChatGPT» → Chat GPT, said
+    /// «чат джи пи ти») and «ch», «sh» as one sound.
+    static func soundAlike(_ heard: String, _ term: String) -> Double {
+        let apart = term.replacingOccurrences(of: "(?<=[a-z])(?=[A-Z])", with: " ", options: .regularExpression)
+        let digraphs = apart.replacingOccurrences(of: "ch", with: "ч").replacingOccurrences(of: "Ch", with: "Ч")
+            .replacingOccurrences(of: "sh", with: "ш").replacingOccurrences(of: "Sh", with: "Ш")
+        let termKeys = Set([term, apart, digraphs]).map { key($0) }
+        let words = heard.split(separator: " ").map(String.init)
+        var keys = [key(heard)]
+        if let last = words.last { keys.append(key((words.dropLast() + [stem(last)]).joined(separator: " "))) }
+        var best = 0.0
+        for k in keys {
+            for t in termKeys {
+                let n = max(k.count, t.count)
+                if n > 0 { best = max(best, 1 - Double(dist(k, t)) / Double(n)) }
+            }
+        }
+        return best
+    }
+}

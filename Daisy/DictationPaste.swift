@@ -194,7 +194,20 @@ final class DictationPaste {
     /// The brand layer and the abbreviations go by the same rule: only if
     /// they leave the text they have been through alone.
     func respell(_ cleaned: String, afterModelFrom corrected: String) -> String {
-        var text = DictationDictionary.respell(cleaned, afterModelFrom: corrected,
+        // A term of the person's put where they said something else goes
+        // back to what they said (14.12: «Вско» → Daisy, «войско» → Лакки).
+        var spoken: [String: [String]] = [:]
+        var order: [String] = []
+        for rule in DictationDictionary.shared.replacements {
+            let to = rule.to.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !to.isEmpty else { continue }
+            if spoken[to] == nil { order.append(to); spoken[to] = [] }
+            let from = rule.from.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !from.isEmpty { spoken[to]?.append(from) }
+        }
+        let heard = DictationCleanup.keepingHeardWords(cleaned, input: corrected,
+                                                       terms: order.map { ($0, spoken[$0] ?? []) })
+        var text = DictationDictionary.respell(heard, afterModelFrom: corrected,
                                                rules: DictationDictionary.shared.replacements)
         if UserDefaults.standard.object(forKey: BrandCorrections.defaultsKey) as? Bool ?? true {
             let triggers = brandTriggers()

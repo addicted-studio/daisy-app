@@ -62,6 +62,15 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("новый пиджак, в пиджаке, пиджаками") == "новый пиджак, в пиджаке, пиджаками")
     }
 
+    @Test("«Вско» is VSCO; «войско» and «вискоза» stay")
+    func vsco() {
+        // Egor, 14.12.2026: «Вско» came through, and the polish made it Daisy.
+        #expect(fixed("Он я сказал Вско а написала Лакки.") == "Он я сказал VSCO а написала Лакки.")
+        #expect(fixed("фильтр как в виско") == "фильтр как в VSCO")
+        #expect(fixed("нравится, как войско делает") == "нравится, как войско делает")
+        #expect(fixed("платье из вискозы") == "платье из вискозы")
+    }
+
     @Test("Daisy's own address, as said and as misheard")
     func ownDomains() {
         // What Egor's dictation produced on 05.12.2026.

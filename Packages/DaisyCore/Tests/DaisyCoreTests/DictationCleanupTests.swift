@@ -379,3 +379,41 @@ struct DictationCleanupValidateTests {
         #expect(DictationCleanup.maxTokens(userChars: 5_000) == 2_048)
     }
 }
+
+@Suite("Dictation cleanup: the person's terms where they weren't said")
+struct DictationCleanupHeardWordsTests {
+    /// Egor's first terms, as his vocabulary has them.
+    let terms: [(written: String, spoken: [String])] = [
+        ("Daisy", ["DayZ"]), ("Лакки", ["лаки"]), ("ChatGPT", ["Чад Джа Пити"]), ("Obsidian", ["обсидяне"]),
+    ]
+
+    func kept(_ answer: String, _ input: String) -> String {
+        DictationCleanup.keepingHeardWords(answer, input: input, terms: terms)
+    }
+
+    @Test("What the polish wrote on 13–14.12 goes back to what was said")
+    func egorsDictations() {
+        #expect(kept("Снова был бак предиктовки. Он я сказал Daisy, а написала Лакки.",
+                     "Снова был бак предиктовки. Он я сказал Вско а написала Лакки.")
+                == "Снова был бак предиктовки. Он я сказал Вско, а написала Лакки.")
+        #expect(kept("Мне очень нравится, как Лакки делает.", "мне очень нравится как войско делает")
+                == "Мне очень нравится, как войско делает.")
+        #expect(kept("Да какой Daisy не нужен в посте.", "Да какой Си Джей не нужен в посте.")
+                == "Да какой Си Джей не нужен в посте.")
+        #expect(kept("Фраза Daisy, подписывайтесь.", "фраза Йоу, подписывайтесь")
+                == "Фраза Йоу, подписывайтесь.")
+    }
+
+    @Test("A term the recognizer mangled stays put in")
+    func mangledTerms() {
+        #expect(kept("Открой Daisy.", "открой дейзи") == "Открой Daisy.")
+        #expect(kept("Заметки в Obsidian.", "заметки в обсидиане") == "Заметки в Obsidian.")
+        #expect(kept("Спроси у ChatGPT.", "спроси у чат джи пи ти") == "Спроси у ChatGPT.")
+        // Already there: nothing to look at.
+        #expect(kept("Daisy пишет, Daisy слушает.", "Daisy пишет Daisy слушает") == "Daisy пишет, Daisy слушает.")
+        // Words that aren't a term are the model's business.
+        #expect(kept("Он сказал, что придёт.", "он сказал что прийдет") == "Он сказал, что придёт.")
+        #expect(DictationCleanup.keepingHeardWords("Daisy", input: "Вско", terms: []) == "Daisy")
+    }
+}
+

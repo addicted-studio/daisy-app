@@ -634,3 +634,57 @@ public nonisolated enum DictationCleanup {
         return outCount >= inCount * minShare && outCount <= inCount * maxShare + slack
     }
 }
+
+// MARK: - The person's terms where they weren't said
+
+nonisolated public extension DictationCleanup {
+    /// How alike (`BloomCandidates.soundAlike`) the words a model replaced
+    /// must sound to one of the person's terms for the term to stay.
+    /// Measured on Egor's dictations: «Вско» → Daisy 0.0, «Си Джей» and
+    /// «йоу» → Daisy 0.2, «войско» → Лакки 0.33; «дейзи» → Daisy 0.8,
+    /// «обсидяне» → Obsidian 0.75, «один киды» → LinkedIn 0.62.
+    static let termSoundFloor = 0.4
+
+    /// `answer` with each of the person's terms that the model put in
+    /// place of words that don't sound like it put back as the dictation
+    /// had them (Egor, 13–14.12.2026: «Си Джей», «йоу», «Вско» became
+    /// Daisy, «войско» became Лакки, his first two terms). The prompt
+    /// asks for this already; this is the check. The two texts are
+    /// lined up word by word; only a stretch whose new words bring a
+    /// term the replaced words didn't have is looked at.
+    ///
+    /// `terms`: each term as written, with the ways it is said (the
+    /// vocabulary's «from» spellings): the replaced words are compared
+    /// with each.
+    static func keepingHeardWords(_ answer: String, input: String,
+                                  terms: [(written: String, spoken: [String])]) -> String {
+        let terms = terms.filter { !$0.written.trimmingCharacters(in: .whitespaces).isEmpty }
+        guard !terms.isEmpty else { return answer }
+        let xs = BloomCandidates.matches(heardWordRegex, in: input)
+        let ns = answer as NSString
+        let ranges = heardWordRegex.matches(in: answer, range: NSRange(location: 0, length: ns.length)).map(\.range)
+        let ys = ranges.map { ns.substring(with: $0) }
+        let hunks = BloomCandidates.diff(xs.map { $0.lowercased() }, ys.map { $0.lowercased() })
+        var out = answer
+        // From the end, so the ranges before stay where they are.
+        for hunk in hunks.reversed() where !hunk.a.isEmpty && !hunk.b.isEmpty {
+            let old = xs[hunk.a].joined(separator: " ")
+            let new = ys[hunk.b].joined(separator: " ")
+            let brought = terms.filter {
+                BloomCandidates.containsWord($0.written, in: new) && !BloomCandidates.containsWord($0.written, in: old)
+            }
+            guard !brought.isEmpty else { continue }
+            let unheard = brought.contains { term in
+                ([term.written] + term.spoken).allSatisfy { BloomCandidates.soundAlike(old, $0) < termSoundFloor }
+            }
+            guard unheard else { continue }
+            let start = ranges[hunk.b.lowerBound].location
+            let end = ranges[hunk.b.upperBound - 1].location + ranges[hunk.b.upperBound - 1].length
+            guard let r = Range(NSRange(location: start, length: end - start), in: out) else { continue }
+            out.replaceSubrange(r, with: old)
+        }
+        return out
+    }
+
+    private static let heardWordRegex = try! NSRegularExpression(pattern: "[\\w.-]*\\w")
+}

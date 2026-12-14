@@ -151,6 +151,8 @@ nonisolated enum BrandCorrections {
         Entry(latin: "Ubuntu",     stems: ["убунту"]),
         Entry(latin: "Photoshop",  stems: ["фотошоп"]),
         Entry(latin: "Lightroom",  stems: ["лайтрум"]),
+        // Egor, 14.12.2026: Parakeet writes the photo app «Вско».
+        Entry(latin: "VSCO",       stems: ["вско", "виско", "вэско", "виэско", "виэсиоу"], inflects: false),
         Entry(latin: "Wi-Fi",      stems: ["вайфай"]),
         Entry(latin: "Bluetooth",  stems: ["блютус", "блютуз"]),
         Entry(latin: "Viber",      stems: ["вайбер"]),
