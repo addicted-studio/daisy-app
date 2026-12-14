@@ -415,5 +415,18 @@ struct DictationCleanupHeardWordsTests {
         #expect(kept("Он сказал, что придёт.", "он сказал что прийдет") == "Он сказал, что придёт.")
         #expect(DictationCleanup.keepingHeardWords("Daisy", input: "Вско", terms: []) == "Daisy")
     }
+
+    @Test("An abbreviation the polish made up goes back to what was said (14.12)")
+    func madeUpAbbreviation() {
+        #expect(kept("Похуй, та версия, которую уже отдали в ОСНО проверку, пускай проверяют, релизят.",
+                     "Похуй, та версия, которую уже отдали в раз на проверку, пускай проверяют, релизят.")
+                == "Похуй, та версия, которую уже отдали в раз на проверку, пускай проверяют, релизят.")
+        #expect(DictationCleanup.keepingHeardWords("отдали в ОСНО проверку", input: "отдали в раз на проверку", terms: [])
+                == "отдали в раз на проверку")
+        // Said letter by letter, or as a word: the model may write it.
+        #expect(kept("Пришла SMS.", "пришла эс эм эс") == "Пришла SMS.")
+        #expect(kept("Он из ВУЗа.", "он из вуза") == "Он из ВУЗа.")
+        #expect(kept("Нужен ИНН.", "нужен ИНН") == "Нужен ИНН.")
+    }
 }
 

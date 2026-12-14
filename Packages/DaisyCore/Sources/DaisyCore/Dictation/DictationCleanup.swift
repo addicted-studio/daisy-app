@@ -644,6 +644,10 @@ nonisolated public extension DictationCleanup {
     /// «йоу» → Daisy 0.2, «войско» → Лакки 0.33; «дейзи» → Daisy 0.8,
     /// «обсидяне» → Obsidian 0.75, «один киды» → LinkedIn 0.62.
     static let termSoundFloor = 0.4
+    /// The same for an abbreviation the model wrote that isn't a term:
+    /// its letters say little, so it must sound much like what it
+    /// replaced. «раз на» → ОСНО 0.5; «эс эм эс» → SMS, «вуза» → ВУЗа 1.0.
+    static let abbreviationSoundFloor = 0.7
 
     /// `answer` with each of the person's terms that the model put in
     /// place of words that don't sound like it put back as the dictation
@@ -656,10 +660,15 @@ nonisolated public extension DictationCleanup {
     /// `terms`: each term as written, with the ways it is said (the
     /// vocabulary's «from» spellings): the replaced words are compared
     /// with each.
+    ///
+    /// An abbreviation in capitals the model wrote that the dictation
+    /// didn't have is looked at the same way, term or not (14.12: «отдали
+    /// в раз на проверку» came back «в ОСНО проверку»). Read as a word and
+    /// letter by letter (`BloomCandidates.key`), it has to sound like what
+    /// it replaced: «эс эм эс» → SMS and «вуз» → ВУЗ stay.
     static func keepingHeardWords(_ answer: String, input: String,
                                   terms: [(written: String, spoken: [String])]) -> String {
         let terms = terms.filter { !$0.written.trimmingCharacters(in: .whitespaces).isEmpty }
-        guard !terms.isEmpty else { return answer }
         let xs = BloomCandidates.matches(heardWordRegex, in: input)
         let ns = answer as NSString
         let ranges = heardWordRegex.matches(in: answer, range: NSRange(location: 0, length: ns.length)).map(\.range)
@@ -670,12 +679,15 @@ nonisolated public extension DictationCleanup {
         for hunk in hunks.reversed() where !hunk.a.isEmpty && !hunk.b.isEmpty {
             let old = xs[hunk.a].joined(separator: " ")
             let new = ys[hunk.b].joined(separator: " ")
-            let brought = terms.filter {
+            var brought = terms.filter {
                 BloomCandidates.containsWord($0.written, in: new) && !BloomCandidates.containsWord($0.written, in: old)
+            }.map { (spellings: [$0.written] + $0.spoken, floor: termSoundFloor) }
+            for word in ys[hunk.b] where isAbbreviation(word) && !xs.contains(where: { $0.lowercased() == word.lowercased() }) {
+                brought.append(([word], abbreviationSoundFloor))
             }
             guard !brought.isEmpty else { continue }
             let unheard = brought.contains { term in
-                ([term.written] + term.spoken).allSatisfy { BloomCandidates.soundAlike(old, $0) < termSoundFloor }
+                term.spellings.allSatisfy { BloomCandidates.soundAlike(old, $0) < term.floor }
             }
             guard unheard else { continue }
             let start = ranges[hunk.b.lowerBound].location
@@ -687,4 +699,11 @@ nonisolated public extension DictationCleanup {
     }
 
     private static let heardWordRegex = try! NSRegularExpression(pattern: "[\\w.-]*\\w")
+
+    /// Two letters or more, all capitals, of one alphabet: «ОСНО», «SMS».
+    private static func isAbbreviation(_ word: String) -> Bool {
+        let letters = word.filter(\.isLetter)
+        guard letters.count >= 2, letters == letters.uppercased(), letters != letters.lowercased() else { return false }
+        return letters.unicodeScalars.allSatisfy { ("А"..."я").contains($0) || $0 == "Ё" || ("A"..."Z").contains($0) }
+    }
 }

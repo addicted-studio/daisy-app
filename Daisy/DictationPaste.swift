@@ -173,6 +173,11 @@ final class DictationPaste {
         let domains = SpokenDomains.apply(to: transcript)
         transcript = domains.text
         dictionaryFixes += domains.fixes
+        // A version said digit by digit (Egor 14.12.2026: «поправим
+        // следующее один ноль шесть»; «один ноль пять» came back «1.05»).
+        let versions = SpokenVersions.apply(to: transcript)
+        transcript = versions.text
+        dictionaryFixes += versions.fixes
         // Feed the Home "fixes made by Daisy" widget.
         if counting { UsageStats.shared.recordFixes(dictionary: dictionaryFixes) }
         return transcript
@@ -221,6 +226,9 @@ final class DictationPaste {
         }
         if SpokenDomains.apply(to: corrected).text == corrected {
             text = SpokenDomains.apply(to: text).text
+        }
+        if SpokenVersions.apply(to: corrected).text == corrected {
+            text = SpokenVersions.apply(to: text).text
         }
         return text
     }
