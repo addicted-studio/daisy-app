@@ -71,6 +71,13 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("платье из вискозы") == "платье из вискозы")
     }
 
+    @Test("«футер» and «бейджи» are not Flutter and Pidgo (Egor, 15.12)")
+    func footerAndBadges() {
+        #expect(fixed("Вот и о футере оставим бейджи.") == "Вот и о футере оставим бейджи.")
+        #expect(fixed("бейдж в футер, бейджики в хедер") == "бейдж в футер, бейджики в хедер")
+        #expect(fixed("пишем на флаттере в пиджей") == "пишем на Flutter в Pidgo")
+    }
+
     @Test("Daisy's own address, as said and as misheard")
     func ownDomains() {
         // What Egor's dictation produced on 05.12.2026.

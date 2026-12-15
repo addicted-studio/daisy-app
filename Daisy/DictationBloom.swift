@@ -178,8 +178,9 @@ nonisolated enum DictationBloom {
         guard force ? isAvailable : isEnabled, text.count <= 600 else { return text }
         guard let language = language(of: text) else { return text }
         let dictionary = await dictionary(language: language)
-        // A swear word is never a misheard term (14.12: «блять» → Claude).
-        let candidates = dictionary.candidates(in: text).filter { !BloomCandidates.holdsSwearWord($0.span) }
+        // A swear word is never a misheard term (14.12: «блять» → Claude),
+        // nor is «футер» or «бейджи» (15.12: Flutter, Pidgo).
+        let candidates = dictionary.candidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }
         if ProcessInfo.processInfo.environment["DAISY_BLOOM_DEBUG"] != nil {
             print(language, candidates.map { "\($0.span) → \($0.term)" })
         }

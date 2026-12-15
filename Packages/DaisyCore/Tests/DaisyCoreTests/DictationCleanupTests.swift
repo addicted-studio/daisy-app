@@ -416,6 +416,18 @@ struct DictationCleanupHeardWordsTests {
         #expect(DictationCleanup.keepingHeardWords("Daisy", input: "Вско", terms: []) == "Daisy")
     }
 
+    @Test("«футер» and «бейджи» stay what was said, whatever name they sound like (15.12)")
+    func plainWords() {
+        let withPidgo = terms + [("Pidgo", ["пиджей", "пиджай"])]
+        #expect(DictationCleanup.keepingHeardWords("Вот и о Flutter оставим Pidgo.", input: "Вот и о футере оставим бейджи",
+                                                   terms: withPidgo) == "Вот и о футере оставим бейджи.")
+        #expect(kept("Футер оставим.", "футер оставим") == "Футер оставим.")
+        #expect(kept("Оставим бейджи в футере.", "оставим бейджи в футер") == "Оставим бейджи в футере.")
+        // Said as the name, the name stays.
+        #expect(DictationCleanup.keepingHeardWords("Скинь в Pidgo.", input: "скинь в пиджей", terms: withPidgo)
+                == "Скинь в Pidgo.")
+    }
+
     @Test("An abbreviation the polish made up goes back to what was said (14.12)")
     func madeUpAbbreviation() {
         #expect(kept("Похуй, та версия, которую уже отдали в ОСНО проверку, пускай проверяют, релизят.",

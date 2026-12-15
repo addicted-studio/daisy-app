@@ -685,8 +685,14 @@ nonisolated public extension DictationCleanup {
             for word in ys[hunk.b] where isAbbreviation(word) && !xs.contains(where: { $0.lowercased() == word.lowercased() }) {
                 brought.append(([word], abbreviationSoundFloor))
             }
-            guard !brought.isEmpty else { continue }
-            let unheard = brought.contains { term in
+            // «футер» or «бейджи» swapped for a name (15.12: Flutter, Pidgo):
+            // whatever it sounds like, it was what was said.
+            let plainSwapped = BloomCandidates.holdsPlainWord(old) && !BloomCandidates.holdsPlainWord(new)
+                && ys[hunk.b].contains { word in
+                    word.contains(where: \.isUppercase) && !xs.contains { $0.lowercased() == word.lowercased() }
+                }
+            guard !brought.isEmpty || plainSwapped else { continue }
+            let unheard = plainSwapped || brought.contains { term in
                 term.spellings.allSatisfy { BloomCandidates.soundAlike(old, $0) < term.floor }
             }
             guard unheard else { continue }

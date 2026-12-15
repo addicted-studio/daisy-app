@@ -552,6 +552,30 @@ nonisolated public extension BloomCandidates {
         }
     }
 
+    /// Everyday words of design and code talk that sound like a term but
+    /// are just what was said: «футер» is a letter from Flutter, «бейджи»
+    /// has the very sound key of «пиджей» (Pidgo). The classifier put
+    /// both in on 15.12.2026 («Вот и о Flutter оставим Pidgo», Egor). A
+    /// word that starts like this is never offered, nor replaced by the
+    /// polish (`DictationCleanup.keepingHeardWords`).
+    static let plainWordPrefixes = [
+        "футер", "хедер", "хэдер", "бейдж", "бэйдж", "деплой", "деплоя", "деплою", "фича", "фичи", "фичу",
+        "фиче", "юзер", "токен", "паддинг", "лейбл", "стейт", "гайдлайн", "мерж", "сетк",
+    ]
+
+    /// Whether `span` holds one of `plainWordPrefixes`.
+    static func holdsPlainWord(_ span: String) -> Bool {
+        matches(wordRegex, in: span).contains { word in
+            let w = word.lowercased().replacingOccurrences(of: "ё", with: "е")
+            return plainWordPrefixes.contains { w.hasPrefix($0) }
+        }
+    }
+
+    /// A span Bloom must not touch: a swear word or a plain word in it.
+    static func isNeverATerm(_ span: String) -> Bool {
+        holdsSwearWord(span) || holdsPlainWord(span)
+    }
+
     /// 0…1, how alike `heard` and `term` sound: `key` against `key`, the
     /// last word of `heard` also without its case ending, and the term
     /// also with its capitals read apart («ChatGPT» → Chat GPT, said

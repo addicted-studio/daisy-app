@@ -172,4 +172,25 @@ struct BloomCandidatesTests {
         #expect(offers.contains("блять"))
         #expect(offers.filter { !BloomCandidates.holdsSwearWord($0) }.isEmpty)
     }
+
+    @Test("«футер» and «бейджи» are never offered as a term (Egor, 15.12)")
+    func plainWords() {
+        #expect(BloomCandidates.holdsPlainWord("футер"))
+        #expect(BloomCandidates.holdsPlainWord("о футере"))
+        #expect(BloomCandidates.holdsPlainWord("Бейджи"))
+        #expect(BloomCandidates.holdsPlainWord("бейджики"))
+        #expect(!BloomCandidates.holdsPlainWord("Пиджей"))
+        #expect(!BloomCandidates.holdsPlainWord("флаттер"))
+        #expect(!BloomCandidates.holdsPlainWord("центре"))
+        #expect(!BloomCandidates.holdsPlainWord("войско"))
+        // What Bloom put in on 15.12, and the offers it came from:
+        // «бейджи» has the very sound key of «пиджей».
+        let d = BloomCandidates(entries: [("флаттер", "Flutter"), ("Flutter", "Flutter"), ("пиджей", "Pidgo")])
+        let offers = d.candidates(in: "Вот и о футере оставим бейджи")
+        #expect(offers.map(\.term).sorted() == ["Flutter", "Pidgo"])
+        #expect(offers.filter { !BloomCandidates.isNeverATerm($0.span) }.isEmpty)
+        // A term said as it is still comes.
+        #expect(d.candidates(in: "Пишем на флаттере, в Пиджей").filter { !BloomCandidates.isNeverATerm($0.span) }
+            .map(\.term).sorted() == ["Flutter", "Pidgo"])
+    }
 }
