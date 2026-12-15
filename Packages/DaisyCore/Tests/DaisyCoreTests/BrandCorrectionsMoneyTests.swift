@@ -85,6 +85,12 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("пишем на флаттере в пиджей") == "пишем на Flutter в Pidgo")
     }
 
+    @Test("«ума» is not ЮMoney (Egor, 15.12)")
+    func mind() {
+        #expect(fixed("доведем до ума и до релиза, ума не приложу") == "доведем до ума и до релиза, ума не приложу")
+        #expect(fixed("оплата через юмани") == "оплата через ЮMoney")
+    }
+
     @Test("Daisy's own address, as said and as misheard")
     func ownDomains() {
         // What Egor's dictation produced on 05.12.2026.

@@ -563,11 +563,17 @@ nonisolated public extension BloomCandidates {
         "фиче", "юзер", "токен", "паддинг", "лейбл", "стейт", "гайдлайн", "мерж", "сетк",
     ]
 
-    /// Whether `span` holds one of `plainWordPrefixes`.
+    /// The same, but whole words only, as too short for a prefix: «ум» in
+    /// its cases. With the next word it sounds like «юмани» («ума и» 0.8,
+    /// «ума не» 1.0), and «с ума» like Zoom (0.75): «доведем до ума и до
+    /// релиза» came out «до ЮMoney до релиза» (Egor, 15.12.2026).
+    static let plainWords: Set<String> = ["ум", "ума", "уму", "умом", "уме"]
+
+    /// Whether `span` holds one of `plainWordPrefixes` or `plainWords`.
     static func holdsPlainWord(_ span: String) -> Bool {
         matches(wordRegex, in: span).contains { word in
             let w = word.lowercased().replacingOccurrences(of: "ё", with: "е")
-            return plainWordPrefixes.contains { w.hasPrefix($0) }
+            return plainWords.contains(w) || plainWordPrefixes.contains { w.hasPrefix($0) }
         }
     }
 

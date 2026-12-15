@@ -193,4 +193,29 @@ struct BloomCandidatesTests {
         #expect(d.candidates(in: "Пишем на флаттере, в Пиджей").filter { !BloomCandidates.isNeverATerm($0.span) }
             .map(\.term).sorted() == ["Flutter", "Pidgo"])
     }
+
+    @Test("«ума» is never offered as ЮMoney or Zoom (Egor, 15.12)")
+    func mind() {
+        for span in ["ума и", "Ума не", "с ума", "ум", "уму", "умом", "уме"] {
+            #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        // Whole words only.
+        for span in ["юмани", "сума", "умный", "Умань", "думаю"] {
+            #expect(!BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        let d = BloomCandidates(entries: [("юмани", "ЮMoney"), ("зум", "Zoom")])
+        func offered(_ text: String) -> [String] {
+            d.candidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        // What Bloom put in on 15.12, and the offer it came from.
+        let said = "Так, давай вообще сначала доведем iOS приложение до ума и до релиза."
+        #expect(d.candidates(in: said) == [.init(span: "ума и", term: "ЮMoney", score: 0.8)])
+        #expect(offered(said).isEmpty)
+        #expect(d.candidates(in: "Я схожу с ума").map(\.term) == ["Zoom"])
+        #expect(offered("Я схожу с ума").isEmpty)
+        #expect(offered("Ума не приложу").isEmpty)
+        // Said as the name, the name still comes.
+        #expect(offered("Оплата через юмани не прошла") == ["ЮMoney"])
+        #expect(offered("Деньги пришли на юмоней") == ["ЮMoney"])
+    }
 }

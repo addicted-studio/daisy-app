@@ -428,6 +428,13 @@ struct DictationCleanupHeardWordsTests {
                 == "Скинь в Pidgo.")
     }
 
+    @Test("«ума» stays «ума», not ЮMoney (15.12)")
+    func mind() {
+        #expect(kept("Доведём до ЮMoney до релиза.", "доведём до ума и до релиза") == "Доведём до ума и до релиза.")
+        #expect(kept("Ума не приложу.", "ума не приложу") == "Ума не приложу.")
+        #expect(kept("Оплата через ЮMoney.", "оплата через юмани") == "Оплата через ЮMoney.")
+    }
+
     @Test("An abbreviation the polish made up goes back to what was said (14.12)")
     func madeUpAbbreviation() {
         #expect(kept("Похуй, та версия, которую уже отдали в ОСНО проверку, пускай проверяют, релизят.",
