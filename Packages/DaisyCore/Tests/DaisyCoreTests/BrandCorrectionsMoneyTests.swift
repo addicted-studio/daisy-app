@@ -71,6 +71,13 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("платье из вискозы") == "платье из вискозы")
     }
 
+    @Test("«Широ» is Shiro, not Jira; «широко» stays (Egor, 15.12)")
+    func shiro() {
+        #expect(fixed("Скинь это в Широ.") == "Скинь это в Shiro.")
+        #expect(fixed("широ и джира") == "Shiro и Jira")
+        #expect(fixed("широко, широта, шире, широкий") == "широко, широта, шире, широкий")
+    }
+
     @Test("«футер» and «бейджи» are not Flutter and Pidgo (Egor, 15.12)")
     func footerAndBadges() {
         #expect(fixed("Вот и о футере оставим бейджи.") == "Вот и о футере оставим бейджи.")

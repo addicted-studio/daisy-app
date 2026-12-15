@@ -153,6 +153,10 @@ nonisolated enum BrandCorrections {
         Entry(latin: "Lightroom",  stems: ["лайтрум"]),
         // Egor, 14.12.2026: Parakeet writes the photo app «Вско».
         Entry(latin: "VSCO",       stems: ["вско", "виско", "вэско", "виэско", "виэсиоу"], inflects: false),
+        // Egor said Shiro and got Jira (15.12): Parakeet writes «Широ», and
+        // Bloom offered Jira for it (0.8). Only the word as it is: «широко»,
+        // «широта» stay.
+        Entry(latin: "Shiro",      stems: ["широ"], inflects: false),
         Entry(latin: "Wi-Fi",      stems: ["вайфай"]),
         Entry(latin: "Bluetooth",  stems: ["блютус", "блютуз"]),
         Entry(latin: "Viber",      stems: ["вайбер"]),
