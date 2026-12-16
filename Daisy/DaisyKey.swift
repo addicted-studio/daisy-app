@@ -2271,7 +2271,7 @@ final class DaisyKeyController {
         }
         text = SpokenAbbreviations.apply(
             to: text, userOwned: DictationDictionary.ownedWords(DictationDictionary.shared.replacements)).text
-        return SpokenDomains.apply(to: text).text
+        return SpokenMac.apply(to: SpokenDomains.apply(to: text).text).text
     }
 }
 

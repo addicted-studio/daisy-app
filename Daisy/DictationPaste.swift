@@ -178,6 +178,11 @@ final class DictationPaste {
         let versions = SpokenVersions.apply(to: transcript)
         transcript = versions.text
         dictionaryFixes += versions.fixes
+        // «На маке» heard as «на майке» (Egor 16.12.2026). Before Bloom
+        // and the polish, so they read the right word.
+        let mac = SpokenMac.apply(to: transcript)
+        transcript = mac.text
+        dictionaryFixes += mac.fixes
         // Feed the Home "fixes made by Daisy" widget.
         if counting { UsageStats.shared.recordFixes(dictionary: dictionaryFixes) }
         return transcript
@@ -229,6 +234,9 @@ final class DictationPaste {
         }
         if SpokenVersions.apply(to: corrected).text == corrected {
             text = SpokenVersions.apply(to: text).text
+        }
+        if SpokenMac.apply(to: corrected).text == corrected {
+            text = SpokenMac.apply(to: text).text
         }
         return text
     }
