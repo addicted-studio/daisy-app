@@ -196,6 +196,11 @@ struct BloomCandidatesTests {
 
     @Test("«ума» is never offered as ЮMoney or Zoom (Egor, 15.12)")
     func mind() {
+        // «ресерч» and its kin are plain words too (17.12).
+        for span in ["по ресерче", "поресерчим", "присерчить", "рисёрч", "Research"] {
+            #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        #expect(!BloomCandidates.holdsPlainWord("на рецепции"))
         for span in ["ума и", "Ума не", "с ума", "ум", "уму", "умом", "уме"] {
             #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
         }

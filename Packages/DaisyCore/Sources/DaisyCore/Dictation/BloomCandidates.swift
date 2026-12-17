@@ -561,6 +561,9 @@ nonisolated public extension BloomCandidates {
     static let plainWordPrefixes = [
         "футер", "хедер", "хэдер", "бейдж", "бэйдж", "деплой", "деплоя", "деплою", "фича", "фичи", "фичу",
         "фиче", "юзер", "токен", "паддинг", "лейбл", "стейт", "гайдлайн", "мерж", "сетк",
+        // «Ресерч», «поресерчим», «присерчить» (17.12.2026: the polish
+        // made «удалять по ресерче» into «по рецепции», Egor).
+        "ресерч", "рисерч", "поресерч", "порисерч", "присерч", "research",
     ]
 
     /// The same, but whole words only, as too short for a prefix: «ум» in
