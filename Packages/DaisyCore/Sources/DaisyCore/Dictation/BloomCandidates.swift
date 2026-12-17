@@ -564,6 +564,9 @@ nonisolated public extension BloomCandidates {
         // «Ресерч», «поресерчим», «присерчить» (17.12.2026: the polish
         // made «удалять по ресерче» into «по рецепции», Egor).
         "ресерч", "рисерч", "поресерч", "порисерч", "присерч", "research",
+        // «пипл» (people) is PayPal to Bloom at 0.8: «Олл Пипл» came out
+        // «Олл PayPal» (Egor, 17.12.2026).
+        "пипл",
     ]
 
     /// The same, but whole words only, as too short for a prefix: «ум» in

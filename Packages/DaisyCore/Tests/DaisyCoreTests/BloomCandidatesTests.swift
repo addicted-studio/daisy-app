@@ -201,6 +201,16 @@ struct BloomCandidatesTests {
             #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
         }
         #expect(!BloomCandidates.holdsPlainWord("на рецепции"))
+        // «пипл» is people, not PayPal (17.12); PayPal said is PayPal.
+        let pay = BloomCandidates(entries: [("пэйпал", "PayPal"), ("пейпал", "PayPal")])
+        func payOffered(_ text: String) -> [String] {
+            pay.candidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        let olPeople = "Да, типа, наверное, Олл Пипл, может быть, бизнес, Биллс."
+        #expect(pay.candidates(in: olPeople).map(\.term).contains("PayPal"))
+        #expect(payOffered(olPeople).isEmpty)
+        #expect(payOffered("Для пиплов и пиплу").isEmpty)
+        #expect(payOffered("Оплата через пейпал") == ["PayPal"])
         for span in ["ума и", "Ума не", "с ума", "ум", "уму", "умом", "уме"] {
             #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
         }
