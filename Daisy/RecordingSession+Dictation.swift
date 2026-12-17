@@ -12,6 +12,7 @@
 //  nothing leaves the machine.
 //
 
+import DaisyCore
 import Foundation
 import os
 
@@ -135,8 +136,29 @@ extension RecordingSession {
                     let trimmedSec = String(format: "%.1f", Double(trim.samples.count) / 16_000)
                     let t_parakeet = Date()
                     do {
-                        fastText = try await ParakeetEngine.shared.transcribe(samples: trim.samples)
-                        if fastText?.isEmpty != false {
+                        let heard = try await ParakeetEngine.shared.transcribeWithConfidence(samples: trim.samples)
+                        fastText = heard.text
+                        // A short hold: how loud it got and how sure Parakeet
+                        // was, logged so the bounds below can be checked.
+                        let holdSec = Double(samples.count) / 16_000
+                        if holdSec <= SilentHoldHallucination.maxHoldSec, !heard.text.isEmpty {
+                            let loudest = DictationSilenceTrim.peakLevelDB(samples)
+                            let level = String(format: "%.0f", loudest)
+                            let sure = String(format: "%.2f", heard.confidence)
+                            // A word Parakeet made up for a hold with nothing
+                            // said in it (Egor 17.12: «Yeah.», «But», «я»):
+                            // nothing to paste, and no Whisper either. Not on a
+                            // Daisy-key hold, where an empty text is a command.
+                            if !isDaisyHold, SilentHoldHallucination.drops(
+                                text: heard.text, holdSec: holdSec, peakLevelDB: loudest, confidence: heard.confidence) {
+                                fastText = nil
+                                vadHeardNoSpeech = true
+                                log.notice("Parakeet's word for silence dropped (\(heard.text.count, privacy: .public) chars, loudest \(level, privacy: .public) dBFS, confidence \(sure, privacy: .public))")
+                            } else {
+                                log.notice("Short hold: loudest \(level, privacy: .public) dBFS, confidence \(sure, privacy: .public)")
+                            }
+                        }
+                        if fastText?.isEmpty != false, !vadHeardNoSpeech {
                             log.info("Dictation fast-engine miss: Parakeet returned empty — Whisper fallback")
                         }
                     } catch {

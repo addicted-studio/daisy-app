@@ -331,13 +331,20 @@ final class ParakeetEngine {
     /// sub-~0.3 s audio). Uses a fresh decoder state per call (one-shot
     /// batch transcription — no cross-utterance streaming context).
     func transcribe(samples: [Float]) async throws -> String {
+        try await transcribeWithConfidence(samples: samples).text
+    }
+
+    /// The same, with Parakeet's confidence in it (0…1): a word it makes
+    /// up for a silent hold is told by it (`SilentHoldHallucination`).
+    func transcribeWithConfidence(samples: [Float]) async throws -> (text: String, confidence: Double) {
         #if canImport(FluidAudio)
         await ensureLoaded()
         guard let manager else { throw ParakeetEngineError.notReady }
         var decoderState = TdtDecoderState.make()   // 2 LSTM layers (v2/v3)
         let result = try await manager.transcribe(samples, decoderState: &decoderState)
         // Parakeet v3 has no «ё»: it writes <unk> in its place (30.09).
-        return UnknownTokenRepair.repair(result.text).trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = UnknownTokenRepair.repair(result.text).trimmingCharacters(in: .whitespacesAndNewlines)
+        return (text, Double(result.confidence))
         #else
         throw ParakeetEngineError.notReady
         #endif
