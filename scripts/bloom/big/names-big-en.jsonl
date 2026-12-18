@@ -1,0 +1,934 @@
+{"text": "Ask Bea when she is free.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "I saw Bea at the store yesterday.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Bea forgot to turn the lights off again.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Bea sent this, take a look.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Our parrot Bea learned to whistle.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Bea!", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Bea wants to move the meeting to Wednesday.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "We called the puppy Bea, he already chews slippers.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Text Bea that we are running late.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Bea has worked with us for three years.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "The chatbot Bea answers questions about delivery.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Where is Bea, he promised to come?", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Bea, can you hear me?", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Yesterday Bea told a funny story.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "I know a guy called Bea, he fixes cars.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Bea.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "The hamster Bea escaped from the cage at night.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Call Bea after lunch.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Bea and I haven't seen each other in ages.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Give this to Bea in person.", "span": "Bea", "term": "PR", "label": 0, "lang": "en"}
+{"text": "Call Benji after lunch.", "span": "Call Benji", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "I saw Bo at the store yesterday.", "span": "Bo at the", "term": "Paddle", "label": 0, "lang": "en"}
+{"text": "Ask Claud when she is free.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "I saw Claud at the store yesterday.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claud forgot to turn the lights off again.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claud sent this, take a look.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Our parrot Claud learned to whistle.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Claud!", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claud wants to move the meeting to Wednesday.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "We called the puppy Claud, he already chews slippers.", "span": "Claud he", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Text Claud that we are running late.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claud has worked with us for three years.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The chatbot Claud answers questions about delivery.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Where is Claud, he promised to come?", "span": "Claud he", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claud, can you hear me?", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Yesterday Claud told a funny story.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "I know a guy called Claud, he fixes cars.", "span": "Claud he", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Claud.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The hamster Claud escaped from the cage at night.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Call Claud after lunch.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claud and I haven't seen each other in ages.", "span": "Claud", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Give this to Claud in person.", "span": "Claud in", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Ask Claudia when she is free.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "I saw Claudia at the store yesterday.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudia forgot to turn the lights off again.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudia sent this, take a look.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Our parrot Claudia learned to whistle.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Claudia!", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudia wants to move the meeting to Wednesday.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "We called the puppy Claudia, he already chews slippers.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Text Claudia that we are running late.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudia has worked with us for three years.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The chatbot Claudia answers questions about delivery.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Where is Claudia, he promised to come?", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudia, can you hear me?", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Yesterday Claudia told a funny story.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "I know a guy called Claudia, he fixes cars.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Claudia.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The hamster Claudia escaped from the cage at night.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Call Claudia after lunch.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudia and I haven't seen each other in ages.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Give this to Claudia in person.", "span": "Claudia", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Ask Claudine when she is free.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "I saw Claudine at the store yesterday.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudine forgot to turn the lights off again.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudine sent this, take a look.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Our parrot Claudine learned to whistle.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Claudine!", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudine wants to move the meeting to Wednesday.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "We called the puppy Claudine, he already chews slippers.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Text Claudine that we are running late.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudine has worked with us for three years.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The chatbot Claudine answers questions about delivery.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Where is Claudine, he promised to come?", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudine, can you hear me?", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Yesterday Claudine told a funny story.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "I know a guy called Claudine, he fixes cars.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Claudine.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "The hamster Claudine escaped from the cage at night.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Call Claudine after lunch.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Claudine and I haven't seen each other in ages.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Give this to Claudine in person.", "span": "Claudine", "term": "Claude", "label": 0, "lang": "en"}
+{"text": "Ask Clyde when she is free.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "I saw Clyde at the store yesterday.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Clyde forgot to turn the lights off again.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Clyde sent this, take a look.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Our parrot Clyde learned to whistle.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Clyde!", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Clyde wants to move the meeting to Wednesday.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "We called the puppy Clyde, he already chews slippers.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Text Clyde that we are running late.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Clyde has worked with us for three years.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "The chatbot Clyde answers questions about delivery.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Where is Clyde, he promised to come?", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Clyde, can you hear me?", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Yesterday Clyde told a funny story.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "I know a guy called Clyde, he fixes cars.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Clyde.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "The hamster Clyde escaped from the cage at night.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Call Clyde after lunch.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Clyde and I haven't seen each other in ages.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Give this to Clyde in person.", "span": "Clyde", "term": "Chidi", "label": 0, "lang": "en"}
+{"text": "Ask Cocoa when she is free.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "I saw Cocoa at the store yesterday.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Cocoa forgot to turn the lights off again.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Cocoa sent this, take a look.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Our parrot Cocoa learned to whistle.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Cocoa!", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Cocoa wants to move the meeting to Wednesday.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "We called the puppy Cocoa, he already chews slippers.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Text Cocoa that we are running late.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Cocoa has worked with us for three years.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "The chatbot Cocoa answers questions about delivery.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Where is Cocoa, he promised to come?", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Cocoa, can you hear me?", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Yesterday Cocoa told a funny story.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "I know a guy called Cocoa, he fixes cars.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Cocoa.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "The hamster Cocoa escaped from the cage at night.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Call Cocoa after lunch.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Cocoa and I haven't seen each other in ages.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Give this to Cocoa in person.", "span": "Cocoa", "term": "Kafka", "label": 0, "lang": "en"}
+{"text": "Ask Codie when she is free.", "span": "Ask Codie", "term": "Xcode", "label": 0, "lang": "en"}
+{"text": "Where is Codie, he promised to come?", "span": "is Codie", "term": "Xcode", "label": 0, "lang": "en"}
+{"text": "I saw Corbin at the store yesterday.", "span": "Corbin at", "term": "Gorbunov", "label": 0, "lang": "en"}
+{"text": "Ask Dazey when she is free.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "I saw Dazey at the store yesterday.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Dazey forgot to turn the lights off again.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Dazey sent this, take a look.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Our parrot Dazey learned to whistle.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Dazey!", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Dazey wants to move the meeting to Wednesday.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "We called the puppy Dazey, he already chews slippers.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Text Dazey that we are running late.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Dazey has worked with us for three years.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "The chatbot Dazey answers questions about delivery.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Where is Dazey, he promised to come?", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Dazey, can you hear me?", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Yesterday Dazey told a funny story.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "I know a guy called Dazey, he fixes cars.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Dazey.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "The hamster Dazey escaped from the cage at night.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Call Dazey after lunch.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Dazey and I haven't seen each other in ages.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Give this to Dazey in person.", "span": "Dazey", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "We called the puppy Edie, he already chews slippers.", "span": "Edie he", "term": "ETA", "label": 0, "lang": "en"}
+{"text": "Where is Edie, he promised to come?", "span": "Edie he", "term": "ETA", "label": 0, "lang": "en"}
+{"text": "I know a guy called Edie, he fixes cars.", "span": "Edie he", "term": "ETA", "label": 0, "lang": "en"}
+{"text": "Call Edie after lunch.", "span": "Call Edie", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Give this to Edie in person.", "span": "to Edie", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "I know a guy called Elle, he fixes cars.", "span": "called Elle", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Elle.", "span": "called Elle", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Call Elle after lunch.", "span": "Call Elle", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Give this to Elle in person.", "span": "to Elle", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Give this to Elle in person.", "span": "to Elle in", "term": "Tailwind", "label": 0, "lang": "en"}
+{"text": "Give this to Elsie in person.", "span": "to Elsie", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Give this to Elsie in person.", "span": "to Elsie in", "term": "Tailwind", "label": 0, "lang": "en"}
+{"text": "Call Emmy after lunch.", "span": "Call Emmy", "term": "Google Meet", "label": 0, "lang": "en"}
+{"text": "Give this to Emmy in person.", "span": "to Emmy", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Ask Fifi when she is free.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Ask Fifi when she is free.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "I saw Fifi at the store yesterday.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I saw Fifi at the store yesterday.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Fifi forgot to turn the lights off again.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Fifi forgot to turn the lights off again.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Fifi sent this, take a look.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Fifi sent this, take a look.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Our parrot Fifi learned to whistle.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Our parrot Fifi learned to whistle.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Fifi!", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Fifi!", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Fifi wants to move the meeting to Wednesday.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Fifi wants to move the meeting to Wednesday.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "We called the puppy Fifi, he already chews slippers.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "We called the puppy Fifi, he already chews slippers.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Text Fifi that we are running late.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Text Fifi that we are running late.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Fifi has worked with us for three years.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Fifi has worked with us for three years.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "The chatbot Fifi answers questions about delivery.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The chatbot Fifi answers questions about delivery.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Where is Fifi, he promised to come?", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Where is Fifi, he promised to come?", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Fifi, can you hear me?", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Fifi, can you hear me?", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Yesterday Fifi told a funny story.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Yesterday Fifi told a funny story.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "I know a guy called Fifi, he fixes cars.", "span": "called Fifi", "term": "Google Drive", "label": 0, "lang": "en"}
+{"text": "I know a guy called Fifi, he fixes cars.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I know a guy called Fifi, he fixes cars.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Fifi.", "span": "called Fifi", "term": "Google Drive", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Fifi.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Fifi.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "The hamster Fifi escaped from the cage at night.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The hamster Fifi escaped from the cage at night.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Call Fifi after lunch.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Call Fifi after lunch.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Fifi and I haven't seen each other in ages.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Fifi and I haven't seen each other in ages.", "span": "Fifi", "term": "Aoife", "label": 0, "lang": "en"}
+{"text": "Give this to Fifi in person.", "span": "Fifi", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Ask Figgy when she is free.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I saw Figgy at the store yesterday.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Figgy forgot to turn the lights off again.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Figgy sent this, take a look.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Our parrot Figgy learned to whistle.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Figgy!", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Figgy wants to move the meeting to Wednesday.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "We called the puppy Figgy, he already chews slippers.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Text Figgy that we are running late.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Figgy has worked with us for three years.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The chatbot Figgy answers questions about delivery.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Where is Figgy, he promised to come?", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Figgy, can you hear me?", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Yesterday Figgy told a funny story.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I know a guy called Figgy, he fixes cars.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Figgy.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The hamster Figgy escaped from the cage at night.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Call Figgy after lunch.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Figgy and I haven't seen each other in ages.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Give this to Figgy in person.", "span": "Figgy", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Call Finley after lunch.", "span": "Call Finley", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Ask Framey when she is free.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "I saw Framey at the store yesterday.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Framey forgot to turn the lights off again.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Framey sent this, take a look.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Our parrot Framey learned to whistle.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Framey!", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Framey wants to move the meeting to Wednesday.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "We called the puppy Framey, he already chews slippers.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Text Framey that we are running late.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Framey has worked with us for three years.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "The chatbot Framey answers questions about delivery.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Where is Framey, he promised to come?", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Framey, can you hear me?", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Yesterday Framey told a funny story.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "I know a guy called Framey, he fixes cars.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Framey.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "The hamster Framey escaped from the cage at night.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Call Framey after lunch.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Framey and I haven't seen each other in ages.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Give this to Framey in person.", "span": "Framey", "term": "Framer", "label": 0, "lang": "en"}
+{"text": "Ask Garth when she is free.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "I saw Garth at the store yesterday.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Garth forgot to turn the lights off again.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Garth sent this, take a look.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Our parrot Garth learned to whistle.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Garth!", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Garth wants to move the meeting to Wednesday.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "We called the puppy Garth, he already chews slippers.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Text Garth that we are running late.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Garth has worked with us for three years.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "The chatbot Garth answers questions about delivery.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Where is Garth, he promised to come?", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Garth, can you hear me?", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Yesterday Garth told a funny story.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "I know a guy called Garth, he fixes cars.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Garth.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "The hamster Garth escaped from the cage at night.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Call Garth after lunch.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Garth and I haven't seen each other in ages.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "Give this to Garth in person.", "span": "Garth", "term": "Karto", "label": 0, "lang": "en"}
+{"text": "We called the puppy Gemmie, he already chews slippers.", "span": "Gemmie he", "term": "Gemini", "label": 0, "lang": "en"}
+{"text": "Where is Gemmie, he promised to come?", "span": "Gemmie he", "term": "Gemini", "label": 0, "lang": "en"}
+{"text": "I know a guy called Gemmie, he fixes cars.", "span": "Gemmie he", "term": "Gemini", "label": 0, "lang": "en"}
+{"text": "Gemmie and I haven't seen each other in ages.", "span": "Gemmie and I", "term": "Gemini", "label": 0, "lang": "en"}
+{"text": "Gemmie and I haven't seen each other in ages.", "span": "Gemmie and I", "term": "Kipiani", "label": 0, "lang": "en"}
+{"text": "Give this to Gemmie in person.", "span": "Gemmie in", "term": "Gemini", "label": 0, "lang": "en"}
+{"text": "Gia, can you hear me?", "span": "Gia can", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Give this to Gia in person.", "span": "to Gia", "term": "Docker", "label": 0, "lang": "en"}
+{"text": "Hollis forgot to turn the lights off again.", "span": "Hollis forgot", "term": "Salesforce", "label": 0, "lang": "en"}
+{"text": "Ask Ivor when she is free.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "I saw Ivor at the store yesterday.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Ivor forgot to turn the lights off again.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Ivor sent this, take a look.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Our parrot Ivor learned to whistle.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Ivor!", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Ivor wants to move the meeting to Wednesday.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "We called the puppy Ivor, he already chews slippers.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Text Ivor that we are running late.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Ivor has worked with us for three years.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "The chatbot Ivor answers questions about delivery.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Where is Ivor, he promised to come?", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Ivor, can you hear me?", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Yesterday Ivor told a funny story.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "I know a guy called Ivor, he fixes cars.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Ivor.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "The hamster Ivor escaped from the cage at night.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Call Ivor after lunch.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Ivor and I haven't seen each other in ages.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Give this to Ivor in person.", "span": "Ivor", "term": "Egor", "label": 0, "lang": "en"}
+{"text": "Ask Izzie when she is free.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I saw Izzie at the store yesterday.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Izzie forgot to turn the lights off again.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Izzie sent this, take a look.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Our parrot Izzie learned to whistle.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Izzie!", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Izzie wants to move the meeting to Wednesday.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "We called the puppy Izzie, he already chews slippers.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Text Izzie that we are running late.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Izzie has worked with us for three years.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The chatbot Izzie answers questions about delivery.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Where is Izzie, he promised to come?", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Izzie, can you hear me?", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Yesterday Izzie told a funny story.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I know a guy called Izzie, he fixes cars.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Izzie.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The hamster Izzie escaped from the cage at night.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Call Izzie after lunch.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Izzie and I haven't seen each other in ages.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Give this to Izzie in person.", "span": "to Izzie", "term": "Daisy", "label": 0, "lang": "en"}
+{"text": "Give this to Izzie in person.", "span": "Izzie", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Give this to Jackie in person.", "span": "Jackie in", "term": "Joaquin", "label": 0, "lang": "en"}
+{"text": "Ask Jessa when she is free.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "I saw Jessa at the store yesterday.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Jessa forgot to turn the lights off again.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Jessa sent this, take a look.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Our parrot Jessa learned to whistle.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Jessa!", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Jessa wants to move the meeting to Wednesday.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "We called the puppy Jessa, he already chews slippers.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Text Jessa that we are running late.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Jessa has worked with us for three years.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "The chatbot Jessa answers questions about delivery.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Where is Jessa, he promised to come?", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Jessa, can you hear me?", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Yesterday Jessa told a funny story.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "I know a guy called Jessa, he fixes cars.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Jessa.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "The hamster Jessa escaped from the cage at night.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Call Jessa after lunch.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Jessa and I haven't seen each other in ages.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Give this to Jessa in person.", "span": "Jessa", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Text Joss that we are running late.", "span": "Text Joss", "term": "Next.js", "label": 0, "lang": "en"}
+{"text": "Ask Kiera when she is free.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Kiera at the store yesterday.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kiera forgot to turn the lights off again.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kiera sent this, take a look.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Kiera learned to whistle.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Kiera!", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kiera wants to move the meeting to Wednesday.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Kiera, he already chews slippers.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Kiera that we are running late.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kiera has worked with us for three years.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Kiera answers questions about delivery.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Kiera, he promised to come?", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kiera, can you hear me?", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Kiera told a funny story.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Kiera, he fixes cars.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Kiera.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Kiera escaped from the cage at night.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Kiera after lunch.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kiera and I haven't seen each other in ages.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Kiera in person.", "span": "to Kiera", "term": "Docker", "label": 0, "lang": "en"}
+{"text": "Give this to Kiera in person.", "span": "Kiera", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Kiran when she is free.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "I saw Kiran at the store yesterday.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Kiran forgot to turn the lights off again.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Kiran sent this, take a look.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Our parrot Kiran learned to whistle.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Kiran!", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Kiran wants to move the meeting to Wednesday.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "We called the puppy Kiran, he already chews slippers.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Text Kiran that we are running late.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Kiran has worked with us for three years.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "The chatbot Kiran answers questions about delivery.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Where is Kiran, he promised to come?", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Kiran, can you hear me?", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Yesterday Kiran told a funny story.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "I know a guy called Kiran, he fixes cars.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Kiran.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "The hamster Kiran escaped from the cage at night.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Call Kiran after lunch.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Kiran and I haven't seen each other in ages.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Give this to Kiran in person.", "span": "Kiran", "term": "Ciaran", "label": 0, "lang": "en"}
+{"text": "Give this to Kit in person.", "span": "to Kit", "term": "Docker", "label": 0, "lang": "en"}
+{"text": "Ask Kyra when she is free.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Kyra at the store yesterday.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kyra forgot to turn the lights off again.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kyra sent this, take a look.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Kyra learned to whistle.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Kyra!", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kyra wants to move the meeting to Wednesday.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Kyra, he already chews slippers.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Kyra that we are running late.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kyra has worked with us for three years.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Kyra answers questions about delivery.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Kyra, he promised to come?", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kyra, can you hear me?", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Kyra told a funny story.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Kyra, he fixes cars.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Kyra.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Kyra escaped from the cage at night.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Kyra after lunch.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Kyra and I haven't seen each other in ages.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Kyra in person.", "span": "to Kyra", "term": "Docker", "label": 0, "lang": "en"}
+{"text": "Give this to Kyra in person.", "span": "Kyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Linnea when she is free.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "I saw Linnea at the store yesterday.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Linnea forgot to turn the lights off again.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Linnea sent this, take a look.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Our parrot Linnea learned to whistle.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Linnea!", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Linnea wants to move the meeting to Wednesday.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "We called the puppy Linnea, he already chews slippers.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Text Linnea that we are running late.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Linnea has worked with us for three years.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "The chatbot Linnea answers questions about delivery.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Where is Linnea, he promised to come?", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Linnea, can you hear me?", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Yesterday Linnea told a funny story.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "I know a guy called Linnea, he fixes cars.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Linnea.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "The hamster Linnea escaped from the cage at night.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Call Linnea after lunch.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Linnea and I haven't seen each other in ages.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Give this to Linnea in person.", "span": "Linnea", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "I saw Linnie at the store yesterday.", "span": "Linnie at", "term": "Linear", "label": 0, "lang": "en"}
+{"text": "Call Linnie after lunch.", "span": "Call Linnie", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Ask Lira when she is free.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Lira at the store yesterday.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lira forgot to turn the lights off again.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lira sent this, take a look.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Lira learned to whistle.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Lira!", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lira wants to move the meeting to Wednesday.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Lira, he already chews slippers.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Lira that we are running late.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lira has worked with us for three years.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Lira answers questions about delivery.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Lira, he promised to come?", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lira, can you hear me?", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Lira told a funny story.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Lira, he fixes cars.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Lira.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Lira escaped from the cage at night.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Lira after lunch.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lira and I haven't seen each other in ages.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Lira in person.", "span": "Lira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Lyle after lunch.", "span": "Call Lyle", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Ask Lyra when she is free.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Lyra at the store yesterday.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lyra forgot to turn the lights off again.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lyra sent this, take a look.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Lyra learned to whistle.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Lyra!", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lyra wants to move the meeting to Wednesday.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Lyra, he already chews slippers.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Lyra that we are running late.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lyra has worked with us for three years.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Lyra answers questions about delivery.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Lyra, he promised to come?", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lyra, can you hear me?", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Lyra told a funny story.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Lyra, he fixes cars.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Lyra.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Lyra escaped from the cage at night.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Lyra after lunch.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Lyra and I haven't seen each other in ages.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Lyra in person.", "span": "Lyra", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Maddox in person.", "span": "to Maddox", "term": "Datadog", "label": 0, "lang": "en"}
+{"text": "Ask Mina when she is free.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Mina when she is free.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "I saw Mina at the store yesterday.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Mina at the store yesterday.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Mina forgot to turn the lights off again.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mina forgot to turn the lights off again.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Mina sent this, take a look.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mina sent this, take a look.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Our parrot Mina learned to whistle.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Mina learned to whistle.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Mina!", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Mina!", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Mina wants to move the meeting to Wednesday.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mina wants to move the meeting to Wednesday.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "We called the puppy Mina, he already chews slippers.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Mina, he already chews slippers.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Text Mina that we are running late.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Mina that we are running late.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Mina has worked with us for three years.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mina has worked with us for three years.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "The chatbot Mina answers questions about delivery.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Mina answers questions about delivery.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Where is Mina, he promised to come?", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Mina, he promised to come?", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Mina, can you hear me?", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mina, can you hear me?", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Yesterday Mina told a funny story.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Mina told a funny story.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "I know a guy called Mina, he fixes cars.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Mina, he fixes cars.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Mina.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Mina.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "The hamster Mina escaped from the cage at night.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Mina escaped from the cage at night.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Call Mina after lunch.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Mina after lunch.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Mina and I haven't seen each other in ages.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mina and I haven't seen each other in ages.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Give this to Mina in person.", "span": "Mina", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Mina in person.", "span": "Mina", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Ask Mirah when she is free.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Mirah at the store yesterday.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mirah forgot to turn the lights off again.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mirah sent this, take a look.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Mirah learned to whistle.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Mirah!", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mirah wants to move the meeting to Wednesday.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Mirah, he already chews slippers.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Mirah that we are running late.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mirah has worked with us for three years.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Mirah answers questions about delivery.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Mirah, he promised to come?", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mirah, can you hear me?", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Mirah told a funny story.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Mirah, he fixes cars.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Mirah.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Mirah escaped from the cage at night.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Mirah after lunch.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Mirah and I haven't seen each other in ages.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Mirah in person.", "span": "Mirah", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Monty when she is free.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "I saw Monty at the store yesterday.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Monty forgot to turn the lights off again.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Monty sent this, take a look.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Our parrot Monty learned to whistle.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Monty!", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Monty wants to move the meeting to Wednesday.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "We called the puppy Monty, he already chews slippers.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Text Monty that we are running late.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Monty has worked with us for three years.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "The chatbot Monty answers questions about delivery.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Where is Monty, he promised to come?", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Monty, can you hear me?", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Yesterday Monty told a funny story.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "I know a guy called Monty, he fixes cars.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Monty.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "The hamster Monty escaped from the cage at night.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Call Monty after lunch.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Monty and I haven't seen each other in ages.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "Give this to Monty in person.", "span": "Monty", "term": "monday.com", "label": 0, "lang": "en"}
+{"text": "I know a guy called Nellie, he fixes cars.", "span": "called Nellie", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Nellie.", "span": "called Nellie", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Call Nellie after lunch.", "span": "Call Nellie", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Ask Nira when she is free.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Nira when she is free.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "I saw Nira at the store yesterday.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Nira at the store yesterday.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Nira forgot to turn the lights off again.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Nira forgot to turn the lights off again.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Nira sent this, take a look.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Nira sent this, take a look.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Our parrot Nira learned to whistle.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Nira learned to whistle.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Nira!", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Nira!", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Nira wants to move the meeting to Wednesday.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Nira wants to move the meeting to Wednesday.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "We called the puppy Nira, he already chews slippers.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Nira, he already chews slippers.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Text Nira that we are running late.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Nira that we are running late.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Nira has worked with us for three years.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Nira has worked with us for three years.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "The chatbot Nira answers questions about delivery.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Nira answers questions about delivery.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Where is Nira, he promised to come?", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Nira, he promised to come?", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Nira, can you hear me?", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Nira, can you hear me?", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Yesterday Nira told a funny story.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Nira told a funny story.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "I know a guy called Nira, he fixes cars.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Nira, he fixes cars.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Nira.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Nira.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "The hamster Nira escaped from the cage at night.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Nira escaped from the cage at night.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Call Nira after lunch.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Nira after lunch.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Nira and I haven't seen each other in ages.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Nira and I haven't seen each other in ages.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Give this to Nira in person.", "span": "Nira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Nira in person.", "span": "Nira", "term": "Nino", "label": 0, "lang": "en"}
+{"text": "Noel sent this, take a look.", "span": "Noel sent", "term": "Tailwind", "label": 0, "lang": "en"}
+{"text": "Ask Notia when she is free.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "I saw Notia at the store yesterday.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Notia forgot to turn the lights off again.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Notia sent this, take a look.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Our parrot Notia learned to whistle.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Notia!", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Notia wants to move the meeting to Wednesday.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "We called the puppy Notia, he already chews slippers.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Text Notia that we are running late.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Notia has worked with us for three years.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "The chatbot Notia answers questions about delivery.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Where is Notia, he promised to come?", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Notia, can you hear me?", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Yesterday Notia told a funny story.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "I know a guy called Notia, he fixes cars.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Notia.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "The hamster Notia escaped from the cage at night.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Call Notia after lunch.", "span": "Notia", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Notia and I haven't seen each other in ages.", "span": "Notia and", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "Give this to Notia in person.", "span": "Notia in", "term": "Notion", "label": 0, "lang": "en"}
+{"text": "I know a guy called Olly, he fixes cars.", "span": "called Olly", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Olly.", "span": "called Olly", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Ask Pidge when she is free.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "I saw Pidge at the store yesterday.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Pidge forgot to turn the lights off again.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Pidge sent this, take a look.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Our parrot Pidge learned to whistle.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Pidge!", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Pidge wants to move the meeting to Wednesday.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "We called the puppy Pidge, he already chews slippers.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Text Pidge that we are running late.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Pidge has worked with us for three years.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "The chatbot Pidge answers questions about delivery.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Where is Pidge, he promised to come?", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Pidge, can you hear me?", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Yesterday Pidge told a funny story.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "I know a guy called Pidge, he fixes cars.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Pidge.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "The hamster Pidge escaped from the cage at night.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Call Pidge after lunch.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Pidge and I haven't seen each other in ages.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "Give this to Pidge in person.", "span": "Pidge", "term": "Pidgo", "label": 0, "lang": "en"}
+{"text": "I know a guy called Rylee, he fixes cars.", "span": "called Rylee", "term": "Google Drive", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Rylee.", "span": "called Rylee", "term": "Google Drive", "label": 0, "lang": "en"}
+{"text": "Sal has worked with us for three years.", "span": "Sal has worked", "term": "Salesforce", "label": 0, "lang": "en"}
+{"text": "Ask Sammie when she is free.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "I saw Sammie at the store yesterday.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Sammie forgot to turn the lights off again.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Sammie sent this, take a look.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Our parrot Sammie learned to whistle.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Sammie!", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Sammie wants to move the meeting to Wednesday.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "We called the puppy Sammie, he already chews slippers.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Text Sammie that we are running late.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Sammie has worked with us for three years.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "The chatbot Sammie answers questions about delivery.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Where is Sammie, he promised to come?", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Sammie, can you hear me?", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Yesterday Sammie told a funny story.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "I know a guy called Sammie, he fixes cars.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Sammie.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "The hamster Sammie escaped from the cage at night.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Call Sammie after lunch.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Sammie and I haven't seen each other in ages.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Give this to Sammie in person.", "span": "Sammie", "term": "Zoom", "label": 0, "lang": "en"}
+{"text": "Ask Sentra when she is free.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "I saw Sentra at the store yesterday.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Sentra forgot to turn the lights off again.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Sentra sent this, take a look.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Our parrot Sentra learned to whistle.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Sentra!", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Sentra wants to move the meeting to Wednesday.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "We called the puppy Sentra, he already chews slippers.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Text Sentra that we are running late.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Sentra has worked with us for three years.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "The chatbot Sentra answers questions about delivery.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Where is Sentra, he promised to come?", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Sentra, can you hear me?", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Yesterday Sentra told a funny story.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "I know a guy called Sentra, he fixes cars.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Sentra.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "The hamster Sentra escaped from the cage at night.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Call Sentra after lunch.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Sentra and I haven't seen each other in ages.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Give this to Sentra in person.", "span": "Sentra", "term": "Sentry", "label": 0, "lang": "en"}
+{"text": "Ask Sira when she is free.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Sira at the store yesterday.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Sira forgot to turn the lights off again.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Sira sent this, take a look.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Sira learned to whistle.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Sira!", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Sira wants to move the meeting to Wednesday.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Sira, he already chews slippers.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Sira that we are running late.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Sira has worked with us for three years.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Sira answers questions about delivery.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Sira, he promised to come?", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Sira, can you hear me?", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Sira told a funny story.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Sira, he fixes cars.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Sira.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Sira escaped from the cage at night.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Sira after lunch.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Sira and I haven't seen each other in ages.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Sira in person.", "span": "Sira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Slake when she is free.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "I saw Slake at the store yesterday.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Slake forgot to turn the lights off again.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Slake sent this, take a look.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Our parrot Slake learned to whistle.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Slake!", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Slake wants to move the meeting to Wednesday.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "We called the puppy Slake, he already chews slippers.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Text Slake that we are running late.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Slake has worked with us for three years.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "The chatbot Slake answers questions about delivery.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Where is Slake, he promised to come?", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Slake, can you hear me?", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Yesterday Slake told a funny story.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "I know a guy called Slake, he fixes cars.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Slake.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "The hamster Slake escaped from the cage at night.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Call Slake after lunch.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Slake and I haven't seen each other in ages.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Give this to Slake in person.", "span": "Slake", "term": "Slack", "label": 0, "lang": "en"}
+{"text": "Ask Stripey when she is free.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "I saw Stripey at the store yesterday.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Stripey forgot to turn the lights off again.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Stripey sent this, take a look.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Our parrot Stripey learned to whistle.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Stripey!", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Stripey wants to move the meeting to Wednesday.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "We called the puppy Stripey, he already chews slippers.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Text Stripey that we are running late.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Stripey has worked with us for three years.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "The chatbot Stripey answers questions about delivery.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Where is Stripey, he promised to come?", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Stripey, can you hear me?", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Yesterday Stripey told a funny story.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "I know a guy called Stripey, he fixes cars.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Stripey.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "The hamster Stripey escaped from the cage at night.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Call Stripey after lunch.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Stripey and I haven't seen each other in ages.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Give this to Stripey in person.", "span": "Stripey", "term": "Stripe", "label": 0, "lang": "en"}
+{"text": "Tilly, can you hear me?", "span": "Tilly can", "term": "Telegram", "label": 0, "lang": "en"}
+{"text": "I know a guy called Tilly, he fixes cars.", "span": "called Tilly", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Tilly.", "span": "called Tilly", "term": "Calendly", "label": 0, "lang": "en"}
+{"text": "Ask Tira when she is free.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Ask Tira when she is free.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Tira at the store yesterday.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "I saw Tira at the store yesterday.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Tira forgot to turn the lights off again.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Tira forgot to turn the lights off again.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Tira sent this, take a look.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Tira sent this, take a look.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Tira learned to whistle.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Our parrot Tira learned to whistle.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Tira!", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Tira!", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Tira wants to move the meeting to Wednesday.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Tira wants to move the meeting to Wednesday.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Tira, he already chews slippers.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "We called the puppy Tira, he already chews slippers.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Tira that we are running late.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Text Tira that we are running late.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Tira has worked with us for three years.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Tira has worked with us for three years.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Tira answers questions about delivery.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "The chatbot Tira answers questions about delivery.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Tira, he promised to come?", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Where is Tira, he promised to come?", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Tira, he promised to come?", "span": "is Tira", "term": "Nesterov", "label": 0, "lang": "en"}
+{"text": "Tira, can you hear me?", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Tira, can you hear me?", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Tira told a funny story.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Yesterday Tira told a funny story.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Tira, he fixes cars.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "I know a guy called Tira, he fixes cars.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Tira.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Tira.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Tira escaped from the cage at night.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "The hamster Tira escaped from the cage at night.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Tira after lunch.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Call Tira after lunch.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Tira and I haven't seen each other in ages.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Tira and I haven't seen each other in ages.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Tira in person.", "span": "Tira", "term": "Jira", "label": 0, "lang": "en"}
+{"text": "Give this to Tira in person.", "span": "Tira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Tomas when she is free.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "I saw Tomas at the store yesterday.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Tomas forgot to turn the lights off again.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Tomas sent this, take a look.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Our parrot Tomas learned to whistle.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Tomas!", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Tomas wants to move the meeting to Wednesday.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "We called the puppy Tomas, he already chews slippers.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Text Tomas that we are running late.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Tomas has worked with us for three years.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "The chatbot Tomas answers questions about delivery.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Where is Tomas, he promised to come?", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Tomas, can you hear me?", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Yesterday Tomas told a funny story.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "I know a guy called Tomas, he fixes cars.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Tomas.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "The hamster Tomas escaped from the cage at night.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Call Tomas after lunch.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Tomas and I haven't seen each other in ages.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Give this to Tomas in person.", "span": "Tomas", "term": "Tamar", "label": 0, "lang": "en"}
+{"text": "Ask Trella when she is free.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "I saw Trella at the store yesterday.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Trella forgot to turn the lights off again.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Trella sent this, take a look.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Our parrot Trella learned to whistle.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Trella!", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Trella wants to move the meeting to Wednesday.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "We called the puppy Trella, he already chews slippers.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Text Trella that we are running late.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Trella has worked with us for three years.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "The chatbot Trella answers questions about delivery.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Where is Trella, he promised to come?", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Trella, can you hear me?", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Yesterday Trella told a funny story.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "I know a guy called Trella, he fixes cars.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Trella.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "The hamster Trella escaped from the cage at night.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Call Trella after lunch.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Trella and I haven't seen each other in ages.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Give this to Trella in person.", "span": "Trella", "term": "Trello", "label": 0, "lang": "en"}
+{"text": "Ask Vercy when she is free.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "I saw Vercy at the store yesterday.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Vercy forgot to turn the lights off again.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Vercy sent this, take a look.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Our parrot Vercy learned to whistle.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Vercy!", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Vercy wants to move the meeting to Wednesday.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "We called the puppy Vercy, he already chews slippers.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Text Vercy that we are running late.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Vercy has worked with us for three years.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "The chatbot Vercy answers questions about delivery.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Where is Vercy, he promised to come?", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Vercy, can you hear me?", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Yesterday Vercy told a funny story.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "I know a guy called Vercy, he fixes cars.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Vercy.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "The hamster Vercy escaped from the cage at night.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Call Vercy after lunch.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Vercy and I haven't seen each other in ages.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Give this to Vercy in person.", "span": "Vercy", "term": "Vercel", "label": 0, "lang": "en"}
+{"text": "Ask Vira when she is free.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Vira at the store yesterday.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Vira forgot to turn the lights off again.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Vira sent this, take a look.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Vira learned to whistle.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Vira!", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Vira wants to move the meeting to Wednesday.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Vira, he already chews slippers.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Vira that we are running late.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Vira has worked with us for three years.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Vira answers questions about delivery.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Vira, he promised to come?", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Vira, can you hear me?", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Vira told a funny story.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Vira, he fixes cars.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Vira.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Vira escaped from the cage at night.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Vira after lunch.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Vira and I haven't seen each other in ages.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Vira in person.", "span": "Vira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Ask Wesley when she is free.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I saw Wesley at the store yesterday.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Wesley forgot to turn the lights off again.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Wesley sent this, take a look.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Our parrot Wesley learned to whistle.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Wesley!", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Wesley wants to move the meeting to Wednesday.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "We called the puppy Wesley, he already chews slippers.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Text Wesley that we are running late.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Wesley has worked with us for three years.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The chatbot Wesley answers questions about delivery.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Where is Wesley, he promised to come?", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Wesley, can you hear me?", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Yesterday Wesley told a funny story.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "I know a guy called Wesley, he fixes cars.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Wesley.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "The hamster Wesley escaped from the cage at night.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Call Wesley after lunch.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Wesley and I haven't seen each other in ages.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Give this to Wesley in person.", "span": "Wesley", "term": "Wise", "label": 0, "lang": "en"}
+{"text": "Ask Wilma when she is free.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "I saw Wilma at the store yesterday.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Wilma forgot to turn the lights off again.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Wilma sent this, take a look.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Our parrot Wilma learned to whistle.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Wilma!", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Wilma wants to move the meeting to Wednesday.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "We called the puppy Wilma, he already chews slippers.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Text Wilma that we are running late.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Wilma has worked with us for three years.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "The chatbot Wilma answers questions about delivery.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Where is Wilma, he promised to come?", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Wilma, can you hear me?", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Yesterday Wilma told a funny story.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "I know a guy called Wilma, he fixes cars.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Wilma.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "The hamster Wilma escaped from the cage at night.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Call Wilma after lunch.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Wilma and I haven't seen each other in ages.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Give this to Wilma in person.", "span": "Wilma", "term": "Figma", "label": 0, "lang": "en"}
+{"text": "Ask Zeke when she is free.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "I saw Zeke at the store yesterday.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Zeke forgot to turn the lights off again.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Zeke sent this, take a look.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Zeke sent this, take a look.", "span": "Zeke sent", "term": "Segment", "label": 0, "lang": "en"}
+{"text": "Our parrot Zeke learned to whistle.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Zeke!", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Zeke wants to move the meeting to Wednesday.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "We called the puppy Zeke, he already chews slippers.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Text Zeke that we are running late.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Zeke has worked with us for three years.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "The chatbot Zeke answers questions about delivery.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Where is Zeke, he promised to come?", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Zeke, can you hear me?", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Yesterday Zeke told a funny story.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "I know a guy called Zeke, he fixes cars.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Zeke.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "The hamster Zeke escaped from the cage at night.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Call Zeke after lunch.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Zeke and I haven't seen each other in ages.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Give this to Zeke in person.", "span": "Zeke", "term": "CI", "label": 0, "lang": "en"}
+{"text": "Ask Zira when she is free.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I saw Zira at the store yesterday.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Zira forgot to turn the lights off again.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Zira sent this, take a look.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Our parrot Zira learned to whistle.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Happy birthday, Zira!", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Zira wants to move the meeting to Wednesday.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "We called the puppy Zira, he already chews slippers.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Text Zira that we are running late.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Zira has worked with us for three years.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The chatbot Zira answers questions about delivery.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Where is Zira, he promised to come?", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Zira, can you hear me?", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Yesterday Zira told a funny story.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "I know a guy called Zira, he fixes cars.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The voice assistant is called Zira.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "The hamster Zira escaped from the cage at night.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Call Zira after lunch.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Zira and I haven't seen each other in ages.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}
+{"text": "Give this to Zira in person.", "span": "Zira", "term": "Miro", "label": 0, "lang": "en"}

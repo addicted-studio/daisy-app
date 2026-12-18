@@ -1,0 +1,591 @@
+{"text": "Щенка назвали Аля, он уже грызёт тапки.", "span": "Аля он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "А где Аля, он же обещал прийти?", "span": "Аля он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Аля, ты слышишь меня?", "span": "Аля ты", "term": "Алматы", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Аля, он чинит машины.", "span": "Аля он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Вчера Амир рассказал смешную историю.", "span": "Вчера Амир", "term": "Framer", "label": 0, "lang": "ru"}
+{"text": "Мы с Амир давно не виделись.", "span": "с Амир", "term": "Zapier", "label": 0, "lang": "ru"}
+{"text": "Спроси у Белка, когда он освободится.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Спроси у Белка, когда он освободится.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Белка в магазине.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Белка в магазине.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Белка опять забыл выключить свет.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Белка опять забыл выключить свет.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Белка опять забыл выключить свет.", "span": "Белка опять", "term": "Белград", "label": 0, "lang": "ru"}
+{"text": "Это прислал Белка, посмотри.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Это прислал Белка, посмотри.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Белка научился свистеть.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Белка научился свистеть.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Белка!", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Белка!", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Белка просит перенести встречу на среду.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Белка просит перенести встречу на среду.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Белка, он уже грызёт тапки.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Белка, он уже грызёт тапки.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Напиши Белка, что мы опаздываем.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Напиши Белка, что мы опаздываем.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Белка работает у нас третий год.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Белка работает у нас третий год.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Белка отвечает на вопросы о доставке.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Белка отвечает на вопросы о доставке.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "А где Белка, он же обещал прийти?", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "А где Белка, он же обещал прийти?", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Белка, ты слышишь меня?", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Белка, ты слышишь меня?", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Вчера Белка рассказал смешную историю.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Вчера Белка рассказал смешную историю.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Белка, он чинит машины.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Белка, он чинит машины.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Белка.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Белка.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Хомяк Белка сбежал из клетки ночью.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Хомяк Белка сбежал из клетки ночью.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Позвони Белка после обеда.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Позвони Белка после обеда.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Мы с Белка давно не виделись.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Мы с Белка давно не виделись.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Передай это Белка лично в руки.", "span": "Белка", "term": "Pidgo", "label": 0, "lang": "ru"}
+{"text": "Передай это Белка лично в руки.", "span": "Белка", "term": "БИКа", "label": 0, "lang": "ru"}
+{"text": "Спроси у Боря, когда он освободится.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Спроси у Боря, когда он освободится.", "span": "у Боря", "term": "Uber", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Боря в магазине.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Боря опять забыл выключить свет.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Это прислал Боря, посмотри.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Боря научился свистеть.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Боря!", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Боря просит перенести встречу на среду.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Боря, он уже грызёт тапки.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Напиши Боря, что мы опаздываем.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Боря работает у нас третий год.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Боря отвечает на вопросы о доставке.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "А где Боря, он же обещал прийти?", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Боря, ты слышишь меня?", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Боря, ты слышишь меня?", "span": "Боря ты", "term": "PR-отдел", "label": 0, "lang": "ru"}
+{"text": "Вчера Боря рассказал смешную историю.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Боря, он чинит машины.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Боря.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Хомяк Боря сбежал из клетки ночью.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Позвони Боря после обеда.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Мы с Боря давно не виделись.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Мы с Боря давно не виделись.", "span": "с Боря", "term": "Сберя", "label": 0, "lang": "ru"}
+{"text": "Передай это Боря лично в руки.", "span": "Боря", "term": "PR", "label": 0, "lang": "ru"}
+{"text": "Спроси у Вика, когда он освободится.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Вика в магазине.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Вика опять забыл выключить свет.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Это прислал Вика, посмотри.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Вика научился свистеть.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Вика!", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Вика просит перенести встречу на среду.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Вика, он уже грызёт тапки.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Напиши Вика, что мы опаздываем.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Вика работает у нас третий год.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Вика отвечает на вопросы о доставке.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "А где Вика, он же обещал прийти?", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Вика, ты слышишь меня?", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Вчера Вика рассказал смешную историю.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Вика, он чинит машины.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Вика.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Хомяк Вика сбежал из клетки ночью.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Позвони Вика после обеда.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Мы с Вика давно не виделись.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Передай это Вика лично в руки.", "span": "Вика", "term": "Figma", "label": 0, "lang": "ru"}
+{"text": "Спроси у Витя, когда он освободится.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Витя в магазине.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Витя опять забыл выключить свет.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Это прислал Витя, посмотри.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Витя научился свистеть.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Витя!", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Витя просит перенести встречу на среду.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Витя, он уже грызёт тапки.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Напиши Витя, что мы опаздываем.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Витя работает у нас третий год.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Витя отвечает на вопросы о доставке.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "А где Витя, он же обещал прийти?", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Витя, ты слышишь меня?", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Вчера Витя рассказал смешную историю.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Витя, он чинит машины.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Витя.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Хомяк Витя сбежал из клетки ночью.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Позвони Витя после обеда.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Мы с Витя давно не виделись.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Мы с Витя давно не виделись.", "span": "с Витя", "term": "SWIFT", "label": 0, "lang": "ru"}
+{"text": "Передай это Витя лично в руки.", "span": "Витя", "term": "Avito", "label": 0, "lang": "ru"}
+{"text": "Спроси у Влад, когда он освободится.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Влад в магазине.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влад опять забыл выключить свет.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Это прислал Влад, посмотри.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Влад научился свистеть.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Влад!", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влад просит перенести встречу на среду.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Влад, он уже грызёт тапки.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Напиши Влад, что мы опаздываем.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влад работает у нас третий год.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Влад отвечает на вопросы о доставке.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "А где Влад, он же обещал прийти?", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влад, ты слышишь меня?", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Вчера Влад рассказал смешную историю.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Влад, он чинит машины.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Влад.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Хомяк Влад сбежал из клетки ночью.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Позвони Влад после обеда.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Мы с Влад давно не виделись.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Передай это Влад лично в руки.", "span": "Влад", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Спроси у Влада, когда он освободится.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Влада в магазине.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влада опять забыл выключить свет.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Это прислал Влада, посмотри.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Влада научился свистеть.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Влада!", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влада просит перенести встречу на среду.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Влада, он уже грызёт тапки.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Напиши Влада, что мы опаздываем.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влада работает у нас третий год.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Влада отвечает на вопросы о доставке.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "А где Влада, он же обещал прийти?", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Влада, ты слышишь меня?", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Вчера Влада рассказал смешную историю.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Влада, он чинит машины.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Влада.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Хомяк Влада сбежал из клетки ночью.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Позвони Влада после обеда.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Мы с Влада давно не виделись.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Передай это Влада лично в руки.", "span": "Влада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Гриня, ты слышишь меня?", "span": "Гриня ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Спроси у Джесс, когда он освободится.", "span": "Джесс когда", "term": "Discord", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Джесс, он уже грызёт тапки.", "span": "Джесс он", "term": "JSON", "label": 0, "lang": "ru"}
+{"text": "А где Джесс, он же обещал прийти?", "span": "Джесс он", "term": "JSON", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Джесс, он чинит машины.", "span": "Джесс он", "term": "JSON", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Дина в магазине.", "span": "Дина в", "term": "Тинькофф", "label": 0, "lang": "ru"}
+{"text": "Дина, ты слышишь меня?", "span": "Дина ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Спроси у Дюша, когда он освободится.", "span": "у Дюша", "term": "YouTube", "label": 0, "lang": "ru"}
+{"text": "Спроси у Зина, когда он освободится.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Зина в магазине.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Зина опять забыл выключить свет.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Это прислал Зина, посмотри.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Зина научился свистеть.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Зина!", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Зина просит перенести встречу на среду.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Зина, он уже грызёт тапки.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Напиши Зина, что мы опаздываем.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Зина работает у нас третий год.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Зина отвечает на вопросы о доставке.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "А где Зина, он же обещал прийти?", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Зина, ты слышишь меня?", "span": "Зина ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Зина, ты слышишь меня?", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Вчера Зина рассказал смешную историю.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Зина, он чинит машины.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Зина.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Хомяк Зина сбежал из клетки ночью.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Позвони Зина после обеда.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Мы с Зина давно не виделись.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Передай это Зина лично в руки.", "span": "Зина", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Спроси у Карина, когда он освободится.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Карина в магазине.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Карина в магазине.", "span": "Карина в", "term": "Горбунов", "label": 0, "lang": "ru"}
+{"text": "Карина опять забыл выключить свет.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Это прислал Карина, посмотри.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Карина научился свистеть.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Карина!", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Карина просит перенести встречу на среду.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Карина, он уже грызёт тапки.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Напиши Карина, что мы опаздываем.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Карина работает у нас третий год.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Карина отвечает на вопросы о доставке.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "А где Карина, он же обещал прийти?", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Карина, ты слышишь меня?", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Карина, ты слышишь меня?", "span": "Карина ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Вчера Карина рассказал смешную историю.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Карина, он чинит машины.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Карина.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Хомяк Карина сбежал из клетки ночью.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Позвони Карина после обеда.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Мы с Карина давно не виделись.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Передай это Карина лично в руки.", "span": "Карина", "term": "Garmin", "label": 0, "lang": "ru"}
+{"text": "Спроси у Катя, когда он освободится.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Спроси у Катя, когда он освободится.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Катя в магазине.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Катя в магазине.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Катя опять забыл выключить свет.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Катя опять забыл выключить свет.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Это прислал Катя, посмотри.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Это прислал Катя, посмотри.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Катя научился свистеть.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Катя научился свистеть.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Катя!", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Катя!", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Катя просит перенести встречу на среду.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Катя просит перенести встречу на среду.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Катя, он уже грызёт тапки.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Катя, он уже грызёт тапки.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Напиши Катя, что мы опаздываем.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Напиши Катя, что мы опаздываем.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Катя работает у нас третий год.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Катя работает у нас третий год.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Катя отвечает на вопросы о доставке.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Катя отвечает на вопросы о доставке.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "А где Катя, он же обещал прийти?", "span": "где Катя", "term": "Xcode", "label": 0, "lang": "ru"}
+{"text": "А где Катя, он же обещал прийти?", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "А где Катя, он же обещал прийти?", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Катя, ты слышишь меня?", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Катя, ты слышишь меня?", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Вчера Катя рассказал смешную историю.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Вчера Катя рассказал смешную историю.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Катя, он чинит машины.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Катя, он чинит машины.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Катя.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Катя.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Хомяк Катя сбежал из клетки ночью.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Хомяк Катя сбежал из клетки ночью.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Позвони Катя после обеда.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Позвони Катя после обеда.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Мы с Катя давно не виделись.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Мы с Катя давно не виделись.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Передай это Катя лично в руки.", "span": "Катя", "term": "Karto", "label": 0, "lang": "ru"}
+{"text": "Передай это Катя лично в руки.", "span": "Катя", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Клаус, ты слышишь меня?", "span": "Клаус ты", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Спроси у Лада, когда он освободится.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Лада в магазине.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Лада опять забыл выключить свет.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Это прислал Лада, посмотри.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Лада научился свистеть.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Лада!", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Лада просит перенести встречу на среду.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Лада, он уже грызёт тапки.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Напиши Лада, что мы опаздываем.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Лада работает у нас третий год.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Лада отвечает на вопросы о доставке.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "А где Лада, он же обещал прийти?", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Лада, ты слышишь меня?", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Вчера Лада рассказал смешную историю.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Лада, он чинит машины.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Лада.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Хомяк Лада сбежал из клетки ночью.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Позвони Лада после обеда.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Мы с Лада давно не виделись.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Мы с Лада давно не виделись.", "span": "с Лада", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Передай это Лада лично в руки.", "span": "Лада", "term": "Claude", "label": 0, "lang": "ru"}
+{"text": "Спроси у Локи, когда он освободится.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Локи в магазине.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Локи опять забыл выключить свет.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Это прислал Локи, посмотри.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Локи научился свистеть.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Локи!", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Локи просит перенести встречу на среду.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Локи, он уже грызёт тапки.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Напиши Локи, что мы опаздываем.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Локи работает у нас третий год.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Локи отвечает на вопросы о доставке.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "А где Локи, он же обещал прийти?", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Локи, ты слышишь меня?", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Вчера Локи рассказал смешную историю.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Локи, он чинит машины.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Локи.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Локи.", "span": "зовут Локи", "term": "Outlook", "label": 0, "lang": "ru"}
+{"text": "Хомяк Локи сбежал из клетки ночью.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Позвони Локи после обеда.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Мы с Локи давно не виделись.", "span": "с Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Передай это Локи лично в руки.", "span": "Локи", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Лука.", "span": "зовут Лука", "term": "Outlook", "label": 0, "lang": "ru"}
+{"text": "Мы с Лука давно не виделись.", "span": "с Лука", "term": "Slack", "label": 0, "lang": "ru"}
+{"text": "Спроси у Люба, когда он освободится.", "span": "у Люба", "term": "YouTube", "label": 0, "lang": "ru"}
+{"text": "Лёня, ты слышишь меня?", "span": "Лёня ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Мася, он уже грызёт тапки.", "span": "Мася он", "term": "Amazon", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Мася, он уже грызёт тапки.", "span": "Мася он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "А где Мася, он же обещал прийти?", "span": "Мася он", "term": "Amazon", "label": 0, "lang": "ru"}
+{"text": "А где Мася, он же обещал прийти?", "span": "Мася он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Мася, он чинит машины.", "span": "Мася он", "term": "Amazon", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Мася, он чинит машины.", "span": "Мася он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Мы с Мася давно не виделись.", "span": "с Мася", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Спроси у Мила, когда он освободится.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Мила в магазине.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мила опять забыл выключить свет.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Это прислал Мила, посмотри.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Мила научился свистеть.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Мила!", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мила просит перенести встречу на среду.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Мила, он уже грызёт тапки.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Напиши Мила, что мы опаздываем.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мила работает у нас третий год.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Мила отвечает на вопросы о доставке.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "А где Мила, он же обещал прийти?", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мила, ты слышишь меня?", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Вчера Мила рассказал смешную историю.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Мила.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Хомяк Мила сбежал из клетки ночью.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Позвони Мила после обеда.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мы с Мила давно не виделись.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Передай это Мила лично в руки.", "span": "Мила", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Спроси у Мирра, когда он освободится.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Спроси у Мирра, когда он освободится.", "span": "у Мирра", "term": "Uber", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Мирра в магазине.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мирра опять забыл выключить свет.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Это прислал Мирра, посмотри.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Мирра научился свистеть.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Мирра!", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мирра просит перенести встречу на среду.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Мирра, он уже грызёт тапки.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Напиши Мирра, что мы опаздываем.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мирра работает у нас третий год.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Мирра отвечает на вопросы о доставке.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "А где Мирра, он же обещал прийти?", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мирра, ты слышишь меня?", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Вчера Мирра рассказал смешную историю.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Вчера Мирра рассказал смешную историю.", "span": "Вчера Мирра", "term": "Framer", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Мирра, он чинит машины.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Мирра.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Хомяк Мирра сбежал из клетки ночью.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Позвони Мирра после обеда.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мы с Мирра давно не виделись.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Мы с Мирра давно не виделись.", "span": "с Мирра", "term": "Сбера", "label": 0, "lang": "ru"}
+{"text": "Передай это Мирра лично в руки.", "span": "Мирра", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Ната, он уже грызёт тапки.", "span": "Ната он", "term": "Notion", "label": 0, "lang": "ru"}
+{"text": "А где Ната, он же обещал прийти?", "span": "где Ната", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "А где Ната, он же обещал прийти?", "span": "Ната он", "term": "Notion", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Ната, он чинит машины.", "span": "Ната он", "term": "Notion", "label": 0, "lang": "ru"}
+{"text": "Мы с Нил давно не виделись.", "span": "с Нил", "term": "СНИЛС", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Нюра в магазине.", "span": "Нюра в", "term": "Нуриев", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Оззи, он уже грызёт тапки.", "span": "Оззи он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "А где Оззи, он же обещал прийти?", "span": "Оззи он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Оззи, он чинит машины.", "span": "Оззи он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Мы с Оззи давно не виделись.", "span": "с Оззи", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Оля, он уже грызёт тапки.", "span": "Оля он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "А где Оля, он же обещал прийти?", "span": "Оля он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Оля, ты слышишь меня?", "span": "Оля ты", "term": "Алматы", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Оля, он чинит машины.", "span": "Оля он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Пират, ты слышишь меня?", "span": "Пират ты", "term": "PR-отдел", "label": 0, "lang": "ru"}
+{"text": "Мы с Рая давно не виделись.", "span": "Мы с Рая", "term": "Miro", "label": 0, "lang": "ru"}
+{"text": "Спроси у Ренат, когда он освободится.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Ренат в магазине.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Ренат опять забыл выключить свет.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Это прислал Ренат, посмотри.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Ренат научился свистеть.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Ренат!", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Ренат просит перенести встречу на среду.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Ренат, он уже грызёт тапки.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Напиши Ренат, что мы опаздываем.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Ренат работает у нас третий год.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Ренат отвечает на вопросы о доставке.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "А где Ренат, он же обещал прийти?", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Ренат, ты слышишь меня?", "span": "Ренат ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Вчера Ренат рассказал смешную историю.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Ренат, он чинит машины.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Ренат.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Хомяк Ренат сбежал из клетки ночью.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Позвони Ренат после обеда.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Мы с Ренат давно не виделись.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Передай это Ренат лично в руки.", "span": "Ренат", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Рина, ты слышишь меня?", "span": "Рина ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Спроси у Сева, когда он освободится.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Сева в магазине.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Сева опять забыл выключить свет.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Это прислал Сева, посмотри.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Сева научился свистеть.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Сева!", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Сева просит перенести встречу на среду.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Сева, он уже грызёт тапки.", "span": "Сева он", "term": "iPhone", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Сева, он уже грызёт тапки.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Напиши Сева, что мы опаздываем.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Сева работает у нас третий год.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Сева отвечает на вопросы о доставке.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "А где Сева, он же обещал прийти?", "span": "Сева он", "term": "iPhone", "label": 0, "lang": "ru"}
+{"text": "А где Сева, он же обещал прийти?", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Сева, ты слышишь меня?", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Вчера Сева рассказал смешную историю.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Сева, он чинит машины.", "span": "Сева он", "term": "iPhone", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Сева, он чинит машины.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Сева.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Хомяк Сева сбежал из клетки ночью.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Позвони Сева после обеда.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Мы с Сева давно не виделись.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Передай это Сева лично в руки.", "span": "Сева", "term": "CEO", "label": 0, "lang": "ru"}
+{"text": "Спроси у Стас, когда он освободится.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Стас в магазине.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Стас опять забыл выключить свет.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Это прислал Стас, посмотри.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Стас научился свистеть.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Стас!", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Стас просит перенести встречу на среду.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Стас, он уже грызёт тапки.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Напиши Стас, что мы опаздываем.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Стас работает у нас третий год.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Стас отвечает на вопросы о доставке.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "А где Стас, он же обещал прийти?", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Стас, ты слышишь меня?", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Вчера Стас рассказал смешную историю.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Стас, он чинит машины.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Стас.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Хомяк Стас сбежал из клетки ночью.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Позвони Стас после обеда.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Мы с Стас давно не виделись.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Передай это Стас лично в руки.", "span": "Стас", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Тася, он уже грызёт тапки.", "span": "Тася он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "А где Тася, он же обещал прийти?", "span": "Тася он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Тася, он чинит машины.", "span": "Тася он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Мы с Тася давно не виделись.", "span": "с Тася", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Спроси у Тимка, когда он освободится.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Тимка в магазине.", "span": "Тимка в", "term": "Тинькофф", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Тимка в магазине.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тимка опять забыл выключить свет.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Это прислал Тимка, посмотри.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Тимка научился свистеть.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Тимка!", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тимка просит перенести встречу на среду.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Тимка, он уже грызёт тапки.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Напиши Тимка, что мы опаздываем.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тимка работает у нас третий год.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Тимка отвечает на вопросы о доставке.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "А где Тимка, он же обещал прийти?", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тимка, ты слышишь меня?", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Вчера Тимка рассказал смешную историю.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Тимка, он чинит машины.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Тимка.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Хомяк Тимка сбежал из клетки ночью.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Позвони Тимка после обеда.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Мы с Тимка давно не виделись.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Передай это Тимка лично в руки.", "span": "Тимка", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Мы с Тимофей давно не виделись.", "span": "Мы с Тимофей", "term": "Нестеровей", "label": 0, "lang": "ru"}
+{"text": "Спроси у Тоби, когда он освободится.", "span": "у Тоби", "term": "YouTube", "label": 0, "lang": "ru"}
+{"text": "Спроси у Тёма, когда он освободится.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Тёма в магазине.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тёма опять забыл выключить свет.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Это прислал Тёма, посмотри.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Тёма научился свистеть.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Тёма!", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тёма просит перенести встречу на среду.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Тёма, он уже грызёт тапки.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Напиши Тёма, что мы опаздываем.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тёма работает у нас третий год.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Тёма отвечает на вопросы о доставке.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "А где Тёма, он же обещал прийти?", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Тёма, ты слышишь меня?", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Вчера Тёма рассказал смешную историю.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Тёма, он чинит машины.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Тёма.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Хомяк Тёма сбежал из клетки ночью.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Позвони Тёма после обеда.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Мы с Тёма давно не виделись.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Передай это Тёма лично в руки.", "span": "Тёма", "term": "Teams", "label": 0, "lang": "ru"}
+{"text": "Мы с Умка давно не виделись.", "span": "с Умка", "term": "Zoom", "label": 0, "lang": "ru"}
+{"text": "Спроси у Фаина, когда он освободится.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Фаина в магазине.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Фаина опять забыл выключить свет.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Это прислал Фаина, посмотри.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Фаина научился свистеть.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Фаина!", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Фаина просит перенести встречу на среду.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Фаина, он уже грызёт тапки.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Напиши Фаина, что мы опаздываем.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Фаина работает у нас третий год.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Фаина отвечает на вопросы о доставке.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "А где Фаина, он же обещал прийти?", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Фаина, ты слышишь меня?", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Вчера Фаина рассказал смешную историю.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Фаина, он чинит машины.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Фаина.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Хомяк Фаина сбежал из клетки ночью.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Позвони Фаина после обеда.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Мы с Фаина давно не виделись.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Передай это Фаина лично в руки.", "span": "Фаина", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Феня, ты слышишь меня?", "span": "Феня ты", "term": "Keynote", "label": 0, "lang": "ru"}
+{"text": "Спроси у Физик, когда он освободится.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Физик в магазине.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Физик опять забыл выключить свет.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Это прислал Физик, посмотри.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Физик научился свистеть.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Физик!", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Физик просит перенести встречу на среду.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Физик, он уже грызёт тапки.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Напиши Физик, что мы опаздываем.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Физик работает у нас третий год.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Физик отвечает на вопросы о доставке.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "А где Физик, он же обещал прийти?", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Физик, ты слышишь меня?", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Вчера Физик рассказал смешную историю.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Физик, он чинит машины.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Физик.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Хомяк Физик сбежал из клетки ночью.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Позвони Физик после обеда.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Мы с Физик давно не виделись.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Передай это Физик лично в руки.", "span": "Физик", "term": "Wise", "label": 0, "lang": "ru"}
+{"text": "Мы с Фома давно не виделись.", "span": "с Фома", "term": "Zoom", "label": 0, "lang": "ru"}
+{"text": "Спроси у Хасан, когда он освободится.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Хасан в магазине.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Хасан опять забыл выключить свет.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Это прислал Хасан, посмотри.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Хасан научился свистеть.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Хасан!", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Хасан просит перенести встречу на среду.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Хасан, он уже грызёт тапки.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Напиши Хасан, что мы опаздываем.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Хасан работает у нас третий год.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Хасан отвечает на вопросы о доставке.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "А где Хасан, он же обещал прийти?", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Хасан, ты слышишь меня?", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Вчера Хасан рассказал смешную историю.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Хасан, он чинит машины.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Хасан.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Хомяк Хасан сбежал из клетки ночью.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Позвони Хасан после обеда.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Мы с Хасан давно не виделись.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Передай это Хасан лично в руки.", "span": "Хасан", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Мы с Хома давно не виделись.", "span": "с Хома", "term": "Zoom", "label": 0, "lang": "ru"}
+{"text": "Спроси у Эмиль, когда он освободится.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Эмиль в магазине.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Эмиль опять забыл выключить свет.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Это прислал Эмиль, посмотри.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Эмиль научился свистеть.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Эмиль!", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Эмиль просит перенести встречу на среду.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Эмиль, он уже грызёт тапки.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Напиши Эмиль, что мы опаздываем.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Эмиль работает у нас третий год.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Эмиль отвечает на вопросы о доставке.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "А где Эмиль, он же обещал прийти?", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Эмиль, ты слышишь меня?", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Вчера Эмиль рассказал смешную историю.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Эмиль, он чинит машины.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Эмиль.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Хомяк Эмиль сбежал из клетки ночью.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Позвони Эмиль после обеда.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Мы с Эмиль давно не виделись.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Передай это Эмиль лично в руки.", "span": "Эмиль", "term": "ML", "label": 0, "lang": "ru"}
+{"text": "Спроси у Яся, когда он освободится.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Спроси у Яся, когда он освободится.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Яся в магазине.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Я вчера видел Яся в магазине.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Яся опять забыл выключить свет.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Яся опять забыл выключить свет.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Это прислал Яся, посмотри.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Это прислал Яся, посмотри.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Яся научился свистеть.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Наш попугай Яся научился свистеть.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Яся!", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "С днём рождения, Яся!", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Яся просит перенести встречу на среду.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Яся просит перенести встречу на среду.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Яся, он уже грызёт тапки.", "span": "Яся он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Щенка назвали Яся, он уже грызёт тапки.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Напиши Яся, что мы опаздываем.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Напиши Яся, что мы опаздываем.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Яся работает у нас третий год.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Яся работает у нас третий год.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Яся отвечает на вопросы о доставке.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Чат-бот Яся отвечает на вопросы о доставке.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "А где Яся, он же обещал прийти?", "span": "Яся он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "А где Яся, он же обещал прийти?", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Яся, ты слышишь меня?", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Яся, ты слышишь меня?", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Вчера Яся рассказал смешную историю.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Вчера Яся рассказал смешную историю.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Яся, он чинит машины.", "span": "Яся он", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "У меня есть знакомый Яся, он чинит машины.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Яся.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Голосового помощника зовут Яся.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Хомяк Яся сбежал из клетки ночью.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Хомяк Яся сбежал из клетки ночью.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Позвони Яся после обеда.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Позвони Яся после обеда.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Мы с Яся давно не виделись.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Мы с Яся давно не виделись.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
+{"text": "Мы с Яся давно не виделись.", "span": "с Яся", "term": "SaaS", "label": 0, "lang": "ru"}
+{"text": "Передай это Яся лично в руки.", "span": "Яся", "term": "Ozon", "label": 0, "lang": "ru"}
+{"text": "Передай это Яся лично в руки.", "span": "Яся", "term": "ОСНО", "label": 0, "lang": "ru"}
