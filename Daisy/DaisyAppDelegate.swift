@@ -38,7 +38,7 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
             // The local model's polish adapter, for a Mac that had the
             // model before the adapter existed (13.12.2026).
             LocalPolishAdapter.fetchIfMissing()
-            Task.detached(priority: .utility) { DictationBloom.removeOldModel() }
+            Task.detached(priority: .utility) { DictationBloom.removeOldModel(); DictationBloom.removeFirstClassifier() }
         }
 
         // Apply the persisted System / Light / Dark preference globally.

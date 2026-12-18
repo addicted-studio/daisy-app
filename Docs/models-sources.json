@@ -49,7 +49,7 @@
       "license": "Apache-2.0 (Qwen 3.5); MLX conversion by mlx-community",
       "authors": "Qwen team, Alibaba Cloud; mlx-community"
     },
-    {"repo": "daisy/bloom-classifier", "revision": "bd9aafbae649830d386a025ebf94de261b8f3dac", "required": ["config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"], "own": true, "purpose": "Bloom, Daisy's classifier for misheard terms in dictation: multilingual-e5-small fine-tuned on Daisy's 12 languages, MLX 4/8-bit (Mac)", "license": "MIT (multilingual-e5-small, Microsoft); fine-tune by addicted", "authors": "Microsoft (intfloat); addicted"},
-    {"repo": "daisy/polish-qwen3.5-4b", "revision": "24f3fece9805eb40b861b78d6c389e7453a6ffc8", "required": ["adapter_config.json", "adapters.safetensors"], "own": true, "purpose": "Daisy's dictation polish: a LoRA adapter for Qwen 3.5 4B (MLX), downloaded with the local model (Mac)", "license": "Apache-2.0 (Qwen 3.5); adapter by addicted", "authors": "Qwen team, Alibaba Cloud; addicted"}
+    {"repo": "daisy/polish-qwen3.5-4b", "revision": "24f3fece9805eb40b861b78d6c389e7453a6ffc8", "required": ["adapter_config.json", "adapters.safetensors"], "own": true, "purpose": "Daisy's dictation polish: a LoRA adapter for Qwen 3.5 4B (MLX), downloaded with the local model (Mac)", "license": "Apache-2.0 (Qwen 3.5); adapter by addicted", "authors": "Qwen team, Alibaba Cloud; addicted"},
+    {"repo": "daisy/bloom-classifier-2", "revision": "5af7a37785d6bebf4cdd0e6249ee1cecf00358e8", "required": ["config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"], "own": true, "purpose": "Bloom, Daisy's classifier for misheard terms in dictation: multilingual-e5-small fine-tuned on Daisy's 12 languages, MLX 4/8-bit (Mac). The second one (18.12.2026): people's and pets' names are left alone", "license": "MIT (multilingual-e5-small, Microsoft); fine-tune by addicted", "authors": "Microsoft (intfloat); addicted"}
   ]
 }

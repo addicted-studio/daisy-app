@@ -53,14 +53,17 @@ nonisolated enum DictationBloom {
     /// The 12 languages it was trained on.
     static let languages: Set<String> = ["ru", "en", "uk", "de", "es", "fr", "it", "pt", "pl", "ja", "ko", "zh"]
 
-    /// Its name on our mirror (models.mydaisy.io/daisy/…).
-    static let repo = "daisy/bloom-classifier"
+    /// Its name on our mirror (models.mydaisy.io/daisy/…). The second
+    /// classifier (18.12.2026, names of people and pets left alone) has its
+    /// own name: the mirror keeps one copy under a name, and the releases
+    /// that pinned the first one still fetch it.
+    static let repo = "daisy/bloom-classifier-2"
     static let files = ["config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json"]
 
-    /// `.../Daisy/Models/llm/daisy/bloom-classifier`, beside the polish adapter.
+    /// `.../Daisy/Models/llm/daisy/bloom-classifier-2`, beside the polish adapter.
     static var directory: URL? {
         LocalPolishAdapter.directory?.deletingLastPathComponent()
-            .appendingPathComponent("bloom-classifier", isDirectory: true)
+            .appendingPathComponent("bloom-classifier-2", isDirectory: true)
     }
 
     static var isInstalled: Bool {
@@ -117,6 +120,15 @@ nonisolated enum DictationBloom {
               FileManager.default.fileExists(atPath: old.path) else { return }
         try? FileManager.default.removeItem(at: old)
         log.notice("Bloom's old 2B model removed")
+    }
+
+    /// The first classifier (13.12.2026), 94 MB the second one replaced.
+    static func removeFirstClassifier() {
+        guard let old = directory?.deletingLastPathComponent()
+            .appendingPathComponent("bloom-classifier", isDirectory: true),
+              FileManager.default.fileExists(atPath: old.path) else { return }
+        try? FileManager.default.removeItem(at: old)
+        log.notice("Bloom's first classifier removed")
     }
 
     // MARK: - Running it
