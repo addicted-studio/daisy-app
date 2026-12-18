@@ -85,6 +85,15 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("пишем на флаттере в пиджей") == "пишем на Flutter в Pidgo")
     }
 
+    @Test("«Фейбл» is Fable, «рипл» still Ripple (Egor, 18.12)")
+    func fable() {
+        #expect(fixed("происходили на модели Фейбл?") == "происходили на модели Fable?")
+        #expect(fixed("аудит с Фейбл и мобильного") == "аудит с Fable и мобильного")
+        #expect(fixed("спроси у фэйбла, в фейболе, файблом") == "спроси у Fable, в Fable, Fable")
+        #expect(fixed("купил рипл") == "купил Ripple")
+        #expect(fixed("лейбл в поле, фейерверк, файл") == "лейбл в поле, фейерверк, файл")
+    }
+
     @Test("«ума» is not ЮMoney (Egor, 15.12)")
     func mind() {
         #expect(fixed("доведем до ума и до релиза, ума не приложу") == "доведем до ума и до релиза, ума не приложу")

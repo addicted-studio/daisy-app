@@ -94,6 +94,9 @@ public nonisolated enum BrandCorrections {
         Entry(latin: "MongoDB",    stems: ["монгодб", "монгодиби"]),
         Entry(latin: "Anthropic",  stems: ["антропик", "энтропик"]),
         Entry(latin: "Claude",     stems: ["клод"]),
+        // Claude Fable, said «фейбл»: with no entry Bloom took it for
+        // Ripple («рипл», 0.75–0.8; Egor 14.12 and 18.12).
+        Entry(latin: "Fable",      stems: ["фейбл", "фэйбл", "фейбол", "фэйбол", "файбл"]),
         Entry(latin: "OpenAI",     stems: ["опенай", "опенэйай", "оупенай"]),
         Entry(latin: "ChatGPT",    stems: ["чатгпт", "чатжпт", "чатджипити"]),
         Entry(latin: "Gemini",     stems: ["джемини", "гемини"]),

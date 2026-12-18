@@ -289,4 +289,20 @@ struct BloomCandidatesTests {
         #expect(offered("забери из карты") == ["Karto"])
         #expect(offered("Карто открыт") == ["Karto"])
     }
+
+    @Test("Once «Фейбл» is Fable, Bloom offers no Ripple for it (Egor, 18.12)")
+    func fableNotRipple() {
+        let brands = BrandCorrections.entries.flatMap { b in b.stems.map { ($0, b.latin) } }
+        let d = BloomCandidates(entries: brands)
+        let said = "А можешь сделать, чтобы все обучения происходили на модели Фейбл?"
+        // Before the brand layer had Fable, the only name like it was
+        // Ripple; now Fable is offered too, and sounds closer (1.0 to 0.75).
+        let offers = d.sensibleCandidates(in: said)
+        #expect(offers.first { $0.term == "Fable" }?.score == 1)
+        #expect((offers.first { $0.term == "Ripple" }?.score ?? 0) < 1)
+        let fixed = BrandCorrections.apply(to: said, userTriggers: []).text
+        #expect(fixed == "А можешь сделать, чтобы все обучения происходили на модели Fable?")
+        #expect(!d.sensibleCandidates(in: fixed).map(\.term).contains("Ripple"))
+        #expect(d.sensibleCandidates(in: "купил рипл").first { $0.span == "рипл" }?.term == "Ripple")
+    }
 }
