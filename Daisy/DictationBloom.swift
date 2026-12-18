@@ -160,17 +160,28 @@ nonisolated enum DictationBloom {
             limits: DaisyLLMLimits(maxOutputTokens: 1), classifierPairs: pairs)
     }
 
+    /// How near the classifier's answers for one span count as a tie: it
+    /// is sure of almost every term it takes (0.96–0.99), and then how
+    /// alike they sound decides (15.12: «Кипиай» was Кипиани at 0.992
+    /// over KPI at 0.985, though it is KPI said).
+    static let closeCall = 0.05
+
     /// What to put in: for each span, its most likely term over the
-    /// threshold, in the order the spans were first picked.
+    /// threshold — of terms about as likely, the one that sounds most
+    /// like the span — in the order the spans were first picked.
     static func picks(_ candidates: [BloomCandidates.Candidate], scores: [Double],
                       threshold: Double = threshold) -> [(span: String, term: String)] {
         var order: [String] = []
-        var best: [String: (term: String, p: Double)] = [:]
-        for (c, p) in zip(candidates, scores) where p >= threshold && p > (best[c.span]?.p ?? 0) {
-            if best[c.span] == nil { order.append(c.span) }
-            best[c.span] = (c.term, p)
+        var over: [String: [(term: String, p: Double, sound: Double)]] = [:]
+        for (c, p) in zip(candidates, scores) where p >= threshold {
+            if over[c.span] == nil { order.append(c.span) }
+            over[c.span, default: []].append((c.term, p, c.score))
         }
-        return order.compactMap { span in best[span].map { (span, $0.term) } }
+        return order.compactMap { span in
+            guard let offers = over[span], let top = offers.map(\.p).max() else { return nil }
+            let best = offers.filter { $0.p >= top - closeCall }.max { ($0.sound, $0.p) < ($1.sound, $1.p) }
+            return best.map { (span, $0.term) }
+        }
     }
 
     /// `text` with the terms Bloom found, or `text` itself.
@@ -180,7 +191,7 @@ nonisolated enum DictationBloom {
         let dictionary = await dictionary(language: language)
         // A swear word is never a misheard term (14.12: «блять» → Claude),
         // nor is «футер» or «бейджи» (15.12: Flutter, Pidgo).
-        let candidates = dictionary.candidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }
+        let candidates = dictionary.sensibleCandidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }
         if ProcessInfo.processInfo.environment["DAISY_BLOOM_DEBUG"] != nil {
             print(language, candidates.map { "\($0.span) → \($0.term)" })
         }

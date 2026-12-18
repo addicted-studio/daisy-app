@@ -67,13 +67,19 @@ public nonisolated struct BloomCandidates: Sendable {
     /// Japanese, Korean, Chinese: each spoken form and its term, so a form
     /// found as it is in the text is a span of its own.
     private let spokenOf: [String: String]
+    /// Every term as written, and those said in more than one word
+    /// («эй пи ай» → API): see `fits`.
+    private let written: Set<String>
+    private let saidInWords: Set<String>
 
     /// Entries are (spoken, written): «фигма» → «Figma», «и эн эн» → «ИНН».
     public init(entries: [(spoken: String, written: String)], script: Script = .alphabetic) {
         var forms: [(key: [Character], written: String)] = []
         var spoken: [String: String] = [:]
         var spokenOf: [String: String] = [:]
+        var saidInWords = Set<String>()
         for entry in entries {
+            if entry.spoken.contains(" ") { saidInWords.insert(entry.written) }
             if spoken[entry.written] == nil { spoken[entry.written] = entry.spoken }
             if spokenOf[entry.spoken] == nil { spokenOf[entry.spoken] = entry.written }
             for form in Set([entry.spoken, entry.written]) {
@@ -85,6 +91,8 @@ public nonisolated struct BloomCandidates: Sendable {
         self.forms = forms
         self.spoken = spoken
         self.spokenOf = script == .alphabetic ? [:] : spokenOf
+        self.written = Set(entries.map(\.written))
+        self.saidInWords = saidInWords
     }
 
     public var isEmpty: Bool { forms.isEmpty }
@@ -586,6 +594,113 @@ nonisolated public extension BloomCandidates {
     /// A span Bloom must not touch: a swear word or a plain word in it.
     static func isNeverATerm(_ span: String) -> Bool {
         holdsSwearWord(span) || holdsPlainWord(span)
+    }
+
+    // MARK: - Offers that can't be right (18.12.2026)
+
+    /// The names of letters, Latin and Russian, as a recogniser writes
+    /// them when a word is spelled out: «Си Джей», «эс эм эс», «пэ эс эн».
+    static let letterNameWords: Set<String> = [
+        "эй", "би", "си", "ди", "и", "эф", "джи", "эйч", "ай", "джей", "кей", "эл", "эм", "эн", "оу",
+        "пи", "кью", "ар", "эс", "ти", "ю", "ви", "дабл", "экс", "икс", "уай", "зед", "зи",
+        "а", "бэ", "бе", "вэ", "ве", "гэ", "ге", "дэ", "де", "е", "жэ", "же", "зэ", "зе", "й", "ка",
+        "эль", "о", "пэ", "пе", "эр", "тэ", "те", "у", "цэ", "це", "чэ", "че", "ха", "ша", "ща", "ы", "э", "я",
+    ]
+
+    /// Whether `span` is two words or more, each a letter's name.
+    static func isSpelledOut(_ span: String) -> Bool {
+        let words = matches(wordRegex, in: span).map { $0.lowercased().replacingOccurrences(of: "ё", with: "е") }
+        return words.count >= 2 && words.allSatisfy(letterNameWords.contains)
+    }
+
+    /// Two capitals or more of one alphabet, maybe with a case ending
+    /// after them: «ОСНО», «KPI», «ОКВЭДы».
+    static func isAbbreviation(_ term: String) -> Bool {
+        var letters = term.filter(\.isLetter)
+        for _ in 0..<3 {
+            guard let last = letters.last, ("а"..."я").contains(last) || last == "ё" else { break }
+            letters.removeLast()
+        }
+        return letters.count >= 2 && (all(letters, in: "А"..."Я", "Ё"..."Ё") || all(letters, in: "A"..."Z"))
+    }
+
+    /// Whether offer `c` can be right in `text`; `candidates` makes offers
+    /// by sound alone, these by what the words are (Egor's live phrases
+    /// of 15.12, where the classifier took them):
+    /// - A word written as one of the terms is that term: «Кипиани» stays.
+    /// - A term the text has in other capitals is offered for those words
+    ///   only: with «Псн» said, ОСНО isn't ПСН («с ОСНО на Псн» came out
+    ///   «с ПСН на Псн»).
+    /// - Letters spelled out make an abbreviation, not a name: «Си Джей»
+    ///   isn't Pidgo («пиджей»). And an abbreviation said as a word
+    ///   («осно») isn't two words that aren't letters: «отдали в раз на
+    ///   проверку» isn't ОСНО. A term said in several words («эй пи ай»,
+    ///   «гит хаб») is offered for several words as before.
+    /// - A name that doesn't decline because its cases are a word
+    ///   (`BrandCorrections.Entry.inflects`) is that word unless it comes
+    ///   after «в» or «из»: «Карта не подходит» is a card, «задачу в
+    ///   карты» is Karto.
+    func fits(_ c: Candidate, in text: String) -> Bool {
+        if written.contains(c.span) { return false }
+        let term = c.term.lowercased()
+        if Self.matches(Self.wordRegex, in: text).contains(where: { $0.lowercased() == term && $0 != c.span }) {
+            return false
+        }
+        if let brand = BrandCorrections.entries.first(where: { $0.latin == c.term && !$0.inflects }),
+           !brand.stems.contains(c.span.lowercased()) {
+            return Self.productPrepositions.contains(Self.word(before: c.span, in: text)?.lowercased() ?? "")
+        }
+        guard Self.matches(Self.wordRegex, in: c.span).count >= 2,
+              !saidInWords.contains(where: { c.term.hasPrefix($0) }) else { return true }
+        return Self.isSpelledOut(c.span) == Self.isAbbreviation(c.term)
+    }
+
+    /// «в Karto», «из Karto»: where a name that is also a word in its
+    /// cases («карта», «карты») can be the name.
+    static let productPrepositions: Set<String> = ["в", "во", "из"]
+
+    /// The word right before the first `span` in `text`, as `apply` finds it.
+    static func word(before span: String, in text: String) -> String? {
+        let pattern = "(?<!\\w)" + NSRegularExpression.escapedPattern(for: span) + "(?!\\w)"
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let m = regex.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length))
+        else { return nil }
+        return matches(wordRegex, in: (text as NSString).substring(to: m.range.location)).last
+    }
+
+    /// Offers `candidates` misses, both sure ones, the classifier to say
+    /// whether they are meant:
+    /// - A Russian abbreviation of the dictionary written in small letters
+    ///   («Псн», «ндс») in capitals. Three letters or more: «ип», «рф»
+    ///   stay to it.
+    /// - A Latin abbreviation said as a word, «апи» for API: `key` reads
+    ///   «API» as its letters' names, never as the word people say. Only
+    ///   when the word sounds exactly like it (Egor, 15.12: «Апи отдаёт
+    ///   пятисотую» went to Apple, the only offer).
+    func spellingOffers(in text: String) -> [Candidate] {
+        var out: [Candidate] = []
+        func offer(_ w: String, _ term: String) {
+            if !Self.containsWord(term, in: text), !out.contains(where: { $0.span == w || $0.term == term }) {
+                out.append(Candidate(span: w, term: term, score: 1))
+            }
+        }
+        let latin = written.filter { Self.isAbbreviation($0) && Self.all($0, in: "A"..."Z") && $0.count >= 3 }
+            .map { (term: $0, key: Self.key($0.lowercased())) }
+        for w in Self.matches(Self.wordRegex, in: text)
+        where w.count >= 3 && !Self.isUpper(w) && Self.all(w, in: "А"..."Я", "Ё"..."Ё", "а"..."я", "ё"..."ё") {
+            let up = w.uppercased()
+            if written.contains(up), Self.isAbbreviation(up) { offer(w, up) }
+            let k = Self.key(w)
+            for t in latin where t.key == k { offer(w, t.term) }
+        }
+        return out
+    }
+
+    /// The offers for `text` that can be right: `candidates` that `fits`,
+    /// and `spellingOffers` first, as the surest.
+    func sensibleCandidates(in text: String) -> [Candidate] {
+        let sure = spellingOffers(in: text)
+        return sure + candidates(in: text).filter { c in fits(c, in: text) && !sure.contains { $0.term == c.term } }
     }
 
     /// 0…1, how alike `heard` and `term` sound: `key` against `key`, the

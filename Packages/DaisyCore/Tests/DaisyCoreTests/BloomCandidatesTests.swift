@@ -233,4 +233,60 @@ struct BloomCandidatesTests {
         #expect(offered("Оплата через юмани не прошла") == ["ЮMoney"])
         #expect(offered("Деньги пришли на юмоней") == ["ЮMoney"])
     }
+
+    @Test("Offers that can't be right are dropped (Egor's live phrases, 15.12)")
+    func sensible() {
+        let d = BloomCandidates(entries: [
+            ("пиджей", "Pidgo"), ("осно", "ОСНО"), ("пэ эс эн", "ПСН"), ("Кипиани", "Кипиани"),
+            ("кей пи ай", "KPI"), ("эс эм эс", "SMS"), ("гит хаб", "GitHub"),
+        ])
+        func offered(_ text: String) -> [String] { d.sensibleCandidates(in: text).map(\.term) }
+        // «Си Джей», letters spelled out, is no name.
+        #expect(BloomCandidates.isSpelledOut("Си Джей"))
+        #expect(!BloomCandidates.isSpelledOut("Джей"))
+        #expect(!BloomCandidates.isSpelledOut("раз на"))
+        #expect(d.candidates(in: "Си Джей это отдельный пост").map(\.term).contains("Pidgo"))
+        #expect(!offered("Си Джей это отдельный пост").contains("Pidgo"))
+        #expect(offered("напиши в пиджей") == ["Pidgo"])
+        // «раз на» is two words, not «осно» said as one.
+        #expect(d.candidates(in: "уже отдали в раз на проверку").map(\.term).contains("ОСНО"))
+        #expect(!offered("уже отдали в раз на проверку").contains("ОСНО"))
+        #expect(offered("перешли на осно") == ["ОСНО"])
+        // Spelled letters still make an abbreviation; a term said in words still comes.
+        #expect(offered("пришла эс эм эс").contains("SMS"))
+        #expect(offered("лежит на гит хабе").contains("GitHub"))
+        // «Псн» is ПСН; ОСНО beside it isn't.
+        #expect(BloomCandidates.isAbbreviation("ОКВЭДы"))
+        #expect(!BloomCandidates.isAbbreviation("Pidgo"))
+        #expect(!BloomCandidates.isAbbreviation("ЮMoney"))
+        let osno = d.sensibleCandidates(in: "Мы перешли с ОСНО на Псн в этом году.")
+        #expect(osno.map(\.span) == ["Псн"])
+        #expect(osno.map(\.term) == ["ПСН"])
+        // A word written as a term stays that term.
+        #expect(offered("Абашидзе и Кипиани прилетают в пятницу").isEmpty)
+        #expect(d.sensibleCandidates(in: "Кипиай за квартал не выполнили.").map(\.term).sorted() == ["KPI", "Кипиани"])
+    }
+
+    @Test("«Апи» is API said as a word, «опыт» isn't (Egor, 15.12)")
+    func abbreviationSaidAsAWord() {
+        let d = BloomCandidates(entries: [("эй пи ай", "API"), ("эпл", "Apple"), ("Apple", "Apple"), ("ю ар эл", "URL")])
+        let api = d.sensibleCandidates(in: "Апи отдает пятисотую ошибку.")
+        #expect(api.first == .init(span: "Апи", term: "API", score: 1))
+        #expect(d.candidates(in: "Апи отдает пятисотую ошибку.").map(\.term) == ["Apple"])
+        #expect(d.sensibleCandidates(in: "Опыт показывает, что лучше выключить.").isEmpty)
+        #expect(d.sensibleCandidates(in: "Скинь урл страницы").map(\.term) == ["URL"])
+        #expect(d.sensibleCandidates(in: "Через API и апи").isEmpty)
+    }
+
+    @Test("«Карта» is a card unless after «в» or «из» (Egor, 15.12)")
+    func kartoIsACard() {
+        let d = BloomCandidates(entries: [("карто", "Karto"), ("картоу", "Karto")])
+        func offered(_ text: String) -> [String] { d.sensibleCandidates(in: text).map(\.term) }
+        #expect(d.candidates(in: "Карта не подходит. Попробуй другую.").map(\.term) == ["Karto"])
+        #expect(offered("Карта не подходит. Попробуй другую.").isEmpty)
+        #expect(offered("Карты не принимают") == [])
+        #expect(offered("поставь задачу в карты") == ["Karto"])
+        #expect(offered("забери из карты") == ["Karto"])
+        #expect(offered("Карто открыт") == ["Karto"])
+    }
 }
