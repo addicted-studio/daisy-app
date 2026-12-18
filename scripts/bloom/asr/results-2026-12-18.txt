@@ -1,0 +1,132 @@
+column                WER      ents  harmed  false
+big_plain           14.6%   97/298    0/86     43
+big_vocab           15.3%  122/298   14/86     71
+big_vocab_ents      14.8%  122/298   11/86     58
+column                WER      ents  harmed  false
+live_plain          20.7%    7/53     0/15      0
+live_vocab          22.2%    9/53     1/15      4
+----
+column                WER      ents  harmed  false
+live_plain.raw      20.7%    7/53     0/15      0
+live_v3_e2e_ctc.raw  17.5%   31/53     5/15     12
+live_v3_e2e_rnnt.raw  16.3%   31/53     4/15     10
+live_plain.rules    19.2%   27/53     0/15      4
+live_v3_e2e_ctc.rules  16.6%   34/53     5/15     12
+live_v3_e2e_rnnt.rules  16.0%   33/53     4/15     11
+live_plain.bloom_0.5  14.2%   43/53     0/15      7
+live_v3_e2e_ctc.bloom_0.5  15.4%   41/53     5/15     15
+live_v3_e2e_rnnt.bloom_0.5  14.5%   40/53     4/15     14
+
+column                WER      ents  harmed  false
+big_plain.raw       14.6%   97/298    0/86     43
+big_v3_e2e_ctc.raw  13.0%  111/298   22/86     82
+big_v3_e2e_rnnt.raw  12.5%  108/298   21/86     65
+big_plain.rules     13.2%  140/298    0/86     45
+big_v3_e2e_ctc.rules  12.2%  136/298   22/86     84
+big_v3_e2e_rnnt.rules  11.8%  134/298   21/86     66
+big_plain.bloom_0.5   8.8%  263/298    2/86     33
+big_v3_e2e_ctc.bloom_0.5   8.4%  243/298   23/86     51
+big_v3_e2e_rnnt.bloom_0.5   8.4%  232/298   22/86     42
+----
+es no candidate  URL                | La BRL que me mandaste da error 404. | []
+es no candidate  Itziar             | Pásale el contacto a ICR, ella lo lleva. | []
+es no candidate  Tlaquepaque        | Compramos la vajilla de barro en Clacapaca. | []
+es no candidate  Salesforce         | Le mandamos la propuesta. | []
+es no candidate  Bizum              | aceptáis mi sumo solo se puede pagar en efectivo. | []
+es no candidate  Notion             | ¿Me compartes la página de Nozon con el calendario? | []
+es refused       Teams              | No me funciona el micrófono en GIMS. | [('GIMS', 0.0)]
+es no candidate  LinkedIn           | Me aceptas la invitación en el Kenning? | []
+es no candidate  Pidgo              | Fingo me avisó de la respuesta del cliente al momento. | []
+es no candidate  Wi-Fi              | Se ha caído el bifle, reinicia el aparato. | []
+es no candidate  Slack              | Lacno me está mandando las notificaciones al móvil. | []
+es refused       CLABE              | Te mando la clave de la cuenta de la empresa por mensaje. | [('clave', 0.05)]
+es no candidate  NIE                | Todavía estoy esperando la cita para renovar el género extranjería. | []
+es refused       OKR                | SOKR es demasiado ambicioso para un equipo de tres. | [('SOKR', 0.17)]
+es refused       Python             | Buscan a alguien que sepa paito mi estadística. | [('paito', 0.04)]
+es refused       Glovo              | ¿Sabes si ese restaurante está en el lobo? | [('lobo', 0.0)]
+es refused       Zoom               | La reunión es por suma las 5, te paso el enlace. | [('suma', 0.0)]
+es no candidate  ERTE               | La empresa ha anunciado un EC para la fábrica de vivo. | []
+es no candidate  Notion             | En noche no hay una plantilla para pedir vacaciones. | []
+es no candidate  Getxo              | Mis suegros tienen una casa en hecho. | []
+es no candidate  Holded             | Hago todas las facturas con colder desde el móvil. | []
+es no candidate  SAT                | Hay que asumir la declaración anual al Satanás de abril. | []
+es no candidate  RUC                | Eníquenme su root para emitirle la factura, por favor. | []
+es no candidate  Bizum              | A su resumen 15 euros por la cena. | []
+es no candidate  Lleida             | Hace un calor insoportable. | []
+es no candidate  Meritxell          | La nueva diseñadora se llama Venechelia Miesoy. | []
+es {'no candidate': 20, 'refused': 6, 'other term won': 0, 'fixed': 22, 'was right': 22}
+fr no candidate  UX                 | Les tests X montrent que personne ne trouve le bouton. | []
+fr no candidate  RTT                | Je pose un RT vender pour faire le pont. | []
+fr no candidate  Deschamps          | Madame de Saint-Et en cause is cocaze. | []
+fr no candidate  Millau             | Elle fait du parapentami au chaque été. | []
+fr refused       APL                | Mon appel a baissé depuis que j'ai un salaire. | [('appel', 0.0)]
+fr refused       Trello             | Le trello de l'équipe est un peu à l'abandon. | [('trello', 0.0)]
+fr no candidate  Vaulx-en-Velin     | Le dépôt de vos enveloppes ou à 7 heures. | []
+fr no candidate  Docker             | Ça marche dans le cœur mais pas sur ma machine. | []
+fr no candidate  WhatsApp           | Je peux m'appeler sur la zap, je suis à l'étranger. | []
+fr no candidate  Zoom               | Elle préfère zompôles entretiens à distance. | []
+fr refused       Sentry             | Le plantage de cette nuit apparaît bien en centrie. | [('centrie', 0.0)]
+fr no candidate  RTT                | Les aires TT non pris sont perdus à la fin de l'année. | []
+fr refused       Quimper            | Il a ouvert une crêperie à qu'un père l'an dernier. | [('crêperie', 0.0)]
+fr no candidate  Montreuil          | Il y a un supermarché au plus à mon truc. | []
+fr no candidate  Auchan             | J'ai commandé les courses au Drive au champ pour 18 heures. | []
+fr no candidate  Qonto              | Le vivement est parti de coteau ce matin. | []
+fr no candidate  Neuilly-sur-Seine  | La clinique de Noï-sur-Seine m'a rappelé ce matin. | []
+fr no candidate  Traoré             | Demande-le toi Auré, c'est lui qui a les clés. | []
+fr no candidate  Schmitt            | C'est l'Oray qui arrive la formation de la main. | []
+fr no candidate  Gmail              | Le message est tombé dans l'espoir que j'ai maille. | []
+fr no candidate  Nguyen             | C'est Thomas Guyan qui dirige l'équipe technique. | []
+fr no candidate  Vinted             | Le commandant est arrivé au point relais. | []
+fr no candidate  Salesforce         | Le rapport c'est le force coup de baisse de signature. | []
+fr no candidate  HubSpot            | J'ai retrouvé tout l'historique des échanges dans Hotspot. | []
+fr no candidate  Sentry             | J'ai branché sans cris sur l'application mobile ce matin. | []
+fr no candidate  Doctolib           | Je peux annuler la consultation directement dans l'Octomine. | []
+fr no candidate  RIB                | Le service-père réclamerait bas jour avant la fin du mois. | []
+fr {'no candidate': 23, 'refused': 4, 'other term won': 0, 'fixed': 12, 'was right': 31}
+de no candidate  Azure              | Kennst du dich mit den Rechten in Eschu aus? | []
+de other term won MwSt               | Auf Bücher gilt der ermäßigte Satz von 7% MWS. | [('MWS', 0.71)]
+de refused       Kroos              | Im Podcast erzählt Groß von seiner Zeit in Madrid. | [('Groß', 0.0)]
+de no candidate  Pidgo              | Seit ich Picho nutze, ist mein Posteingang leer. | []
+de no candidate  Jira               | Das Ticket in Shira ist noch offen. | []
+de no candidate  AfA                | Durch die A versinkt der Gewinn in diesem Jahr deutlich. | []
+de no candidate  Xing               | Ich habe ihn vor ein paar Tagen auf Ding gefunden. | []
+de no candidate  Pidgo              | Hast du das Konto in Picho schon verbunden? | []
+de no candidate  SCHUFA             | Der Vermieter will eine Auskunft von der Schaufahr sehen. | []
+de refused       URL                | DURL in der Mail führt ins Leere. | [('DURL', 0.0)]
+de {'no candidate': 7, 'refused': 2, 'other term won': 1, 'fixed': 21, 'was right': 37}
+it refused       Slack              | Su Slike oggi c'è silenzio che fa quasi paura. | [('Slike', 0.01)]
+it no candidate  IBAN               | Copiali band dal contratto e incollalo nel modulo di pagamento. | []
+it refused       CAF                | Il calf sotto casa apre solo la mattina su appuntamento. | [('calf', 0.0)]
+it refused       POS                | Il tassista mi ha detto che il poso era rotto, ovviamente. | [('poso', 0.01)]
+it no candidate  Zoom               | Ci sentiamo su Zuma4, ti mando l'invito. | []
+it no candidate  Jira               | Il cliente vuole vedere l'avanzamento direttamente su Ivira. | []
+it no candidate  Tagliabue          | La signora Tayabu ha lasciato un pacco in portineria. | []
+it no candidate  Cinisello Balsamo  | Da Cinisa e lo Balsamo al centro ci vogliono 40 minuti. | []
+it no candidate  DURC               | Il cliente vuole il durking corso di validità prima di pagare. | []
+it {'no candidate': 6, 'refused': 3, 'other term won': 0, 'fixed': 29, 'was right': 34}
+pt refused       QR Code            | O que o arcode do cardápio não está funcionando? | [('que o arcode', 0.01)]
+pt no candidate  Sentry             | Marquei como resolvido no centro e depois da correção ou. | []
+pt no candidate  NIF                | Precisas do M.F para abrir conta no banco em Lisboa. | []
+pt refused       Karto              | O cardo avisou que o agente terminou o trabalho. | [('cardo', 0.01)]
+pt no candidate  Viseu              | O fornecedor de visão entrega amanhã. | []
+pt {'no candidate': 3, 'refused': 2, 'other term won': 0, 'fixed': 21, 'was right': 47}
+pl no candidate  KPI                | Nie dowieźliśmy żadnego kapej z zeszłego miesiąca. | []
+pl refused       Chrzanowski        | Doktor Wszanowski kazał powtórzyć badania za miesiąc. | [('Wszanowski', 0.01)]
+pl no candidate  Discord            | Społeczność naszej gry siedzi głównie na B-Sport. | []
+pl refused       Stripe             | Straj pobieranie wielką prowizję od każdej udanej transakcji. | [('Straj', 0.0)]
+pl no candidate  QA                 | Działka JUE znalazł dwa krytyczne błędy przed wydaniem. | []
+pl no candidate  InPost             | Najbliższy paczko Matinpost stoi obok piekarni. | []
+pl refused       Jira               | Nowa gira ładuje się wieczność, nie da się pracować. | [('gira', 0.02)]
+pl no candidate  ePUAP              | Odpowiedź z gminy przyszła na skrzynkę płek wczoraj. | []
+pl no candidate  KPI                | Szefowe chce co poniedziałek widzieć kapej w jednym miejscu. | []
+pl {'no candidate': 6, 'refused': 3, 'other term won': 0, 'fixed': 23, 'was right': 33}
+uk refused       Слов'янськ         | Мої родичі не хочуть залишати слов'янськ. | [('слов янськ', 0.0)]
+uk no candidate  Кременчук          | Маршрут пролягає через Полтаву і Кременшого. | []
+uk no candidate  Лук'яненко         | Лев Колотяненко був автором акта проголошення незалежності. | []
+uk refused       ЄРПН               | Накладно зареєстровали в ЕРПНИЗ запізненням на два дні. | [('ЕРПНИЗ', 0.0)]
+uk no candidate  Буковель           | Чи є ще вільні номери на боковий налютий? | []
+uk no candidate  ЄДРПОУ             | Без єдре пообух галтерія платіж не проведе, це точно. | []
+uk no candidate  OLX                | Я продала стару шафу на ОЛГ за один день. | []
+uk refused       Stripe             | Страйп заморозив виплату до перевірки документів. | [('Страйп', 0.0)]
+uk no candidate  ДРАЦС              | Драцвы доеду блик от свидетельства за кілька рабочих днев. | []
+uk {'no candidate': 6, 'refused': 3, 'other term won': 0, 'fixed': 40, 'was right': 22}
