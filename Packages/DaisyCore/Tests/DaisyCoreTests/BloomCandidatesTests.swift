@@ -278,6 +278,21 @@ struct BloomCandidatesTests {
         #expect(d.sensibleCandidates(in: "Через API и апи").isEmpty)
     }
 
+    @Test("«КПИ» is KPI in Russian capitals, «cogs» is COGS in small letters (19.12)")
+    func abbreviationInOtherLetters() {
+        let d = BloomCandidates(entries: [("кей пи ай", "KPI"), ("эс эм эс", "SMS"), ("пэ эс эн", "ПСН"), ("пэ тэ эс", "ПТС"),
+                                          ("pptx", "PPTX"), ("cogs", "COGS"), ("eta", "ETA")])
+        #expect(d.sensibleCandidates(in: "КПИ за квартал не выполнили.").first == .init(span: "КПИ", term: "KPI", score: 1))
+        #expect(d.sensibleCandidates(in: "Код придет по СМС.").map(\.term) == ["SMS"])
+        // A Russian abbreviation of the dictionary stays itself, and one that only looks like a Latin one too.
+        #expect(d.spellingOffers(in: "Мы на ПСН с января.").isEmpty)
+        #expect(d.spellingOffers(in: "Продавец привез ПТС на сделку.").isEmpty)
+        #expect(d.spellingOffers(in: "Fix the cogs before the deadline.") == [.init(span: "cogs", term: "COGS", score: 1)])
+        #expect(d.spellingOffers(in: "The new Cogs report").map(\.term) == ["COGS"])
+        #expect(d.spellingOffers(in: "The COGS report and the cogs").isEmpty)
+        #expect(d.spellingOffers(in: "The meta data").isEmpty)
+    }
+
     @Test("«Карта» is a card unless after «в» or «из» (Egor, 15.12)")
     func kartoIsACard() {
         let d = BloomCandidates(entries: [("карто", "Karto"), ("картоу", "Karto")])

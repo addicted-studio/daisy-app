@@ -20,7 +20,11 @@ also searched for each term inside it.
     python3 -I candidates.py DICT.tsv COLUMN.jsonl OUT.jsonl [MIN_SCORE]
 DICT.tsv: spoken<TAB>written per line. OUT adds "cands": [[span, term, score], ...].
 """
-import json, re, sys, unicodedata
+import json, os, re, sys, unicodedata
+
+# What BloomCandidates.spellingOffers does in the app, for the benches here; off, so that `candidates` stays
+# the function the Swift one is tested against.
+PLAIN_LETTERS = os.environ.get("BLOOM_PLAIN_LETTERS", "0") == "1"
 
 LETTERS = {"а": "а", "б": "бэ", "в": "вэ", "г": "гэ", "д": "дэ", "е": "е", "ё": "ё", "ж": "жэ", "з": "зэ",
            "и": "и", "й": "й", "к": "ка", "л": "эль", "м": "эм", "н": "эн", "о": "о", "п": "пэ", "р": "эр",
@@ -124,6 +128,7 @@ class Dictionary:
         self.forms = []                       # (sound key, written)
         self.spoken = {}
         self.spoken_of = {}
+        self.plain = {}
         for spoken, written in entries:
             self.spoken.setdefault(written, spoken)
             self.spoken_of.setdefault(spoken, written)
@@ -131,6 +136,13 @@ class Dictionary:
                 k = key(romanize(form)) if cjk else key(form)
                 if len(k) >= 2:
                     self.forms.append((k, written))
+            # An abbreviation the recogniser wrote letter for letter in its own alphabet («Мвп», «смс»,
+            # «Апи», «КПИ» for MVP, SMS, API, KPI) sounds nothing like its letter names. Three letters
+            # and more: «ой» must not become AI.
+            if not cjk and PLAIN_LETTERS and len(written) >= 3 and written.isupper() and written.isalpha():
+                k = key(written.lower())
+                if len(k) >= 3:
+                    self.plain.setdefault(k, written)   # matched exactly only: «ПТС» is not PPTX
         self.spoken_forms = set(self.spoken_of) if cjk else set()
 
     def candidates(self, text, min_score=0.72, limit=6):
@@ -142,9 +154,13 @@ class Dictionary:
             for i in range(len(words) - n + 1):
                 span = words[i:i + n]
                 keys = {key(" ".join(span)), key(" ".join(span[:-1] + [stem(span[-1])]))}
+                if PLAIN_LETTERS and n == 1 and len(span[0]) >= 3 and span[0].isupper() and span[0].isalpha():
+                    keys.add(key(span[0].lower()))      # «КПИ» as letters, not as «ка пэ и»
                 for k in keys:
                     if len(k) < 2:
                         continue
+                    if k in self.plain and len(span[0]) >= 2:    # «ппт X», but not «к п и»
+                        best[(" ".join(span), self.plain[k])] = 1.0
                     for fk, written in self.forms:
                         if abs(len(fk) - len(k)) > max(2, len(fk) // 2):
                             continue

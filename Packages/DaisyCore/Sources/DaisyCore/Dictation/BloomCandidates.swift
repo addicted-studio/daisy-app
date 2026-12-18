@@ -748,6 +748,11 @@ nonisolated public extension BloomCandidates {
     ///   «API» as its letters' names, never as the word people say. Only
     ///   when the word sounds exactly like it (Egor, 15.12: «Апи отдаёт
     ///   пятисотую» went to Apple, the only offer).
+    /// - The same abbreviation in Russian capitals, «КПИ» for KPI, «СМС»
+    ///   for SMS (19.12): in capitals `key` reads the Russian letters'
+    ///   names, «ка пэ и», and nothing sounds like that.
+    /// - A Latin abbreviation of the dictionary in small letters, «cogs»,
+    ///   «Cogs» for COGS, as the Russian one above.
     func spellingOffers(in text: String) -> [Candidate] {
         var out: [Candidate] = []
         func offer(_ w: String, _ term: String) {
@@ -763,6 +768,15 @@ nonisolated public extension BloomCandidates {
             if written.contains(up), Self.isAbbreviation(up) { offer(w, up) }
             let k = Self.key(w)
             for t in latin where t.key == k { offer(w, t.term) }
+        }
+        for w in Self.matches(Self.wordRegex, in: text) where w.count >= 3 {
+            if Self.isUpper(w), Self.all(w, in: "А"..."Я", "Ё"..."Ё"), !written.contains(w) {
+                let k = Self.key(w.lowercased())
+                for t in latin where t.key == k { offer(w, t.term) }
+            } else if !Self.isUpper(w), Self.all(w, in: "A"..."Z", "a"..."z") {
+                let up = w.uppercased()
+                if written.contains(up), Self.isAbbreviation(up) { offer(w, up) }
+            }
         }
         return out
     }
