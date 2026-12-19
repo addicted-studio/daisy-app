@@ -94,6 +94,22 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("лейбл в поле, фейерверк, файл") == "лейбл в поле, фейерверк, файл")
     }
 
+    @Test("«Редноут» is RedNote, «реддит» still Reddit (Egor, 19.12)")
+    func redNote() {
+        // As Parakeet wrote it in the dictations of 13–19.12; the polish
+        // made the first four Reddit.
+        #expect(fixed("Слушай давай ебанем в редноут какой-нибудь.") == "Слушай давай ебанем в RedNote какой-нибудь.")
+        #expect(fixed("подготовим пост для Реднот в тренд") == "подготовим пост для RedNote в тренд")
+        #expect(fixed("Кстати, в редноте из этого рилсы делают") == "Кстати, в RedNote из этого рилсы делают")
+        #expect(fixed("потому что red нот сам их рисует") == "потому что RedNote сам их рисует")
+        #expect(fixed("давай в Ред Ноут выкладываем") == "давай в RedNote выкладываем")
+        #expect(fixed("для публикации в Редноуте? Давай начнем с редноута") == "для публикации в RedNote? Давай начнем с RedNote")
+        #expect(fixed("рэднот, рэд ноут, ред нотом") == "RedNote, RedNote, RedNote")
+        #expect(fixed("запости на реддит и в редите") == "запости на Reddit и в Reddit")
+        #expect(fixed("в блокноте, редко, ремонт, ред булл, нота, ноутбук") == "в блокноте, редко, ремонт, ред булл, нота, ноутбук")
+        #expect(fixed("платный сервис Преднот") == "платный сервис Преднот")
+    }
+
     @Test("«ума» is not ЮMoney (Egor, 15.12)")
     func mind() {
         #expect(fixed("доведем до ума и до релиза, ума не приложу") == "доведем до ума и до релиза, ума не приложу")

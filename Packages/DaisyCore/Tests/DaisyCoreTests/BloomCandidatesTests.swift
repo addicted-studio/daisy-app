@@ -363,4 +363,27 @@ struct BloomCandidatesTests {
         #expect(!BloomCandidates.holdsPlainWord("трелло"))
         #expect(!BloomCandidates.holdsPlainWord("три"))
     }
+
+    @Test("Bloom offers no Reddit for RedNote, however it was heard (Egor, 19.12)")
+    func redNoteNotReddit() {
+        let brands = BrandCorrections.entries.flatMap { b in b.stems.map { ($0, b.latin) } }
+        let d = BloomCandidates(entries: brands + [("реддит", "Reddit")])
+        func offered(_ text: String) -> [String] {
+            d.sensibleCandidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        for said in ["Слушай давай ебанем в редноут какой-нибудь.", "подготовим пост для Реднот в тренд си джей",
+                     "Кстати, в редноте из этого как будто бы рилсы делают", "потому что red нот сам их рисует",
+                     "Так теперь давай в Ред Ноут выкладываем похожий рилс"] {
+            #expect(!offered(said).contains("Reddit"), "\(said)")
+            let fixed = BrandCorrections.apply(to: said, userTriggers: []).text
+            #expect(fixed.contains("RedNote"), "\(fixed)")
+            #expect(!offered(fixed).contains("Reddit"), "\(fixed)")
+            #expect(!offered(fixed).contains("RedNote"), "\(fixed)")
+        }
+        // Reddit said is Reddit; plain words draw no RedNote.
+        #expect(offered("почитай на редит").contains("Reddit"))
+        for plain in ["запиши в блокноте", "сделали ремонт", "это бывает редко", "открой ноутбук"] {
+            #expect(!offered(plain).contains("RedNote"), "\(plain)")
+        }
+    }
 }

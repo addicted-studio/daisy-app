@@ -111,6 +111,11 @@ nonisolated enum BrandCorrections {
         Entry(latin: "Facebook",   stems: ["фейсбук", "фэйсбук"]),
         Entry(latin: "Twitter",    stems: ["твиттер", "твитер"]),
         Entry(latin: "Reddit",     stems: ["реддит", "редит"]),
+        // RedNote (小红书), as Parakeet writes it in Egor's dictations of
+        // 13–19.12.2026: «редноут», «Реднот», «Ред Ноут», «red нот». Left in
+        // Russian letters, the polish made it Reddit four times in a week.
+        Entry(latin: "RedNote",    stems: ["редноут", "реднот", "рэдноут", "рэднот", "ред ноут", "ред нот",
+                                           "рэд ноут", "рэд нот", "red ноут", "red нот"]),
         Entry(latin: "Spotify",    stems: ["спотифай"]),
         Entry(latin: "Netflix",    stems: ["нетфликс"]),
         Entry(latin: "Stripe",     stems: ["страйп"]),
