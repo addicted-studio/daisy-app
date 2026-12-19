@@ -305,4 +305,62 @@ struct BloomCandidatesTests {
         #expect(!d.sensibleCandidates(in: fixed).map(\.term).contains("Ripple"))
         #expect(d.sensibleCandidates(in: "купил рипл").first { $0.span == "рипл" }?.term == "Ripple")
     }
+
+    @Test("«три» and «трек» stay, not Trello: everyday words are no term (Egor, 19.12)")
+    func everydayWords() {
+        let brands = BrandCorrections.entries.flatMap { b in b.stems.map { ($0, b.latin) } }
+        let d = BloomCandidates(entries: brands + [("трелло", "Trello"), ("э дэ о", "ЭДО"), ("о о о", "ООО"),
+                                                   ("и эн эн", "ИНН"), ("ворд", "Word"), ("зэ а о", "ЗАО")])
+        func offered(_ text: String) -> [String] {
+            d.sensibleCandidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        // What Bloom put in, from the dictation history of 14–19.12, and
+        // the offer each came from. «А тут» itself draws no offer: the
+        // word replaced on 19.12 was «три».
+        #expect(d.candidates(in: "а тут").isEmpty)
+        let said = [
+            ("И давайте вычитаем, что мне кажется, а тут встречается три раза.", "три"),
+            ("надо взять подход у телеграмма и делать в три колонки всегда от меню.", "три"),
+            ("прежде чем ты будешь рендерить все три варианта видосов", "три"),
+            ("Скорее всего, давай третья, которая архивная с карточками", "третья"),
+            ("Так два рилса в триали русский, английский в Instagram.", "триали"),
+            ("Давай напишем, что типа поста дропнул трек для ваших риэлсов.", "трек"),
+            ("А я не могу без дистрибьюторов сейчас к посту прикрепить свой трек.", "трек"),
+        ]
+        for (text, span) in said {
+            #expect(d.candidates(in: text).contains { $0.span == span && $0.term == "Trello" }, "\(text)")
+            #expect(!offered(text).contains("Trello"), "\(text)")
+        }
+        // Trello said is still Trello, beside «три» too.
+        #expect(offered("Закинь задачу в трелло.") == ["Trello"])
+        #expect(offered("Посмотри доску в трело, там три карточки.") == ["Trello"])
+        #expect(offered("Все трекеры и треки лежат в треллу").contains("Trello"))
+        // Spans of everyday words only: one word, several, a hyphen.
+        for span in ["три", "Три", "трёх", "третья", "третьего", "а то", "и там", "ну вот", "А тут", "как-то",
+                     "в три", "это", "вот", "как", "давай", "по", "за", "все", "всё", "вообще", "могу", "пять"] {
+            #expect(BloomCandidates.isOnlyEverydayWords(span), "\(span)")
+            #expect(BloomCandidates.isNeverATerm(span), "\(span)")
+        }
+        // Any other word in the span, and it is offered as before.
+        for span in ["три раза", "трелло", "трело", "эда", "и эн эн", "в трелло", "ворд", "карты", "мира",
+                     "версии", "центре", "тимс", ""] {
+            #expect(!BloomCandidates.isOnlyEverydayWords(span), "\(span)")
+        }
+        // Letters spelled out are an abbreviation though each is such a word.
+        for span in ["о о о", "а о", "и о"] {
+            #expect(!BloomCandidates.isOnlyEverydayWords(span), "\(span)")
+        }
+        #expect(offered("Пришли и эн эн и паспорт").contains("ИНН"))
+        // «это» is not ЭДО, «вот» not Word; «эда» and «ворд» are.
+        #expect(d.candidates(in: "Подойдет ли это название, вот так").map(\.term).sorted() == ["Word", "ЭДО"])
+        #expect(offered("Подойдет ли это название, вот так").isEmpty)
+        #expect(offered("Подпиши через эда") == ["ЭДО"])
+        #expect(offered("Открой файл в ворде").contains("Word"))
+        // «трек» and «триал» are plain words, in their cases; «трелло» isn't.
+        for span in ["трек", "Трека", "треки", "трекер", "триал", "триали"] {
+            #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        #expect(!BloomCandidates.holdsPlainWord("трелло"))
+        #expect(!BloomCandidates.holdsPlainWord("три"))
+    }
 }
