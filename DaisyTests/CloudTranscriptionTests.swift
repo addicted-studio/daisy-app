@@ -155,11 +155,41 @@ struct CloudTranscriptionSwitchTests {
         return defaults
     }
 
-    @Test func nothingExistsWithoutTheDebugKey() {
+    @Test func nothingExistsUntilTheServerSaysThisAccountHasIt() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let yes = CloudTranscription.Availability(account: "anna", available: true, at: now)
+        #expect(!CloudTranscription.isAvailable(account: "anna", subscribed: true, known: nil))
+        #expect(CloudTranscription.isAvailable(account: "anna", subscribed: true, known: yes))
+        // Not signed in, no subscription, another account, or a no.
+        #expect(!CloudTranscription.isAvailable(account: nil, subscribed: true, known: yes))
+        #expect(!CloudTranscription.isAvailable(account: "anna", subscribed: false, known: yes))
+        #expect(!CloudTranscription.isAvailable(account: "boris", subscribed: true, known: yes))
+        let no = CloudTranscription.Availability(account: "anna", available: false, at: now)
+        let afterNo = CloudTranscription.isAvailable(account: "anna", subscribed: true, known: no)
+        #expect(afterNo == false)
+        // The debug key alone shows nothing.
         let store = defaults()
-        #expect(!CloudTranscription.isAvailable(defaults: store))
         store.set(true, forKey: CloudTranscriptionKeys.debug)
-        #expect(CloudTranscription.isAvailable(defaults: store))
+        #expect(CloudTranscription(defaults: store).availability == nil)
+    }
+
+    @Test func theServerIsAskedOnlyAboutASignedInSubscriberAndNotOften() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func asks(_ account: String? = "anna", subscribed: Bool = true, known: CloudTranscription.Availability? = nil,
+                  after: TimeInterval = 0) -> Bool {
+            CloudTranscription.shouldAsk(account: account, subscribed: subscribed, known: known, now: now.addingTimeInterval(after))
+        }
+        #expect(asks())
+        #expect(!asks(nil))
+        #expect(!asks(subscribed: false))
+        let yes = CloudTranscription.Availability(account: "anna", available: true, at: now)
+        let no = CloudTranscription.Availability(account: "anna", available: false, at: now)
+        #expect(!asks(known: yes, after: 23 * 3600))
+        #expect(asks(known: yes, after: 25 * 3600))
+        #expect(!asks(known: no, after: 2 * 3600))
+        #expect(asks(known: no, after: 4 * 3600))
+        // Another account signed in: what was known is not about it.
+        #expect(asks("boris", known: yes))
     }
 
     @Test func itIsOffUntilThePersonTurnsItOn() {
@@ -289,6 +319,38 @@ struct CloudTranscriptionClientTests {
         let consent = try await client().consent()
         #expect(consent == .init(version: "2026-12-19", current: false, allowance: .init(limitSeconds: 72_000, remainingSeconds: 68_400)))
         #expect(CloudServerStub.requests.first?.auth == "Bearer session-token")
+    }
+
+    @MainActor @Test func theConsentAnswerIsHowTheAppLearnsTheAccountHasIt() async throws {
+        let name = "cloud-availability-tests-\(UUID().uuidString)"
+        let store = UserDefaults(suiteName: name)!
+        defer { store.removePersistentDomain(forName: name) }
+        let cloud = CloudTranscription(defaults: store)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+        // Off on the server, or this account is not on its list.
+        CloudServerStub.reset(["GET /v1/audio-consent": (404, #"{"error":"not_found"}"#)])
+        #expect(await cloud.refresh(using: client(), account: "anna", now: now) == nil)
+        #expect(cloud.availability == .init(account: "anna", available: false, at: now))
+
+        CloudServerStub.reset(["GET /v1/audio-consent": (200, #"{"version":"2026-12-19","given":null,"current":false}"#)])
+        #expect(await cloud.refresh(using: client(), account: "anna", now: now) != nil)
+        #expect(cloud.availability == .init(account: "anna", available: true, at: now))
+        // Having it turns nothing on.
+        #expect(!cloud.isEnabled)
+        #expect(cloud.agreedVersion == nil)
+        // Remembered across launches.
+        #expect(CloudTranscription(defaults: store).availability == cloud.availability)
+
+        // A server that can't answer says nothing either way.
+        CloudServerStub.reset(["GET /v1/audio-consent": (503, #"{"error":"unavailable"}"#)])
+        #expect(await cloud.refresh(using: client(), account: "anna", now: now.addingTimeInterval(60)) == nil)
+        #expect(cloud.availability?.available == true)
+
+        // The subscription lapsed.
+        CloudServerStub.reset(["GET /v1/audio-consent": (402, #"{"error":"subscription_required"}"#)])
+        #expect(await cloud.refresh(using: client(), account: "anna", now: now) == nil)
+        #expect(cloud.availability?.available == false)
     }
 
     @Test func aJobIsMadeStartedAskedAboutAndDeleted() async throws {

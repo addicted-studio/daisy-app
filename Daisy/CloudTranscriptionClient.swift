@@ -15,6 +15,7 @@ import Foundation
 nonisolated enum CloudTranscriptionKeys {
     static let debug = "daisy.debug.cloudTranscription"
     static let debugBaseURL = "daisy.debug.cloudTranscription.baseURL"
+    static let availability = "daisy.cloudTranscription.availability"
     static let enabled = "daisy.cloudTranscription.enabled"
     static let consentVersion = "daisy.cloudTranscription.consentVersion"
     static let limitSeconds = "daisy.cloudTranscription.limitSeconds"

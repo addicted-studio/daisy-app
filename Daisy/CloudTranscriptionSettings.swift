@@ -47,7 +47,7 @@ struct CloudTranscriptionRows: View {
     private var subscribed: Bool { store.isSignedIn && store.subscription?.active == true }
 
     var body: some View {
-        if CloudTranscription.isAvailable(), subscribed {
+        if cloud.isAvailable, subscribed {
             if CloudTranscriptionOffer.applies(physicalMemory: memory, available: true, subscribed: true,
                                                enabled: cloud.isEnabled, dismissed: cloud.offerDismissed) {
                 offer

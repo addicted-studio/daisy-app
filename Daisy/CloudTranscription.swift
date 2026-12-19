@@ -13,12 +13,15 @@
 //  (daisy-api, docs/cloud-stt.md). The pass itself is in
 //  CloudFinalPass.swift.
 //
-//  Nothing here does anything in an ordinary build yet:
+//  Whether an account has it is the server's call (docs/cloud-stt.md:
+//  off, a list of accounts, or every subscriber). The app asks only for a
+//  signed-in account with a live subscription, remembers the answer for
+//  that account, and until the answer is yes there is no row, no offer and
+//  no change in how a meeting is finished. A yes turns nothing on: the
+//  switch is the person's, and needs their consent.
 //  `defaults write app.essazanov.Daisy daisy.debug.cloudTranscription -bool
-//  YES` shows the setting. Without it there is no row, no request and no
-//  change in how a meeting is finished.
-//  `defaults write app.essazanov.Daisy daisy.debug.cloudTranscription.baseURL
-//  http://127.0.0.1:3000/v1` points it at another server.
+//  YES` with `daisy.debug.cloudTranscription.baseURL http://127.0.0.1:3000/v1`
+//  points it at another server; the key does nothing else.
 //
 //  The interface names no company and no country (Egor 19.12): the consent
 //  says the audio goes to a recognition partner and links to the privacy
@@ -39,9 +42,51 @@ import os
 final class CloudTranscription {
     static let shared = CloudTranscription()
 
-    /// The feature exists in this build at all (see the file header).
-    nonisolated static func isAvailable(defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: CloudTranscriptionKeys.debug)
+    /// The account the server was last asked about, what it said, and when.
+    private(set) var availability: Availability? {
+        didSet { defaults.set(availability.flatMap { try? JSONEncoder().encode($0) }, forKey: CloudTranscriptionKeys.availability) }
+    }
+
+    struct Availability: Codable, Equatable, Sendable {
+        var account: String
+        var available: Bool
+        var at: Date
+    }
+
+    /// A yes is asked about again after this long, a no sooner: a no is
+    /// what changes when the feature is opened to more accounts.
+    nonisolated static let yesLasts: TimeInterval = 24 * 3600
+    nonisolated static let noLasts: TimeInterval = 3 * 3600
+
+    /// The server said this account has it (see the file header). Nothing
+    /// is shown and nothing is sent to the cloud without it.
+    nonisolated static func isAvailable(account: String?, subscribed: Bool, known: Availability?) -> Bool {
+        guard let account, subscribed, let known else { return false }
+        return known.account == account && known.available
+    }
+
+    /// Whether to ask the server now. Never for someone not signed in or
+    /// without a subscription: the server is not told about them at all.
+    nonisolated static func shouldAsk(account: String?, subscribed: Bool, known: Availability?, now: Date) -> Bool {
+        guard let account, subscribed else { return false }
+        guard let known, known.account == account else { return true }
+        return now.timeIntervalSince(known.at) >= (known.available ? yesLasts : noLasts)
+    }
+
+    var isAvailable: Bool {
+        let account = DaisyAccountStore.shared
+        return Self.isAvailable(account: account.isSignedIn ? account.account?.id : nil,
+                                subscribed: account.subscription?.active == true, known: availability)
+    }
+
+    /// Asks the server whether the signed-in subscriber has it, unless the
+    /// last answer is fresh. `force`: the subscription just changed.
+    func checkAvailability(force: Bool = false, now: Date = Date()) async {
+        let store = DaisyAccountStore.shared
+        let account = store.isSignedIn ? store.account?.id : nil
+        let subscribed = store.subscription?.active == true
+        guard Self.shouldAsk(account: account, subscribed: subscribed, known: force ? nil : availability, now: now) else { return }
+        _ = await refresh()
     }
 
     /// The person's switch. Off by default; nothing turns it on for them.
@@ -67,6 +112,8 @@ final class CloudTranscription {
         isEnabled = defaults.bool(forKey: CloudTranscriptionKeys.enabled)
         agreedVersion = defaults.string(forKey: CloudTranscriptionKeys.consentVersion)
         offerDismissed = defaults.bool(forKey: CloudTranscriptionKeys.offerDismissed)
+        availability = defaults.data(forKey: CloudTranscriptionKeys.availability)
+            .flatMap { try? JSONDecoder().decode(Availability.self, from: $0) }
         if defaults.object(forKey: CloudTranscriptionKeys.limitSeconds) != nil,
            defaults.string(forKey: CloudTranscriptionKeys.allowanceMonth) == Self.month(of: Date()) {
             allowance = CloudAllowance(limitSeconds: defaults.integer(forKey: CloudTranscriptionKeys.limitSeconds),
@@ -95,7 +142,7 @@ final class CloudTranscription {
     func dismissOffer() { offerDismissed = true }
 
     /// Whether a meeting that just stopped should be finished through the
-    /// cloud: the build has the feature, the person turned it on and agreed,
+    /// cloud: the account has the feature, the person turned it on and agreed,
     /// is signed in with a live subscription, and the network is there.
     /// Pure, for tests; `takesFinalPass` reads the app's own state.
     nonisolated static func takesFinalPass(available: Bool, enabled: Bool, agreed: Bool, signedIn: Bool,
@@ -106,7 +153,7 @@ final class CloudTranscription {
     var takesFinalPass: Bool {
         let account = DaisyAccountStore.shared
         return Self.takesFinalPass(
-            available: Self.isAvailable(defaults: defaults), enabled: isEnabled, agreed: agreedVersion != nil,
+            available: isAvailable, enabled: isEnabled, agreed: agreedVersion != nil,
             signedIn: account.isSignedIn, subscribed: account.subscription?.active == true,
             online: NetworkMonitor.shared.isOnline)
     }
@@ -123,13 +170,23 @@ final class CloudTranscription {
 
     /// What the server knows: the version to show, whether it was agreed
     /// to, and the month. Nil when the server couldn't say.
-    func refresh(using client: CloudTranscriptionClient? = nil) async -> CloudTranscriptionClient.Consent? {
+    /// The same answer is how the app learns the account has the feature:
+    /// an answer means yes, a refusal means no, no answer changes nothing.
+    func refresh(using client: CloudTranscriptionClient? = nil, account: String? = nil, now: Date = Date()) async -> CloudTranscriptionClient.Consent? {
+        let account = account ?? DaisyAccountStore.shared.account?.id
         do {
             let consent = try await (client ?? self.client()).consent()
+            if let account { availability = Availability(account: account, available: true, at: now) }
             agreedVersion = consent.current ? consent.version : nil
             if !consent.current { isEnabled = false }
             note(consent.allowance)
             return consent
+        } catch CloudTranscriptionError.refused(let status, _) where status != 401 && status != 429 && status < 500 {
+            // Not for this account (off, not listed, no subscription): the
+            // row goes, and the switch stays as the person left it.
+            if let account { availability = Availability(account: account, available: false, at: now) }
+            log.info("Cloud transcription: not available for this account (\(status))")
+            return nil
         } catch {
             log.info("Cloud transcription: the consent couldn't be read (\(String(describing: error), privacy: .public))")
             return nil

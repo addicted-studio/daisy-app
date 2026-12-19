@@ -383,6 +383,11 @@ final class DaisyAccountStore {
         subscriptionCheckFailed = false
         if parsed.active { stopWaitingForPayment() }
         if changed { onChange?() }
+        // A subscriber may have cloud transcription: the server says
+        // (CloudTranscription). Asked rarely, at once when this changed.
+        if parsed.active, self === Self.shared, !TestHost.isActive {
+            Task { await CloudTranscription.shared.checkAvailability(force: changed) }
+        }
         return parsed
     }
 
