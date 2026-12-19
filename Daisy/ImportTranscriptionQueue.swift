@@ -300,7 +300,9 @@ final class ImportTranscriptionQueue {
         guard !jobs.isEmpty else { return nil }
         if let activeJobID, let job = jobs.first(where: { $0.id == activeJobID }) {
             let position = (jobs.firstIndex(where: { $0.id == activeJobID }) ?? 0) + 1
-            let inner = SessionAudioProcessing.shared.statusText
+            // While the cloud has the meeting (CloudFinalPass), its line.
+            let cloud = CloudFinalPass.shared.statusText
+            let inner = cloud.isEmpty ? SessionAudioProcessing.shared.statusText : cloud
             let head = String(localized: "Transcribing \(position) of \(jobs.count) · \(job.title)")
             // The percent first: the line is cut in the middle when the
             // column is narrow, and the number is what the person looks for.
@@ -348,7 +350,8 @@ final class ImportTranscriptionQueue {
                 }
                 return String(localized: "Transcribing… \(Int(progress * 100))%")
             }
-            return String(localized: "Transcribing…")
+            let cloud = CloudFinalPass.shared.statusText
+            return cloud.isEmpty ? String(localized: "Transcribing…") : cloud
         }
         if job.stoppedByUser == true {
             return Self.stoppedLabel(progress: shownProgress(of: job))

@@ -142,6 +142,16 @@
         }
       }
     },
+    "Transcribing in the cloud": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расшифровка в облаке"
+          }
+        }
+      }
+    },
     "Turn on": {
       "localizations": {
         "ru": {

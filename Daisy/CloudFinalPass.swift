@@ -26,6 +26,7 @@
 //
 
 import Foundation
+import Observation
 import os
 
 nonisolated enum CloudFinalPassGrid {
@@ -72,8 +73,13 @@ nonisolated enum CloudFinalPassGrid {
 }
 
 @MainActor
+@Observable
 final class CloudFinalPass {
     static let shared = CloudFinalPass()
+
+    /// What the queue's status line shows while the cloud has the meeting;
+    /// empty otherwise, and the pass's own steps show as always.
+    private(set) var statusText = ""
 
     enum Outcome: Equatable {
         /// The checkpoint holds the cloud's text: the pass runs no Whisper.
@@ -91,13 +97,13 @@ final class CloudFinalPass {
     static let maxTerms = 200
     static let maxTermCharacters = 64
 
-    private let log = Logger(subsystem: "app.essazanov.Daisy", category: "CloudTranscription")
-    private let defaults: UserDefaults
+    @ObservationIgnored private let log = Logger(subsystem: "app.essazanov.Daisy", category: "CloudTranscription")
+    @ObservationIgnored private let defaults: UserDefaults
     /// How often the server is asked, and for how long past the upload:
     /// ten minutes and a quarter of the recording's length (a ten-minute
     /// recording took the service 12 s on 19.12.2026).
-    var pollInterval: Duration = .seconds(3)
-    var patience: (Double) -> Duration = { .seconds(600 + $0 / 4) }
+    @ObservationIgnored var pollInterval: Duration = .seconds(3)
+    @ObservationIgnored var patience: (Double) -> Duration = { .seconds(600 + $0 / 4) }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -140,6 +146,11 @@ final class CloudFinalPass {
         }
 
         let work = directory.appendingPathComponent(Self.workFolder, isDirectory: true)
+        // Shown until this step ends, however it ends: on a failure the
+        // line just goes back to the pass's own steps, and the reason is
+        // in the log, not in front of the person.
+        statusText = CloudCopy.text("Transcribing in the cloud")
+        defer { statusText = "" }
         do {
             let result = try await fetch(files: files, work: work, version: version, language: language,
                                          biasTerms: Self.vocabulary(biasTerms), cloud: cloud, client: client)
@@ -317,26 +328,48 @@ final class CloudFinalPass {
     }
 }
 
-extension RecordingSession {
-    /// Queue a just-stopped meeting to be finished through the cloud. False
-    /// when there's no audio to finish from: the caller then runs the
-    /// normal finalize.
-    func queueForCloud(sessionID: String, directory: URL, title: String) -> Bool {
-        guard SessionAudioFiles.discover(in: directory).hasAny else { return false }
-        ImportTranscriptionQueue.shared.enqueue(
-            sessionID: sessionID,
-            directoryURL: directory,
-            title: title,
-            options: SessionRetranscriptionOptions(
-                modelID: WhisperEngine.defaultModelID,
-                language: "auto",
-                diarize: settings.diarizeRemoteSpeakers
-            ),
-            notBefore: nil,
-            finishesLiveTranscript: true
-        )
+extension CloudFinalPass {
+    /// What the queue is asked to do with a meeting that just stopped.
+    struct StoppedMeeting: Equatable {
+        var sessionID: String
+        var directory: URL
+        var title: String
+        var options: SessionRetranscriptionOptions
+    }
+
+    /// A meeting just stopped: hand it to the queue to be finished through
+    /// the cloud. False when cloud transcription doesn't take it (`takes`)
+    /// or there is no audio to finish from: the caller then runs the
+    /// normal finalize. The job keeps the live transcript until its final
+    /// pass replaces it, and does not wait for a charger: the heavy part
+    /// is not on this Mac.
+    static func queueStoppedMeeting(
+        sessionID: String, directory: URL, title: String, diarize: Bool, takes: Bool,
+        enqueue: ((StoppedMeeting) -> Void)? = nil
+    ) -> Bool {
+        guard takes, SessionAudioFiles.discover(in: directory).hasAny else { return false }
+        let meeting = StoppedMeeting(
+            sessionID: sessionID, directory: directory, title: title,
+            options: SessionRetranscriptionOptions(modelID: WhisperEngine.defaultModelID, language: "auto", diarize: diarize))
+        if let enqueue {
+            enqueue(meeting)
+        } else {
+            ImportTranscriptionQueue.shared.enqueue(
+                sessionID: meeting.sessionID, directoryURL: meeting.directory, title: meeting.title,
+                options: meeting.options, notBefore: nil, finishesLiveTranscript: true)
+        }
         Logger(subsystem: "app.essazanov.Daisy", category: "CloudTranscription")
             .notice("Meeting \(sessionID, privacy: .public) queued for the cloud final pass")
         return true
+    }
+}
+
+extension RecordingSession {
+    /// Queue a just-stopped meeting to be finished through the cloud, if
+    /// the person has cloud transcription on.
+    func queueForCloud(sessionID: String, directory: URL, title: String) -> Bool {
+        CloudFinalPass.queueStoppedMeeting(
+            sessionID: sessionID, directory: directory, title: title,
+            diarize: settings.diarizeRemoteSpeakers, takes: CloudTranscription.shared.takesFinalPass)
     }
 }

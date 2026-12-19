@@ -4335,7 +4335,7 @@ final class RecordingSession {
         // from the server (CloudFinalPass) or, if that fails, on this Mac.
         let deferredToPower = currentMode == .meeting && settings.deferProcessingOnBattery && PowerState.shared.isConstrained
             && queueDeferredUntilPower(sessionID: sessionID, directory: dir, title: titleSnapshot)
-        if deferredToPower || (currentMode == .meeting && CloudTranscription.shared.takesFinalPass
+        if deferredToPower || (currentMode == .meeting
             && queueForCloud(sessionID: sessionID, directory: dir, title: titleSnapshot)) {
             // The transcribers keep their segments: the finished panel,
             // Send to Notion/Claude and «Summarize now» read them. Their

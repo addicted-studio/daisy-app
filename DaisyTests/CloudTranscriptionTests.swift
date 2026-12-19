@@ -223,6 +223,11 @@ struct CloudTranscriptionSwitchTests {
     }
 }
 
+/// Every suite that talks to the stub server below: it is one for the whole
+/// process, so they run one after another, never side by side.
+@Suite("Cloud transcription against the stub server", .serialized)
+enum CloudStubSuites {}
+
 /// The server, for these tests only: answers by path, remembers what was asked.
 final class CloudServerStub: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()
@@ -272,6 +277,7 @@ final class CloudServerStub: URLProtocol, @unchecked Sendable {
     }
 }
 
+extension CloudStubSuites {
 @Suite("Cloud transcription routes", .serialized)
 struct CloudTranscriptionClientTests {
     private func client(token: String? = "session-token") -> CloudTranscriptionClient {
@@ -350,9 +356,11 @@ struct CloudTranscriptionClientTests {
         }
     }
 }
+}
 
 /// The whole of the cloud's part over a recording on disk: against the
 /// stub server here, and against a real one when the environment names it.
+extension CloudStubSuites {
 @Suite("Cloud final pass over a recording", .serialized)
 @MainActor
 struct CloudFinalPassRunTests {
@@ -577,4 +585,79 @@ struct CloudFinalPassRunTests {
         try await cloud.withdraw(using: api)
         #expect(cloud.agreedVersion == nil)
     }
+}
+}
+
+/// From Stop to the cloud: the meeting that just stopped is handed to the
+/// queue, and what the queue then does with it reaches the server.
+extension CloudStubSuites {
+@Suite("Cloud final pass from Stop", .serialized)
+@MainActor
+struct CloudFinalPassFromStopTests {
+    private let id = "33333333-3333-4333-8333-333333333333"
+
+    private func folder(withAudio: Bool) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cloud-stop-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if withAudio {
+            let count = 10 * 16_000
+            var data = Data()
+            func put<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+            data.append(contentsOf: Array("RIFF".utf8)); put(UInt32(36 + count * 2)); data.append(contentsOf: Array("WAVEfmt ".utf8))
+            put(UInt32(16)); put(UInt16(1)); put(UInt16(1)); put(UInt32(16_000)); put(UInt32(32_000)); put(UInt16(2)); put(UInt16(16))
+            data.append(contentsOf: Array("data".utf8)); put(UInt32(count * 2))
+            data.append(contentsOf: (0..<count * 2).map { UInt8(truncatingIfNeeded: $0 &* 31) % 5 })
+            try data.write(to: folder.appendingPathComponent("microphone.wav"))
+        }
+        return folder
+    }
+
+    @Test func aStoppedMeetingGoesToTheQueueOnlyWhenTheCloudTakesIt() throws {
+        let recorded = try folder(withAudio: true)
+        let empty = try folder(withAudio: false)
+        defer { try? FileManager.default.removeItem(at: recorded); try? FileManager.default.removeItem(at: empty) }
+        var queued: [CloudFinalPass.StoppedMeeting] = []
+
+        // Off, not agreed, no subscription, offline: the normal finalize runs.
+        #expect(!CloudFinalPass.queueStoppedMeeting(sessionID: "s1", directory: recorded, title: "Sync", diarize: true, takes: false) { queued.append($0) })
+        // Nothing to finish from: the same.
+        #expect(!CloudFinalPass.queueStoppedMeeting(sessionID: "s2", directory: empty, title: "Sync", diarize: true, takes: true) { queued.append($0) })
+        #expect(queued.isEmpty)
+
+        #expect(CloudFinalPass.queueStoppedMeeting(sessionID: "s3", directory: recorded, title: "Sync", diarize: true, takes: true) { queued.append($0) })
+        #expect(queued == [.init(sessionID: "s3", directory: recorded, title: "Sync",
+                                 options: .init(modelID: WhisperEngine.defaultModelID, language: "auto", diarize: true))])
+    }
+
+    @Test func theQueuedMeetingReachesTheServerAndShowsItsOwnStatusMeanwhile() async throws {
+        let recorded = try folder(withAudio: true)
+        defer { try? FileManager.default.removeItem(at: recorded) }
+        var queued: [CloudFinalPass.StoppedMeeting] = []
+        #expect(CloudFinalPass.queueStoppedMeeting(sessionID: "s4", directory: recorded, title: "Sync", diarize: false, takes: true) { queued.append($0) })
+        let meeting = try #require(queued.first)
+
+        CloudServerStub.reset([
+            "POST /v1/transcriptions": (201, #"{"id":"\#(id)","state":"awaiting_upload","uploads":[{"track":"microphone","method":"PUT","url":"https://cloud.test/put/microphone","headers":{}}]}"#),
+            "PUT /put/microphone": (200, ""),
+            "POST /v1/transcriptions/\(id)/start": (202, #"{"id":"\#(id)","state":"queued"}"#),
+            "GET /v1/transcriptions/\(id)": (200, #"{"id":"\#(id)","state":"running"}"#),
+            "DELETE /v1/transcriptions/\(id)": (200, #"{"deleted":true}"#),
+        ])
+        let name = "cloud-stop-tests-\(UUID().uuidString)"
+        let store = UserDefaults(suiteName: name)!
+        let pass = CloudFinalPass(defaults: store)
+        pass.pollInterval = .milliseconds(20)
+        pass.patience = { _ in .milliseconds(1_500) }
+        #expect(pass.statusText.isEmpty)
+        let api = CloudTranscriptionClient(base: URL(string: "https://cloud.test/v1")!, session: CloudServerStub.session(), token: { "session-token" })
+        let running = Task { try await pass.run(directory: meeting.directory, options: meeting.options, version: "v", cloud: CloudTranscription(defaults: store), client: api) }
+        for _ in 0..<300 where !CloudServerStub.requests.contains(where: { $0.path.hasSuffix("/start") }) { try await Task.sleep(for: .milliseconds(10)) }
+        // The server has the meeting: the person sees that, in plain words.
+        #expect(pass.statusText == "Transcribing in the cloud")
+        #expect(CloudServerStub.requests.map { "\($0.method) \($0.path)" }.prefix(3) == ["POST /v1/transcriptions", "PUT /put/microphone", "POST /v1/transcriptions/\(id)/start"])
+        // It never finishes: the pass goes back to the Mac, and the line with it.
+        #expect(try await running.value == .local(reason: "timed out"))
+        #expect(pass.statusText.isEmpty)
+    }
+}
 }
