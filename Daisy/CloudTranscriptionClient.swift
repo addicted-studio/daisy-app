@@ -190,11 +190,12 @@ nonisolated struct CloudTranscriptionClient: Sendable {
         return Job(id: id, state: state, error: json["error"] as? String, uploads: uploads, allowance: allowance(json))
     }
 
-    private func call(_ path: String, method: String, body: [String: Any]? = nil) async throws -> [String: Any] {
+    /// Not private: the dictation routes (CloudDictation.swift) go through it too.
+    func call(_ path: String, method: String, body: [String: Any]? = nil, timeout: TimeInterval = 30) async throws -> [String: Any] {
         guard let token = await token() else { throw CloudTranscriptionError.notSignedIn }
         var request = URLRequest(url: base.appendingPathComponent(path))
         request.httpMethod = method
-        request.timeoutInterval = 30
+        request.timeoutInterval = timeout
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

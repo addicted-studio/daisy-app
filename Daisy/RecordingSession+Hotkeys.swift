@@ -325,6 +325,10 @@ extension RecordingSession {
             switch settings.dictationEngine {
             case .whisper:
                 break
+            case .parakeet where purpose == .paste && CloudDictation.shared.leavesLocalModelOut:
+                // Cloud dictation takes this one and the Mac is short of
+                // memory: Parakeet loads only if the stream fails.
+                WhisperEngine.shared.warmSpeechDetectionFromCache()
             case .parakeet:
                 // First-ever use still pays a one-time ~600 MB download.
                 Task { await ParakeetEngine.shared.ensureLoaded() }

@@ -12,6 +12,16 @@
         }
       }
     },
+    "Cloud dictation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Облачная диктовка"
+          }
+        }
+      }
+    },
     "Cloud transcription": {
       "localizations": {
         "ru": {
@@ -22,12 +32,42 @@
         }
       }
     },
+    "Dictation audio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук диктовки"
+          }
+        }
+      }
+    },
+    "Dictation is recognized on a server as you speak. When the network is slow, this Mac does it. Comes with the Daisy Subscription": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктовка распознаётся на сервере, пока ты говоришь. Если сеть подводит, распознаёт этот Мак. Входит в Подписку Daisy"
+          }
+        }
+      }
+    },
     "It is used only to transcribe the meeting and is deleted right after": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Он используется только для расшифровки и удаляется сразу после неё"
+          }
+        }
+      }
+    },
+    "It is used only to turn your speech into text and is not kept after": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Он используется только чтобы превратить речь в текст и после этого не хранится"
           }
         }
       }
@@ -82,6 +122,16 @@
         }
       }
     },
+    "Send dictation audio to the cloud?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлять звук диктовки в облако?"
+          }
+        }
+      }
+    },
     "Send meeting audio to the cloud?": {
       "localizations": {
         "ru": {
@@ -98,6 +148,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Говорящих по-прежнему разделяет этот Мак"
+          }
+        }
+      }
+    },
+    "Stop sending": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не отправлять"
           }
         }
       }
@@ -158,6 +218,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Включить"
+          }
+        }
+      }
+    },
+    "When the network is slow, this Mac recognizes the dictation itself": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если сеть подводит, диктовку распознаёт этот Мак"
+          }
+        }
+      }
+    },
+    "While you hold the dictation key, the microphone audio goes to our speech recognition partner": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока ты держишь клавишу диктовки, звук микрофона уходит нашему партнёру по распознаванию речи"
+          }
+        }
+      }
+    },
+    "You can stop this in Settings at any time": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить можно в настройках в любой момент"
           }
         }
       }

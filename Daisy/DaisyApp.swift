@@ -37,6 +37,7 @@ struct DaisyApp: App {
         // context» on a file of phrases and exit, likewise.
         DictationCleanupBench.runIfRequested()
         DictationBloom.runBenchIfRequested()
+        CloudDictationBench.runIfRequested()
 
         // A write to a pipe whose reader has gone (a Codex app server or an
         // agent CLI that exited) raises SIGPIPE, and its default action ends

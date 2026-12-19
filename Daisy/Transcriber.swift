@@ -290,6 +290,11 @@ final class Transcriber {
     /// the whole buffer directly, skipping the Whisper final pass.
     var capturedSamples: [Float] { allSamples }
 
+    /// Each batch of 16 kHz samples as it is captured, in order: cloud
+    /// dictation streams them while the key is held (CloudDictation.swift).
+    /// Set and cleared by the session that owns the take.
+    @ObservationIgnored var sampleTap: (([Float]) -> Void)?
+
     // MARK: - Tasks / timers
 
     private var consumerTask: Task<Void, Never>?
@@ -817,6 +822,7 @@ final class Transcriber {
               let samples = conv.convert(chunk.pcm),
               !samples.isEmpty else { return }
         allSamples.append(contentsOf: samples)
+        sampleTap?(samples)
 
         // Cap rolling buffer at 30 min. When exceeded, drop the
         // oldest 5 min in one O(n) batch — better than running

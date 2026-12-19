@@ -387,6 +387,11 @@ final class DaisyAccountStore {
         // (CloudTranscription). Asked rarely, at once when this changed.
         if parsed.active, self === Self.shared, !TestHost.isActive {
             Task { await CloudTranscription.shared.checkAvailability(force: changed) }
+            // Cloud dictation has a switch of its own on the server.
+            Task {
+                await CloudDictation.shared.checkAvailability(force: changed)
+                CloudDictation.shared.prepareKey()
+            }
         }
         return parsed
     }

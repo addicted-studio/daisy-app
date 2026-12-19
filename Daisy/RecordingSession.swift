@@ -818,6 +818,9 @@ final class RecordingSession {
     // `silencePromptsEnabled` without us threading an extra
     // reference through its constructor.
     let settings: AppSettings
+    /// The cloud stream of the dictation running on this session, if it
+    /// has one (RecordingSession+Dictation.swift).
+    @ObservationIgnored var cloudDictationTake: CloudDictationTake?
     /// Microphone recorder — direct CoreAudio AUHAL capture. Stored as
     /// the concrete type (not an existential) so SwiftUI Observation
     /// tracks its `levelDB` / `spectrumBands` through the concrete
@@ -1389,7 +1392,8 @@ final class RecordingSession {
                     engine: settings.dictationEngine,
                     hasCompleteParakeet: ParakeetEngine.hasCompleteModel(),
                     skip: loadGuard.skipsLaunchPreload,
-                    held: loadGuard.held)
+                    held: loadGuard.held,
+                    cloudDictates: CloudDictation.shared.leavesLocalModelOut)
                 Task {
                     await DictationModelGate.runLaunchPreload(steps, isDownloading: { step in
                         switch step {
@@ -2506,6 +2510,10 @@ final class RecordingSession {
         } else {
             currentMode = .meeting
         }
+        // Cloud dictation (CloudDictation.swift): the stream is opened now,
+        // beside the microphone, and takes the samples from the first one.
+        // After `reset()` above, which ends any take left from before.
+        if currentMode == .dictation, dictationPurpose == .paste { beginCloudDictation() }
         // For the binding at Stop (`bindOverlappingMeetingAtStop`); set on
         // every start, so nothing carries over from the last recording.
         startedFromCallApp = fromCallApp
@@ -2605,7 +2613,13 @@ final class RecordingSession {
         // for, a first-ever ~600 MB download is not (`DictationModelGate`).
         var needsWhisper = true
         if currentMode == .dictation {
-            switch await dictationModelPlan() {
+            let plan = await dictationModelPlan()
+            // Cloud dictation has this one, on a Mac that keeps Parakeet out
+            // of memory for it (`CloudDictation.leavesLocalModelOut`):
+            // nothing is loaded now. If the stream fails, the load starts
+            // then, and the release waits for what is left of it.
+            let cloudTakesIt = cloudDictationTake != nil && CloudDictation.shared.leavesLocalModelOut
+            switch cloudTakesIt && plan == .loadParakeet ? .none : plan {
             case .none:
                 needsWhisper = false
             case .loadParakeet where WhisperEngine.runsOnThisMac:
@@ -4496,7 +4510,8 @@ final class RecordingSession {
             engine: settings.dictationEngine,
             hasCompleteParakeet: ParakeetEngine.hasCompleteModel(),
             skip: loadGuard.skipsLaunchPreload,
-            held: loadGuard.held
+            held: loadGuard.held,
+            cloudDictates: CloudDictation.shared.leavesLocalModelOut
         ).filter { step in
             switch step {
             case .parakeet:
@@ -4756,6 +4771,8 @@ final class RecordingSession {
     }
 
     func reset() {
+        // A cloud dictation still open here was not finished: thrown away.
+        endCloudDictation()
         // Read before the cancel below nils it: whether a finalize was
         // in flight decides who owns the live-folder marker (see the
         // clause further down).

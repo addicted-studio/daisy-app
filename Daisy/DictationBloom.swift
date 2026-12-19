@@ -231,7 +231,7 @@ nonisolated enum DictationBloom {
         return latin > 0 && latin == letters.count ? "en" : nil
     }
 
-    private static func ms(since start: ContinuousClock.Instant) -> Int {
+    static func ms(since start: ContinuousClock.Instant) -> Int {
         let d = ContinuousClock.now - start
         return Int(d.components.seconds * 1000 + d.components.attoseconds / 1_000_000_000_000_000)
     }

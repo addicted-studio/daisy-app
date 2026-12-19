@@ -92,11 +92,15 @@ enum DictationModelGate {
     /// (`ModelLoadGuard.skipsLaunchPreload`) — nothing is loaded ahead of
     /// need this launch. A held engine isn't preloaded either. The disk
     /// check runs only for a Parakeet that would be loaded.
+    ///
+    /// `cloudDictates`: cloud dictation takes the dictations and this Mac
+    /// is short of memory (`CloudDictation.leavesLocalModelOut`) — Parakeet
+    /// is then loaded only when a dictation falls back to it.
     static func launchPreload(engine: DictationEngine, hasCompleteParakeet: @autoclosure () -> Bool,
-                              skip: Bool, held: Set<ModelLoadEngine>) -> [LaunchPreloadStep] {
+                              skip: Bool, held: Set<ModelLoadEngine>, cloudDictates: Bool = false) -> [LaunchPreloadStep] {
         guard !skip else { return [] }
         var steps: [LaunchPreloadStep] = []
-        if !held.contains(.parakeet),
+        if !held.contains(.parakeet), !cloudDictates,
            preloadsParakeetAtLaunch(engine: engine, hasCompleteModel: hasCompleteParakeet()) {
             steps.append(.parakeet)
         }

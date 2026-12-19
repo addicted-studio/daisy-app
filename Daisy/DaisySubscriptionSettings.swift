@@ -140,6 +140,8 @@ struct DaisySubscriptionRows: View {
                 // Cloud transcription of meetings (19.12): for subscribers,
                 // in builds that have it. Draws nothing otherwise.
                 CloudTranscriptionRows(store: store)
+                // Cloud dictation (19.12): its own switch and consent.
+                CloudDictationRows(store: store)
             } else {
                 LabeledContent("Subscription") {
                     VStack(alignment: .trailing, spacing: 2) {

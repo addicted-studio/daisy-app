@@ -94,7 +94,19 @@ extension RecordingSession {
         // Whisper is this dictation's engine, not its fallback: a Whisper
         // that can't take it is a failure to say, not silence.
         var routedPastParakeet = false
-        switch settings.dictationEngine {
+        // Cloud dictation: the stream has heard the hold as it went; its
+        // final text is waited for a set time. Without one — no key, no
+        // network, the wait ran out — the engines below take the same
+        // samples, as if the cloud had never been asked.
+        let cloudText = await finishCloudDictation(audioSec: Double(samples.count) / 16_000)
+        if let cloudText {
+            fastText = cloudText
+            // Nothing heard in the whole hold: an empty dictation.
+            vadHeardNoSpeech = cloudText.isEmpty
+        }
+        switch cloudText == nil ? settings.dictationEngine : nil {
+        case nil:
+            break
         case .whisper:
             break
         case .parakeet where route.skipsParakeet && WhisperEngine.runsOnThisMac:
@@ -178,7 +190,7 @@ extension RecordingSession {
         var couldNotTranscribe = false
         if let fastText, !fastText.isEmpty {
             transcriptText = fastText
-            engineUsed = settings.dictationEngine.rawValue
+            engineUsed = cloudText != nil ? "cloud" : settings.dictationEngine.rawValue
         } else {
             engineUsed = "whisper"
             // Whisper path — default, and the automatic fallback when the
@@ -396,6 +408,49 @@ extension RecordingSession {
 }
 
 extension RecordingSession {
+    /// Opens the cloud stream for the dictation that is starting, when
+    /// cloud dictation takes it (`CloudDictation.takesDictation`).
+    func beginCloudDictation() {
+        let pinned = settings.dictationLocale.isEmpty ? settings.defaultTranscriptionLocale : settings.dictationLocale
+        let language = pinned.split(separator: "-").first.map { String($0).lowercased() }
+        guard let take = CloudDictation.shared.begin(language: language == "auto" || language?.isEmpty == true ? nil : language) else { return }
+        cloudDictationTake = take
+        micTranscriber.sampleTap = { [take] samples in take.append(samples) }
+    }
+
+    /// The take's text, or nil when this Mac takes the dictation. Ends the
+    /// take either way: after this nothing more can come from it.
+    func finishCloudDictation(audioSec: Double) async -> String? {
+        guard let take = cloudDictationTake else { return nil }
+        cloudDictationTake = nil
+        micTranscriber.sampleTap = nil
+        let started = Date()
+        let outcome = await take.finish(within: CloudDictation.shared.waitSeconds)
+        let waited = Int(Date().timeIntervalSince(started) * 1000)
+        let audio = String(format: "%.1f", audioSec)
+        Task { await CloudDictation.shared.finished(take, outcome: outcome) }
+        switch outcome {
+        case .text(let text):
+            log.notice("Cloud dictation \(waited, privacy: .public) ms after release (audio \(audio, privacy: .public) s, \(text.count, privacy: .public) chars)")
+            return text
+        case .failed(let reason):
+            log.notice("Cloud dictation gave no text (\(reason.rawValue, privacy: .public), \(waited, privacy: .public) ms after release, audio \(audio, privacy: .public) s): this Mac takes it")
+            return nil
+        }
+    }
+
+    /// A take that was never finished (a cancelled start, a discarded
+    /// capture): closed, and its key reported.
+    func endCloudDictation() {
+        micTranscriber.sampleTap = nil
+        guard let take = cloudDictationTake else { return }
+        cloudDictationTake = nil
+        Task {
+            await take.cancel()
+            await CloudDictation.shared.finished(take, outcome: .failed(.cancelled))
+        }
+    }
+
     /// The dictation's Whisper pass failed and nothing more will be tried:
     /// said on the pill, so it isn't mistaken for silence.
     func presentCouldNotTranscribePill() {
