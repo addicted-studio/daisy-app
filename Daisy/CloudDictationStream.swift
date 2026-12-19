@@ -107,7 +107,7 @@ nonisolated struct CloudDictationTranscript: Sendable {
     }
 }
 
-nonisolated actor CloudDictationTake {
+actor CloudDictationTake {
     enum Outcome: Equatable, Sendable {
         case text(String)
         case failed(Reason)
@@ -200,7 +200,7 @@ nonisolated actor CloudDictationTake {
         let timer = Task { [sleep] in
             await sleep(seconds)
             guard !Task.isCancelled else { return }
-            await self.settle(.failed(.timeout))
+            self.settle(.failed(.timeout))
         }
         defer { timer.cancel() }
         return await withCheckedContinuation { waiters.append($0) }
@@ -238,7 +238,9 @@ nonisolated actor CloudDictationTake {
                 case .audio(let data):
                     try await socket.send(audio: data)
                 case .end:
-                    // An empty text frame is the service's end of audio.
+                    // An empty text frame is the service's end of audio. The
+                    // service's "finalize" message before it was tried on
+                    // the 50 phrases (20.12): no faster, a little less exact.
                     try await socket.send(text: "")
                     return
                 }

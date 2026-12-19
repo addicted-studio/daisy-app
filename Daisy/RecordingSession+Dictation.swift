@@ -98,12 +98,12 @@ extension RecordingSession {
         // final text is waited for a set time. Without one — no key, no
         // network, the wait ran out — the engines below take the same
         // samples, as if the cloud had never been asked.
+        // A tap too short to be speech is not waited for at all, and a
+        // stream that heard nothing is not believed on its own: this Mac's
+        // speech detector says whether the hold was silence.
+        if !longEnoughToBeSpeech { endCloudDictation() }
         let cloudText = await finishCloudDictation(audioSec: Double(samples.count) / 16_000)
-        if let cloudText {
-            fastText = cloudText
-            // Nothing heard in the whole hold: an empty dictation.
-            vadHeardNoSpeech = cloudText.isEmpty
-        }
+        if let cloudText { fastText = cloudText }
         switch cloudText == nil ? settings.dictationEngine : nil {
         case nil:
             break
@@ -432,7 +432,7 @@ extension RecordingSession {
         switch outcome {
         case .text(let text):
             log.notice("Cloud dictation \(waited, privacy: .public) ms after release (audio \(audio, privacy: .public) s, \(text.count, privacy: .public) chars)")
-            return text
+            return text.isEmpty ? nil : text
         case .failed(let reason):
             log.notice("Cloud dictation gave no text (\(reason.rawValue, privacy: .public), \(waited, privacy: .public) ms after release, audio \(audio, privacy: .public) s): this Mac takes it")
             return nil

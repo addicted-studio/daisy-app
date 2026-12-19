@@ -19,7 +19,7 @@ import SwiftUI
 
 struct CloudDictationRows: View {
     @Bindable private var store: DaisyAccountStore
-    @State private var cloud: CloudDictation
+    private var cloud: CloudDictation { .shared }
     @State private var asking: Asking?
     @State private var busy = false
     @State private var error: String?
@@ -29,9 +29,8 @@ struct CloudDictationRows: View {
         var id: String { version }
     }
 
-    init(store: DaisyAccountStore = .shared, cloud: CloudDictation = .shared) {
+    init(store: DaisyAccountStore) {
         self.store = store
-        _cloud = State(initialValue: cloud)
     }
 
     private var subscribed: Bool { store.isSignedIn && store.subscription?.active == true }

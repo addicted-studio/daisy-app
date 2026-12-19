@@ -343,12 +343,25 @@ final class CloudDictation {
         return now.timeIntervalSince(lastFallbackAt) >= keepsLocalModelFor
     }
 
+    /// The written forms of Bloom's trained dictionaries (bloom-dict.tsv,
+    /// Russian and English): the terms Daisy already knows how to spell.
+    /// With only the brand layer in the context the stream got 39 of 53
+    /// terms on the 50 phrases, as with no context at all.
+    nonisolated static let trainedTerms: [String] = ["bloom-dict", "bloom-dict-en"].flatMap { name -> [String] in
+        guard let url = Bundle.main.url(forResource: name, withExtension: "tsv"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return text.split(separator: "\n").compactMap { line in
+            let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
+            return parts.count == 2 ? String(parts[1]) : nil
+        }
+    }
+
     /// The words the stream is told to expect: the person's vocabulary
-    /// first, then the names and abbreviations Daisy writes.
-    nonisolated static func terms(vocabulary: [String], limit: Int = 400) -> [String] {
+    /// first, then the terms, names and abbreviations Daisy writes.
+    nonisolated static func terms(vocabulary: [String], trained: [String] = trainedTerms, limit: Int = 800) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
-        for term in vocabulary + BrandCorrections.entries.map(\.latin) + SpokenAbbreviations.entries.map(\.written) {
+        for term in vocabulary + trained + BrandCorrections.entries.map(\.latin) + SpokenAbbreviations.entries.map(\.written) {
             let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty, trimmed.count <= 64, seen.insert(trimmed.lowercased()).inserted else { continue }
             out.append(trimmed)

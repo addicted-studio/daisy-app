@@ -15,6 +15,8 @@
 //
 //  `--local-only`: the same phrases through this Mac's model alone.
 //  `--wait <ms>`: the wait after the release. `--no-terms`: no vocabulary.
+//  `--vocabulary <file>`: terms from a file, one a line. `--unloaded`: this
+//  Mac's model is not in memory at the start, as on a Mac short of memory.
 //  `--cold-key`: no key kept ready, each press asks for its own.
 //  Before DaisyApp sets anything up, as DictationBloom's bench.
 //
@@ -33,7 +35,11 @@ enum CloudDictationBench {
         }
         let localOnly = arguments.contains("--local-only")
         let wait = value("--wait").flatMap(Double.init).map { $0 / 1000 } ?? CloudDictation.waitSeconds
-        let terms = arguments.contains("--no-terms") ? [] : CloudDictation.terms(vocabulary: DictationDictionary.shared.biasTerms())
+        // `--vocabulary <file>`: a person's terms, one a line, in place of
+        // this Mac's own dictionary.
+        let vocabulary = value("--vocabulary").flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }?
+            .split(separator: "\n").map(String.init) ?? DictationDictionary.shared.biasTerms()
+        let terms = arguments.contains("--no-terms") ? [] : CloudDictation.terms(vocabulary: vocabulary)
         let coldKey = arguments.contains("--cold-key")
         let language = value("--language")
         let token = value("--token-file").flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }?
@@ -76,8 +82,14 @@ enum CloudDictationBench {
                         config: .init(languageHints: language.map { [$0] } ?? [], terms: terms),
                         key: {
                             if let kept { return kept }
-                            guard let key = try await client.dictationKey(used: used) else { throw CloudTranscriptionError.unreachable }
-                            return key
+                            let asked = ContinuousClock.now
+                            do {
+                                guard let key = try await client.dictationKey(used: used) else { throw CloudTranscriptionError.unreachable }
+                                return key
+                            } catch {
+                                print("  no key after \(DictationBloom.ms(since: asked)) ms: \(error)")
+                                throw error
+                            }
                         })
                     if kept == nil { row["coldKey"] = true }
                     await take?.start()
@@ -118,15 +130,22 @@ enum CloudDictationBench {
                 row["raw"] = raw
                 row["rules"] = ruled
                 row["text"] = fixed
-                if let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) {
-                    out.write(data + Data("\n".utf8))
-                }
                 print("\(id) \(engine) \(row["ms"] ?? 0) ms\(row["fallback"].map { " (\($0))" } ?? "")")
                 // As the app: the last key is reported and the next one asked for.
                 if !localOnly, !coldKey {
                     let used = owed
                     owed = []
-                    if let key = try? await client.dictationKey(used: used) { ready = key } else { owed = used }
+                    let asked = ContinuousClock.now
+                    do {
+                        ready = try await client.dictationKey(used: used)
+                        row["nextKeyMs"] = DictationBloom.ms(since: asked)
+                    } catch {
+                        owed = used
+                        print("  no next key after \(DictationBloom.ms(since: asked)) ms: \(error)")
+                    }
+                }
+                if let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) {
+                    out.write(data + Data("\n".utf8))
                 }
             }
             if !localOnly {

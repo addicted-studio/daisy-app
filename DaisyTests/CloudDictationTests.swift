@@ -17,7 +17,7 @@ import Testing
 
 /// The stream's wire for the tests: remembers what was sent, answers what
 /// the test tells it to.
-private final class FakeSocket: CloudDictationSocket, @unchecked Sendable {
+nonisolated private final class FakeSocket: CloudDictationSocket, @unchecked Sendable {
     private let lock = NSLock()
     private var sentTexts: [String] = []
     private var sentAudio: [Data] = []
@@ -67,17 +67,17 @@ private actor Gate {
     }
 }
 
-private final class Failures: @unchecked Sendable {
+nonisolated private final class Failures: @unchecked Sendable {
     private let lock = NSLock()
     private var list: [CloudDictationTake.Reason] = []
     func add(_ reason: CloudDictationTake.Reason) { lock.withLock { list.append(reason) } }
     var all: [CloudDictationTake.Reason] { lock.withLock { list } }
 }
 
-private let key = CloudDictationKey(id: "0b6f1c2e-5a4d-4e8f-9b1a-2c3d4e5f6a7b", value: "temp-key", expiresAt: Date(timeIntervalSince1970: 2_000_000_000),
+nonisolated private let key = CloudDictationKey(id: "0b6f1c2e-5a4d-4e8f-9b1a-2c3d4e5f6a7b", value: "temp-key", expiresAt: Date(timeIntervalSince1970: 2_000_000_000),
                                     maxSessionSeconds: 180, url: URL(string: "wss://stream.test/ws")!, model: "rt-model")
 
-private func until(_ what: @escaping @Sendable () -> Bool) async {
+nonisolated private func until(_ what: @escaping @Sendable () -> Bool) async {
     for _ in 0..<400 where !what() { try? await Task.sleep(for: .milliseconds(5)) }
 }
 
@@ -251,8 +251,11 @@ struct CloudDictationSwitchTests {
     }
 
     @Test func theStreamIsToldThePersonsWordsFirstThenTheNamesDaisyWrites() {
-        let terms = CloudDictation.terms(vocabulary: ["Karto", " figma ", "", "Очень-длинное-" + String(repeating: "слово", count: 20)])
-        #expect(Array(terms.prefix(2)) == ["Karto", "figma"])
+        let terms = CloudDictation.terms(vocabulary: ["Karto", " figma ", "", "Очень-длинное-" + String(repeating: "слово", count: 20)],
+                                         trained: ["ОКВЭД", "Karto"])
+        #expect(Array(terms.prefix(3)) == ["Karto", "figma", "ОКВЭД"])
+        // The app's own trained dictionaries are in by default.
+        #expect(CloudDictation.trainedTerms.contains("ОГРНИП") && CloudDictation.trainedTerms.count > 300)
         #expect(terms.filter { $0.lowercased() == "figma" }.count == 1)
         #expect(terms.contains("GitHub") && terms.contains("ОГРНИП"))
         #expect(terms.allSatisfy { $0.count <= 64 })

@@ -4646,6 +4646,8 @@ final class RecordingSession {
 
     /// Everything a start that didn't make it to recording leaves behind.
     private func unwindStart() async {
+        // A cloud stream opened at the key press goes with the start.
+        endCloudDictation()
         // A screenshot note claimed at key-down would otherwise die
         // with the failed start: its pill sits frozen (claim paused the
         // countdown) and the note can never be dictated into. Give the
