@@ -1,0 +1,166 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.1",
+  "strings": {
+    "%lld min left this month": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось %lld мин в этом месяце"
+          }
+        }
+      }
+    },
+    "Cloud transcription": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Облачная расшифровка"
+          }
+        }
+      }
+    },
+    "It is used only to transcribe the meeting and is deleted right after": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Он используется только для расшифровки и удаляется сразу после неё"
+          }
+        }
+      }
+    },
+    "Meeting audio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук встреч"
+          }
+        }
+      }
+    },
+    "Meetings are transcribed on a server instead of this Mac. Comes with the Daisy Subscription": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встречи расшифровываются на сервере, а не на этом Маке. Входит в Подписку Daisy"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не сейчас"
+          }
+        }
+      }
+    },
+    "Privacy policy": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Политика конфиденциальности"
+          }
+        }
+      }
+    },
+    "Send audio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлять звук"
+          }
+        }
+      }
+    },
+    "Send meeting audio to the cloud?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлять звук встреч в облако?"
+          }
+        }
+      }
+    },
+    "Speakers are still told apart on this Mac": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорящих по-прежнему разделяет этот Мак"
+          }
+        }
+      }
+    },
+    "Stop sending and delete from the server": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не отправлять и удалить с сервера"
+          }
+        }
+      }
+    },
+    "The audio of a meeting goes to Daisy's cloud and on to our speech recognition partner": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук встречи уходит в облако Daisy и передаётся нашему партнёру по распознаванию речи"
+          }
+        }
+      }
+    },
+    "The server didn't answer. Try again": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер не ответил. Попробуй ещё раз"
+          }
+        }
+      }
+    },
+    "This Mac has 8 GB of memory, so transcription takes a while. A server does it faster": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом Маке 8 ГБ памяти, расшифровка идёт долго. На сервере выйдет быстрее"
+          }
+        }
+      }
+    },
+    "Turn on": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить"
+          }
+        }
+      }
+    },
+    "You can stop this in Settings at any time. What is still on the server is deleted": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить можно в настройках в любой момент. Всё, что ещё лежит на сервере, удалится"
+          }
+        }
+      }
+    }
+  }
+}

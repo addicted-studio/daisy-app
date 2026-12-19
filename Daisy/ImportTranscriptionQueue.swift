@@ -518,6 +518,15 @@ final class ImportTranscriptionQueue {
         // pre-empted, deferred, failed — and each is worth keeping.
         defer { captureDiagnostics() }
         do {
+            // Cloud transcription, where the person turned it on (19.12):
+            // the words come from the server into this pass's checkpoint,
+            // and the pass below then runs no Whisper. Any failure leaves
+            // the checkpoint as it was, and the pass transcribes here.
+            // Meetings only: an imported file is transcribed on this Mac,
+            // as the site says and as the consent's words cover.
+            if finishing {
+                _ = try await CloudFinalPass.shared.prepare(session: session, options: job.options)
+            }
             _ = try await SessionAudioProcessing.shared.retranscribe(
                 session, options: job.options, replaceLiveTranscript: finishing,
                 finishing: passes)

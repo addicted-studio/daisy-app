@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
+//
+//  CloudTranscriptionSettings.swift
+//  Daisy
+//
+//  Settings → AI → «Подписка Daisy»: the «Cloud transcription» switch, the
+//  minutes left this month, the consent sheet and the one-time offer on a
+//  Mac with 8 GB (Egor, 19.12.2026). Shown only to a signed-in subscriber,
+//  and only in a build that has the feature (CloudTranscription.swift).
+//
+//  The words name no company and no country (Egor 19.12): what leaves the
+//  Mac and why is said here, who receives it is said in the privacy
+//  policy the sheet links to. Its strings live in their own table,
+//  CloudTranscription.xcstrings.
+//
+
+import DaisyCore
+import SwiftUI
+
+nonisolated enum CloudCopy {
+    static func text(_ key: String.LocalizationValue) -> String {
+        String(localized: key, table: "CloudTranscription")
+    }
+}
+
+struct CloudTranscriptionRows: View {
+    @Bindable private var store: DaisyAccountStore
+    @State private var cloud: CloudTranscription
+    @State private var asking: Asking?
+    @State private var busy = false
+    @State private var error: String?
+    private let memory: UInt64
+
+    struct Asking: Identifiable {
+        let version: String
+        var id: String { version }
+    }
+
+    init(store: DaisyAccountStore = .shared, cloud: CloudTranscription = .shared,
+         physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory) {
+        self.store = store
+        _cloud = State(initialValue: cloud)
+        memory = physicalMemory
+    }
+
+    private var subscribed: Bool { store.isSignedIn && store.subscription?.active == true }
+
+    var body: some View {
+        if CloudTranscription.isAvailable(), subscribed {
+            if CloudTranscriptionOffer.applies(physicalMemory: memory, available: true, subscribed: true,
+                                               enabled: cloud.isEnabled, dismissed: cloud.offerDismissed) {
+                offer
+            }
+            Toggle(isOn: Binding(get: { cloud.isEnabled }, set: { $0 ? turnOn() : (cloud.isEnabled = false) })) {
+                Text(CloudCopy.text("Cloud transcription"))
+                Text(CloudCopy.text("Meetings are transcribed on a server instead of this Mac. Comes with the Daisy Subscription"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if cloud.isEnabled, let allowance = cloud.allowance {
+                    Text(String(format: CloudCopy.text("%lld min left this month"), allowance.remainingMinutes))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(busy)
+            .task { _ = await cloud.refresh() }
+            .sheet(item: $asking) { asking in
+                CloudConsentSheet(
+                    agree: {
+                        self.asking = nil
+                        run { try await cloud.agree(to: asking.version) }
+                    },
+                    decline: {
+                        self.asking = nil
+                        cloud.dismissOffer()
+                    })
+            }
+            if cloud.agreedVersion != nil {
+                LabeledContent(CloudCopy.text("Meeting audio")) {
+                    Button(CloudCopy.text("Stop sending and delete from the server")) { run { try await cloud.withdraw() } }
+                        .buttonStyle(.bordered)
+                        .disabled(busy)
+                }
+            }
+            if let error {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(Color.daisyWarning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var offer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(CloudCopy.text("This Mac has 8 GB of memory, so transcription takes a while. A server does it faster"))
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Button(CloudCopy.text("Turn on")) { turnOn() }
+                    .buttonStyle(.daisyPrimary)
+                Button(CloudCopy.text("Not now")) { cloud.dismissOffer() }
+                    .buttonStyle(.bordered)
+            }
+        }
+    }
+
+    /// On needs the yes to the current policy: asked once, recorded on the
+    /// server. Without an answer from the server the switch stays off.
+    private func turnOn() {
+        error = nil
+        busy = true
+        Task {
+            defer { busy = false }
+            guard let consent = await cloud.refresh() else {
+                error = CloudCopy.text("The server didn't answer. Try again")
+                return
+            }
+            if consent.current {
+                cloud.isEnabled = true
+            } else {
+                asking = Asking(version: consent.version)
+            }
+        }
+    }
+
+    private func run(_ work: @escaping @MainActor () async throws -> Void) {
+        error = nil
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                try await work()
+            } catch {
+                self.error = CloudCopy.text("The server didn't answer. Try again")
+            }
+        }
+    }
+}
+
+/// The yes to sending meeting audio out of the Mac. Says what leaves, what
+/// for and how long it is kept; who receives it is in the policy.
+struct CloudConsentSheet: View {
+    let agree: () -> Void
+    let decline: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(CloudCopy.text("Send meeting audio to the cloud?"))
+                .font(.title3.weight(.semibold))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(CloudCopy.text("The audio of a meeting goes to Daisy's cloud and on to our speech recognition partner"))
+                Text(CloudCopy.text("It is used only to transcribe the meeting and is deleted right after"))
+                Text(CloudCopy.text("Speakers are still told apart on this Mac"))
+                Text(CloudCopy.text("You can stop this in Settings at any time. What is still on the server is deleted"))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Link(CloudCopy.text("Privacy policy"), destination: CloudTranscriptionClient.policyURL)
+            HStack {
+                Spacer()
+                Button(CloudCopy.text("Not now"), role: .cancel, action: decline)
+                    .buttonStyle(.bordered)
+                    .keyboardShortcut(.cancelAction)
+                Button(CloudCopy.text("Send audio"), action: agree)
+                    .buttonStyle(.daisyPrimary)
+            }
+        }
+        .padding(24)
+        .frame(width: 440)
+    }
+}

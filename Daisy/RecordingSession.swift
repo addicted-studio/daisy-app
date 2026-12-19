@@ -4330,8 +4330,13 @@ final class RecordingSession {
         // the Mac is on power — or at once from «Process now». The
         // `.recording` marker stays, which keeps the audio safe from the
         // retention sweep until the queued job replaces the transcript.
-        if currentMode == .meeting, settings.deferProcessingOnBattery, PowerState.shared.isConstrained,
-           queueDeferredUntilPower(sessionID: sessionID, directory: dir, title: titleSnapshot) {
+        // Cloud transcription (19.12) takes the same road: the meeting keeps
+        // its live transcript and the queue finishes it, with the words
+        // from the server (CloudFinalPass) or, if that fails, on this Mac.
+        let deferredToPower = currentMode == .meeting && settings.deferProcessingOnBattery && PowerState.shared.isConstrained
+            && queueDeferredUntilPower(sessionID: sessionID, directory: dir, title: titleSnapshot)
+        if deferredToPower || (currentMode == .meeting && CloudTranscription.shared.takesFinalPass
+            && queueForCloud(sessionID: sessionID, directory: dir, title: titleSnapshot)) {
             // The transcribers keep their segments: the finished panel,
             // Send to Notion/Claude and «Summarize now» read them. Their
             // buffers go at the next start()'s reset, as after a rotation.

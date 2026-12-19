@@ -1288,7 +1288,7 @@ final class SessionAudioProcessing {
         try? fm.removeItem(at: stagingDirectory)
     }
 
-    nonisolated private static func whisperLanguage(_ locale: String) -> String? {
+    nonisolated static func whisperLanguage(_ locale: String) -> String? {
         let normalized = locale.lowercased()
         guard !normalized.isEmpty, normalized != "auto" else { return nil }
         return normalized.split(separator: "-").first.map(String.init)
