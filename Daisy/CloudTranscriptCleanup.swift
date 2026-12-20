@@ -20,16 +20,26 @@
 //
 
 import Foundation
+import NaturalLanguage
 
 nonisolated enum CloudTranscriptCleanup {
     /// Hesitation sounds, whole words only, compared lowercased and with
     /// the hyphens taken out: «э-э-э» is «эээ».
     static let fillers: Set<String> = [
-        "э", "ээ", "эээ", "ээээ", "эм", "эмм", "эммм", "м", "мм", "ммм", "мммм", "хм", "хмм", "гм", "а-а", "аа", "ааа",
+        "э", "ээ", "эээ", "ээээ", "эм", "эмм", "эммм", "мм", "ммм", "мммм", "хм", "хмм", "гм", "а-а", "аа", "ааа",
         // «о-ох» drawn out (Egor 20.12, cloud dictation). A plain «ох» is a word and stays.
         "оох", "ооох",
         "uh", "uhh", "um", "umm", "uhm", "er", "erm", "hm", "hmm", "mm", "mmm", "mhm",
     ]
+
+    /// Of `fillers`, the ones that are a word somewhere else (night tests
+    /// 20.12.2026): «um» is "a" in Portuguese and "um zu" in German, «er»
+    /// is "he" in German and "there" in Dutch, "mm" is millimetres. They
+    /// go only from a line that reads as English; when the language can't
+    /// be told the sound stays, which costs less than a lost word. The
+    /// longer spellings ("umm", "uhm", "erm", "hmm") are no word in any
+    /// of the app's twelve languages and go everywhere.
+    static let englishOnlyFillers: Set<String> = ["uh", "um", "er", "hm", "mm"]
 
     /// Words whose plain doubling is a stumble, never an emphasis.
     static let stumbleWords: Set<String> = [
@@ -58,12 +68,42 @@ nonisolated enum CloudTranscriptCleanup {
         }
     }
 
-    private static func isFiller(_ word: Word) -> Bool {
+    private static func isFiller(_ word: Word, english: Bool) -> Bool {
         guard !word.key.isEmpty else { return false }
+        // «ER», «UM», «ММ»: an abbreviation, not a sound.
+        let written = word.raw.filter(\.isLetter)
+        if written.count >= 2, written.allSatisfy(\.isUppercase) { return false }
+        if englishOnlyFillers.contains(word.key) { return english }
         // «э-э», «м-м-м», «uh-uh» is not one: «uh-huh» has other letters.
         let letters = Set(word.key)
         if fillers.contains(word.key) { return true }
-        return letters.count == 1 && word.key.count <= 5 && (letters.first == "э" || letters.first == "м")
+        // A lone «м» is a metre, a metro station, «м. Київ»: never a sound.
+        guard letters.count == 1, word.key.count <= 5 else { return false }
+        return letters.first == "э" || (letters.first == "м" && word.key.count >= 2)
+    }
+
+    /// Whether the line reads as English, asked only when one of
+    /// `englishOnlyFillers` stands in it. Sure or no: a short or mixed
+    /// line is not English here. The sounds themselves are left out of
+    /// the reading: «Um, okay, let's do it tomorrow» with its «um» reads
+    /// as anything but English to the system's recognizer.
+    static func readsAsEnglish(_ text: String) -> Bool {
+        let rest = words(text).filter { !fillers.contains($0.key) }.map(\.raw).joined(separator: " ")
+        var latin = 0, other = 0
+        for character in rest where character.isLetter {
+            if character.isASCII { latin += 1 } else { other += 1 }
+        }
+        // Too little to tell, another script, or accents all over.
+        guard latin >= 8, other * 10 <= latin else { return false }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [.english, .german, .dutch, .portuguese, .spanish, .french, .italian, .polish,
+                                          .swedish, .danish, .norwegian, .czech, .turkish, .indonesian]
+        recognizer.processString(rest)
+        return (recognizer.languageHypotheses(withMaximum: 3)[.english] ?? 0) >= 0.7
+    }
+
+    private static func mayBeEnglishFiller(_ list: [Word]) -> Bool {
+        list.contains { englishOnlyFillers.contains($0.key) }
     }
 
     private static let sentenceEnd: Set<Character> = [".", "?", "!", "…"]
@@ -74,23 +114,23 @@ nonisolated enum CloudTranscriptCleanup {
 
     /// A filler that is one here: not quoted, and not a unit after a
     /// number («5 м», "12 mm").
-    private static func isHesitation(_ list: [Word], at index: Int) -> Bool {
+    private static func isHesitation(_ list: [Word], at index: Int, english: Bool) -> Bool {
         let word = list[index]
-        guard isFiller(word), !word.raw.contains(where: quoteMarks.contains) else { return false }
+        guard isFiller(word, english: english), !word.raw.contains(where: quoteMarks.contains) else { return false }
         if index > 0, let last = list[index - 1].key.last, last.isNumber { return false }
         return true
     }
 
     /// Hesitations out, and with `cutOffWords` the words cut off and said
     /// again. A sentence end that stood at one moves to the word before it.
-    private static func withoutHesitations(_ list: [Word], cutOffWords: Bool) -> [Word] {
+    private static func withoutHesitations(_ list: [Word], cutOffWords: Bool, english: Bool) -> [Word] {
         var kept: [Word] = []
         var capitalizeNext = false
         for index in list.indices {
             let word = list[index]
             let next = index + 1 < list.count ? list[index + 1] : nil
             let cutOff = cutOffWords && word.endsCutOff && next.map { !$0.key.isEmpty && $0.key.hasPrefix(word.key) } == true
-            if isHesitation(list, at: index) || cutOff {
+            if isHesitation(list, at: index, english: english) || cutOff {
                 let startsSentence = kept.isEmpty || kept.last.map { $0.trailing.contains(where: sentenceEnd.contains) } == true
                 if startsSentence, word.raw.first?.isUppercase == true { capitalizeNext = true }
                 if let mark = word.trailing.first(where: sentenceEnd.contains), var last = kept.popLast() {
@@ -138,7 +178,7 @@ nonisolated enum CloudTranscriptCleanup {
         guard !list.isEmpty else { return "" }
 
         // 1. Hesitations and cut-off words.
-        list = withoutHesitations(list, cutOffWords: true)
+        list = withoutHesitations(list, cutOffWords: true, english: mayBeEnglishFiller(list) && readsAsEnglish(text))
 
         // 2. The same two or three words twice in a row, and a function
         // word doubled. The first telling goes, the second keeps its
@@ -193,9 +233,10 @@ nonisolated enum CloudTranscriptCleanup {
         var changed = false
         let cleaned = lines.map { one -> String in
             let list = words(one)
-            guard list.indices.contains(where: { isHesitation(list, at: $0) }) else { return one }
+            let english = mayBeEnglishFiller(list) && readsAsEnglish(one)
+            guard list.indices.contains(where: { isHesitation(list, at: $0, english: english) }) else { return one }
             changed = true
-            return line(withoutHesitations(list, cutOffWords: false), from: one)
+            return line(withoutHesitations(list, cutOffWords: false, english: english), from: one)
         }
         guard changed else { return text }
         // A line that was only a hesitation goes with its break.

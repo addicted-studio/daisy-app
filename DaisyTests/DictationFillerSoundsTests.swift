@@ -58,6 +58,56 @@ struct DictationFillerSoundsTests {
         #expect(clean("Her answer was short") == "Her answer was short")
     }
 
+    /// Night tests 20.12.2026: «um» and «er» are words in other languages.
+    @Test func aSoundThatIsAWordInAnotherLanguageStays() {
+        for said in [
+            // German: «um … zu», «um acht», «er» is "he".
+            "Ich gehe früh, um zu arbeiten", "Um acht Uhr bin ich da", "Er hat das gestern gesagt",
+            "Wir fahren um zehn los und er kommt mit", "Um ehrlich zu sein", "Das ist er", "um zu",
+            // Portuguese: «um» is "a".
+            "Tenho um carro novo", "Comprei um livro e um caderno ontem", "Um dia eu volto", "Estou em casa, hm, até logo",
+            // Dutch: «er» is "there".
+            "Er is nog tijd genoeg", "Ik denk dat er iets mis is",
+            // The other languages of the app: what stands in them is theirs.
+            "Es muy, er, raro", "C'est, hm, compliqué pour moi", "È un po', mm, strano", "E poi, eh, vediamo", "Jest tam, hm, dość zimno",
+            "A o tym potem", "O que é isso", "Він у м. Київ з ранку",
+        ] {
+            #expect(clean(said) == said, "\(said)")
+            #expect(CloudTranscriptCleanup.clean(said) == said, "meeting: \(said)")
+        }
+    }
+
+    @Test func anEnglishLineStillLosesThem() {
+        #expect(clean("Um, okay, let's do it tomorrow") == "Okay, let's do it tomorrow")
+        #expect(clean("Er, I am not sure about that") == "I am not sure about that")
+        #expect(clean("Hm, that works for me") == "That works for me")
+        #expect(clean("Open the file, er, the second one") == "Open the file, the second one")
+        #expect(CloudTranscriptCleanup.clean("So, uh, we ship on, um, Friday.") == "So, we ship on, Friday.")
+    }
+
+    @Test func tooShortToTellTheLanguageKeepsTheSound() {
+        for said in ["Um, no", "Er hat um", "Um carro", "Uh"] {
+            #expect(clean(said) == said, "\(said)")
+        }
+    }
+
+    @Test func theLongSpellingsAreNoWordAnywhere() {
+        #expect(clean("Ich denke, ähm, hmm, das passt") == "Ich denke, ähm, das passt")
+        #expect(clean("Tenho, umm, um carro novo") == "Tenho, um carro novo")
+        #expect(clean("Erm, ja, dat klopt") == "Ja, dat klopt")
+    }
+
+    @Test func anAbbreviationInCapitalsIsNotASound() {
+        for said in ["Take her to the ER right now, please", "The UM campus is closed on Friday", "Встретимся у М, там и решим",
+                     "Станция м. Арбатская закрыта", "Размер ММ или ХМ, не помню"] {
+            #expect(clean(said) == said, "\(said)")
+            #expect(CloudTranscriptCleanup.clean(said) == said, "meeting: \(said)")
+        }
+        // The sound at the start of a sentence has one capital, not two.
+        #expect(clean("Um, we could try the ER entrance instead") == "We could try the ER entrance instead")
+        #expect(clean("Мм, не уверен") == "Не уверен")
+    }
+
     @Test func aUnitAfterANumberIsNotAHesitation() {
         for said in ["Отступ 5 м от стены", "Толщина 12 мм", "Gap of 12 mm on each side"] {
             #expect(clean(said) == said)
