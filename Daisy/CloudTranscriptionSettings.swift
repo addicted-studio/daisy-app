@@ -5,7 +5,7 @@
 //  Daisy
 //
 //  Settings → AI → «Подписка Daisy»: the «Cloud transcription» switch, the
-//  minutes left this month, the consent sheet and the one-time offer on a
+//  minutes left this month (until SubscriptionUsage.swift's block shows them), the consent sheet and the one-time offer on a
 //  Mac with 8 GB (Egor, 19.12.2026). Shown only to a signed-in subscriber,
 //  and only in a build that has the feature (CloudTranscription.swift).
 //
@@ -31,6 +31,8 @@ struct CloudTranscriptionRows: View {
     @State private var busy = false
     @State private var error: String?
     private let memory: UInt64
+    /// False while «Использовано по подписке» shows the same month.
+    private let showsMinutesLeft: Bool
 
     struct Asking: Identifiable {
         let version: String
@@ -38,10 +40,11 @@ struct CloudTranscriptionRows: View {
     }
 
     init(store: DaisyAccountStore = .shared, cloud: CloudTranscription = .shared,
-         physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory) {
+         physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory, showsMinutesLeft: Bool = true) {
         self.store = store
         _cloud = State(initialValue: cloud)
         memory = physicalMemory
+        self.showsMinutesLeft = showsMinutesLeft
     }
 
     private var subscribed: Bool { store.isSignedIn && store.subscription?.active == true }
@@ -57,7 +60,7 @@ struct CloudTranscriptionRows: View {
                 Text(CloudCopy.text("Meetings are transcribed on a server instead of this Mac. Comes with the Daisy Subscription"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                if cloud.isEnabled, let allowance = cloud.allowance {
+                if showsMinutesLeft, cloud.isEnabled, let allowance = cloud.allowance {
                     Text(String(format: CloudCopy.text("%lld min left this month"), allowance.remainingMinutes))
                         .font(.caption)
                         .foregroundStyle(.secondary)

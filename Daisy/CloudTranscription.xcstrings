@@ -261,6 +261,96 @@
           }
         }
       }
+    },
+    "Used on the subscription": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовано по подписке"
+          }
+        }
+      }
+    },
+    "Summaries and text fixes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Саммари и правка текста"
+          }
+        }
+      }
+    },
+    "%1$@ of %2$@ this month": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ из %2$@ в этом месяце"
+          }
+        }
+      }
+    },
+    "%1$@ of %2$@ today": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ из %2$@ сегодня"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld мин"
+          }
+        }
+      }
+    },
+    "%@ h": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ч"
+          }
+        }
+      }
+    },
+    "%lld%% of today's limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% дневного лимита"
+          }
+        }
+      }
+    },
+    "%lld%% of this month's limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% месячного лимита"
+          }
+        }
+      }
+    },
+    "Today's limit starts over at %1$@, the month's on %2$@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дневной лимит обновится в %1$@, месячный %2$@"
+          }
+        }
+      }
     }
   }
 }

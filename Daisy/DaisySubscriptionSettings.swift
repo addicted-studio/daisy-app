@@ -139,9 +139,15 @@ struct DaisySubscriptionRows: View {
                 }
                 // Cloud transcription of meetings (19.12): for subscribers,
                 // in builds that have it. Draws nothing otherwise.
-                CloudTranscriptionRows(store: store)
+                // The minutes left are in the block below once the server
+                // tells the usage; one number for one thing.
+                CloudTranscriptionRows(
+                    store: store,
+                    showsMinutesLeft: SubscriptionUsageStore.shared.shown(for: store.account?.id)?.transcriptionMonth == nil)
                 // Cloud dictation (19.12): its own switch and consent.
                 CloudDictationRows(store: store)
+                // What is used of the subscription and the limits (20.12).
+                SubscriptionUsageRows(store: store)
             } else {
                 LabeledContent("Subscription") {
                     VStack(alignment: .trailing, spacing: 2) {
