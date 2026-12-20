@@ -74,6 +74,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     // Dictation
     case dictationEngine = "dictation.engine"
     case fixProductNames = "dictation.fixProductNames"
+    case removeFillerSounds = "dictation.removeFillerSounds"
     case fixDictationByContext = "dictation.fixByContext"
     case pasteViaClipboard = "dictation.pasteViaClipboard"
     case livePreview = "dictation.livePreview"
@@ -151,7 +152,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
              .speakersInTranscript, .nameKnownPeople, .splitMicVoices, .removeEcho, .knownSpeakers,
              .summaryTiming:
             .meetings
-        case .dictationEngine, .fixProductNames, .fixDictationByContext, .pasteViaClipboard, .livePreview,
+        case .dictationEngine, .fixProductNames, .removeFillerSounds, .fixDictationByContext, .pasteViaClipboard, .livePreview,
              .transcriptionLanguage, .layoutFixer, .layoutFixAsYouType, .layoutFixSwitchesSource,
              .layoutFixHotkey:
             .dictation
@@ -219,6 +220,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .knownSpeakers: "Known speakers"
         case .dictationEngine: "Model: dictation"
         case .fixProductNames: "Fix product names"
+        case .removeFillerSounds: "Remove “uh” and “um”"
         case .fixDictationByContext: "Fix dictation by context"
         case .pasteViaClipboard: "Paste through the clipboard"
         case .livePreview: "Live preview while dictating"

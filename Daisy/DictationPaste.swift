@@ -143,6 +143,11 @@ final class DictationPaste {
     /// «fixes made by Daisy» count (the bench).
     func correct(_ input: String, counting: Bool = true) -> String {
         var transcript = input
+        // Hesitation sounds first (20.12.2026): the cloud engine writes
+        // «э-э» down, this Mac's engines don't. On this Mac, no network.
+        if CloudTranscriptCleanup.removesDictationFillers() {
+            transcript = CloudTranscriptCleanup.withoutFillerSounds(transcript)
+        }
         var dictionaryFixes: Int
         (transcript, dictionaryFixes) = DictationDictionary.shared.applyCounting(to: transcript)
         // Built-in brand layer AFTER the user's rules (Egor 2026-07-25):

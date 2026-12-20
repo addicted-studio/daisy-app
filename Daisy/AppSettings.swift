@@ -349,6 +349,14 @@ final class AppSettings {
         didSet { defaults.set(fixBrandNamesInDictation, forKey: BrandCorrections.defaultsKey) }
     }
 
+    /// Hesitation sounds («э-э», «м-м», "uh") taken out of dictated text
+    /// (Egor 20.12.2026). Default ON: this Mac's engines write none, the
+    /// cloud one does. The key lives on `CloudTranscriptCleanup` because
+    /// DictationPaste reads it straight from UserDefaults.
+    var dictationRemovesFillerSounds: Bool {
+        didSet { defaults.set(dictationRemovesFillerSounds, forKey: CloudTranscriptCleanup.dictationDefaultsKey) }
+    }
+
     /// Deliver dictation through the clipboard + ⌘V instead of typing it
     /// as key events when a field refuses a direct Accessibility insert
     /// (web views, Electron). Default OFF: typed text never touches what
@@ -1533,6 +1541,7 @@ final class AppSettings {
         // feature is ever reintroduced under the same name.
         defaults.removeObject(forKey: "daisy.polishDictationInMyVoice")
         self.fixBrandNamesInDictation = defaults.object(forKey: BrandCorrections.defaultsKey) as? Bool ?? true
+        self.dictationRemovesFillerSounds = CloudTranscriptCleanup.removesDictationFillers(defaults)
         self.dictationPastesViaClipboard = defaults.bool(forKey: Self.k_dictationPastesViaClipboard)
         self.fixesDictationByContext = defaults.bool(forKey: DictationCleanup.enabledKey)
         // Decode HotkeyChoice from UserDefaults JSON. Fall back to

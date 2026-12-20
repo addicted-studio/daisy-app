@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Remove “uh” and “um”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирать «э-э» и «м-м»"
+          }
+        }
+      }
+    },
+    "Takes hesitation sounds out of dictated text: “uh”, “um”, «э-э», «м-м». Your words stay as you said them. Works on this Mac, with any engine." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирает из диктовки звуки-паузы: «э-э», «м-м», uh, um. Слова остаются как сказаны. Работает на этом Маке, на любом движке."
+          }
+        }
+      }
+    },
     "Continue transcribing" : {
       "localizations" : {
         "ru" : {

@@ -2264,7 +2264,8 @@ final class DaisyKeyController {
     static func corrected(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return trimmed }
-        var text = DictationDictionary.shared.applyCounting(to: trimmed).0
+        let spoken = CloudTranscriptCleanup.removesDictationFillers() ? CloudTranscriptCleanup.withoutFillerSounds(trimmed) : trimmed
+        var text = DictationDictionary.shared.applyCounting(to: spoken).0
         if UserDefaults.standard.object(forKey: BrandCorrections.defaultsKey) as? Bool ?? true {
             let triggers = Set(DictationDictionary.shared.replacements.map { $0.from.lowercased() })
             text = BrandCorrections.apply(to: text, userTriggers: triggers).text

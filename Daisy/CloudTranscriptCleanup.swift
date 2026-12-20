@@ -11,6 +11,9 @@
 //  On four ten-minute pieces of a lecture that was 105–162 extra words a
 //  piece next to the local Whisper.
 //
+//  A dictation loses only the hesitations (`withoutFillerSounds`, 20.12),
+//  and only while its setting is on.
+//
 //  Only what carries no meaning goes. A single repeated word stays unless
 //  it is a function word («я я думаю»): «да, да», «очень-очень» and
 //  «нет, нет, нет» are said on purpose.
@@ -23,6 +26,8 @@ nonisolated enum CloudTranscriptCleanup {
     /// the hyphens taken out: «э-э-э» is «эээ».
     static let fillers: Set<String> = [
         "э", "ээ", "эээ", "ээээ", "эм", "эмм", "эммм", "м", "мм", "ммм", "мммм", "хм", "хмм", "гм", "а-а", "аа", "ааа",
+        // «о-ох» drawn out (Egor 20.12, cloud dictation). A plain «ох» is a word and stays.
+        "оох", "ооох",
         "uh", "uhh", "um", "umm", "uhm", "er", "erm", "hm", "hmm", "mm", "mmm", "mhm",
     ]
 
@@ -63,21 +68,29 @@ nonisolated enum CloudTranscriptCleanup {
 
     private static let sentenceEnd: Set<Character> = [".", "?", "!", "…"]
 
-    /// One line of a transcript without hesitations, cut-off words and
-    /// stumbled repeats. Empty when nothing else was said.
-    static func clean(_ text: String) -> String {
-        var list = words(text)
-        guard !list.isEmpty else { return "" }
+    /// A hesitation the person quoted is the thing they are talking about
+    /// («пишет „э-э“ и „о-ох“»): it stays.
+    private static let quoteMarks: Set<Character> = ["«", "»", "\"", "“", "”", "„", "'", "‘", "’"]
 
-        // 1. Hesitations and cut-off words. A sentence end that stood at
-        // one moves to the word before it.
+    /// A filler that is one here: not quoted, and not a unit after a
+    /// number («5 м», "12 mm").
+    private static func isHesitation(_ list: [Word], at index: Int) -> Bool {
+        let word = list[index]
+        guard isFiller(word), !word.raw.contains(where: quoteMarks.contains) else { return false }
+        if index > 0, let last = list[index - 1].key.last, last.isNumber { return false }
+        return true
+    }
+
+    /// Hesitations out, and with `cutOffWords` the words cut off and said
+    /// again. A sentence end that stood at one moves to the word before it.
+    private static func withoutHesitations(_ list: [Word], cutOffWords: Bool) -> [Word] {
         var kept: [Word] = []
         var capitalizeNext = false
         for index in list.indices {
             let word = list[index]
             let next = index + 1 < list.count ? list[index + 1] : nil
-            let cutOff = word.endsCutOff && next.map { !$0.key.isEmpty && $0.key.hasPrefix(word.key) } == true
-            if isFiller(word) || cutOff {
+            let cutOff = cutOffWords && word.endsCutOff && next.map { !$0.key.isEmpty && $0.key.hasPrefix(word.key) } == true
+            if isHesitation(list, at: index) || cutOff {
                 let startsSentence = kept.isEmpty || kept.last.map { $0.trailing.contains(where: sentenceEnd.contains) } == true
                 if startsSentence, word.raw.first?.isUppercase == true { capitalizeNext = true }
                 if let mark = word.trailing.first(where: sentenceEnd.contains), var last = kept.popLast() {
@@ -96,7 +109,36 @@ nonisolated enum CloudTranscriptCleanup {
             }
             kept.append(out)
         }
-        list = kept
+        return kept
+    }
+
+    /// The words back as a line, without what a removed word leaves
+    /// behind: a comma at the very start, two marks in a row. Empty when
+    /// only hesitations and marks were there.
+    private static func line(_ words: [Word], from text: String) -> String {
+        var line = words.map(\.raw).joined(separator: " ")
+        // What a removed word leaves behind: a comma at the very start,
+        // two marks in a row.
+        while let first = line.first, first == "," || first == "." || first == " " || first == "-" || first == "—" { line.removeFirst() }
+        for (bad, good) in [(" ,", ","), (",,", ","), (",.", "."), (", .", "."), ("  ", " ")] {
+            while line.contains(bad) { line = line.replacingOccurrences(of: bad, with: good) }
+        }
+        // A line that was only hesitations and marks is nothing.
+        guard line.contains(where: { $0.isLetter || $0.isNumber }) else { return "" }
+        if let first = line.first, first.isLowercase, text.first(where: { $0.isLetter })?.isUppercase == true {
+            line = first.uppercased() + line.dropFirst()
+        }
+        return line
+    }
+
+    /// One line of a transcript without hesitations, cut-off words and
+    /// stumbled repeats. Empty when nothing else was said.
+    static func clean(_ text: String) -> String {
+        var list = words(text)
+        guard !list.isEmpty else { return "" }
+
+        // 1. Hesitations and cut-off words.
+        list = withoutHesitations(list, cutOffWords: true)
 
         // 2. The same two or three words twice in a row, and a function
         // word doubled. The first telling goes, the second keeps its
@@ -127,18 +169,36 @@ nonisolated enum CloudTranscriptCleanup {
             index += 1
         }
 
-        var line = result.map(\.raw).joined(separator: " ")
-        // What a removed word leaves behind: a comma at the very start,
-        // two marks in a row.
-        while let first = line.first, first == "," || first == "." || first == " " || first == "-" || first == "—" { line.removeFirst() }
-        for (bad, good) in [(" ,", ","), (",,", ","), (",.", "."), (", .", "."), ("  ", " ")] {
-            while line.contains(bad) { line = line.replacingOccurrences(of: bad, with: good) }
+        return line(result, from: text)
+    }
+
+    // MARK: Dictation
+
+    /// UserDefaults key of Settings → Dictation → «Remove “uh” and “um”»
+    /// (Egor 20.12.2026). On unless turned off: this Mac's engines write
+    /// no hesitations, the cloud one does, and a dictation should read the
+    /// same from both.
+    static let dictationDefaultsKey = "daisy.dictation.removeFillerSounds"
+
+    static func removesDictationFillers(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: dictationDefaultsKey) as? Bool ?? true
+    }
+
+    /// A dictation without the hesitation sounds, and nothing else
+    /// touched: repeats, cut-off words and filler words («типа», «как
+    /// бы») are the person's wording here. Line breaks stay; a text with
+    /// no hesitation in it comes back exactly as it was.
+    static func withoutFillerSounds(_ text: String) -> String {
+        let lines = text.components(separatedBy: "\n")
+        var changed = false
+        let cleaned = lines.map { one -> String in
+            let list = words(one)
+            guard list.indices.contains(where: { isHesitation(list, at: $0) }) else { return one }
+            changed = true
+            return line(withoutHesitations(list, cutOffWords: false), from: one)
         }
-        // A line that was only hesitations and marks is nothing.
-        guard line.contains(where: { $0.isLetter || $0.isNumber }) else { return "" }
-        if let first = line.first, first.isLowercase, text.first(where: { $0.isLetter })?.isUppercase == true {
-            line = first.uppercased() + line.dropFirst()
-        }
-        return line
+        guard changed else { return text }
+        // A line that was only a hesitation goes with its break.
+        return zip(lines, cleaned).filter { !($0.1.isEmpty && !$0.0.isEmpty) }.map(\.1).joined(separator: "\n")
     }
 }

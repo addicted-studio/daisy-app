@@ -1838,6 +1838,14 @@ struct SettingsView: View {
                 .settingsRow(.fixProductNames)
                 .help("Restores product names spoken in another script to their Latin spelling — «фигма» becomes Figma, «гитхаб» becomes GitHub. Applies to dictation and to recorded meetings, on every engine; your own Vocabulary rules always win.")
 
+                // Hesitation sounds (20.12.2026): on by default, on this
+                // Mac, for every engine. Words are never touched.
+                Toggle(isOn: $settings.dictationRemovesFillerSounds) {
+                    Text("Remove “uh” and “um”")
+                }
+                .settingsRow(.removeFillerSounds)
+                .help("Takes hesitation sounds out of dictated text: “uh”, “um”, «э-э», «м-м». Your words stay as you said them. Works on this Mac, with any engine.")
+
                 // Off by default (28.11.2026): with a cloud provider it
                 // sends every dictation's text there. The caption says
                 // where the text goes; turning it on asks first.
