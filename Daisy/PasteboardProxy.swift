@@ -92,6 +92,18 @@ final class PasteboardProxy {
         return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : text
     }
 
+    /// The selection, read by copying, with the clipboard given back at
+    /// once: for a caller that only needs the text and may put its own
+    /// result on the clipboard later. Nil when nothing is selected, or
+    /// when what is selected is files (Finder's ⌘C gives their names).
+    func readSelection() async -> String? {
+        let borrow = borrow()
+        let text = await copySelection(borrow)
+        let isFiles = NSPasteboard.general.types?.contains(.fileURL) == true
+        giveBack(borrow)
+        return isFiles ? nil : text
+    }
+
     /// Write `text`, synthesize ⌘V over the still-active selection, and
     /// schedule the borrow's return. The restore is skipped if the user
     /// copies something else in the meantime — their copy wins over our

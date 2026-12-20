@@ -219,6 +219,44 @@ struct DaisyKeyCommandTests {
         return context
     }
 
+    /// Egor 20.12: «подготовь ответ на письмо» over a letter selected in a
+    /// mail app that shows Accessibility no focused element was written
+    /// from nothing. The selection is then read by copying — only where
+    /// that is safe and nothing better is known.
+    @Test func aSelectionTheAppHidesIsReadByCopying() {
+        func copies(_ context: DaisyKeyContext, sameApp: Bool = true, secureInput: Bool = false, card: Bool = false) -> Bool {
+            context.readsSelectionByCopying(sameAppInFront: sameApp, secureInputNow: secureInput, cardOpen: card)
+        }
+        // No focused element at all: the mail app of 20.12.
+        #expect(copies(context()))
+        // An element that doesn't answer the selection question, and takes no text.
+        var page = context()
+        page.element = AXElementBox(AXUIElementCreateSystemWide())
+        #expect(copies(page))
+        // It answered «nothing selected»: nothing to look for.
+        page.selectionReadable = true
+        #expect(!copies(page))
+        // The selection is known already.
+        #expect(!copies(context(selection: "входящее письмо")))
+        // In a field the command writes at the caret.
+        #expect(!copies(context(field: true)))
+        // Never in a password field, under secure input, or without Accessibility.
+        #expect(!copies(context(secure: true)))
+        #expect(!copies(context(), secureInput: true))
+        var secureInput = context()
+        secureInput.secureInputOn = true
+        #expect(!copies(secureInput))
+        #expect(!copies(.empty))
+        // Another app came in front, or the card is open: not that selection.
+        #expect(!copies(context(), sameApp: false))
+        #expect(!copies(context(), card: true))
+        // What was copied makes the command an answer from it, never an edit over it.
+        var copied = context()
+        copied.selection = "входящее письмо"
+        #expect(DaisyKeyCommandParser.kind(of: "подготовь ответ на письмо", hasSelection: copied.hasSelection,
+                                           selectionEditable: copied.isEditable) == .answer)
+    }
+
     /// Egor 01.12: «Нужен промпт для …» held over an app whose field
     /// Daisy couldn't see was kept as a note. Words no rule knows are a
     /// command now, in a field and outside one.

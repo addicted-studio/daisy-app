@@ -126,6 +126,23 @@ nonisolated struct DaisyKeyContext: Sendable, Equatable {
         hasSelection || !accessibilityTrusted || !selectionReadable
     }
 
+    /// Whether a command should read the selection by copying, after the
+    /// release, because the app keeps it from Accessibility: a mail client
+    /// that shows no focused element, a page with no readable selection
+    /// (Egor 20.12: «подготовь ответ на письмо» over a selected letter was
+    /// written from nothing). Only where nothing would be typed — in a
+    /// field the command writes at the caret, and a copy with nothing
+    /// selected takes the whole line in some editors. Never without
+    /// Accessibility (no ⌘C can be sent), in a password field or under
+    /// secure input, in another app than the key went down in, or with the
+    /// card open (what is said then works on the card's text).
+    func readsSelectionByCopying(sameAppInFront: Bool, secureInputNow: Bool, cardOpen: Bool) -> Bool {
+        guard accessibilityTrusted, sameAppInFront, !cardOpen else { return false }
+        guard !isSecureField, !secureInputOn, !secureInputNow else { return false }
+        guard !hasSelection, !isEditable else { return false }
+        return element == nil || !selectionReadable
+    }
+
     /// Whether a press turned out a tap, said by the key-up to the
     /// context read still running behind it.
     nonisolated final class PressGate: @unchecked Sendable {
@@ -1521,10 +1538,21 @@ final class DaisyKeyController {
             if ask.wantsSummary { await summarizeNote(id: saved, slug: slug, body: ask.body, quiet: misfiled) }
             log.info("Daisy key note saved (\(ask.body.count, privacy: .public) chars, summary asked: \(ask.wantsSummary, privacy: .public))")
         case .unclear(let words):
-            let context = await hold?.context.value ?? .empty
+            var context = await hold?.context.value ?? .empty
             // `.notice`, so it is still in the log when it is sent: whether
             // a field was found and how, never the app or the words.
             log.notice("Daisy key field: \(context.fieldReport, privacy: .public)")
+            // The app keeps its selection from Accessibility: read by
+            // copying, the clipboard given straight back — before anything
+            // is put on it. The field stays «not editable»: the result is
+            // an answer on the card, never typed over the selection.
+            let sameApp = hold?.bundleID != nil && NSWorkspace.shared.frontmostApplication?.bundleIdentifier == hold?.bundleID
+            if context.readsSelectionByCopying(sameAppInFront: sameApp, secureInputNow: IsSecureEventInputEnabled(),
+                                               cardOpen: DaisyResultCard.shared.isOpen),
+               let copied = await PasteboardProxy.shared.readSelection() {
+                context.selection = copied
+                log.notice("Daisy key selection read by copying (\(copied.count, privacy: .public) chars)")
+            }
             // The card is open: what is said works on its text. Within five
             // minutes of closing it, an edit said with nothing selected
             // does too (spec 21.10).
