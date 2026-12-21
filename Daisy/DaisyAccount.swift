@@ -406,7 +406,8 @@ final class DaisyAccountStore {
     /// After a summary the server said how many free ones are left.
     func noteTrialRemaining(_ left: Int) {
         guard let subscription, !subscription.active, subscription.trialRemaining != left else { return }
-        self.subscription = DaisySubscriptionStatus(active: false, sources: subscription.sources, trialRemaining: left)
+        self.subscription = DaisySubscriptionStatus(active: false, sources: subscription.sources, trialRemaining: left,
+                                                    trialOffer: subscription.trialOffer)
         onChange?()
     }
 

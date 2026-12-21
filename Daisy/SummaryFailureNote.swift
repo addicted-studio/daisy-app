@@ -30,9 +30,13 @@ nonisolated enum SummaryFailureCause: Codable, Equatable, Sendable {
     /// read); `languageCode` is nil when it refused without being asked
     /// for one. Trying again changes nothing — another provider does.
     case unsupportedLanguage(languageCode: String?)
+    /// The free days' limit is used (21.12): trying again changes nothing
+    /// either — paying does, and the button says so.
+    case trialLimit
 
     /// The cause behind a provider's error, or nil for the ordinary kind.
     static func of(_ error: any Error) -> SummaryFailureCause? {
+        if error as? DaisySubscriptionError == .trialLimit { return .trialLimit }
         guard case .unsupportedLanguage(_, let code) = error as? SummaryProviderError else { return nil }
         return .unsupportedLanguage(languageCode: code)
     }
@@ -90,15 +94,21 @@ nonisolated struct SummaryFailureNote: Codable, Equatable, Sendable {
         let actionLabel: String
         switch note.cause {
         case .unsupportedLanguage: actionLabel = String(localized: "Choose another provider")
+        case .trialLimit: actionLabel = SubscriptionTrialCopy.startPaying
         case nil: actionLabel = String(localized: "Summary settings")
         }
+        let paysNow = note.cause == .trialLimit
         ToastCenter.shared.showAction(
             String(localized: "No summary — \(note.languageSentence ?? note.message)"),
             actionLabel: actionLabel,
             style: .warning,
             duration: .seconds(15)
         ) {
-            AppNavigation.shared.openInSettings(.ai, row: .summaryProvider(for: Summarizer.shared.providerKind))
+            if paysNow {
+                SubscriptionTrial.startPaying()
+            } else {
+                AppNavigation.shared.openInSettings(.ai, row: .summaryProvider(for: Summarizer.shared.providerKind))
+            }
         }
     }
 }

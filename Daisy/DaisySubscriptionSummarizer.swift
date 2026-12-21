@@ -41,6 +41,10 @@ nonisolated enum DaisySubscriptionError: LocalizedError, Equatable {
     case consentNeeded
     case dailyLimit
     case monthlyLimit
+    /// The free days' own limit is used (daisy-api src/subtrial.ts).
+    case trialLimit
+    /// The server gave the day's trials all it had: nothing the person did.
+    case trialPaused
     case busy
 
     var errorDescription: String? {
@@ -57,6 +61,10 @@ nonisolated enum DaisySubscriptionError: LocalizedError, Equatable {
             String(localized: "Today's Daisy Subscription allowance is used up. The transcript is safe; try again tomorrow")
         case .monthlyLimit:
             String(localized: "This month's Daisy Subscription allowance is used up. The transcript is safe")
+        case .trialLimit:
+            SubscriptionTrialCopy.summaryLimit
+        case .trialPaused:
+            SubscriptionTrialCopy.summaryPaused
         case .busy:
             String(localized: "Daisy's summary service is busy. The transcript is safe; try again later")
         }
@@ -71,6 +79,8 @@ nonisolated enum DaisySubscriptionError: LocalizedError, Equatable {
         case (402, _): return .subscriptionRequired
         case (429, "daily_limit"): return .dailyLimit
         case (429, "monthly_limit"): return .monthlyLimit
+        case (429, "trial_limit"): return .trialLimit
+        case (503, "trial_paused"): return .trialPaused
         case (429, _), (503, _): return .busy
         default: return nil
         }

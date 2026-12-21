@@ -139,6 +139,7 @@ struct DictationCleanupOutcomeTests {
             (DaisySubscriptionError.consentNeeded, .skipped(.noSubscription)),
             (DaisySubscriptionError.dailyLimit, .skipped(.dailyLimit)),
             (DaisySubscriptionError.monthlyLimit, .skipped(.monthlyLimit)),
+            (DaisySubscriptionError.trialLimit, .skipped(.trialLimit)),
             (DictationCleanup.NotPermitted(reason: .consent), .skipped(.consent)),
             (DictationCleanup.NotPermitted(reason: .off), .skipped(.off)),
             (SummaryProviderError.missingAPIKey(provider: "P"), .skipped(.notReady)),

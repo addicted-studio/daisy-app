@@ -123,7 +123,8 @@ struct DaisySubscriptionRows: View {
                 let source = status.primary
                 LabeledContent("Subscription") {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(source.map(Self.activeLine) ?? String(localized: "Active"))
+                        Text(status.trial.map { SubscriptionTrialCopy.until($0.endsAt) }
+                             ?? source.map(Self.activeLine) ?? String(localized: "Active"))
                         if source?.kind == .appStore {
                             Text("Bought on iPhone, managed in the App Store")
                                 .font(.caption)
@@ -143,11 +144,17 @@ struct DaisySubscriptionRows: View {
                 // tells the usage; one number for one thing.
                 CloudTranscriptionRows(
                     store: store,
-                    showsMinutesLeft: SubscriptionUsageStore.shared.shown(for: store.account?.id)?.transcriptionMonth == nil)
+                    showsMinutesLeft: status.trial == nil
+                        && SubscriptionUsageStore.shared.shown(for: store.account?.id)?.transcriptionMonth == nil)
                 // Cloud dictation (19.12): its own switch and consent.
                 CloudDictationRows(store: store)
-                // What is used of the subscription and the limits (20.12).
-                SubscriptionUsageRows(store: store)
+                // What is used of the subscription and the limits (20.12);
+                // in the free days, of the trial's own (21.12).
+                if let trial = status.trial {
+                    SubscriptionTrialRows(trial: trial, store: store)
+                } else {
+                    SubscriptionUsageRows(store: store)
+                }
             } else {
                 LabeledContent("Subscription") {
                     VStack(alignment: .trailing, spacing: 2) {
@@ -215,6 +222,12 @@ struct DaisySubscriptionRows: View {
                             .pickerStyle(.segmented)
                             .labelsHidden()
                             .fixedSize()
+                            // Only when the server offers this account the
+                            // free days on the plan picked (21.12).
+                            if let offer = SubscriptionTrial.offerLine(for: store.chosenPlan, status: status) {
+                                Text(offer)
+                                    .font(.callout)
+                            }
                             HStack(spacing: 10) {
                                 // One line: wrapped, it took the row's
                                 // width and pushed the button off the

@@ -222,20 +222,20 @@ struct SubscriptionUsageRows: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(CloudCopy.text("Used on the subscription"))
                     if let month = shown.transcriptionMonth {
-                        meter(CloudCopy.text("Cloud transcription"), SubscriptionUsageCopy.month(month), month.fraction)
+                        Self.meter(CloudCopy.text("Cloud transcription"), SubscriptionUsageCopy.month(month), month.fraction)
                     }
                     if let day = shown.dictationDay {
-                        meter(CloudCopy.text("Cloud dictation"), SubscriptionUsageCopy.day(day), day.fraction)
+                        Self.meter(CloudCopy.text("Cloud dictation"), SubscriptionUsageCopy.day(day), day.fraction)
                     }
                     if let month = shown.dictationMonth {
-                        meter(shown.dictationDay == nil ? CloudCopy.text("Cloud dictation") : nil,
+                        Self.meter(shown.dictationDay == nil ? CloudCopy.text("Cloud dictation") : nil,
                               SubscriptionUsageCopy.month(month), month.fraction)
                     }
                     if let day = shown.aiDay {
-                        meter(CloudCopy.text("Summaries and text fixes"), SubscriptionUsageCopy.dayShare(day), day)
+                        Self.meter(CloudCopy.text("Summaries and text fixes"), SubscriptionUsageCopy.dayShare(day), day)
                     }
                     if let month = shown.aiMonth {
-                        meter(shown.aiDay == nil ? CloudCopy.text("Summaries and text fixes") : nil,
+                        Self.meter(shown.aiDay == nil ? CloudCopy.text("Summaries and text fixes") : nil,
                               SubscriptionUsageCopy.monthShare(month), month)
                     }
                     Text(SubscriptionUsageCopy.resets(shown))
@@ -253,7 +253,7 @@ struct SubscriptionUsageRows: View {
 
     /// One count: what it is, how much, and a thin bar. A second count of
     /// the same thing (the month under the day) has no title of its own.
-    private func meter(_ title: String?, _ value: String, _ fraction: Double) -> some View {
+    static func meter(_ title: String?, _ value: String, _ fraction: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 if let title {

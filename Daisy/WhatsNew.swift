@@ -624,6 +624,15 @@ struct WhatsNewSheet: View {
 
     private var offer: some View {
         VStack(spacing: 0) {
+            // The free days, when the server offers them to this account
+            // on the plan picked (21.12). Signed out, nothing is known
+            // and nothing is promised.
+            if let trial = SubscriptionTrial.offerLine(for: plan, status: store.subscription) {
+                Text(trial)
+                    .font(.callout)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, 8)
+            }
             Button(action: subscribe) {
                 HStack(spacing: 8) {
                     if purchase.isWorking { ProgressView().controlSize(.small) }

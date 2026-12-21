@@ -184,6 +184,13 @@ final class CloudFinalPass {
                 cloud.noteAgreed(nil)
                 cloud.isEnabled = false
             }
+            // The trial's limit, said by the server or seen in what is
+            // left before asking: this Mac goes on, and says why once.
+            let onTrial = DaisyAccountStore.shared.subscription?.trial != nil
+            if SubscriptionTrialNotice.isTrialLimit(error)
+                || (onTrial && (error as? CloudTranscriptionError) == .notEnoughMinutes) {
+                SubscriptionTrialNotice.tell(.transcription)
+            }
             return .local(reason: reason)
         }
     }
