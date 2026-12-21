@@ -72,4 +72,75 @@ struct DaisySubscriptionStatusTests {
         let decoded = try JSONDecoder().decode(DaisySubscriptionStatus.self, from: JSONEncoder().encode(status))
         #expect(decoded == status)
     }
+
+    // MARK: The three-day trial (21.12)
+
+    @Test func aTrialIsReadWithItsEndAndWhatIsUsed() throws {
+        let status = try #require(DaisySubscriptionStatus.parse([
+            "active": true,
+            "sources": [["source": "web", "renewsAt": "2026-12-24T09:00:00.000Z", "trial": true, "trialEndsAt": "2026-12-24T09:00:00.000Z"]],
+            "trialRemaining": 0,
+            "trial": [
+                "endsAt": "2026-12-24T09:00:00.000Z",
+                "transcription": ["usedSeconds": 1800, "limitSeconds": 10800],
+                "dictation": ["usedSeconds": 3600, "limitSeconds": 3600],
+                "ai": ["used": 0.25],
+                "chat": ["usedToday": 2, "limitPerDay": 20],
+            ],
+        ]))
+        let trial = try #require(status.trial)
+        #expect(trial.endsAt == ISO8601DateFormatter().date(from: "2026-12-24T09:00:00Z"))
+        #expect(trial.transcription == .init(usedSeconds: 1800, limitSeconds: 10800))
+        #expect(trial.transcription?.fraction == 1800.0 / 10800.0)
+        #expect(trial.dictation?.fraction == 1)
+        #expect(trial.aiUsed == 0.25)
+        #expect(status.trialOffer == nil)
+    }
+
+    @Test func aTrialWithoutAnEndOrCountsIsStillATrial() throws {
+        let status = try #require(DaisySubscriptionStatus.parse([
+            "active": true, "sources": [["source": "appstore"]], "trialRemaining": 0,
+            "trial": ["endsAt": NSNull(), "transcription": ["usedSeconds": 5, "limitSeconds": 0], "ai": ["used": 7]],
+        ]))
+        let trial = try #require(status.trial)
+        #expect(trial.endsAt == nil)
+        // A limit of nothing is no meter; a share is held to 0…1.
+        #expect(trial.transcription == nil)
+        #expect(trial.dictation == nil)
+        #expect(trial.aiUsed == 1)
+    }
+
+    @Test func noTrialBlockMeansAPaidSubscription() throws {
+        let status = try #require(DaisySubscriptionStatus.parse([
+            "active": true, "sources": [["source": "web", "renewsAt": "2027-01-01T00:00:00Z"]], "trialRemaining": 0,
+        ]))
+        #expect(status.trial == nil)
+        #expect(status.trialOffer == nil)
+        // A trial block on an account that isn't subscribed is not a trial.
+        #expect(DaisySubscriptionStatus.parse(["active": false, "sources": [], "trial": ["endsAt": NSNull()]])?.trial == nil)
+    }
+
+    @Test func theOfferIsReadOnlyWhenTheServerMakesIt() throws {
+        let offered = try #require(DaisySubscriptionStatus.parse([
+            "active": false, "sources": [], "trialRemaining": 3, "trialOffer": ["days": 3, "plans": ["month", "year"]],
+        ]))
+        #expect(offered.trialOffer == .init(days: 3, plans: ["month", "year"]))
+        #expect(DaisySubscriptionStatus.parse(["active": false, "sources": [], "trialRemaining": 3])?.trialOffer == nil)
+        // Nothing to offer: no days, no plans, or a subscriber.
+        #expect(DaisySubscriptionStatus.parse(["active": false, "sources": [], "trialOffer": ["days": 0, "plans": ["month"]]])?.trialOffer == nil)
+        #expect(DaisySubscriptionStatus.parse(["active": false, "sources": [], "trialOffer": ["days": 3, "plans": [String]()]])?.trialOffer == nil)
+        #expect(DaisySubscriptionStatus.parse(["active": false, "sources": [], "trialOffer": ["days": true, "plans": ["month"]]])?.trialOffer == nil)
+        #expect(DaisySubscriptionStatus.parse(["active": true, "sources": [], "trialOffer": ["days": 3, "plans": ["month"]]])?.trialOffer == nil)
+    }
+
+    @Test func aTrialSurvivesBeingKeptAndAnOlderAnswerStillReads() throws {
+        let status = DaisySubscriptionStatus(active: true, sources: [], trialRemaining: 0,
+                                             trial: .init(endsAt: Date(timeIntervalSince1970: 1_800_000_000),
+                                                          transcription: .init(usedSeconds: 60, limitSeconds: 10800), aiUsed: 0.5))
+        #expect(try JSONDecoder().decode(DaisySubscriptionStatus.self, from: JSONEncoder().encode(status)) == status)
+        // What a build before the trial kept between launches.
+        let old = Data(#"{"active":false,"sources":[],"trialRemaining":2}"#.utf8)
+        #expect(try JSONDecoder().decode(DaisySubscriptionStatus.self, from: old)
+                == DaisySubscriptionStatus(active: false, sources: [], trialRemaining: 2))
+    }
 }

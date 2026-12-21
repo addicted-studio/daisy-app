@@ -351,6 +351,178 @@
           }
         }
       }
+    },
+    "Free trial": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробный период"
+          }
+        }
+      }
+    },
+    "Free trial until %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробный период до %@"
+          }
+        }
+      }
+    },
+    "%1$@ of %2$@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ из %2$@"
+          }
+        }
+      }
+    },
+    "%lld%% of the limit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% лимита"
+          }
+        }
+      }
+    },
+    "Used in the trial": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовано за пробный период"
+          }
+        }
+      }
+    },
+    "The trial's limit is used up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит пробного периода исчерпан"
+          }
+        }
+      }
+    },
+    "Start paying now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начать платить сейчас"
+          }
+        }
+      }
+    },
+    "The trial's limit is used up. The transcript is safe; start paying to get the summary": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит пробного периода исчерпан. Транскрипт сохранён; начни платить, чтобы получить саммари"
+          }
+        }
+      }
+    },
+    "Daisy can't do this right now. The transcript is safe; try again later": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас не получается. Транскрипт сохранён; попробуй позже"
+          }
+        }
+      }
+    },
+    "The trial's limit is used up, so this Mac transcribes the meeting": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит пробного периода исчерпан. Встречу расшифровывает этот Мак"
+          }
+        }
+      }
+    },
+    "The trial's limit is used up, so this Mac recognizes your dictation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит пробного периода исчерпан. Диктовку распознаёт этот Мак"
+          }
+        }
+      }
+    },
+    "The trial's limit is used up, so dictation is inserted as recognized": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит пробного периода исчерпан, поэтому диктовка вставляется как распознана"
+          }
+        }
+      }
+    },
+    "%lld days free, then %@": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day free, then %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days free, then %@"
+                }
+              }
+            }
+          }
+        },
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld день бесплатно, затем %@"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня бесплатно, затем %@"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дней бесплатно, затем %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld дня бесплатно, затем %@"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

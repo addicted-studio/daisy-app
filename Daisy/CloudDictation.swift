@@ -290,6 +290,9 @@ final class CloudDictation {
                 self.unreported.insert(contentsOf: used, at: 0)
                 self.fetch = nil
                 self.log.info("Cloud dictation: no key (\(String(describing: error), privacy: .public))")
+                // The trial's limit: this Mac recognizes from here on, and
+                // the person is told why once.
+                if SubscriptionTrialNotice.isTrialLimit(error) { SubscriptionTrialNotice.tell(.dictation) }
                 throw error
             }
         }

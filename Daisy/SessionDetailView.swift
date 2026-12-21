@@ -1282,6 +1282,10 @@ struct SessionDetailView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                } else if note.cause == .trialLimit {
+                    Button(SubscriptionTrialCopy.startPaying) { SubscriptionTrial.startPaying() }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
                 } else {
                     Button("Summary settings") {
                         AppNavigation.shared.openInSettings(.ai, row: .summaryProvider(for: Summarizer.shared.providerKind))

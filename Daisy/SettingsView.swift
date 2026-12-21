@@ -4845,6 +4845,8 @@ private struct DictationCleanupRow: View {
             return String(localized: "Today's Daisy Subscription allowance is used up, so dictation is inserted as recognized")
         case .limitReached(.monthly):
             return String(localized: "This month's Daisy Subscription allowance is used up, so dictation is inserted as recognized")
+        case .limitReached(.trial):
+            return SubscriptionTrialCopy.cleanupLimit
         case .paused(let kind):
             return String(localized: "\(kind.shortName) didn’t answer several times in a row. Daisy tries again in a few minutes; until then dictation is inserted as recognized")
         case .onThisMac:

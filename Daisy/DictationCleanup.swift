@@ -74,6 +74,8 @@ nonisolated extension DictationCleanup {
         /// The subscription's allowance for the day, or the month, is used.
         case dailyLimit
         case monthlyLimit
+        /// The free days' own limit is used.
+        case trialLimit
         /// The provider failed three times running; it is left alone for
         /// a while (`Breaker`).
         case paused
@@ -106,6 +108,8 @@ nonisolated extension DictationCleanup {
     /// The subscription's allowance that ran out.
     nonisolated enum Limit: String, Sendable {
         case daily, monthly
+        /// The free days' limit: it doesn't start over, paying lifts it.
+        case trial
     }
 
     /// Everything that decides whether dictations are sent at all, apart
@@ -142,7 +146,13 @@ nonisolated extension DictationCleanup {
             return reason
         }
         if standing.providerMissing { return .notReady }
-        if let limit = standing.limit { return limit == .daily ? .dailyLimit : .monthlyLimit }
+        if let limit = standing.limit {
+            switch limit {
+            case .daily: return .dailyLimit
+            case .monthly: return .monthlyLimit
+            case .trial: return .trialLimit
+            }
+        }
         if standing.paused { return .paused }
         return nil
     }
@@ -276,7 +286,8 @@ nonisolated extension DictationCleanup {
             case .signedOut, .trialUsed, .subscriptionRequired, .consentNeeded: return .skipped(.noSubscription)
             case .dailyLimit: return .skipped(.dailyLimit)
             case .monthlyLimit: return .skipped(.monthlyLimit)
-            case .busy: return .failed
+            case .trialLimit: return .skipped(.trialLimit)
+            case .busy, .trialPaused: return .failed
             }
         }
         switch error as? SummaryProviderError {
@@ -637,6 +648,7 @@ final class DictationCleanupStatus {
         switch outcome {
         case .skipped(.dailyLimit): hold = Hold(kind: kind, limit: .daily, until: now + Self.limitHold)
         case .skipped(.monthlyLimit): hold = Hold(kind: kind, limit: .monthly, until: now + Self.limitHold)
+        case .skipped(.trialLimit): hold = Hold(kind: kind, limit: .trial, until: now + Self.limitHold)
         case .applied, .unchanged, .rejected:
             if hold?.kind == kind { hold = nil }
         case .timeout, .failed, .skipped:
@@ -716,6 +728,7 @@ nonisolated enum DictationCleanupCaption: Equatable, Sendable {
         case .notReady where standing.enabled: return .notSetUp(route.kind)
         case .dailyLimit where standing.enabled: return .limitReached(.daily)
         case .monthlyLimit where standing.enabled: return .limitReached(.monthly)
+        case .trialLimit where standing.enabled: return .limitReached(.trial)
         case .paused where standing.enabled: return .paused(route.kind)
         default: break
         }
