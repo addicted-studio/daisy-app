@@ -4,7 +4,7 @@
 //  SubscriptionTrialTests.swift
 //  DaisyTests
 //
-//  The subscription's three free days (21.12.2026): the server's refusals
+//  The subscription's three-day trial (21.12.2026): the server's refusals
 //  `trial_limit` and `trial_paused` have their own words and never read as
 //  «the service is busy»; the offer is said only when the server makes it;
 //  the note about this Mac taking over is said once per trial; «start
@@ -119,7 +119,7 @@ struct SubscriptionTrialTests {
     @Test func theOfferIsSaidOnlyWhenTheServerMakesItForThatPlan() throws {
         let offered = status(["active": false, "sources": [], "trialRemaining": 3, "trialOffer": ["days": 3, "plans": ["month"]]])
         let line = try #require(SubscriptionTrial.offerLine(for: .month, status: offered))
-        #expect(line == "3 days free, then \(DaisyAccountStore.Plan.month.priceLine)")
+        #expect(line == "3-day trial, then \(DaisyAccountStore.Plan.month.priceLine)")
         // Not on a plan the server left out, not without the offer, not
         // before the status is read, not for a subscriber.
         #expect(SubscriptionTrial.offerLine(for: .year, status: offered) == nil)
@@ -129,17 +129,17 @@ struct SubscriptionTrialTests {
             active: true, sources: [], trialRemaining: 0, trialOffer: .init(days: 3, plans: ["month"]))) == nil)
     }
 
-    @Test func oneDayReadsAsOneDay() {
-        #expect(SubscriptionTrialCopy.offer(days: 1, priceLine: "$7.99 a month") == "1 day free, then $7.99 a month")
-        #expect(SubscriptionTrialCopy.offer(days: 7, priceLine: "$59.99 a year") == "7 days free, then $59.99 a year")
+    @Test func theOfferNamesTheDaysTheServerGives() {
+        #expect(SubscriptionTrialCopy.offer(days: 1, priceLine: "$7.99 a month") == "1-day trial, then $7.99 a month")
+        #expect(SubscriptionTrialCopy.offer(days: 7, priceLine: "$59.99 a year") == "7-day trial, then $59.99 a year")
     }
 
     // MARK: The rows
 
     @Test func theStatusLineNamesTheDayTheTrialEnds() {
         let ends = ISO8601DateFormatter().date(from: "2026-12-24T09:00:00Z")
-        #expect(SubscriptionTrialCopy.until(ends, locale: english, timeZone: utc) == "Free trial until December 24")
-        #expect(SubscriptionTrialCopy.until(nil) == "Free trial")
+        #expect(SubscriptionTrialCopy.until(ends, locale: english, timeZone: utc) == "Trial until December 24")
+        #expect(SubscriptionTrialCopy.until(nil) == "Trial")
     }
 
     @Test func theCountsAreForTheWholeTrial() {
@@ -177,7 +177,7 @@ struct SubscriptionTrialTests {
         let catalog = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         let strings = try #require(catalog["strings"] as? [String: [String: Any]])
         let keys = [
-            "Free trial", "Free trial until %@", "%1$@ of %2$@", "%lld%% of the limit", "Used in the trial",
+            "Trial", "Trial until %@", "%1$@ of %2$@", "%lld%% of the limit", "Used in the trial",
             "The trial's limit is used up", "Start paying now",
             "The trial's limit is used up. The transcript is safe; start paying to get the summary",
             "Daisy can't do this right now. The transcript is safe; try again later",
@@ -193,9 +193,9 @@ struct SubscriptionTrialTests {
         #expect(((strings["The trial's limit is used up"]?["localizations"] as? [String: Any])?["ru"] as? [String: Any])?["stringUnit"]
             .flatMap { ($0 as? [String: Any])?["value"] as? String } == "Лимит пробного периода исчерпан")
         // The offer counts days: one, a few, many.
-        let plural = (((strings["%lld days free, then %@"]?["localizations"] as? [String: Any])?["ru"] as? [String: Any])?["variations"] as? [String: Any])?["plural"] as? [String: Any]
+        let plural = (((strings["%lld-day trial, then %@"]?["localizations"] as? [String: Any])?["ru"] as? [String: Any])?["variations"] as? [String: Any])?["plural"] as? [String: Any]
         #expect(Set(try #require(plural).keys) == ["one", "few", "many", "other"])
         let few = ((plural?["few"] as? [String: Any])?["stringUnit"] as? [String: Any])?["value"] as? String
-        #expect(few == "%lld дня бесплатно, затем %@")
+        #expect(few == "Пробный период %lld дня, затем %@")
     }
 }

@@ -352,26 +352,6 @@
         }
       }
     },
-    "Free trial": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пробный период"
-          }
-        }
-      }
-    },
-    "Free trial until %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пробный период до %@"
-          }
-        }
-      }
-    },
     "%1$@ of %2$@": {
       "localizations": {
         "ru": {
@@ -472,51 +452,53 @@
         }
       }
     },
-    "%lld days free, then %@": {
+    "Trial": {
       "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld day free, then %@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld days free, then %@"
-                }
-              }
-            }
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробный период"
           }
-        },
+        }
+      }
+    },
+    "Trial until %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробный период до %@"
+          }
+        }
+      }
+    },
+    "%lld-day trial, then %@": {
+      "localizations": {
         "ru": {
           "variations": {
             "plural": {
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld день бесплатно, затем %@"
+                  "value": "Пробный период %lld день, затем %@"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld дня бесплатно, затем %@"
+                  "value": "Пробный период %lld дня, затем %@"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld дней бесплатно, затем %@"
+                  "value": "Пробный период %lld дней, затем %@"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld дня бесплатно, затем %@"
+                  "value": "Пробный период %lld дня, затем %@"
                 }
               }
             }

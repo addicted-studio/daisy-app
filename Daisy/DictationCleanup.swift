@@ -74,7 +74,7 @@ nonisolated extension DictationCleanup {
         /// The subscription's allowance for the day, or the month, is used.
         case dailyLimit
         case monthlyLimit
-        /// The free days' own limit is used.
+        /// The trial's own limit is used.
         case trialLimit
         /// The provider failed three times running; it is left alone for
         /// a while (`Breaker`).
@@ -108,7 +108,7 @@ nonisolated extension DictationCleanup {
     /// The subscription's allowance that ran out.
     nonisolated enum Limit: String, Sendable {
         case daily, monthly
-        /// The free days' limit: it doesn't start over, paying lifts it.
+        /// The trial's limit: it doesn't start over, paying lifts it.
         case trial
     }
 

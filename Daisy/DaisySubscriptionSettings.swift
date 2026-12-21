@@ -149,7 +149,7 @@ struct DaisySubscriptionRows: View {
                 // Cloud dictation (19.12): its own switch and consent.
                 CloudDictationRows(store: store)
                 // What is used of the subscription and the limits (20.12);
-                // in the free days, of the trial's own (21.12).
+                // on a trial, of the trial's own (21.12).
                 if let trial = status.trial {
                     SubscriptionTrialRows(trial: trial, store: store)
                 } else {
@@ -223,7 +223,7 @@ struct DaisySubscriptionRows: View {
                             .labelsHidden()
                             .fixedSize()
                             // Only when the server offers this account the
-                            // free days on the plan picked (21.12).
+                            // trial on the plan picked (21.12).
                             if let offer = SubscriptionTrial.offerLine(for: store.chosenPlan, status: status) {
                                 Text(offer)
                                     .font(.callout)
