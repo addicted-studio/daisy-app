@@ -47,6 +47,12 @@ public nonisolated struct SummaryProxyClient: Sendable {
         return code == "invalid_session" || code == "session_expired" ? .signedOut : .subscription
     }
 
+    /// A 429 by its name: the trial's limit, or the ordinary one.
+    public static func limited(_ data: Data) -> Failure {
+        let code = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
+        return code == "trial_limit" ? .trialLimit : .limit
+    }
+
     public enum Failure: LocalizedError, Equatable, Sendable {
         /// The subscription ran out, was refunded, or the receipt is not ours.
         case subscription
@@ -56,6 +62,9 @@ public nonisolated struct SummaryProxyClient: Sendable {
         case signedOut
         /// Today's characters are spent, or too many requests this minute.
         case limit
+        /// The subscription's trial has limits of its own, and one is used
+        /// (the server's `trial_limit`, 21.12).
+        case trialLimit
         /// The provider refused or answered with something that is not a summary.
         case provider
         /// Our server could not be reached or failed.
@@ -67,6 +76,7 @@ public nonisolated struct SummaryProxyClient: Sendable {
             case .subscription: String(localized: "The summary subscription isn't active. The transcript is safe; renew to get the summary.")
             case .trialUsed: String(localized: "Your free summaries and questions are used. The transcript is safe; subscribe to get the summary.")
             case .signedOut: String(localized: "You're signed out of Daisy. The transcript is safe; sign in to get the summary.")
+            case .trialLimit: String(localized: "The trial's limit is used up. The transcript is safe; the summary will be made once the trial is over")
             case .limit: String(localized: "Today's summary allowance is used up. The transcript is safe; the summary will be made later.")
             case .provider: String(localized: "The summary service couldn't make this summary. The transcript is safe; Daisy will try again.")
             case .server: String(localized: "Daisy's summary server can't be reached. The transcript is safe; Daisy will try again.")
@@ -125,7 +135,7 @@ public nonisolated struct SummaryProxyClient: Sendable {
         case 200: break
         case 401: throw Self.unauthorized(data)
         case 402: throw Failure.trialUsed
-        case 429: throw Failure.limit
+        case 429: throw Self.limited(data)
         case 502: throw Failure.provider
         case 400:
             let code = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String

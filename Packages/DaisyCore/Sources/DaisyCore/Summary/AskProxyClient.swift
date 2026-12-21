@@ -75,7 +75,7 @@ public nonisolated struct AskProxyClient: Sendable {
         case 200: break
         case 401: throw SummaryProxyClient.unauthorized(data)
         case 402: throw SummaryProxyClient.Failure.trialUsed
-        case 429: throw SummaryProxyClient.Failure.limit
+        case 429: throw SummaryProxyClient.limited(data)
         case 502: throw SummaryProxyClient.Failure.provider
         default: throw SummaryProxyClient.Failure.server
         }

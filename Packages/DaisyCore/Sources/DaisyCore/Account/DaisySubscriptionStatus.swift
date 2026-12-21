@@ -64,18 +64,32 @@ public nonisolated struct DaisySubscriptionStatus: Codable, Equatable, Sendable 
             }
         }
 
+        /// Answers to questions about recordings: these are counted by
+        /// the day, the trial's own number of them.
+        public nonisolated struct Chat: Codable, Equatable, Sendable {
+            public let usedToday: Int
+            public let limitPerDay: Int
+
+            public init(usedToday: Int, limitPerDay: Int) {
+                self.usedToday = usedToday
+                self.limitPerDay = limitPerDay
+            }
+        }
+
         /// Nil when the store didn't say.
         public let endsAt: Date?
         public let transcription: Meter?
         public let dictation: Meter?
         /// Summaries and text fixes: a share of the trial's budget, 0…1.
         public let aiUsed: Double?
+        public let chat: Chat?
 
-        public init(endsAt: Date?, transcription: Meter? = nil, dictation: Meter? = nil, aiUsed: Double? = nil) {
+        public init(endsAt: Date?, transcription: Meter? = nil, dictation: Meter? = nil, aiUsed: Double? = nil, chat: Chat? = nil) {
             self.endsAt = endsAt
             self.transcription = transcription
             self.dictation = dictation
             self.aiUsed = aiUsed
+            self.chat = chat
         }
     }
 
@@ -136,7 +150,12 @@ public nonisolated struct DaisySubscriptionStatus: Codable, Equatable, Sendable 
                 let share = number.doubleValue
                 return share.isFinite ? min(1, max(0, share)) : nil
             }
-            return Trial(endsAt: ends, transcription: meter(raw["transcription"]), dictation: meter(raw["dictation"]), aiUsed: ai)
+            let chat: Trial.Chat? = (raw["chat"] as? [String: Any]).flatMap { raw in
+                guard let used = whole(raw["usedToday"]), let limit = whole(raw["limitPerDay"]), limit > 0 else { return nil }
+                return Trial.Chat(usedToday: min(limit, max(0, used)), limitPerDay: limit)
+            }
+            return Trial(endsAt: ends, transcription: meter(raw["transcription"]), dictation: meter(raw["dictation"]),
+                         aiUsed: ai, chat: chat)
         }
         let offer: TrialOffer? = (json["trialOffer"] as? [String: Any]).flatMap { raw in
             guard !active, let days = whole(raw["days"]), days > 0,

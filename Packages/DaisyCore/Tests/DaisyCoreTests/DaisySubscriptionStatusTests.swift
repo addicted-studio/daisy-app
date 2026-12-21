@@ -94,6 +94,7 @@ struct DaisySubscriptionStatusTests {
         #expect(trial.transcription?.fraction == 1800.0 / 10800.0)
         #expect(trial.dictation?.fraction == 1)
         #expect(trial.aiUsed == 0.25)
+        #expect(trial.chat == .init(usedToday: 2, limitPerDay: 20))
         #expect(status.trialOffer == nil)
     }
 
@@ -108,6 +109,7 @@ struct DaisySubscriptionStatusTests {
         #expect(trial.transcription == nil)
         #expect(trial.dictation == nil)
         #expect(trial.aiUsed == 1)
+        #expect(trial.chat == nil)
     }
 
     @Test func noTrialBlockMeansAPaidSubscription() throws {

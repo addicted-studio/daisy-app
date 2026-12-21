@@ -75,6 +75,20 @@ struct SummaryProxyClientTests {
         #expect(text == "- «Мария» в начале звучит сухо")
     }
 
+    @Test func theTrialsLimitIsNotTheDaysLimit() async throws {
+        ProxyStub.status = 429
+        ProxyStub.reply = ["error": "trial_limit"]
+        await #expect(throws: SummaryProxyClient.Failure.trialLimit) {
+            try await client().summarize(transcript: transcript, title: "t", localeHint: nil, singleVoice: false,
+                                         credential: .subscription("jws"), knownPeople: [])
+        }
+        #expect(SummaryProxyClient.limited(Data(#"{"error":"daily_limit"}"#.utf8)) == .limit)
+        #expect(SummaryProxyClient.limited(Data()) == .limit)
+        let text = try #require(SummaryProxyClient.Failure.trialLimit.errorDescription)
+        #expect(text.hasPrefix("The trial's limit is used up"))
+        #expect(text != SummaryProxyClient.Failure.limit.errorDescription)
+    }
+
     @Test func threeFailuresAreThreeDifferentThings() async {
         let cases: [(Int, SummaryProxyClient.Failure)] = [(401, .subscription), (402, .trialUsed), (429, .limit),
                                                           (502, .provider), (500, .server)]
