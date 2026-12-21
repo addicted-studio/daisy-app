@@ -30,7 +30,7 @@ nonisolated enum SummaryFailureCause: Codable, Equatable, Sendable {
     /// read); `languageCode` is nil when it refused without being asked
     /// for one. Trying again changes nothing — another provider does.
     case unsupportedLanguage(languageCode: String?)
-    /// The free days' limit is used (21.12): trying again changes nothing
+    /// The trial's limit is used (21.12): trying again changes nothing
     /// either — paying does, and the button says so.
     case trialLimit
 

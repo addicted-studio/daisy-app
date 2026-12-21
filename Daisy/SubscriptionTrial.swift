@@ -4,7 +4,7 @@
 //  SubscriptionTrial.swift
 //  Daisy
 //
-//  The subscription's three free days (Egor 21.12: «давай пробный 3 дня»).
+//  The subscription's three-day trial (Egor 21.12: «давай пробный 3 дня»).
 //  The server decides everything (daisy-api src/subtrial.ts): who may
 //  start a trial (`trialOffer` in GET /v1/subscription), when it ends and
 //  what is used of its own, smaller limits (`trial` there), and it refuses
@@ -26,18 +26,18 @@ import SwiftUI
 // MARK: - The words
 
 nonisolated enum SubscriptionTrialCopy {
-    /// «Free trial until December 24»; without a date when the store
+    /// «Trial until December 24»; without a date when the store
     /// didn't say when it ends.
     static func until(_ date: Date?, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        guard let date else { return CloudCopy.text("Free trial") }
+        guard let date else { return CloudCopy.text("Trial") }
         var style = Date.FormatStyle(locale: locale).day().month(.wide)
         style.timeZone = timeZone
-        return String(format: CloudCopy.text("Free trial until %@"), date.formatted(style))
+        return String(format: CloudCopy.text("Trial until %@"), date.formatted(style))
     }
 
-    /// «3 days free, then $7.99 a month». The days are the server's.
+    /// «3-day trial, then $7.99 a month». The days are the server's.
     static func offer(days: Int, priceLine: String) -> String {
-        CloudCopy.text("\(days) days free, then \(priceLine)")
+        CloudCopy.text("\(days)-day trial, then \(priceLine)")
     }
 
     /// «30 min of 3 h»: the trial's counts are for all of it, so no

@@ -46,7 +46,7 @@ public nonisolated struct DaisySubscriptionStatus: Codable, Equatable, Sendable 
         }
     }
 
-    /// The free days before the first payment (daisy-api src/subtrial.ts):
+    /// The trial days before the first payment (daisy-api src/subtrial.ts):
     /// when they end and what is used of their own, smaller limits. The
     /// counts are for the whole trial, not for a day or a month.
     public nonisolated struct Trial: Codable, Equatable, Sendable {
@@ -79,7 +79,7 @@ public nonisolated struct DaisySubscriptionStatus: Codable, Equatable, Sendable 
         }
     }
 
-    /// The server offers this account a trial: how many free days, and on
+    /// The server offers this account a trial: how many days, and on
     /// which plans (`month`, `year`). Absent for an account that had one.
     public nonisolated struct TrialOffer: Codable, Equatable, Sendable {
         public let days: Int
@@ -94,7 +94,7 @@ public nonisolated struct DaisySubscriptionStatus: Codable, Equatable, Sendable 
     public let active: Bool
     public let sources: [Source]
     public let trialRemaining: Int
-    /// Set while the subscription is in its free days.
+    /// Set while the subscription is in its trial.
     public let trial: Trial?
     public let trialOffer: TrialOffer?
 

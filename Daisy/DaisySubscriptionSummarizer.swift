@@ -41,7 +41,7 @@ nonisolated enum DaisySubscriptionError: LocalizedError, Equatable {
     case consentNeeded
     case dailyLimit
     case monthlyLimit
-    /// The free days' own limit is used (daisy-api src/subtrial.ts).
+    /// The trial's own limit is used (daisy-api src/subtrial.ts).
     case trialLimit
     /// The server gave the day's trials all it had: nothing the person did.
     case trialPaused
