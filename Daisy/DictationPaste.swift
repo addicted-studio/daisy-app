@@ -188,6 +188,10 @@ final class DictationPaste {
         let mac = SpokenMac.apply(to: transcript)
         transcript = mac.text
         dictionaryFixes += mac.fixes
+        // «Демо-ролик» that came back «домаролик» (Egor 22.12.2026).
+        let compounds = SpokenCompounds.apply(to: transcript)
+        transcript = compounds.text
+        dictionaryFixes += compounds.fixes
         // Feed the Home "fixes made by Daisy" widget.
         if counting { UsageStats.shared.recordFixes(dictionary: dictionaryFixes) }
         return transcript
@@ -242,6 +246,9 @@ final class DictationPaste {
         }
         if SpokenMac.apply(to: corrected).text == corrected {
             text = SpokenMac.apply(to: text).text
+        }
+        if SpokenCompounds.apply(to: corrected).text == corrected {
+            text = SpokenCompounds.apply(to: text).text
         }
         return text
     }
