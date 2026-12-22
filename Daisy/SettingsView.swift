@@ -1336,7 +1336,7 @@ struct SettingsView: View {
             // every recording runs on and how the live transcript keeps up.
             Section {
                 Picker(selection: $whisper.modelID) {
-                    ForEach(WhisperEngine.availableModels, id: \.id) { model in
+                    ForEach(WhisperEngine.offeredModels(), id: \.id) { model in
                         let size = model.sizeMB >= 1000
                             ? String(format: String(localized: "%.1f GB"), Double(model.sizeMB) / 1000.0)
                             : String(localized: "\(model.sizeMB) MB")
@@ -1364,17 +1364,32 @@ struct SettingsView: View {
                 // and dictation always runs live regardless of this.
                 // Same words as the plans above (Egor, 07.10.2026),
                 // and feminine to agree with «Живая транскрипция».
-                Picker(selection: $settings.liveTranscriptionTier) {
-                    Text("After the meeting").tag(LiveTranscriptionTier.off)
-                    Text("Optimal").tag(LiveTranscriptionTier.lite)
-                    Text("Full · uses more memory").tag(LiveTranscriptionTier.full)
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("Live transcript")
-                        PlanBadge(.liveTranscript, settings: settings)
+                // One anchor for both shapes of the row (SettingsFrameTests).
+                Group {
+                    if LowMemoryMac.isActive {
+                        // 8 GB Mac: nothing to choose (`LowMemoryMac`).
+                        LabeledContent {
+                            Text("After the meeting")
+                        } label: {
+                            Text("Live transcript")
+                            Text("This Mac has 8 GB of memory, so the transcript appears after the meeting: a live one would slow the Mac down during the call.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Picker(selection: $settings.liveTranscriptionTier) {
+                            Text("After the meeting").tag(LiveTranscriptionTier.off)
+                            Text("Optimal").tag(LiveTranscriptionTier.lite)
+                            Text("Full · uses more memory").tag(LiveTranscriptionTier.full)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text("Live transcript")
+                                PlanBadge(.liveTranscript, settings: settings)
+                            }
+                        }
+                        .pickerStyle(.menu)
                     }
                 }
-                .pickerStyle(.menu)
                 .settingsRow(.liveTranscript)
             } header: {
                 Text("Transcription")
@@ -1598,16 +1613,19 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Toggle(isOn: $settings.diarizeMicrophone) {
-                    HStack(spacing: 6) {
-                        Text("Split voices in my mic")
-                        PlanBadge(.splitMicVoices, settings: settings)
+                // Not offered on an 8 GB Mac (`LowMemoryMac`).
+                if !LowMemoryMac.isActive {
+                    Toggle(isOn: $settings.diarizeMicrophone) {
+                        HStack(spacing: 6) {
+                            Text("Split voices in my mic")
+                            PlanBadge(.splitMicVoices, settings: settings)
+                        }
+                        Text("When other people are heard through your speakers, label them separately instead of all as “Me.”")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    Text("When other people are heard through your speakers, label them separately instead of all as “Me.”")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    .settingsRow(.splitMicVoices)
                 }
-                .settingsRow(.splitMicVoices)
 
                 Toggle(isOn: $settings.suppressAcousticEcho) {
                     Text("Remove echo from my mic")
@@ -1873,21 +1891,25 @@ struct SettingsView: View {
                 // indicator — same pattern as the Faster engine in
                 // Transcription. Preview-only: the pasted text still comes
                 // from the dictation engine picked in Transcription.
-                Toggle(isOn: $settings.dictationUseNemotronLive) {
-                    transcriptionRowLabel(
-                        "Live preview while dictating",
-                        state: nemotronBadgeState,
-                        message: nemotronShortStatus
-                    )
-                }
-                .settingsRow(.livePreview)
-                .help("Shows your words about half a second behind your speech while you hold the dictation key. The pasted text still comes from the dictation model above. Turning this on downloads an on-device model once.")
-                .onChange(of: settings.dictationUseNemotronLive) { _, useNemotron in
-                    if useNemotron { Task { await NemotronLiveEngine.shared.ensureLoaded() } }
-                }
-                .onAppear {
-                    if settings.dictationUseNemotronLive, !nemotron.isReady {
-                        Task { await NemotronLiveEngine.shared.ensureLoaded() }
+                // Not offered on an 8 GB Mac: a third speech model in
+                // memory (`LowMemoryMac`).
+                if !LowMemoryMac.isActive {
+                    Toggle(isOn: $settings.dictationUseNemotronLive) {
+                        transcriptionRowLabel(
+                            "Live preview while dictating",
+                            state: nemotronBadgeState,
+                            message: nemotronShortStatus
+                        )
+                    }
+                    .settingsRow(.livePreview)
+                    .help("Shows your words about half a second behind your speech while you hold the dictation key. The pasted text still comes from the dictation model above. Turning this on downloads an on-device model once.")
+                    .onChange(of: settings.dictationUseNemotronLive) { _, useNemotron in
+                        if useNemotron { Task { await NemotronLiveEngine.shared.ensureLoaded() } }
+                    }
+                    .onAppear {
+                        if settings.dictationUseNemotronLive, !nemotron.isReady {
+                            Task { await NemotronLiveEngine.shared.ensureLoaded() }
+                        }
                     }
                 }
 

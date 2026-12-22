@@ -318,7 +318,7 @@ struct AudioImportSheet: View {
 
                 if transcription != .later {
                     Picker("Model", selection: $modelID) {
-                        ForEach(WhisperEngine.availableModels, id: \.id) { model in
+                        ForEach(WhisperEngine.offeredModels(), id: \.id) { model in
                             Text(model.label).tag(model.id)
                         }
                     }

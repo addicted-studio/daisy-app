@@ -394,7 +394,11 @@ final class AppSettings {
     /// enable triggers a one-time model download (multilingual 560 ms
     /// variant). See NemotronLiveEngine.
     var dictationUseNemotronLive: Bool {
-        didSet { defaults.set(dictationUseNemotronLive, forKey: Self.k_dictationUseNemotronLive) }
+        didSet {
+            // 8 GB Mac: no live preview engine (`LowMemoryMac`).
+            if dictationUseNemotronLive, LowMemoryMac.isActive { dictationUseNemotronLive = false }
+            defaults.set(dictationUseNemotronLive, forKey: Self.k_dictationUseNemotronLive)
+        }
     }
 
     /// Global meeting-recorder hotkey (mode = .meeting). `.none`
@@ -702,7 +706,11 @@ final class AppSettings {
     /// of Whisper runtime), so for the common one-user case it's
     /// wasted compute.
     var diarizeMicrophone: Bool {
-        didSet { defaults.set(diarizeMicrophone, forKey: Self.k_diarizeMicrophone) }
+        didSet {
+            // 8 GB Mac: no separate speaker split for the mic (`LowMemoryMac`).
+            if diarizeMicrophone, LowMemoryMac.isActive { diarizeMicrophone = false }
+            defaults.set(diarizeMicrophone, forKey: Self.k_diarizeMicrophone)
+        }
     }
 
     /// When ON (default), Whisper transcribes audio in rolling 2-second
@@ -724,7 +732,11 @@ final class AppSettings {
     /// system is more pronounced. For now default ON keeps the
     /// behaviour everyone's used to.
     var liveTranscriptionTier: LiveTranscriptionTier {
-        didSet { defaults.set(liveTranscriptionTier.rawValue, forKey: Self.k_liveTranscriptionTier) }
+        didSet {
+            // 8 GB Mac: the transcript comes after the meeting (`LowMemoryMac`).
+            if liveTranscriptionTier != .off, LowMemoryMac.isActive { liveTranscriptionTier = .off }
+            defaults.set(liveTranscriptionTier.rawValue, forKey: Self.k_liveTranscriptionTier)
+        }
     }
 
     /// Speakers mode for the system-audio stream. When `true` (default,
@@ -1921,6 +1933,23 @@ final class AppSettings {
         if didLoadStoredSummaryTiming,
            autoSummarize != (summaryTiming == .afterEachMeeting) {
             autoSummarize = (summaryTiming == .afterEachMeeting)
+        }
+        // 8 GB Mac: the light mode's values win over whatever was saved
+        // (`LowMemoryMac`). `didSet` doesn't run in init, so they are
+        // written here, to the prefs too.
+        if LowMemoryMac.isActive {
+            if liveTranscriptionTier != .off {
+                liveTranscriptionTier = .off
+                defaults.set(LiveTranscriptionTier.off.rawValue, forKey: Self.k_liveTranscriptionTier)
+            }
+            if dictationUseNemotronLive {
+                dictationUseNemotronLive = false
+                defaults.set(false, forKey: Self.k_dictationUseNemotronLive)
+            }
+            if diarizeMicrophone {
+                diarizeMicrophone = false
+                defaults.set(false, forKey: Self.k_diarizeMicrophone)
+            }
         }
     }
 

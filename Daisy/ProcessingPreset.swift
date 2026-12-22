@@ -42,7 +42,24 @@ enum ProcessingPreset: String, CaseIterable, Identifiable {
         var transcriptSecondPass: Bool
     }
 
-    var values: Values {
+    /// This Mac's plans: on an 8 GB one (`LowMemoryMac`) Balanced keeps
+    /// the transcript for after the meeting, and Maximum isn't offered.
+    var values: Values { values(lowMemory: LowMemoryMac.isActive) }
+
+    /// The plans Settings shows on this Mac.
+    static var offered: [ProcessingPreset] { offered(lowMemory: LowMemoryMac.isActive) }
+
+    static func offered(lowMemory: Bool) -> [ProcessingPreset] {
+        lowMemory ? [.economy, .balanced] : allCases
+    }
+
+    func values(lowMemory: Bool) -> Values {
+        if lowMemory, self != .economy {
+            // No live Whisper beside Zoom on 8 GB (tester log 15.12):
+            // the transcript comes after Stop, the speakers still apart.
+            return Values(liveTranscript: .off, diarizeRemoteSpeakers: true,
+                          diarizeMicrophone: false, transcriptSecondPass: true)
+        }
         switch self {
         case .economy:
             // The live transcript is cheap next to the final pass, but
@@ -168,7 +185,7 @@ enum ProcessingPreset: String, CaseIterable, Identifiable {
 
     /// The plan `state` keeps every rule of, or nil for «Свой».
     static func matching(_ state: State) -> ProcessingPreset? {
-        allCases.first { preset in Setting.allCases.allSatisfy { preset.holds($0, in: state) } }
+        offered.first { preset in Setting.allCases.allSatisfy { preset.holds($0, in: state) } }
     }
 
     @MainActor
@@ -257,6 +274,9 @@ enum ProcessingPreset: String, CaseIterable, Identifiable {
         case .economy:
             return String(localized: "Least load and battery. The transcript appears after the meeting.")
         case .balanced:
+            if LowMemoryMac.isActive {
+                return String(localized: "Recommended for this Mac. The transcript appears after the meeting, the other side’s speakers told apart.")
+            }
             return String(localized: "Recommended. A light live transcript, the other side’s speakers told apart.")
         case .maximum:
             return String(localized: "Everything on. The most load — best on a charger.")

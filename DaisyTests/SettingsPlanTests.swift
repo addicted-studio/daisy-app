@@ -20,6 +20,10 @@ struct SettingsPlanTests {
     typealias Plan = ProcessingPreset
     typealias Setting = ProcessingPreset.Setting
 
+    /// These describe the plans of a Mac with more than 8 GB; what an 8 GB
+    /// one offers is in `LowMemoryMacTests`.
+    private static let fullPlans: ConditionTrait = .enabled(if: !LowMemoryMac.isActive, "this Mac has the light plans")
+
     /// A fresh install: screenshots off, every minute when on.
     private let fresh = Plan.State(liveTranscript: .lite, diarizeRemoteSpeakers: true, diarizeMicrophone: false,
                                    transcriptSecondPass: true, screenshotsEnabled: false, screenshotIntervalSec: 60)
@@ -44,7 +48,7 @@ struct SettingsPlanTests {
 
     // MARK: - Matching
 
-    @Test func eachPlanMatchesItsOwnValues() {
+    @Test(Self.fullPlans) func eachPlanMatchesItsOwnValues() {
         #expect(Plan.matching(fresh) == .balanced, "a fresh install is Balanced")
         for plan in Plan.allCases {
             for start in starts {
@@ -53,7 +57,7 @@ struct SettingsPlanTests {
         }
     }
 
-    @Test func oneValueOffAPlanIsCustom() {
+    @Test(Self.fullPlans) func oneValueOffAPlanIsCustom() {
         let maximum = Plan.maximum.applied(to: fresh)
         var live = maximum; live.liveTranscript = .lite
         var speakers = maximum; speakers.diarizeRemoteSpeakers = false
@@ -77,7 +81,7 @@ struct SettingsPlanTests {
         #expect(Plan.matching(balanced) == nil)
     }
 
-    @Test func maximumLeavesScreenshotsAlone() {
+    @Test(Self.fullPlans) func maximumLeavesScreenshotsAlone() {
         for (shots, interval) in [(false, 60), (true, 15), (true, 120)] {
             var state = Plan.maximum.applied(to: fresh)
             state.screenshotsEnabled = shots
@@ -89,7 +93,7 @@ struct SettingsPlanTests {
 
     /// Switching captures on under Balanced starts them at its pace, so
     /// the plan holds; under any other state the switch changes nothing else.
-    @Test func capturesTurnedOnKeepBalanced() {
+    @Test(Self.fullPlans) func capturesTurnedOnKeepBalanced() {
         var on = fresh
         on.screenshotsEnabled = true
         #expect(Plan.matching(on) == nil, "the 1-minute default alone would break Balanced")

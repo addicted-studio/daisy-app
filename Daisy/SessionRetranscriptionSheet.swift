@@ -72,7 +72,7 @@ struct SessionRetranscriptionSheet: View {
 
             Form {
                 Picker("Model", selection: $modelID) {
-                    ForEach(WhisperEngine.availableModels, id: \.id) { model in
+                    ForEach(WhisperEngine.offeredModels(), id: \.id) { model in
                         VStack(alignment: .leading) {
                             Text(model.label)
                             Text(ByteCountFormatter.string(
