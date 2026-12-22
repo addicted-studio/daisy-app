@@ -232,28 +232,27 @@ struct SummaryProviderBlocksTests {
         #expect(relaunched.usingDaisySubscription(false).selected == .lmStudio)
     }
 
-    @Test("the own block's caption says the subscription stays only to someone who has one")
+    @Test("the choice's strings are in the catalog, and the hidden own block's are gone")
     @MainActor
     func ownBlockCaption() throws {
-        // The branch, in whatever language the host runs: the subscriber's
-        // caption is the other one plus the sentence about keeping it.
-        let subscriber = SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: true)
-        let notSubscriber = SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: false)
-        #expect(subscriber != notSubscriber)
-        #expect(subscriber.hasPrefix(notSubscriber))
         #expect(SummaryWriterCopy.subscriptionNotWriting(ownProvider: "Ollama").contains("Ollama"))
 
         // Every string of the choice is in the catalog, in Russian.
         let catalog = try Self.catalogRU()
         for key in [
-            "Summaries are written by", "Your provider", "Daisy Subscription", "With this provider",
+            "Summaries are written by", "Your provider", "Daisy Subscription",
             "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” above to write them on the subscription",
-            "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one. The subscription stays yours either way",
-            "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one",
         ] {
             let ru = try #require(catalog[key], "\(key) is not in the catalog")
             #expect(!(ru ?? "").isEmpty, "\(key) has no Russian")
         }
+        // The own provider's block is not drawn while the subscription
+        // writes (Egor 22.12), so what it said then is gone.
+        #expect(catalog["With this provider"] == nil)
+        #expect(catalog["Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one"] == nil)
+        // Daisy's local model is not named for what it is underneath.
+        #expect(!catalog.keys.contains { $0.contains("Daisy’s own model, %@") })
+        #expect(TokenLedger.friendlyModelName("Qwen 3.5 4B", provider: .daisyLocal) == SummaryProviderKind.daisyLocal.shortName)
         // The switch's strings are gone with it.
         #expect(catalog["Write summaries on the Daisy Subscription"] == nil)
     }

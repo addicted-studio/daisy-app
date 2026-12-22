@@ -303,6 +303,8 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .screenshotInterval: .screenCapture
         // The grants list is there only once a command was allowed.
         case .daisyKeyCloudGrants: .daisyKeyMeetingCommands
+        // The own provider's block is there only while it writes.
+        case .summaryProvider: .daisySubscription
         default: nil
         }
     }
@@ -313,12 +315,14 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         var layoutFixEnabled = true
         var screenshotsEnabled = true
         var hasCloudGrants = true
+        var ownProviderWrites = true
 
         @MainActor
         static func current(_ settings: AppSettings) -> Switches {
             Switches(layoutFixEnabled: settings.layoutFixEnabled,
                      screenshotsEnabled: settings.screenshotsEnabled,
-                     hasCloudGrants: !DaisyKeyController.cloudAllowedProviders.isEmpty)
+                     hasCloudGrants: !DaisyKeyController.cloudAllowedProviders.isEmpty,
+                     ownProviderWrites: !Summarizer.shared.usesDaisySubscription)
         }
     }
 
@@ -328,6 +332,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .layoutFixAsYouType, .layoutFixSwitchesSource, .layoutFixHotkey: switches.layoutFixEnabled
         case .screenshotInterval: switches.screenshotsEnabled
         case .daisyKeyCloudGrants: switches.hasCloudGrants
+        case .summaryProvider: switches.ownProviderWrites
         default: true
         }
     }

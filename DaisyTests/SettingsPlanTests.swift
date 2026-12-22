@@ -196,5 +196,8 @@ struct SettingsPlanTests {
         #expect(SettingsRow.daisyKeyCloudGrants.target(off) == .daisyKeyMeetingCommands)
         #expect(SettingsRow.screenshotInterval.target(on) == .screenshotInterval)
         #expect(SettingsRow.daisyKeyCloudGrants.target(on) == .daisyKeyCloudGrants)
+        // The own provider's block is gone while the subscription writes.
+        #expect(SettingsRow.summaryProvider.target(SettingsRow.Switches(ownProviderWrites: false)) == .daisySubscription)
+        #expect(SettingsRow.summaryProvider.target(on) == .summaryProvider)
     }
 }

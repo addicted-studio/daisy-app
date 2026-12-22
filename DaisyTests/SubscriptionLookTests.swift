@@ -117,9 +117,8 @@ struct SubscriptionLookTests {
     }
 
     /// Both blocks of Settings → AI as `aiTab` lays them out (Egor 30.11):
-    /// who writes, the subscription's rows, and the own provider's block,
-    /// usable whoever writes, with its footer (and the lead-in it gets
-    /// while the subscription writes). Not drawn: the headers' status and
+    /// who writes, the subscription's rows, and the own provider's block
+    /// with its footer, there only while it writes (Egor 22.12). Not drawn: the headers' status and
     /// Refresh, the subscription's footer.
     private func aiBlocks(_ store: DaisyAccountStore, subscriptionWrites: Bool, subscriptionActive: Bool,
                           own: SummaryProviderKind = .anthropic) -> some View {
@@ -137,6 +136,7 @@ struct SubscriptionLookTests {
                 }
                 DaisySubscriptionRows(store: store) {}
             }
+            if !subscriptionWrites {
             Section {
                 Picker("Provider", selection: .constant(own)) {
                     ForEach(Summarizer.offeredProviders(selected: own), id: \.self) { kind in
@@ -144,12 +144,6 @@ struct SubscriptionLookTests {
                     }
                 }
                 .pickerStyle(.menu)
-                if subscriptionWrites {
-                    Text(SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: subscriptionActive))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
                 if own == .anthropic {
                     LabeledContent("API key") {
                         SecureField("", text: .constant("sk-ant-api03-look"), prompt: Text("sk-ant-…"))
@@ -166,16 +160,10 @@ struct SubscriptionLookTests {
             } header: {
                 Text("Summary provider")
             } footer: {
-                VStack(alignment: .leading, spacing: 6) {
-                    if subscriptionWrites {
-                        Text("With this provider")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                    Text(footer)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
+                Text(footer)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
             }
         }
         .formStyle(.grouped)

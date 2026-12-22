@@ -246,9 +246,8 @@ struct SubscriptionUsageRows: View {
                 .accessibilityElement(children: .contain)
             }
         }
-        .task(id: store.account?.id) {
-            if subscribed { await usage.refresh() }
-        }
+        // Asked for by the «Subscription» row above (`DaisySubscriptionRows`):
+        // a task here would not run while there is nothing to draw.
     }
 
     /// One count: what it is, how much, and a thin bar. A second count of

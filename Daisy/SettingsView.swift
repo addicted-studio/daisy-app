@@ -2653,11 +2653,12 @@ struct SettingsView: View {
             }
 
             // Block two: the person's own provider — a key, an account, a
-            // local model. Set up and changed here whoever writes (Egor
-            // 30.11): while the subscription writes, picking a provider
-            // moves only the own one, and the subscription keeps writing.
-            // Everything in it is keyed on the own provider, which is the
-            // one in use whenever the subscription isn't.
+            // local model. There only while it writes (Egor 22.12: with
+            // the subscription chosen, a block naming a local model below
+            // it read as the local model being the one in use). «Your
+            // provider» in the choice above brings it back with what was
+            // set up in it.
+            if !summarizer.usesDaisySubscription {
             Section {
                 Picker("Provider", selection: Binding(
                     get: { summarizer.ownProviderKind },
@@ -2680,29 +2681,16 @@ struct SettingsView: View {
                     }
                 }
                 .settingsRow(.summaryProvider)
-                if summarizer.usesDaisySubscription {
-                    Text(SummaryWriterCopy.ownProviderNotWriting(subscriptionActive: subscriptionCanBeTested))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
 
                 providerInlineRows
 
-                // Test row — final action in the block. While the
-                // subscription writes it tests the own provider all the
-                // same, by name (`runProbe(kind:)`): set up before it is
-                // chosen.
+                // Test row — final action in the block.
                 summaryTestRow(for: summarizer.ownProviderKind)
             } header: {
-                summaryProviderHeader("Summary provider", active: !summarizer.usesDaisySubscription)
+                summaryProviderHeader("Summary provider", active: true)
             } footer: {
-                // Where the text would go with this provider, whoever
-                // writes now: it is what the choice above is between. While
-                // the subscription writes, a lead-in keeps the footer's
-                // present tense from reading as what happens now.
-                summaryProviderFooter(summarySectionFooter, active: !summarizer.usesDaisySubscription,
-                                      leadIn: summarizer.usesDaisySubscription ? "With this provider" : nil)
+                // Where the text goes with this provider.
+                summaryProviderFooter(summarySectionFooter, active: true)
             }
 
             // MCP-only extras stay separate — preset menu + raw
@@ -2711,6 +2699,7 @@ struct SettingsView: View {
             if summarizer.ownProviderKind == .mcp {
                 mcpPresetSection
                 mcpAdvancedJSONSection
+            }
             }
 
             // Preview MD-document after a successful Test summary.
@@ -2991,14 +2980,8 @@ struct SettingsView: View {
 
     /// A block's footer: where the text goes, and on the block in use why
     /// it can't run, when it can't.
-    /// `leadIn`: a line above the text, for a block that isn't in use.
-    private func summaryProviderFooter(_ text: String, active: Bool, leadIn: LocalizedStringKey? = nil) -> some View {
+    private func summaryProviderFooter(_ text: String, active: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let leadIn {
-                Text(leadIn)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
             Text(text)
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
@@ -3032,10 +3015,12 @@ struct SettingsView: View {
 
         case .daisyLocal:
             // Its own row with download and delete comes in Л-4; for now
-            // what it runs, or why it can't.
-            LabeledContent("Model") {
-                Text(verbatim: LocalSummaryModel.isInstalled
-                     ? LocalSummaryModel.displayName : DaisyLocalSummarizer.unavailableReason())
+            // only why it can't run, when it can't. The model underneath
+            // is never named: to the person it is Daisy's (Egor 20.12).
+            if !LocalSummaryModel.isInstalled {
+                LabeledContent("Model") {
+                    Text(verbatim: DaisyLocalSummarizer.unavailableReason())
+                }
             }
 
         case .anthropic:
@@ -3719,9 +3704,9 @@ struct SettingsView: View {
             return String(localized: "Advanced — for users running a custom MCP server (Python shim, `mcp-ollama` wrapper, etc.). Daisy connects over HTTP+SSE and calls one tool per summary. For stock Ollama or LM Studio use their dedicated providers above instead — those work without an MCP shim.")
         case .daisyLocal:
             if let interactive = summarizer.interactiveFallback {
-                return String(localized: "Summaries are written on this Mac by Daisy’s own model, \(LocalSummaryModel.displayName): nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite keep using \(interactive.shortName).")
+                return String(localized: "Summaries are written on this Mac by Daisy’s own model: nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite keep using \(interactive.shortName).")
             }
-            return String(localized: "Summaries are written on this Mac by Daisy’s own model, \(LocalSummaryModel.displayName): nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite use it too, so they’re slow.")
+            return String(localized: "Summaries are written on this Mac by Daisy’s own model: nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite use it too, so they’re slow.")
         case .agentCLI:
             return String(localized: "Uses the Codex command you already have signed in — no API key. The transcript is sent to OpenAI by that CLI, under your own account, and counts against your ChatGPT plan's limits. Note: if your account also has API access, some setups have been reported to bill these runs as metered API usage — check your usage after the first summary. Daisy runs it with tools disabled, in an empty temporary folder. (Claude Code isn't offered: Anthropic doesn't permit third-party apps to route requests through Claude subscription credentials — use the Anthropic API key provider instead.)")
         }

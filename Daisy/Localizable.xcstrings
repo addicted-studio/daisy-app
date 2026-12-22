@@ -931,22 +931,22 @@
         }
       }
     },
-    "Summaries are written on this Mac by Daisy’s own model, %@: nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite use it too, so they’re slow." : {
+    "Summaries are written on this Mac by Daisy’s own model: nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite use it too, so they’re slow." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Саммари пишет на этом Mac собственная модель Daisy, %@: ничего никуда не отправляется, без ключа, бесплатно. Длинная встреча занимает несколько минут — уже после встречи. Клавиша Daisy и переписывание выделенного тоже идут через неё, поэтому работают медленно."
+            "value" : "Саммари пишет на этом Mac собственная модель Daisy: ничего никуда не отправляется, без ключа, бесплатно. Длинная встреча занимает несколько минут — уже после встречи. Клавиша Daisy и переписывание выделенного тоже идут через неё, поэтому работают медленно."
           }
         }
       }
     },
-    "Summaries are written on this Mac by Daisy’s own model, %@: nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite keep using %@." : {
+    "Summaries are written on this Mac by Daisy’s own model: nothing is sent anywhere, no key, free. A long meeting takes a few minutes, after the meeting. The Daisy key and the selection rewrite keep using %@." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Саммари пишет на этом Mac собственная модель Daisy, %@: ничего никуда не отправляется, без ключа, бесплатно. Длинная встреча занимает несколько минут — уже после встречи. Клавиша Daisy и переписывание выделенного по-прежнему идут через %@."
+            "value" : "Саммари пишет на этом Mac собственная модель Daisy: ничего никуда не отправляется, без ключа, бесплатно. Длинная встреча занимает несколько минут — уже после встречи. Клавиша Daisy и переписывание выделенного по-прежнему идут через %@."
           }
         }
       }
@@ -29078,42 +29078,12 @@
         }
       }
     },
-    "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one. The subscription stays yours either way" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сейчас саммари пишутся по подписке Daisy. Выбери «Свой провайдер» выше, чтобы их писал этот. Подписка при этом остаётся"
-          }
-        }
-      }
-    },
-    "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сейчас саммари пишутся по подписке Daisy. Выбери «Свой провайдер» выше, чтобы их писал этот"
-          }
-        }
-      }
-    },
     "Ollama is installed but not running. Open it and the list of models appears here" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ollama установлена, но не запущена. Открой её, и список моделей появится здесь"
-          }
-        }
-      }
-    },
-    "With this provider" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "С этим провайдером"
           }
         }
       }

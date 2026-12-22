@@ -121,6 +121,9 @@ struct DaisySubscriptionRows: View {
         if let status = store.subscription {
             if status.active {
                 let source = status.primary
+                // «Used on the subscription» is asked for from this row,
+                // which is always there: a task on the block itself never
+                // ran, the block being empty until the answer came (22.12).
                 LabeledContent("Subscription") {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(status.trial.map { SubscriptionTrialCopy.until($0.endsAt) }
@@ -131,6 +134,9 @@ struct DaisySubscriptionRows: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                }
+                .task(id: "\(store.account?.id ?? "") \(status.trial == nil)") {
+                    if store.isSignedIn, status.trial == nil { await SubscriptionUsageStore.shared.refresh() }
                 }
                 if let manage = source?.manageURL {
                     LabeledContent("") {
@@ -527,7 +533,8 @@ struct DaisySignInSheet: View {
 /// The first row of Settings → AI (Egor 30.11): summaries are written on
 /// the Daisy Subscription or by one's own provider — both choices in sight,
 /// so a subscriber sees that their own key or local model is theirs to use.
-/// The subscription stays active either way; only who writes changes.
+/// The subscription stays active either way; only who writes changes. The
+/// own provider's block is below only while it writes (Egor 22.12).
 struct SummaryWriterPicker: View {
     /// true — the Daisy Subscription writes (`Summarizer.usesDaisySubscription`).
     @Binding var usesDaisySubscription: Bool
@@ -548,14 +555,5 @@ enum SummaryWriterCopy {
     /// a subscription: it isn't what writes.
     static func subscriptionNotWriting(ownProvider: String) -> String {
         String(localized: "The subscription is active, but summaries are written by \(ownProvider). Choose “Daisy Subscription” above to write them on the subscription")
-    }
-
-    /// The own provider's block while the subscription writes. That the
-    /// subscription stays is said only to someone who has one: picking the
-    /// subscription for the three free summaries is not having it.
-    static func ownProviderNotWriting(subscriptionActive: Bool) -> String {
-        subscriptionActive
-            ? String(localized: "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one. The subscription stays yours either way")
-            : String(localized: "Summaries are written on the Daisy Subscription now. Choose “Your provider” above to write them with this one")
     }
 }

@@ -904,6 +904,9 @@ final class TokenLedger {
     /// plain identifier.
     nonisolated static func friendlyModelName(_ model: String, provider: SummaryProviderKind) -> String {
         guard !model.isEmpty else { return provider.rawValue }
+        // Daisy's local model is never named for what it is underneath
+        // (Egor 20.12), in entries written before that too.
+        if provider == .daisyLocal { return provider.shortName }
         guard provider == .anthropic, model.hasPrefix("claude-") else { return model }
         var parts = model.dropFirst("claude-".count).split(separator: "-").map(String.init)
         // Trailing snapshot stamp: 8 digits, e.g. 20251001.
