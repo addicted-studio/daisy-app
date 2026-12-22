@@ -110,6 +110,19 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("платный сервис Преднот") == "платный сервис Преднот")
     }
 
+    @Test("«ВУП» is Whop, «Квин» is Qwen (Egor's dictations, 15–22.12)")
+    func whopAndQwen() {
+        #expect(fixed("Слушай, я в ВУПе авторизован") == "Слушай, я в Whop авторизован")
+        #expect(fixed("зарегистрирован в ВУП. Это платежный сервис") == "зарегистрирован в Whop. Это платежный сервис")
+        #expect(fixed("продажи PDF файла через Вуп.") == "продажи PDF файла через Whop.")
+        #expect(fixed("оплата через уоп, тариф вупа") == "оплата через Whop, тариф Whop")
+        #expect(fixed("а там написано снизу, что это Квин.") == "а там написано снизу, что это Qwen.")
+        #expect(fixed("работает с квеном и с квэн") == "работает с Qwen и с Qwen")
+        // Other words, the band in Latin letters, and what is too far to tell.
+        let plain = "вопрос, вопи, вуз, свуп, ВУПК, Харли Квинн, квинтет, секвенцию, Queen, подключение триала в УПИ"
+        #expect(fixed(plain) == plain)
+    }
+
     @Test("«ума» is not ЮMoney (Egor, 15.12)")
     func mind() {
         #expect(fixed("доведем до ума и до релиза, ума не приложу") == "доведем до ума и до релиза, ума не приложу")

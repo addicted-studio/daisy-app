@@ -122,6 +122,13 @@ public nonisolated enum BrandCorrections {
         // Russian letters, the polish made it Reddit four times in a week.
         Entry(latin: "RedNote",    stems: ["редноут", "реднот", "рэдноут", "рэднот", "ред ноут", "ред нот",
                                            "рэд ноут", "рэд нот", "red ноут", "red нот"]),
+        // Whop, where the subscription is sold: «ВУП», «в ВУПе», «через Вуп»
+        // in seven of Egor's dictations of 15–22.12.2026, from Parakeet and
+        // from the speech service alike. «в УПИ» (twice) is left: too far.
+        Entry(latin: "Whop",       stems: ["вуп", "уоп"]),
+        // Qwen, the model: «что это Квин» (20.12.2026). The speech service
+        // also writes «Queen», which may be the band and stays.
+        Entry(latin: "Qwen",       stems: ["квен", "квэн", "квин"]),
         Entry(latin: "Spotify",    stems: ["спотифай"]),
         Entry(latin: "Netflix",    stems: ["нетфликс"]),
         Entry(latin: "Stripe",     stems: ["страйп"]),

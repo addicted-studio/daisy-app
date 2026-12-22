@@ -386,4 +386,24 @@ struct BloomCandidatesTests {
             #expect(!offered(plain).contains("RedNote"), "\(plain)")
         }
     }
+
+    @Test("«демо» stays, not Teams (Egor, 22.12)")
+    func demoNotTeams() {
+        let brands = BrandCorrections.entries.flatMap { b in b.stems.map { ($0, b.latin) } }
+        let d = BloomCandidates(entries: brands + [("тимс", "Teams")])
+        func offered(_ text: String) -> [String] {
+            d.sensibleCandidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        let said = "Про демо изучи для начала наш сайт. У нас же есть там уже кнопка, типа, зарезервировать демо."
+        #expect(d.candidates(in: said).contains { $0.span == "демо" && $0.term == "Teams" })
+        #expect(!offered(said).contains("Teams"))
+        #expect(!offered("Сними демо-ролик для главной").contains("Teams"))
+        #expect(offered("Созвон будет в тимсе").contains("Teams"))
+        for span in ["демо", "Демо", "демо и", "демо-ролик"] {
+            #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        for span in ["демон", "демонтаж", "демократия", "тимс"] {
+            #expect(!BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+    }
 }

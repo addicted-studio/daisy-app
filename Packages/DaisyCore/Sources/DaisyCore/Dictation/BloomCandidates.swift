@@ -585,7 +585,11 @@ nonisolated public extension BloomCandidates {
     /// its cases. With the next word it sounds like «юмани» («ума и» 0.8,
     /// «ума не» 1.0), and «с ума» like Zoom (0.75): «доведем до ума и до
     /// релиза» came out «до ЮMoney до релиза» (Egor, 15.12.2026).
-    static let plainWords: Set<String> = ["ум", "ума", "уму", "умом", "уме"]
+    ///
+    /// «демо» is a letter from «тимс» (0.75): «Про демо изучи для начала
+    /// наш сайт» came out «Про Teams» (Egor, 22.12.2026). Whole, as
+    /// «демон» and «демонтаж» are other words.
+    static let plainWords: Set<String> = ["ум", "ума", "уму", "умом", "уме", "демо"]
 
     /// Whether `span` holds one of `plainWordPrefixes` or `plainWords`.
     static func holdsPlainWord(_ span: String) -> Bool {
