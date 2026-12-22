@@ -791,7 +791,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 
-Sparkle 2.9.2 — MIT and the licenses it includes
+Sparkle 2.9.6 — MIT and the licenses it includes
 ========================================================================
 
 Copyright (c) 2006-2013 Andy Matuschak.
