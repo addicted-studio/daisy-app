@@ -57,6 +57,12 @@ final class WhisperEngine {
     /// total app footprint in the ~700 MB sweet spot Shadow hits.
     /// Existing installs keep whatever they previously picked.
     static let defaultModelID = "large-v3-v20240930_626MB"
+
+    /// What Settings offers on this Mac: on an 8 GB one only the default
+    /// (`LowMemoryMac`) — the 1.5 GB graph doesn't fit beside the rest.
+    static func offeredModels(lowMemory: Bool = LowMemoryMac.isActive) -> [(id: String, label: String, sizeMB: Int)] {
+        lowMemory ? availableModels.filter { $0.id == defaultModelID } : availableModels
+    }
     static let shared = WhisperEngine()
 
     var modelID: String {
@@ -174,7 +180,7 @@ final class WhisperEngine {
         if cleaned == "large-v3-turbo" || cleaned == "large-v3_turbo" {
             cleaned = "large-v3-v20240930"
         }
-        let valid = Self.availableModels.map(\.id)
+        let valid = Self.offeredModels().map(\.id)
         if !valid.contains(cleaned) {
             cleaned = Self.defaultModelID
         }

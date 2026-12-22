@@ -27,7 +27,7 @@ struct ProcessingPresetSection: View {
         Section {
             VStack(spacing: 10) {
                 HStack(alignment: .top, spacing: 10) {
-                    ForEach(ProcessingPreset.allCases) { preset in
+                    ForEach(ProcessingPreset.offered) { preset in
                         card(preset, isSelected: preset == selected)
                     }
                 }
@@ -61,6 +61,12 @@ struct ProcessingPresetSection: View {
             }
             .settingsRow(.processLaterOnCharger)
 
+            if LowMemoryMac.isActive {
+                Text("This Mac has 8 GB of memory, so Daisy offers only the light plans: a live transcript would slow it down during calls.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text("The final transcript is the same full quality in every plan.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

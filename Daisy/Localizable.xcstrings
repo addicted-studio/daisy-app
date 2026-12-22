@@ -1,6 +1,36 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Recommended for this Mac. The transcript appears after the meeting, the other side’s speakers told apart." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рекомендуем для этого Mac. Транскрипт появится после встречи, собеседники различаются."
+          }
+        }
+      }
+    },
+    "This Mac has 8 GB of memory, so Daisy offers only the light plans: a live transcript would slow it down during calls." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Mac 8 ГБ памяти, поэтому Daisy предлагает только лёгкие планы: живой транскрипт тормозил бы его во время звонков."
+          }
+        }
+      }
+    },
+    "This Mac has 8 GB of memory, so the transcript appears after the meeting: a live one would slow the Mac down during the call." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Mac 8 ГБ памяти, поэтому транскрипт появится после встречи: живой тормозил бы Mac во время звонка."
+          }
+        }
+      }
+    },
     "Remove “uh” and “um”" : {
       "localizations" : {
         "ru" : {

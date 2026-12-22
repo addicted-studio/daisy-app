@@ -175,6 +175,7 @@ actor SessionDiagnosticsLog {
         periodicKey = key
         recordingStarts[key] = recordingStartedAt
         cursors[key] = nil
+        logMemory()
         capture(directory: directory, from: recordingStartedAt.addingTimeInterval(-DiagnosticsLog.leadIn), reason: "recording started")
         periodic = Task { [weak self] in
             while !Task.isCancelled {
@@ -183,9 +184,15 @@ actor SessionDiagnosticsLog {
                 // A husk removed at Stop (<10 s, nothing captured) takes
                 // its folder with it: nothing to write into, stop looping.
                 guard FileManager.default.fileExists(atPath: directory.path) else { return }
+                // Into the excerpt this capture reads: RAM, swap, pressure.
+                await self.logMemory()
                 await self.capture(directory: directory, from: recordingStartedAt, reason: "periodic")
             }
         }
+    }
+
+    private func logMemory() {
+        log.notice("Memory: \(MemoryDiagnostics.line(), privacy: .public)")
     }
 
     /// Stop pressed: the loop ends and the post-stop lines are captured.
