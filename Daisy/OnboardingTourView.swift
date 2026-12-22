@@ -91,7 +91,8 @@ private struct TourHeading: View {
 
     var body: some View {
         Text(text)
-            .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+            .font(.daisyLargeTitle)
+            .tracking(-0.7)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -210,7 +211,8 @@ private struct HelloScene: View {
                 .padding(.bottom, 6)
             VStack(spacing: 10) {
                 Text(OnboardingCopy.text(.helloTitle))
-                    .font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .font(.daisyDisplay(size: 30))
+                    .tracking(-0.8)
                     .rising(shown, delay: 0)
                 TourLine(text: OnboardingCopy.text(.helloLine))
                     .rising(shown, delay: 0.8)
@@ -361,7 +363,7 @@ private struct PracticeScene: View {
             if isStyle {
                 // Plain, a size up — a text to read, not a warning (Egor 24.10).
                 Text(OnboardingCopy.text(.stylePassage))
-                    .font(.system(size: 17, design: .rounded))
+                    .font(.system(size: 17))
                     .lineSpacing(5)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)

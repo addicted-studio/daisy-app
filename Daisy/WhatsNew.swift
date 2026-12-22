@@ -493,7 +493,8 @@ struct WhatsNewSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Processing by Daisy")
-                .font(.system(size: 26, weight: .bold))
+                .font(.daisyDisplay(size: 26))
+                .tracking(-0.6)
                 .foregroundStyle(Color.daisyTextPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
