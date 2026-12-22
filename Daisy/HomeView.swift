@@ -161,7 +161,8 @@ struct HomeView: View {
         return HStack(alignment: .center, spacing: 16) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 Text(welcomeGreeting(at: context.date, name: name))
-                    .font(.system(.largeTitle, design: .rounded).weight(.medium))
+                    .font(.daisyLargeTitle)
+                    .tracking(-0.7)
                     .foregroundStyle(.primary)
             }
 
@@ -749,7 +750,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
                 Text(rateLimitModelLabel(bucket))
-                    .font(.title.weight(.semibold))
+                    .font(.daisyStat)
                     .foregroundStyle(Color.daisyTextPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -880,7 +881,7 @@ struct HomeView: View {
         let stats = usage.snapshot(period: dashboardPeriod, endingAt: dashboardNow)
         return VStack(alignment: .leading, spacing: 4) {
             Text(stats.totalFixes.formatted(.number))
-                .font(.title.weight(.semibold))
+                .font(.daisyStat)
                 .foregroundStyle(Color.daisyTextPrimary)
             Text("Fixes made by Daisy")
                 .font(.caption.weight(.semibold))
@@ -910,7 +911,7 @@ struct HomeView: View {
         let stats = usage.snapshot(period: dashboardPeriod, endingAt: dashboardNow)
         return VStack(alignment: .leading, spacing: 4) {
             Text(stats.totalWords.formatted(.number))
-                .font(.title.weight(.semibold))
+                .font(.daisyStat)
                 .foregroundStyle(Color.daisyTextPrimary)
             Text("Total words")
                 .font(.caption.weight(.semibold))
@@ -1053,7 +1054,7 @@ struct HomeView: View {
                 // A total needs no such guess (Egor, 2026-07-29).
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(compactTokens(total))
-                        .font(.title.weight(.semibold))
+                        .font(.daisyStat)
                         .foregroundStyle(.primary)
                     if let costLabel = estimatedCostLabel(cost) {
                         Text(costLabel)
@@ -1160,7 +1161,7 @@ struct HomeView: View {
                 Text("Tokens")
                     .daisyStatLabel()
                 Text("0")
-                    .font(.title.weight(.semibold))
+                    .font(.daisyStat)
                     .foregroundStyle(Color.daisyTextPrimary)
                 Text("No API usage in this period")
                     .font(.caption)
@@ -1294,7 +1295,7 @@ struct HomeView: View {
     private func meetingMetric(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.title.weight(.semibold))
+                .font(.daisyStat)
                 .foregroundStyle(Color.daisyTextPrimary)
                 .monospacedDigit()
             Text(label)

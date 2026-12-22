@@ -33,6 +33,7 @@ struct DaisyApp: App {
         // `--daisy-llm-smoke`: run the local model once and exit, before
         // anything below starts (DaisyLLMSmoke). Returns at once otherwise.
         DaisyLLMSmoke.runIfRequested()
+        DaisyBrandFont.register()
         // `--daisy-dictation-cleanup-bench`: time «Fix dictation by
         // context» on a file of phrases and exit, likewise.
         DictationCleanupBench.runIfRequested()

@@ -172,8 +172,9 @@ struct VoiceView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("My style")
-                // Rounded display title, matching the Home greeting.
-                .font(.system(.largeTitle, design: .rounded).weight(.medium))
+                // Brand display title, matching the Home greeting.
+                .font(.daisyLargeTitle)
+                .tracking(-0.7)
                 .foregroundStyle(.primary)
             Text(tab == .voice ? String(localized: "A profile of how you write, built from your dictations")
                                : String(localized: "Your voice, and the templates your letters and notes follow"))
