@@ -15,6 +15,7 @@
 //  or two more releases.
 //
 
+import EventKit
 import SwiftUI
 
 /// The decisions behind the menu, kept free of views so the tests can
