@@ -476,4 +476,32 @@ struct BloomCandidatesTests {
         #expect(!BloomCandidates.startsWithSmallI("is"))
         #expect(!BloomCandidates.startsWithSmallI("Intel"))
     }
+
+    @Test("«версию» stays, not Vercel (Egor, 23.12)")
+    func versionNotVercel() {
+        let brands = BrandCorrections.entries.flatMap { b in b.stems.map { ($0, b.latin) } }
+        let d = BloomCandidates(entries: brands + [("версель", "Vercel")])
+        func offered(_ text: String) -> [String] {
+            d.sensibleCandidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        let said = "Так, давай версию с китайскими субтитрами и версию с английскими."
+        #expect(d.candidates(in: said).contains { $0.span == "версию" && $0.term == "Vercel" })
+        #expect(!offered(said).contains("Vercel"))
+        for plain in ["Новую версию выложили.", "В русской версии надо в две строки.", "Удали архивные версии.",
+                      "Что с мобильной версией?", "Пятьдесят версий одного и того же."] {
+            #expect(!offered(plain).contains("Vercel"), "\(plain)")
+        }
+        // The service itself, as a recogniser writes it when Daisy's brand rules didn't catch it.
+        #expect(offered("Задеплой на версель").contains("Vercel"))
+        #expect(offered("Посмотри логи в верселе").contains("Vercel"))
+        #expect(offered("Зайди на сайт версел").contains("Vercel"))
+        #expect(BrandCorrections.apply(to: "Задеплой на версел, логи в верселе.", userTriggers: []).text
+                == "Задеплой на Vercel, логи в Vercel.")
+        for span in ["версию", "Версия", "версий", "версионность"] {
+            #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        for span in ["версель", "верселе", "версел", "инверсию"] {
+            #expect(!BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+    }
 }

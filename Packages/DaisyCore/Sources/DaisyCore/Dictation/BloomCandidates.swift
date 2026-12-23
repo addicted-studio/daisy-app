@@ -579,6 +579,11 @@ nonisolated public extension BloomCandidates {
         // (0.75, 0.8): «прикрепить свой трек» came out «свой Trello»
         // three times in a week, «в триали» once (Egor, 19.12.2026).
         "трек", "триал",
+        // «версию» is a letter from «версель» (0.83): «давай версию с
+        // китайскими субтитрами» came out «давай Vercel» (Egor,
+        // 23.12.2026), once in some forty «версия» of that week.
+        // «версель», «в верселе» don't start so and stay Vercel.
+        "верси",
     ]
 
     /// The same, but whole words only, as too short for a prefix: «ум» in
