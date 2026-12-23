@@ -450,4 +450,30 @@ struct BloomCandidatesTests {
                                                    terms: [(written: "Jira", spoken: ["джира"])]) == heard)
         #expect(BloomCandidates.spokenPlainTerms.contains("хиро"))
     }
+
+    @Test("«Cloud» is not iCloud without its «ай»; Claude stays an offer (Egor, 23.12)")
+    func smallINameNeedsItsSound() {
+        let d = BloomCandidates(entries: [("клод", "Claude"), ("айклауд", "iCloud"), ("айфон", "iPhone"),
+                                          ("ай ос", "iOS"), ("клаудфлер", "Cloudflare")])
+        func offered(_ text: String) -> [String] {
+            d.sensibleCandidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        // What the cloud service wrote for «клод»: by sound both names are as near.
+        let heard = "Занеси это куда-нибудь, вообще в память, в правила общие для Cloud, что карта у нас источник правды."
+        let bySound = d.candidates(in: heard)
+        #expect(bySound.first { $0.term == "iCloud" }?.score == bySound.first { $0.term == "Claude" }?.score)
+        #expect(offered(heard) == ["Claude"])
+        #expect(!offered("В правила и Cloud, и в память.").contains("iCloud"))
+        #expect(!offered("Клауд у них свой.").contains("iCloud"))
+        #expect(!offered("Купил новый фон для стола.").contains("iPhone"))
+        // Said with its «ай», the name comes as before.
+        #expect(offered("Фотки лежат в айклауде.").contains("iCloud"))
+        #expect(offered("Сделать свой собственный Ай клауд.").contains("iCloud"))
+        #expect(offered("Включи синхронизацию с icloud.").contains("iCloud"))
+        #expect(offered("Вышла новая ай ос.").contains("iOS"))
+        #expect(offered("Купил новый айфон.").contains("iPhone"))
+        #expect(BloomCandidates.startsWithSmallI("iMessage"))
+        #expect(!BloomCandidates.startsWithSmallI("is"))
+        #expect(!BloomCandidates.startsWithSmallI("Intel"))
+    }
 }

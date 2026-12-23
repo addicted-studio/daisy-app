@@ -724,8 +724,11 @@ nonisolated public extension BloomCandidates {
     ///   (`BrandCorrections.Entry.inflects`) is that word unless it comes
     ///   after «в» or «из»: «Карта не подходит» is a card, «задачу в
     ///   карты» is Karto.
+    /// - A name with Apple's small «i» is said «ай» first: «Cloud» alone
+    ///   isn't iCloud (`hearsLeadingI`).
     func fits(_ c: Candidate, in text: String) -> Bool {
         if written.contains(c.span) { return false }
+        if Self.startsWithSmallI(c.term), !Self.hearsLeadingI(c.span) { return false }
         let term = c.term.lowercased()
         if Self.matches(Self.wordRegex, in: text).contains(where: { $0.lowercased() == term && $0 != c.span }) {
             return false
@@ -737,6 +740,24 @@ nonisolated public extension BloomCandidates {
         guard Self.matches(Self.wordRegex, in: c.span).count >= 2,
               !saidInWords.contains(where: { c.term.hasPrefix($0) }) else { return true }
         return Self.isSpelledOut(c.span) == Self.isAbbreviation(c.term)
+    }
+
+    /// iCloud, iPhone, iOS: a small «i» and a capital after it.
+    static func startsWithSmallI(_ term: String) -> Bool {
+        let first = Array(term.prefix(2))
+        return first.count == 2 && first[0] == "i" && first[1].isUppercase
+    }
+
+    /// Whether `span` starts with the «ай» such a name is said with:
+    /// «айклауд», «Ай клауд», «icloud». `key` reads the written «iCloud»
+    /// as «иклауд», a letter from «Cloud» (0.83), and Claude is as near
+    /// (0.83): Egor said «клод», the cloud service wrote «в правила общие
+    /// для Cloud», and of the two offers the classifier took iCloud
+    /// (23.12.2026). «и Cloud», with the conjunction, even had its very
+    /// key.
+    static func hearsLeadingI(_ span: String) -> Bool {
+        let s = span.lowercased()
+        return s.hasPrefix("ай") || s.hasPrefix("аи") || s.hasPrefix("i")
     }
 
     /// «в Karto», «из Karto»: where a name that is also a word in its
