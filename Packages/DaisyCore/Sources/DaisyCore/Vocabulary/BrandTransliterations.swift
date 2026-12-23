@@ -53,6 +53,10 @@ public nonisolated enum BrandCorrections {
         /// False for a name that doesn't decline and whose stem plus a
         /// case ending is a Russian word: «карто» + «ю» is «картою».
         public var inflects: Bool = true
+        /// Whole words that are the name as they stand, with no case
+        /// ending added: «клауди», «клауде» for Claude, where the stem
+        /// «клауд» would take «клауд» (a cloud) and «Клаудия» too.
+        public var exact: [String] = []
     }
 
     /// Curated table. Stems are lowercase, WITHOUT case endings.
@@ -93,7 +97,10 @@ public nonisolated enum BrandCorrections {
         Entry(latin: "Postgres",   stems: ["постгрес"]),
         Entry(latin: "MongoDB",    stems: ["монгодб", "монгодиби"]),
         Entry(latin: "Anthropic",  stems: ["антропик", "энтропик"]),
-        Entry(latin: "Claude",     stems: ["клод"]),
+        // The cloud speech service wrote Egor's «клод» as «Клауде» (20.12)
+        // and «Клауди» (23.12.2026); Bloom offered Claude for both and
+        // the classifier took neither.
+        Entry(latin: "Claude",     stems: ["клод"], exact: ["клауди", "клауде"]),
         // Claude Fable, said «фейбл»: with no entry Bloom took it for
         // Ripple («рипл», 0.75–0.8; Egor 14.12 and 18.12).
         Entry(latin: "Fable",      stems: ["фейбл", "фэйбл", "фейбол", "фэйбол", "файбл"]),
@@ -329,6 +336,7 @@ public nonisolated enum BrandCorrections {
         var folds: [String: String] = [:]
         for entry in entries {
             guard let canonical = key(for: entry.latin) else { continue }
+            for word in entry.exact where singleToken(word) { folds[word] = canonical }
             for stem in entry.stems where singleToken(stem) {
                 folds[stem] = canonical
                 for ending in caseEndings where entry.inflects {
@@ -353,7 +361,8 @@ public nonisolated enum BrandCorrections {
             let alternation = entry.stems
                 .map { NSRegularExpression.escapedPattern(for: $0) }
                 .joined(separator: "|")
-            let pattern = "(?<![а-яё])(?:\(alternation))\(entry.inflects ? endings : "")(?![а-яё])"
+            let whole = entry.exact.map { "|" + NSRegularExpression.escapedPattern(for: $0) }.joined()
+            let pattern = "(?<![а-яё])(?:(?:\(alternation))\(entry.inflects ? endings : "")\(whole))(?![а-яё])"
             guard let regex = try? NSRegularExpression(
                 pattern: pattern, options: [.caseInsensitive]
             ) else { return nil }
