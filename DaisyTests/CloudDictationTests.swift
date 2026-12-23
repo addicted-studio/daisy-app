@@ -258,6 +258,8 @@ struct CloudDictationSwitchTests {
         #expect(CloudDictation.trainedTerms.contains("ОГРНИП") && CloudDictation.trainedTerms.count > 300)
         #expect(terms.filter { $0.lowercased() == "figma" }.count == 1)
         #expect(terms.contains("GitHub") && terms.contains("ОГРНИП"))
+        // «хиро», or the service writes Jira for it (Egor, 23.12); Jira stays a term.
+        #expect(terms.contains("хиро") && terms.contains("Jira"))
         #expect(terms.allSatisfy { $0.count <= 64 })
         #expect(CloudDictation.terms(vocabulary: ["Karto"], limit: 3).count == 3)
     }

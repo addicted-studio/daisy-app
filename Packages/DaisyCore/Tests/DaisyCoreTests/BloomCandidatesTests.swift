@@ -421,4 +421,33 @@ struct BloomCandidatesTests {
             #expect(!BloomCandidates.holdsPlainWord(span), "\(span)")
         }
     }
+
+    @Test("«хиро» stays, not Jira (Egor, 23.12)")
+    func heroNotJira() {
+        let brands = BrandCorrections.entries.flatMap { b in b.stems.map { ($0, b.latin) } }
+        let d = BloomCandidates(entries: brands + [("джира", "Jira")])
+        func offered(_ text: String) -> [String] {
+            d.sensibleCandidates(in: text).filter { !BloomCandidates.isNeverATerm($0.span) }.map(\.term)
+        }
+        for said in ["Давай подумаем, как можно написать информацию в хиро на главный сайт.",
+                     "Поменяй заголовок в хира и добавь кнопку.", "Текст для Hero я пришлю вечером.",
+                     "Хиро-секция на главной выглядит пусто."] {
+            #expect(!offered(said).contains("Jira"), "\(said)")
+        }
+        // The real one is still offered and still spelled.
+        #expect(offered("Заведи задачу в жире про главный сайт").contains("Jira"))
+        #expect(BrandCorrections.apply(to: "Заведи задачу в джире, а не в хиро.", userTriggers: []).text == "Заведи задачу в Jira, а не в хиро.")
+        #expect(BrandCorrections.apply(to: "Широ спит", userTriggers: []).text == "Shiro спит")
+        for span in ["хиро", "Хиро", "в хиро на", "хиро-секция", "хира", "Hero"] {
+            #expect(BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        for span in ["хирург", "Хиросима", "широ", "джира", "жира", "heroku"] {
+            #expect(!BloomCandidates.holdsPlainWord(span), "\(span)")
+        }
+        // The polish may not put a name in its place.
+        let heard = "Напиши информацию в хиро на главный сайт."
+        #expect(DictationCleanup.keepingHeardWords("Напиши информацию в Jira на главный сайт.", input: heard,
+                                                   terms: [(written: "Jira", spoken: ["джира"])]) == heard)
+        #expect(BloomCandidates.spokenPlainTerms.contains("хиро"))
+    }
 }

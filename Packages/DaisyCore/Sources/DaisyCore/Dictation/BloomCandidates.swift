@@ -589,7 +589,20 @@ nonisolated public extension BloomCandidates {
     /// «демо» is a letter from «тимс» (0.75): «Про демо изучи для начала
     /// наш сайт» came out «Про Teams» (Egor, 22.12.2026). Whole, as
     /// «демон» and «демонтаж» are other words.
-    static let plainWords: Set<String> = ["ум", "ума", "уму", "умом", "уме", "демо"]
+    ///
+    /// «хиро» is a page's first screen, the hero. Whole, in the forms a
+    /// recogniser writes it: «хирург» and «Хиросима» are other words.
+    static let plainWords: Set<String> = ["ум", "ума", "уму", "умом", "уме", "демо",
+                                          "хиро", "хира", "хиру", "хире", "hero"]
+
+    /// Plain words the cloud speech service is told to expect, beside the
+    /// names. On its own it writes «в хиро» as «в Jira», with Jira among
+    /// its terms or with no terms at all: «написать информацию в хиро на
+    /// главный сайт» came out «в Jira» (Egor, 23.12.2026). On ten
+    /// synthetic phrases it wrote Jira in five; told «хиро», in none
+    /// («хиро» in eight, «Hira» in two), and Jira in six of six said
+    /// «джира».
+    static let spokenPlainTerms = ["хиро"]
 
     /// Whether `span` holds one of `plainWordPrefixes` or `plainWords`.
     static func holdsPlainWord(_ span: String) -> Bool {
