@@ -821,7 +821,7 @@ struct SessionDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField("Untitled", text: $titleDraft)
-                .font(.title2.weight(.semibold))
+                .font(.daisyTitle)
                 .textFieldStyle(.plain)
                 .focused($titleFieldFocused)
                 .lineLimit(1)

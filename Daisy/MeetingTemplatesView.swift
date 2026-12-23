@@ -234,7 +234,7 @@ struct MeetingTemplateEditor: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(isNew ? (template.kind == .followUp ? String(localized: "New follow-up template") : String(localized: "New notes template"))
                                : String(localized: "Edit template"))
-                        .font(.title2.weight(.semibold))
+                        .font(.daisyTitle)
                     TextField(template.kind == .followUp ? String(localized: "Name — “Client after a sale”") : String(localized: "Name — “Candidate interview”"),
                               text: $template.name)
                         .textFieldStyle(.roundedBorder)

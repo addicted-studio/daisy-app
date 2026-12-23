@@ -48,7 +48,7 @@ struct LinkImportPrompt: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Import from Link")
-                    .font(.title2.weight(.semibold))
+                    .font(.daisyTitle)
                 Text("A public link to an audio or video file on Google Drive, Yandex Disk or Dropbox, or a direct link to the file")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

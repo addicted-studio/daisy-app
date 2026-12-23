@@ -57,7 +57,7 @@ struct SessionRetranscriptionSheet: View {
                         ? String(localized: "Transcribe audio")
                         : String(localized: "Re-transcribe audio")
                 )
-                    .font(.title2.weight(.semibold))
+                    .font(.daisyTitle)
                 Text(
                     isFirstTranscript
                         ? String(localized: "Daisy will add a transcript to this folder. The retained audio stays in place.")

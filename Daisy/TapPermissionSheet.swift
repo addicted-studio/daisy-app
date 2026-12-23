@@ -21,7 +21,7 @@ struct TapPermissionSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Daisy now asks for sound only")
-                .font(.title2.bold())
+                .font(.daisyTitle)
             switch step {
             case .explain:
                 Text("To hear the other side of a call, Daisy will use System Audio Recording — sound only, without the screen. It also keeps working when you listen in Bluetooth headphones.")

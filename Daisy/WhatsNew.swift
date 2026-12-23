@@ -712,7 +712,7 @@ struct WhatsNewSheet: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(price)
-                        .font(.system(size: 22, weight: .semibold).monospacedDigit())
+                        .font(.daisyStat.monospacedDigit())
                     Text(period)
                         .font(.callout)
                         .foregroundStyle(Color.daisyTextSecondary)
