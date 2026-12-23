@@ -252,7 +252,7 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
             switch phase {
             case .upcoming, .started:
                 Button("Record", action: onRecord)
-                    .buttonStyle(NextMeetingRecordButtonStyle())
+                    .buttonStyle(NextMeetingRecordButtonStyle(prominent: recordIsProminent))
                     .disabled(recordDisabled)
                     .help(recordHelp ?? "")
             case .recording:
@@ -268,6 +268,20 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
             case .tomorrow:
                 EmptyView()
             }
+        }
+    }
+
+    /// Quiet until it is nearly time (Egor 23.12): filled from five minutes
+    /// before the start, and while the meeting is on.
+    private var recordIsProminent: Bool {
+        Self.recordIsProminent(phase: phase, start: meeting.startDate, now: now)
+    }
+
+    static func recordIsProminent(phase: NextMeeting.Phase, start: Date, now: Date) -> Bool {
+        switch phase {
+        case .started: true
+        case .upcoming: start.timeIntervalSince(now) <= 5 * 60
+        case .recording, .tomorrow: false
         }
     }
 
@@ -526,27 +540,29 @@ struct NextMeetingLinkButton: View {
     }
 }
 
-/// The preparation window's «Start recording» look, at the block's size.
+/// «Record» in the block: a small quiet capsule, filled when it is time
+/// (Egor 23.12).
 private struct NextMeetingRecordButtonStyle: ButtonStyle {
+    var prominent = false
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(DaisyCapsuleMetrics.font)
-            .padding(.horizontal, DaisyCapsuleMetrics.horizontalPadding)
-            .padding(.vertical, DaisyCapsuleMetrics.verticalPadding)
-            .foregroundStyle(.white)
-            .background(Capsule(style: .continuous).fill(Color.daisyRecordIdle))
-            .overlay(Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5))
-            .daisyGlass(in: Capsule(style: .continuous))
+            .font(.callout.weight(.medium))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .foregroundStyle(prominent ? Color.white : Color.daisyTextPrimary)
+            .background(Capsule(style: .continuous).fill(prominent ? Color.daisyRecordIdle : Color.daisySelectionBackground))
+            .contentShape(Capsule(style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.5)
+            .animation(.easeInOut(duration: 0.2), value: prominent)
     }
 }
 
 // MARK: - The plan
 
-/// «Meeting plan» in the block: the plan's first line with «Open» when
-/// there is one; otherwise a field to paste or type it and a place to drop
-/// or choose a file — the same import and the same saved draft as the
+/// The plan in the block: its first line with «Open» when there is one;
+/// otherwise a field to paste or type it and a place to drop or attach a
+/// file — the same import and the same saved draft as the
 /// preparation window.
 struct NextMeetingPlanEditor: View {
     let meeting: DaisyMeeting
@@ -659,6 +675,10 @@ struct NextMeetingPlanSection: View {
     var onChooseFile: () -> Void = {}
     var onOpen: () -> Void = {}
 
+    /// The empty field is a text field only once it is clicked, so the
+    /// window never opens with the cursor in it (Egor 23.12).
+    @State private var isEditing = false
+
     private var lines: [String] {
         planText.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -667,7 +687,11 @@ struct NextMeetingPlanSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            NextMeetingSectionLabel(title: "Meeting plan")
+            // The empty field says what it is for; only a plan that is
+            // there needs the label (Egor 23.12).
+            if !importing, !lines.isEmpty, !focused.wrappedValue {
+                NextMeetingSectionLabel(title: "Meeting plan")
+            }
             if importing {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
@@ -720,22 +744,41 @@ struct NextMeetingPlanSection: View {
     private var field: some View {
         let empty = planText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return HStack(alignment: empty ? .center : .top, spacing: 10) {
-            if empty {
-                Image(systemName: isDropTargeted ? "arrow.down.doc.fill" : "arrow.down.doc")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
+            if empty, !isEditing {
+                Text("Paste a meeting plan or attach a file")
+                    .font(.callout)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { isEditing = true }
+                    .accessibilityAddTraits(.isButton)
+            } else {
+                TextField("Paste a meeting plan or attach a file", text: $planText, axis: .vertical)
+                    .textFieldStyle(.plain)
+                    .font(.callout)
+                    .lineLimit(1...10)
+                    .focused(focused)
+                    .onAppear {
+                        guard isEditing else { return }
+                        DispatchQueue.main.async { focused.wrappedValue = true }
+                    }
             }
-            TextField("Paste a plan or drop a file", text: $planText, axis: .vertical)
-                .textFieldStyle(.plain)
-                .font(.callout)
-                .lineLimit(1...10)
-                .focused(focused)
             if empty {
-                Spacer(minLength: 8)
-                Button("Choose file", action: onChooseFile)
-                    .buttonStyle(.bordered)
-                    .help("TXT, Markdown, PDF or DOCX")
+                Button(action: onChooseFile) {
+                    Image(systemName: "paperclip")
+                        .font(.body)
+                        .padding(4)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .help("Attach a file: TXT, Markdown, PDF or DOCX")
+                .accessibilityLabel("Attach a file")
             }
+        }
+        .onChange(of: focused.wrappedValue) { _, isFocused in
+            if !isFocused { isEditing = false }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, empty ? 0 : 12)

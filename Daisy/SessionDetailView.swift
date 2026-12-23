@@ -96,6 +96,8 @@ struct SessionDetailView: View {
     @State private var isApplyingTemplate = false
     /// Copy or Insert asked for while the follow-up still has `[?]` in it.
     @State private var unfilledFollowUp: FollowUpUse?
+    /// Where the system share picker opens from: the «Share» button.
+    @State private var shareAnchor = SharePickerAnchor()
     /// The follow-up being edited in place; nil when it isn't.
     @State private var followUpDraft: String?
     @State private var confirmDelete = false
@@ -254,9 +256,7 @@ struct SessionDetailView: View {
                         accessory: {
                             HStack(spacing: 12) {
                                 summaryTemplateMenu
-                                recapButtons
-                                stepsSendMenu
-                                stepsInsertMenu
+                                shareMenu
                             }
                         }
                     ) {
@@ -1620,64 +1620,70 @@ struct SessionDetailView: View {
         return String(localized: "Open a mail or a chat, then come back.")
     }
 
-    /// Every next step, one by one or all together, into the app used last.
+    /// One «Share» for everything that leaves the summary (Egor 23.12): the
+    /// recap by mail, the steps as one text, one step to a destination,
+    /// and the steps into the app used last.
     @ViewBuilder
-    private var stepsInsertMenu: some View {
+    private var shareMenu: some View {
         if let steps = session.summary?.actionItems, !steps.isEmpty {
             Menu {
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    Button(step.count > 80 ? String(step.prefix(80)) + "…" : step) {
-                        insertStep(index, step)
-                    }
+                // Backlog 24 М-1: the recap to the people who were there,
+                // and the steps as one text for anywhere else.
+                Button {
+                    ActionRouting.composeRecap(for: session)
+                } label: {
+                    Label(String(localized: "Email the Recap"), systemImage: "envelope")
                 }
-                if steps.count > 1 {
-                    Divider()
-                    Button(String(localized: "All Next Steps")) {
-                        let all = steps.map { "• " + $0 }.joined(separator: "\n")
-                        Task {
-                            guard let app = await CursorInsert.insert(all) else { return }
-                            for index in steps.indices { markPasted(index, into: app) }
-                        }
-                    }
+                Button {
+                    shareAnchor.share(ActionRouting.stepsText(of: session))
+                } label: {
+                    Label(String(localized: "Share Next Steps…"), systemImage: "square.and.arrow.up")
                 }
+                Divider()
+                stepsSendMenu(steps)
+                stepsInsertMenu(steps)
             } label: {
-                Label(insertTitle, systemImage: "text.cursor")
+                Image(systemName: "square.and.arrow.up")
             }
             .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
             .fixedSize()
-            .disabled(PreviousAppTracker.shared.name == nil)
-            .help(insertHelp)
+            .background(SharePickerAnchorView(anchor: shareAnchor))
+            .help(String(localized: "Share"))
         }
     }
 
-    /// Backlog 24 М-1: the recap to the people who were there, and the
-    /// steps as one text for anywhere else.
+    /// Every next step, one by one or all together, into the app used last.
     @ViewBuilder
-    private var recapButtons: some View {
-        if let summary = session.summary, !summary.actionItems.isEmpty {
-            Button {
-                ActionRouting.composeRecap(for: session)
-            } label: {
-                Image(systemName: "envelope")
+    private func stepsInsertMenu(_ steps: [String]) -> some View {
+        Menu {
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                Button(step.count > 80 ? String(step.prefix(80)) + "…" : step) {
+                    insertStep(index, step)
+                }
             }
-            .buttonStyle(.borderless)
-            .help(session.meetingAttendeeEmails.isEmpty
-                  ? String(localized: "Mail the decisions and next steps — add the recipients yourself.")
-                  : String(localized: "Mail the decisions and next steps to the meeting's attendees."))
-            ShareLink(item: ActionRouting.stepsText(of: session)) {
-                Image(systemName: "square.and.arrow.up")
+            if steps.count > 1 {
+                Divider()
+                Button(String(localized: "All Next Steps")) {
+                    let all = steps.map { "• " + $0 }.joined(separator: "\n")
+                    Task {
+                        guard let app = await CursorInsert.insert(all) else { return }
+                        for index in steps.indices { markPasted(index, into: app) }
+                    }
+                }
             }
-            .buttonStyle(.borderless)
-            .help(String(localized: "Share the next steps as one text."))
+        } label: {
+            Label(insertTitle, systemImage: "text.cursor")
         }
+        .disabled(PreviousAppTracker.shared.name == nil)
     }
 
     /// Backlog 24 М-14: one step to Notion or a Connections destination.
     @ViewBuilder
-    private var stepsSendMenu: some View {
+    private func stepsSendMenu(_ steps: [String]) -> some View {
         let destinations = ActionRouting.destinations
         let trackers = ActionRouting.trackers(for: session)
-        if let steps = session.summary?.actionItems, !steps.isEmpty, !destinations.isEmpty || !trackers.isEmpty {
+        if !destinations.isEmpty || !trackers.isEmpty {
             Menu {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     Menu(step.count > 80 ? String(step.prefix(80)) + "…" : step) {
@@ -1699,9 +1705,6 @@ struct SessionDetailView: View {
             } label: {
                 Label(String(localized: "Send a Step"), systemImage: "paperplane")
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .help(String(localized: "Sends one next step — not the whole meeting — to Notion or a destination in Connections."))
         }
     }
 
@@ -1712,9 +1715,11 @@ struct SessionDetailView: View {
             Button {
                 useFollowUp(.insert)
             } label: {
-                Label(insertTitle, systemImage: "text.cursor")
+                // No caption on the row's buttons (Egor 23.12); the tip names the app.
+                Image(systemName: "text.cursor")
             }
             .buttonStyle(.borderless)
+            .accessibilityLabel(insertTitle)
             .keyboardShortcut("v", modifiers: [.command, .shift])
             .disabled(PreviousAppTracker.shared.name == nil)
             .help(insertHelp)
@@ -4028,4 +4033,30 @@ private struct SpeakerNameRow: View {
             onCommit(trimmed)
         }
     }
+}
+
+// MARK: - The system share picker, from a menu item
+
+/// Holds the view the picker opens from. A `ShareLink` inside a `Menu` has
+/// nothing to anchor to on macOS, so the item asks this instead.
+@MainActor
+final class SharePickerAnchor {
+    weak var view: NSView?
+
+    func share(_ text: String) {
+        guard let view, view.window != nil else { return }
+        NSSharingServicePicker(items: [text]).show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
+    }
+}
+
+struct SharePickerAnchorView: NSViewRepresentable {
+    let anchor: SharePickerAnchor
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        anchor.view = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) { anchor.view = view }
 }
