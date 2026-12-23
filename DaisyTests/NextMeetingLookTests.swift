@@ -118,6 +118,9 @@ private func states() -> [(String, LookState)] {
     m.meeting = meeting(L("Созвон", "Catch-up call"), at(12, 25), at(13, 0), people: [])
     m.noHistory = NextMeetingNoHistory(hasPeople: false, options: linkOptions())
     s.append(("14-no-history-no-people", m))
+    // 23.12: «Record» fills in from five minutes before the start.
+    m = base; m.meeting = meeting(title, at(10, 9), at(10, 55), people: people); m.plan = .absent
+    s.append(("16-today-in-four-minutes", m))
     m = base; m.phase = .tomorrow
     m.meeting = meeting(title, at(10, 0, dayOffset: 1), at(11, 0, dayOffset: 1), people: people)
     s.append(("09-tomorrow-first-meeting", m))

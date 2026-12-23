@@ -312,4 +312,20 @@ struct NextMeetingTests {
             .linkedEventExternalID == "series-9@google.com")
         #expect(try parse("daisy_event_title: \"Weekly\"", id: "2026-11-25T11-00-00Z").linkedEventExternalID == nil)
     }
+
+    // MARK: - «Record» in the block (Egor 23.12)
+
+    @Test func recordFillsInFiveMinutesBeforeTheStart() {
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        func prominent(_ phase: NextMeeting.Phase, minutesBefore: Double) -> Bool {
+            NextMeetingCard<EmptyView, EmptyView>.recordIsProminent(
+                phase: phase, start: start, now: start.addingTimeInterval(-minutesBefore * 60))
+        }
+        #expect(!prominent(.upcoming, minutesBefore: 25))
+        #expect(!prominent(.upcoming, minutesBefore: 5.5))
+        #expect(prominent(.upcoming, minutesBefore: 5))
+        #expect(prominent(.upcoming, minutesBefore: 1))
+        #expect(prominent(.started, minutesBefore: -3))
+        #expect(!prominent(.tomorrow, minutesBefore: 1))
+    }
 }

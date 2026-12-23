@@ -22387,12 +22387,18 @@
         }
       }
     },
-    "Share the next steps as one text." : {
+    "Share Next Steps…" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share Next Steps…"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поделиться шагами одним текстом."
+            "value" : "Поделиться шагами…"
           }
         }
       }
@@ -27746,6 +27752,22 @@
         }
       }
     },
+    "Email the Recap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email the Recap"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итоги письмом"
+          }
+        }
+      }
+    },
     "Continue with email" : {
       "localizations" : {
         "ru" : {
@@ -29506,34 +29528,50 @@
         }
       }
     },
-    "Paste a plan or drop a file" : {
+    "Paste a meeting plan or attach a file" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste a plan or drop a file"
+            "value" : "Paste a meeting plan or attach a file"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вставь план или перетащи файл"
+            "value" : "Вставь план встречи или прикрепи файл"
           }
         }
       }
     },
-    "Choose file" : {
+    "Attach a file: TXT, Markdown, PDF or DOCX" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose file"
+            "value" : "Attach a file: TXT, Markdown, PDF or DOCX"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать файл"
+            "value" : "Прикрепить файл: TXT, Markdown, PDF или DOCX"
+          }
+        }
+      }
+    },
+    "Attach a file" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach a file"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прикрепить файл"
           }
         }
       }
