@@ -40,7 +40,7 @@ struct AnalyticsShareSheet: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Share analytics")
-                    .font(.title2.weight(.semibold))
+                    .font(.daisyTitle)
                 Text("A public-safe card with aggregate activity only. Meeting names, people, projects and AI usage are not included.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -192,7 +192,7 @@ struct AnalyticsShareCard: View {
     ) -> some View {
         VStack(spacing: 5) {
             Text(value)
-                .font(.title2.weight(.semibold))
+                .font(.daisyTitle)
                 .foregroundStyle(Color(hex: 0x242422))
                 .monospacedDigit()
                 .lineLimit(1)

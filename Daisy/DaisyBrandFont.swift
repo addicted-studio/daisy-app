@@ -38,6 +38,8 @@ enum DaisyBrandFont {
 extension Font {
     /// Screen title or greeting: Onest at the Mac’s large-title size.
     static var daisyLargeTitle: Font { DaisyBrandFont.font(size: 28) }
+    /// The heading of a sheet or a window, at the Mac’s title2 size.
+    static var daisyTitle: Font { DaisyBrandFont.font(size: 17) }
     /// A large number on a stat tile.
     static var daisyStat: Font { DaisyBrandFont.font(size: 22) }
     /// Any other display size.

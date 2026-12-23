@@ -131,7 +131,7 @@ struct MeetingPreparationSheet: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(meeting.title)
-                        .font(.title2.weight(.semibold))
+                        .font(.daisyTitle)
                         .foregroundStyle(Color.daisyTextPrimary)
                     Text(meetingTime)
                         .font(.callout)

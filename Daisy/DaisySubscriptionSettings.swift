@@ -367,7 +367,7 @@ struct DaisySignInSheet: View {
                 switch purpose {
                 case .account:
                     Text("Sign in to Daisy")
-                        .font(.title2.weight(.semibold))
+                        .font(.daisyTitle)
                     Text("The Daisy Subscription belongs to your account, not to this Mac. Recording and transcription work without signing in")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -375,7 +375,7 @@ struct DaisySignInSheet: View {
                     // Egor 30.11: «Оформить подписку» signed out must say why
                     // an account comes first, and go on to the payment.
                     Text("Sign in first")
-                        .font(.title2.weight(.semibold))
+                        .font(.daisyTitle)
                     Text("The subscription belongs to your Daisy account. Once you're signed in, the payment page opens")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

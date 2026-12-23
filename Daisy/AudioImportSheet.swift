@@ -231,7 +231,7 @@ struct AudioImportSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(headline)
-                    .font(.title2.weight(.semibold))
+                    .font(.daisyTitle)
                 if let source = batch.link {
                     Text("Daisy downloads the file from \(source.serviceName) to this Mac and transcribes it here. It doesn't pass through any Daisy server")
                         .foregroundStyle(.secondary)
