@@ -583,13 +583,13 @@ struct MainView: View {
             sidebar
                 .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
         } content: {
-            LibraryListColumn(model: model)
+            LibraryListColumn(model: model, recording: session)
                 // Fixed width (single value) → the list/detail divider is
                 // not draggable; the centre column stays put (Egor).
                 .navigationSplitViewColumnWidth(320)
                 .id(nav.section)
         } detail: {
-            LibraryDetailColumn(model: model)
+            LibraryDetailColumn(model: model, recording: session)
                 // Sane minimum so the transcript pane isn't over-wide at
                 // its floor; flexes to fill the remaining window width.
                 .navigationSplitViewColumnWidth(min: 420, ideal: 640)
