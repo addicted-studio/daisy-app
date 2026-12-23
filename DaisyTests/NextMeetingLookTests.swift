@@ -162,6 +162,7 @@ private struct LookCard: View {
         NextMeetingCard(
             meeting: state.meeting, phase: state.phase, now: lookNow, tasks: state.tasks,
             showsBrief: state.brief != nil,
+            briefIsLoading: state.brief == .loading,
             noHistory: state.noHistory,
             brief: {
                 if let look = state.brief { PreMeetingBriefCompact(look: look, questions: state.questions) }

@@ -323,12 +323,8 @@ struct PreMeetingBriefCompact: View {
     var body: some View {
         switch look {
         case .loading:
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Assembling from your past meetings…")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
+            // No spinner (Egor 23.12): the brief shows up when it is ready.
+            Color.clear.frame(height: 0)
         case .ready(let brief):
             ready(brief)
         case .consent(let provider):
