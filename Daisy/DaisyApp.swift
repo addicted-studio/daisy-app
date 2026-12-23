@@ -502,15 +502,9 @@ private struct CompactMenuItems: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        // The running recording's page in the Library: the live
-        // transcript this menu has no room for.
-        if let liveID = session.libraryLiveID {
-            Button {
-                AppNavigation.shared.openInLibrary(liveID)
-                openWindow(id: "main")
-                NSApp.activate(ignoringOtherApps: true)
-            } label: { Label("Open recording", systemImage: "waveform") }
-        }
+        // Record and Stop, the upcoming meetings, the language and the
+        // states the window alone used to show (MenuBarMenu.swift).
+        MenuBarMenuItems(session: session, settings: settings)
         Button {
             Task { await session.runSummary() }
         } label: { Label("Summarize now", systemImage: "sparkles") }

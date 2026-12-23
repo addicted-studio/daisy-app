@@ -29949,6 +29949,26 @@
           }
         }
       }
+    },
+    "Recording language" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык записи"
+          }
+        }
+      }
+    },
+    "Record “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать «%@»"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
