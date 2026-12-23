@@ -20,6 +20,7 @@
 //  still exists and shows the same session; it goes in a later release.
 //
 
+import EventKit
 import SwiftUI
 
 // MARK: - Which recording the Library shows as live
