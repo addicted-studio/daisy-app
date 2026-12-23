@@ -360,11 +360,13 @@ final class CloudDictation {
     }
 
     /// The words the stream is told to expect: the person's vocabulary
-    /// first, then the terms, names and abbreviations Daisy writes.
+    /// first, then the terms, names and abbreviations Daisy writes, and
+    /// the plain words the service takes for a name («хиро» for Jira).
     nonisolated static func terms(vocabulary: [String], trained: [String] = trainedTerms, limit: Int = 800) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
-        for term in vocabulary + trained + BrandCorrections.entries.map(\.latin) + SpokenAbbreviations.entries.map(\.written) {
+        for term in vocabulary + trained + BloomCandidates.spokenPlainTerms
+            + BrandCorrections.entries.map(\.latin) + SpokenAbbreviations.entries.map(\.written) {
             let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty, trimmed.count <= 64, seen.insert(trimmed.lowercased()).inserted else { continue }
             out.append(trimmed)
