@@ -68,6 +68,15 @@ struct NextMeetingBlock: View {
             if case .noHistory = briefs.state(for: meeting) { return false }
             return true
         }()
+        // Nothing is drawn while the brief is being written (Egor 23.12):
+        // it appears when it is ready.
+        let briefIsLoading: Bool = {
+            guard settings.preMeetingBriefEnabled else { return false }
+            switch briefs.state(for: meeting) {
+            case .idle, .generating: return true
+            default: return false
+            }
+        }()
         return NextMeetingCard(
             meeting: meeting,
             phase: choice.phase,
@@ -82,6 +91,7 @@ struct NextMeetingBlock: View {
             onOpen: { onOpenMeeting(meeting) },
             onToggleTask: { item in actionItems.setDone(item, done: !item.isDone) },
             showsBrief: showsBrief,
+            briefIsLoading: briefIsLoading,
             noHistory: noHistory(for: choice, history: history, now: now),
             brief: {
                 PreMeetingBriefSummary(
@@ -186,6 +196,9 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
     var onToggleTask: (TrackedActionItem) -> Void = { _ in }
     /// False when there is no history with these people: no brief section.
     var showsBrief = true
+    /// The brief is being written: its view is kept, so it goes on being
+    /// asked for, but takes no room and has no section yet.
+    var briefIsLoading = false
     /// The line that says no past recordings were found, and lets the
     /// person link one; nil when there are some.
     var noHistory: NextMeetingNoHistory? = nil
@@ -210,7 +223,12 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
                 divider
                 taskList
             }
-            if showsBrief {
+            if showsBrief, briefIsLoading {
+                brief()
+                    .frame(height: 0)
+                    .padding(.top, -12)
+                    .accessibilityHidden(true)
+            } else if showsBrief {
                 divider
                 VStack(alignment: .leading, spacing: 8) {
                     NextMeetingSectionLabel(title: "Brief")
@@ -230,10 +248,12 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(eyebrow)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .textCase(.uppercase)
+                if let eyebrow {
+                    Text(eyebrow)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
+                }
                 Button(action: onOpen) {
                     Text(meeting.title)
                         .font(.title3.weight(.semibold))
@@ -285,9 +305,11 @@ struct NextMeetingCard<Brief: View, Plan: View>: View {
         }
     }
 
-    private var eyebrow: LocalizedStringKey {
+    /// Only a meeting that is on says so; the next one needs no caption
+    /// over its title (Egor 23.12).
+    private var eyebrow: LocalizedStringKey? {
         switch phase {
-        case .upcoming, .tomorrow: "Next meeting"
+        case .upcoming, .tomorrow: nil
         case .started, .recording: "Happening now"
         }
     }
