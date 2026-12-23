@@ -381,13 +381,13 @@ struct LiveRecordingPage<EventMenu: View, Warnings: View>: View {
 
     // MARK: Transcript
 
-    private static let liveWindowCount = 200
+    private var liveWindowCount: Int { 200 }
 
     @ViewBuilder
     private func transcript(proxy: ScrollViewProxy) -> some View {
         let display = segments
-        let windowed = display.count > Self.liveWindowCount
-            ? Array(display.suffix(Self.liveWindowCount))
+        let windowed = display.count > liveWindowCount
+            ? Array(display.suffix(liveWindowCount))
             : display
         let lastTranslation = display.last.flatMap(translationFor) ?? ""
         let autoscrollKey = "\(display.count)\u{1F}\(display.last?.text ?? "")\u{1F}\(lastTranslation)"
