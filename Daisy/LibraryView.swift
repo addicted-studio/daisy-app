@@ -137,6 +137,9 @@ final class LibraryModel {
 /// trailing edge). All selection/filter state is in the shared `model`.
 struct LibraryListColumn: View {
     @Bindable var model: LibraryModel
+    /// The app's recording session: its running recording gets a row at
+    /// the top of the list (`LiveRecordingRow`). Nil in previews.
+    var recording: RecordingSession? = nil
     @Bindable var store = SessionStore.shared
     @Bindable var folders = FolderStore.shared
     @State private var isImportTargeted = false
@@ -151,6 +154,9 @@ struct LibraryListColumn: View {
     private var importRunner: AudioImportRunner { .shared }
 
     private var scope: LibraryScope { model.scope }
+
+    /// The recording running right now, when the Library shows one.
+    private var liveID: String? { recording?.libraryLiveID }
 
     /// "Transcribing 2 of 5 · acme — Loading the selected model": the
     /// batch position plus what the audio pipeline is doing right now
@@ -469,7 +475,9 @@ struct LibraryListColumn: View {
 
     private func consumePendingSelection() {
         guard let pending = AppNavigation.shared.pendingLibrarySelection else { return }
-        if store.sessions.contains(where: { $0.id == pending }) {
+        if pending == liveID {
+            model.selectedIDs = [pending]
+        } else if store.sessions.contains(where: { $0.id == pending }) {
             // A link to a row the current filters hide (a `daisy://` link,
             // a toast's «Open» after the person narrowed the list) clears
             // them: the detail pane must not show a row the list lacks.
@@ -686,6 +694,19 @@ struct LibraryListColumn: View {
             //   • Shift-click → extend selection from anchor to this row
             // (matches Finder / Mail conventions). Anchor is the last
             // row that was selected by a bare click.
+            if let recording, let liveID {
+                LiveRecordingRow(session: recording)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 4)
+                    .modifier(LibraryRowHighlight(isSelected: model.selectedIDs == [liveID]))
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.selectedIDs = [liveID] }
+                    // The List's own row insets, so the row lines up with
+                    // the ones below it.
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 2)
+            }
+
             List {
                 ForEach(filteredSessions) { session in
                     SessionRow(
@@ -947,6 +968,12 @@ struct LibraryListColumn: View {
             // re-scanning every transcript on each keystroke.
             pool = store.sessionsMatching(trimmed, in: pool)
         }
+        // The running recording has its own row above the list. A refresh
+        // in the middle of it also reads the folder from disk, as «Audio
+        // without transcript»: that second row is left out.
+        if let liveID {
+            pool.removeAll { $0.id == liveID }
+        }
         return pool
     }
 
@@ -1169,7 +1196,7 @@ struct LibraryListColumn: View {
         // have.
         let visible = visibleBeforeTagFilter
         model.selectedIDs = model.selectedIDs.filter { id in
-            visible.contains { $0.id == id }
+            id == liveID || visible.contains { $0.id == id }
         }
     }
 
@@ -1184,9 +1211,28 @@ struct LibraryListColumn: View {
 struct LibraryDetailColumn: View {
     @Bindable var model: LibraryModel
     @Bindable var store = SessionStore.shared
+    /// The app's recording session, for the running recording's page.
+    var recording: RecordingSession? = nil
+
+    /// The selected row is the recording that is running (or was a
+    /// moment ago and is not in the store yet).
+    private var liveRecording: RecordingSession? {
+        guard let recording, model.selectedIDs.count == 1,
+              let id = model.selectedIDs.first,
+              LiveRecordingPlace.showsLivePage(
+                selectedID: id,
+                liveID: recording.libraryLiveID,
+                sessionDirectoryName: recording.sessionDirectory?.lastPathComponent,
+                isDictation: recording.currentMode == .dictation,
+                storeHasRow: store.sessions.contains { $0.id == id }
+              ) else { return nil }
+        return recording
+    }
 
     var body: some View {
-        if let session = model.singleSelected {
+        if let liveRecording {
+            LiveRecordingView(session: liveRecording)
+        } else if let session = model.singleSelected {
             SessionDetailView(initialSession: session)
         } else if model.visibleSelectionCount > 1 {
             multiSelectDetail
