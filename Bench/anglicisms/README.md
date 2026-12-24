@@ -94,6 +94,24 @@ the 431 terms of the app (Soniox console), so 620 clips are about $4.4, not the 
 The run of 24.12.2026 counted sound only, sent 402 clips with terms (about $2.8) and stopped when the
 balance ran out; the pass without terms was never run.
 
+## The fix and the retraining (24.12.2026)
+
+`results-2026-12-24-fix.md` has the figures. Bloom now leaves the loanwords of `BloomLoanwords.swift`
+alone; `stage` marks an offer the list stops as `"loan"`, and `compare.py` counts every bench with the
+list and without, for one classifier or several:
+
+```sh
+ANGL_STAGE=$W/stage python3 -I compare.py $W/terms.json ru.jsonl private/ru-real.jsonl -- old=$W/scored-old new=$W/scored-new
+```
+
+A scored folder holds `score_cls.py`'s output for the `stage` files of this set (angl), the word probe,
+the held words and the four old benches of scripts/bloom (live, main, ho, big).
+
+The classifier was also taught on loanwords (`scripts/bloom/cls_loanwords.py`: words split into test,
+held and train families, so no word of this set is in the rows) and not taken: it fixed a fifth of the
+held words and rewrote more names. `ml/*.jsonl` are 35 phrases each in Ukrainian, German, Spanish and
+French with loanwords and no term; `ml_check.py` counts what a classifier swaps in them.
+
 ## What it can't tell
 
 - The voice is synthetic: clear, always the same, and it reads English words its own way. Daisy keeps no
