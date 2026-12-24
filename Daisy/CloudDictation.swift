@@ -359,20 +359,68 @@ final class CloudDictation {
         }
     }
 
-    /// The words the stream is told to expect: the person's vocabulary
-    /// first, then the terms, names and abbreviations Daisy writes, and
-    /// the plain words the service takes for a name («хиро» for Jira).
-    nonisolated static func terms(vocabulary: [String], trained: [String] = trainedTerms, limit: Int = 800) -> [String] {
+    /// The words the stream is told to expect. Every one is paid for with
+    /// each dictation, as text the service reads before the sound: all 430
+    /// the app knows came to 2,000 tokens, $0.008 a dictation and thirty
+    /// times the sound of a six-second one (the service's usage log,
+    /// 19–24.12.2026). So a short list: the person's vocabulary first, the
+    /// plain words the service takes for a name («хиро» for Jira), then the
+    /// terms, names and abbreviations Daisy writes that this person has
+    /// dictated, the most used first. A term never dictated is left to the
+    /// rules and Bloom after the text.
+    nonisolated static func terms(vocabulary: [String], trained: [String] = trainedTerms, dictated: [String] = [],
+                                  limit: Int = 40, characters: Int = 320) -> [String] {
         var seen = Set<String>()
         var out: [String] = []
-        for term in vocabulary + trained + BloomCandidates.spokenPlainTerms
-            + BrandCorrections.entries.map(\.latin) + SpokenAbbreviations.entries.map(\.written) {
+        var room = characters
+        func take(_ term: String) {
             let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, trimmed.count <= 64, seen.insert(trimmed.lowercased()).inserted else { continue }
+            guard out.count < limit, !trimmed.isEmpty, trimmed.count <= 64, trimmed.count <= room,
+                  seen.insert(trimmed.lowercased()).inserted else { return }
             out.append(trimmed)
-            if out.count == limit { break }
+            room -= trimmed.count
         }
+        for term in vocabulary + BloomCandidates.spokenPlainTerms { take(term) }
+        let uses = Self.uses(in: dictated)
+        guard !uses.isEmpty else { return out }
+        let known = trained + BrandCorrections.entries.map(\.latin) + SpokenAbbreviations.entries.map(\.written)
+        let ranked = known.enumerated()
+            .compactMap { index, term -> (term: String, uses: Int, index: Int)? in
+                let key = Self.words(of: term).joined(separator: " ")
+                guard let count = uses[key] else { return nil }
+                return (term, count, index)
+            }
+            .sorted { $0.uses != $1.uses ? $0.uses > $1.uses : $0.index < $1.index }
+        for entry in ranked { take(entry.term) }
         return out
+    }
+
+    /// How often each word and pair of words stands in the texts.
+    nonisolated static func uses(in texts: [String]) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for text in texts {
+            let words = Self.words(of: text)
+            for (index, word) in words.enumerated() {
+                counts[word, default: 0] += 1
+                if index + 1 < words.count { counts[word + " " + words[index + 1], default: 0] += 1 }
+            }
+        }
+        return counts
+    }
+
+    nonisolated private static func words(of text: String) -> [String] {
+        text.lowercased().split { !($0.isLetter || $0.isNumber) }.map(String.init)
+    }
+
+    /// The list for this person, built again at most every ten minutes:
+    /// the history is up to 2,000 dictations.
+    @ObservationIgnored private var listed: (terms: [String], at: Date, vocabulary: [String])?
+    private func personalTerms(now: Date = Date()) -> [String] {
+        let vocabulary = DictationDictionary.shared.biasTerms()
+        if let listed, listed.vocabulary == vocabulary, now.timeIntervalSince(listed.at) < 600 { return listed.terms }
+        let terms = Self.terms(vocabulary: vocabulary, dictated: DictationHistory.shared.entries.map(\.text))
+        listed = (terms, now, vocabulary)
+        return terms
     }
 
     /// The take for a dictation that starts now, or nil when this one
@@ -381,7 +429,7 @@ final class CloudDictation {
         guard takesDictation else { return nil }
         let config = CloudDictationTake.Config(
             languageHints: language.map { [$0] } ?? [],
-            terms: Self.terms(vocabulary: DictationDictionary.shared.biasTerms()))
+            terms: personalTerms())
         let take = CloudDictationTake(
             config: config,
             key: { try await CloudDictation.shared.key() },

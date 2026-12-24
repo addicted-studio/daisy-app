@@ -250,18 +250,34 @@ struct CloudDictationSwitchTests {
         #expect(DictationModelGate.launchPreload(engine: .parakeet, hasCompleteParakeet: true, skip: false, held: []) == [.parakeet, .whisper])
     }
 
-    @Test func theStreamIsToldThePersonsWordsFirstThenTheNamesDaisyWrites() {
+    @Test func theStreamIsToldThePersonsWordsAndTheNamesTheyDictate() {
+        let dictated = ["Залей это на GitHub и в Google Docs", "Открой github", "ОГРНИП нужен завтра", "просто слова"]
         let terms = CloudDictation.terms(vocabulary: ["Karto", " figma ", "", "Очень-длинное-" + String(repeating: "слово", count: 20)],
-                                         trained: ["ОКВЭД", "Karto"])
-        #expect(Array(terms.prefix(3)) == ["Karto", "figma", "ОКВЭД"])
-        // The app's own trained dictionaries are in by default.
-        #expect(CloudDictation.trainedTerms.contains("ОГРНИП") && CloudDictation.trainedTerms.count > 300)
+                                         trained: ["ОКВЭД", "Karto", "ОГРНИП", "Google Docs"], dictated: dictated)
+        // The person's words first, then «хиро», or the service writes Jira for it (Egor, 23.12).
+        #expect(Array(terms.prefix(3)) == ["Karto", "figma", "хиро"])
+        // Then what they have dictated, the most used first; a pair of words counts.
+        #expect(terms.contains("GitHub") && terms.contains("ОГРНИП") && terms.contains("Google Docs"))
+        #expect(terms.firstIndex(of: "GitHub")! < terms.firstIndex(of: "ОГРНИП")!)
+        // Never dictated: left to the rules and Bloom.
+        #expect(!terms.contains("ОКВЭД") && !terms.contains("Jira"))
         #expect(terms.filter { $0.lowercased() == "figma" }.count == 1)
-        #expect(terms.contains("GitHub") && terms.contains("ОГРНИП"))
-        // «хиро», or the service writes Jira for it (Egor, 23.12); Jira stays a term.
-        #expect(terms.contains("хиро") && terms.contains("Jira"))
         #expect(terms.allSatisfy { $0.count <= 64 })
-        #expect(CloudDictation.terms(vocabulary: ["Karto"], limit: 3).count == 3)
+        #expect(CloudDictation.trainedTerms.contains("ОГРНИП") && CloudDictation.trainedTerms.count > 300)
+    }
+
+    @Test func theListStaysShortWhateverThePersonDictated() {
+        // No history: the vocabulary and the plain words only.
+        #expect(CloudDictation.terms(vocabulary: ["Karto"]) == ["Karto", "хиро"])
+        // Everything the app knows, dictated: forty terms and 320 characters at most.
+        let all = CloudDictation.trainedTerms
+        let terms = CloudDictation.terms(vocabulary: ["Karto"], dictated: [all.joined(separator: " ")])
+        #expect(terms.count <= 40 && terms.count > 20)
+        #expect(terms.reduce(0) { $0 + $1.count } <= 320)
+        #expect(CloudDictation.terms(vocabulary: ["Karto"], dictated: [all.joined(separator: " ")], limit: 3).count == 3)
+        // A long vocabulary is cut too.
+        let many = (0..<200).map { "Слово\($0)" }
+        #expect(CloudDictation.terms(vocabulary: many).count <= 40)
     }
 }
 
