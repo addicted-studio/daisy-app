@@ -354,7 +354,7 @@ struct SessionDetailView: View {
                 }
                 if session.transcriptURL != nil, session.contentState != .inCloud {
                     CollapsibleBlock(
-                        title: "Transcript",
+                        title: String(localized: "Transcript"),
                         storageKey: "daisy.session.detail.transcriptExpanded",
                         copyLabel: "Copy transcript",
                         copyText: { mappedTranscriptText },
@@ -2153,6 +2153,11 @@ struct SessionDetailView: View {
                 }
             } else if mappedTranscriptText.isEmpty {
                 Text("Empty recording — nothing was transcribed")
+                    .font(.body)
+                    .foregroundStyle(.tertiary)
+            } else if let notice = TranscriptSpeech.soleNotice(in: mappedTranscriptText) {
+                // «No speech detected» alone: a line, not a pane.
+                Text(notice)
                     .font(.body)
                     .foregroundStyle(.tertiary)
             } else {

@@ -121,6 +121,16 @@ struct TranscriptSpeechTests {
         #expect(!TranscriptSpeech.hasSpeech(linksOnly + "_No speech detected._\n"))
     }
 
+    @Test("a body that is one italic note is shown as its words, no marks, no final period")
+    func soleNotice() {
+        #expect(TranscriptSpeech.soleNotice(in: "_No speech detected._\n") == "No speech detected")
+        #expect(TranscriptSpeech.soleNotice(in: "\n_Речь не обнаружена._\n\n") == "Речь не обнаружена")
+        #expect(TranscriptSpeech.soleNotice(in: "_No speech detected._\n\n**[0:07 · Alex]** Hi") == nil)
+        #expect(TranscriptSpeech.soleNotice(in: "Hi") == nil)
+        #expect(TranscriptSpeech.soleNotice(in: "") == nil)
+        #expect(TranscriptSpeech.soleNotice(in: "_one_ and _two_") == nil)
+    }
+
     @Test("a stamped line is speech, stamp removed")
     func stampedLine() {
         let text = linksOnly + "**[0:07 · Alex]** Let's go through the roadmap.\n"
