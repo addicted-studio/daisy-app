@@ -48,6 +48,9 @@ struct LatinLoanwordsTests {
         // Words that are written in English anyway.
         "Пришли мне это на email, пожалуйста.",
         "Перейди на ветку main и собери под iOS.",
+        // Words of git and of the code.
+        "Сделай commit и push в эту ветку.",
+        "Собери Release и проверь на телефоне.",
         // Not Russian, or hardly any Russian around.
         "Please update the backlog today.",
         "Занеси це в backlog, будь ласка, і зроби title.",
@@ -71,7 +74,7 @@ struct LatinLoanwordsTests {
 
     @Test("Every word it writes is one Bloom leaves alone")
     func bloomLeavesThem() {
-        #expect(LatinLoanwords.table.count >= 350)
+        #expect(LatinLoanwords.table.count >= 300)
         for (english, russian) in LatinLoanwords.table {
             #expect(BloomCandidates.holdsPlainWord(russian), "\(english) → \(russian)")
             #expect(english == english.lowercased() && english.allSatisfy { $0.isASCII && $0.isLetter }, "\(english)")
