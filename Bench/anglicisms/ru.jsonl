@@ -1,0 +1,176 @@
+{"id": "s-it-01", "source": "synthetic", "category": "it", "gold": "Нужно пофиксить баг в продакшене до релиза.", "anglicisms": ["пофиксить", "баг", "продакшене", "релиза"]}
+{"id": "s-it-02", "source": "synthetic", "category": "it", "gold": "Я закинул таску в бэклог, посмотри после стендапа.", "anglicisms": ["таску", "бэклог", "стендапа"]}
+{"id": "s-it-03", "source": "synthetic", "category": "it", "gold": "Сделай ревью моего пул-реквеста, там маленький фикс.", "anglicisms": ["ревью", "пул-реквеста", "фикс"]}
+{"id": "s-it-04", "source": "synthetic", "category": "it", "gold": "После мержа упал билд, смотрю логи.", "anglicisms": ["мержа", "билд", "логи"]}
+{"id": "s-it-05", "source": "synthetic", "category": "it", "gold": "Фича уже на стейдже, можно тестить.", "anglicisms": ["фича", "стейдже", "тестить"]}
+{"id": "s-it-06", "source": "synthetic", "category": "it", "gold": "Надо обновить токен и перезапустить сервер.", "anglicisms": ["токен", "сервер"]}
+{"id": "s-it-07", "source": "synthetic", "category": "it", "gold": "Этот эндпоинт отдаёт пятисотую, проверь бэкенд.", "anglicisms": ["эндпоинт", "бэкенд"]}
+{"id": "s-it-08", "source": "synthetic", "category": "it", "gold": "Давай вынесем это в отдельный компонент и добавим пропсы.", "anglicisms": ["пропсы"]}
+{"id": "s-it-09", "source": "synthetic", "category": "it", "gold": "Кэш не сбрасывается после деплоя.", "anglicisms": ["кэш", "деплоя"]}
+{"id": "s-it-10", "source": "synthetic", "category": "it", "gold": "Юзер жмёт на кнопку, а попап не открывается.", "anglicisms": ["юзер", "попап"]}
+{"id": "s-it-11", "source": "synthetic", "category": "it", "gold": "Добавь лоадер, пока грузится дашборд.", "anglicisms": ["лоадер", "дашборд"]}
+{"id": "s-it-12", "source": "synthetic", "category": "it", "gold": "В хедере слетел паддинг, а в футере всё нормально.", "anglicisms": ["хедере", "паддинг", "футере"]}
+{"id": "s-it-13", "source": "synthetic", "category": "it", "gold": "Нужен рефакторинг этого модуля, там сплошные костыли.", "anglicisms": ["рефакторинг"]}
+{"id": "s-it-14", "source": "synthetic", "category": "it", "gold": "Запиши это в тикет и поставь дедлайн на пятницу.", "anglicisms": ["тикет", "дедлайн"]}
+{"id": "s-it-15", "source": "synthetic", "category": "it", "gold": "Промпт слишком длинный, модель съедает много токенов.", "anglicisms": ["промпт", "токенов"]}
+{"id": "s-it-16", "source": "synthetic", "category": "it", "gold": "Сделай бэкап базы перед миграцией.", "anglicisms": ["бэкап"]}
+{"id": "s-it-17", "source": "synthetic", "category": "it", "gold": "Фронтенд готов, ждём апишку от бэкенда.", "anglicisms": ["фронтенд", "апишку", "бэкенда"]}
+{"id": "s-it-18", "source": "synthetic", "category": "it", "gold": "Это бага или фича?", "anglicisms": ["бага", "фича"]}
+{"id": "s-it-19", "source": "synthetic", "category": "it", "gold": "Вебхук не приходит, проверь логи на сервере.", "anglicisms": ["вебхук", "логи", "сервере"]}
+{"id": "s-it-20", "source": "synthetic", "category": "it", "gold": "Поставь брейкпоинт и посмотри, что в стейте.", "anglicisms": ["брейкпоинт", "стейте"]}
+{"id": "s-it-21", "source": "synthetic", "category": "it", "gold": "Нужно замокать ответ сервера для тестов.", "anglicisms": ["замокать", "сервера", "тестов"]}
+{"id": "s-it-22", "source": "synthetic", "category": "it", "gold": "Собери билд и отправь тестировщикам.", "anglicisms": ["билд"]}
+{"id": "s-it-23", "source": "synthetic", "category": "it", "gold": "Репозиторий приватный, дай мне доступ.", "anglicisms": ["репозиторий"]}
+{"id": "s-it-24", "source": "synthetic", "category": "it", "gold": "Скинь скриншот ошибки в чат.", "anglicisms": ["скриншот", "чат"]}
+{"id": "s-it-25", "source": "synthetic", "category": "it", "gold": "У нас упал прод, срочно нужен хотфикс.", "anglicisms": ["прод", "хотфикс"]}
+{"id": "s-it-26", "source": "synthetic", "category": "it", "gold": "Добавь тултип и ховер на эту кнопку.", "anglicisms": ["тултип", "ховер"]}
+{"id": "s-it-27", "source": "synthetic", "category": "it", "gold": "Сделай дропдаун с поиском вместо обычного селекта.", "anglicisms": ["дропдаун", "селекта"]}
+{"id": "s-it-28", "source": "synthetic", "category": "it", "gold": "Поправь лейаут на мобилке, там всё съехало.", "anglicisms": ["лейаут"]}
+{"id": "s-it-29", "source": "synthetic", "category": "it", "gold": "Этот фреймворк слишком тяжёлый для лендинга.", "anglicisms": ["фреймворк", "лендинга"]}
+{"id": "s-it-30", "source": "synthetic", "category": "it", "gold": "Давай добавим дебаг-режим и побольше логов.", "anglicisms": ["дебаг-режим", "логов"]}
+{"id": "s-inflect-01", "source": "synthetic", "category": "inflect", "gold": "Я вчера задеплоил новую версию на прод.", "anglicisms": ["задеплоил", "прод"], "plain": ["версию"]}
+{"id": "s-inflect-02", "source": "synthetic", "category": "inflect", "gold": "Мы уже запушили все изменения в мастер.", "anglicisms": ["запушили"]}
+{"id": "s-inflect-03", "source": "synthetic", "category": "inflect", "gold": "Сначала смержи ветку, потом задеплоим.", "anglicisms": ["смержи", "задеплоим"]}
+{"id": "s-inflect-04", "source": "synthetic", "category": "inflect", "gold": "Он апрувнул мой пул-реквест без комментариев.", "anglicisms": ["апрувнул", "пул-реквест"]}
+{"id": "s-inflect-05", "source": "synthetic", "category": "inflect", "gold": "Мы зафиксили этот баг ещё на прошлой неделе.", "anglicisms": ["зафиксили", "баг"]}
+{"id": "s-inflect-06", "source": "synthetic", "category": "inflect", "gold": "Это надо сделать по ресерчу, а не наугад.", "anglicisms": ["ресерчу"]}
+{"id": "s-inflect-07", "source": "synthetic", "category": "inflect", "gold": "На проде всё работает, а на стейдже падает.", "anglicisms": ["проде", "стейдже"]}
+{"id": "s-inflect-08", "source": "synthetic", "category": "inflect", "gold": "Закоммить это и запушь, пожалуйста.", "anglicisms": ["закоммить", "запушь"]}
+{"id": "s-inflect-09", "source": "synthetic", "category": "inflect", "gold": "Я загуглил, но ничего не нашёл.", "anglicisms": ["загуглил"]}
+{"id": "s-inflect-10", "source": "synthetic", "category": "inflect", "gold": "Давай зарелизим в пятницу, а в понедельник откатим, если что.", "anglicisms": ["зарелизим"]}
+{"id": "s-inflect-11", "source": "synthetic", "category": "inflect", "gold": "Надо это погуглить и поресерчить конкурентов.", "anglicisms": ["погуглить", "поресерчить"]}
+{"id": "s-inflect-12", "source": "synthetic", "category": "inflect", "gold": "Я уже протестил, всё окей.", "anglicisms": ["протестил", "окей"]}
+{"id": "s-inflect-13", "source": "synthetic", "category": "inflect", "gold": "Мы это отревьюили и отправили на доработку.", "anglicisms": ["отревьюили"]}
+{"id": "s-inflect-14", "source": "synthetic", "category": "inflect", "gold": "Перезалей билд, старый крашится на старте.", "anglicisms": ["билд", "крашится"]}
+{"id": "s-inflect-15", "source": "synthetic", "category": "inflect", "gold": "Он лайкнул и зарепостил наш пост.", "anglicisms": ["лайкнул", "зарепостил", "пост"]}
+{"id": "s-inflect-16", "source": "synthetic", "category": "inflect", "gold": "Заскринь это и отправь мне.", "anglicisms": ["заскринь"]}
+{"id": "s-inflect-17", "source": "synthetic", "category": "inflect", "gold": "Я засинкал календарь с телефоном.", "anglicisms": ["засинкал"]}
+{"id": "s-inflect-18", "source": "synthetic", "category": "inflect", "gold": "Мы забанили этого юзера за спам.", "anglicisms": ["забанили", "юзера", "спам"]}
+{"id": "s-inflect-19", "source": "synthetic", "category": "inflect", "gold": "Задеплой это на стейдж, я посмотрю.", "anglicisms": ["задеплой", "стейдж"]}
+{"id": "s-inflect-20", "source": "synthetic", "category": "inflect", "gold": "Она задонатила стримеру тысячу рублей.", "anglicisms": ["задонатила", "стримеру"]}
+{"id": "s-inflect-21", "source": "synthetic", "category": "inflect", "gold": "Мы апгрейднули тариф до максимального.", "anglicisms": ["апгрейднули"]}
+{"id": "s-inflect-22", "source": "synthetic", "category": "inflect", "gold": "Расшарь мне этот файл, пожалуйста.", "anglicisms": ["расшарь", "файл"]}
+{"id": "s-inflect-23", "source": "synthetic", "category": "inflect", "gold": "Залогинься заново, сессия протухла.", "anglicisms": ["залогинься"]}
+{"id": "s-inflect-24", "source": "synthetic", "category": "inflect", "gold": "Я скипнул онбординг и сразу пошёл в настройки.", "anglicisms": ["скипнул", "онбординг"]}
+{"id": "s-inflect-25", "source": "synthetic", "category": "inflect", "gold": "Чекни почту, я тебе отправил инвайт.", "anglicisms": ["чекни", "инвайт"]}
+{"id": "s-inflect-26", "source": "synthetic", "category": "inflect", "gold": "Давай созвонимся и пошерим экран.", "anglicisms": ["пошерим"]}
+{"id": "s-inflect-27", "source": "synthetic", "category": "inflect", "gold": "Мы пофиксили вёрстку в футере и хедере.", "anglicisms": ["пофиксили", "футере", "хедере"]}
+{"id": "s-inflect-28", "source": "synthetic", "category": "inflect", "gold": "Без апрува дизайнера не мержим.", "anglicisms": ["апрува", "мержим"]}
+{"id": "s-inflect-29", "source": "synthetic", "category": "inflect", "gold": "Нужно доресерчить эту тему до созвона.", "anglicisms": ["доресерчить"]}
+{"id": "s-inflect-30", "source": "synthetic", "category": "inflect", "gold": "Мы перезапушили ветку после ребейза.", "anglicisms": ["перезапушили", "ребейза"]}
+{"id": "s-inflect-31", "source": "synthetic", "category": "inflect", "gold": "Я отписался от всех рассылок и замьютил чат.", "anglicisms": ["замьютил", "чат"]}
+{"id": "s-inflect-32", "source": "synthetic", "category": "inflect", "gold": "Кликни по баннеру и проверь, куда ведёт линк.", "anglicisms": ["кликни", "баннеру", "линк"]}
+{"id": "s-inflect-33", "source": "synthetic", "category": "inflect", "gold": "Сабмитни форму и посмотри, что вернёт сервер.", "anglicisms": ["сабмитни", "сервер"]}
+{"id": "s-inflect-34", "source": "synthetic", "category": "inflect", "gold": "В бэклоге лежит двадцать тасок, половину можно дропнуть.", "anglicisms": ["бэклоге", "тасок", "дропнуть"]}
+{"id": "s-inflect-35", "source": "synthetic", "category": "inflect", "gold": "Забукай переговорку на три часа.", "anglicisms": ["забукай"], "plain": ["три"]}
+{"id": "s-inflect-36", "source": "synthetic", "category": "inflect", "gold": "Мы дропнули эту фичу из релиза.", "anglicisms": ["дропнули", "фичу", "релиза"]}
+{"id": "s-inflect-37", "source": "synthetic", "category": "inflect", "gold": "Отфидбечь, пожалуйста, мой черновик.", "anglicisms": ["отфидбечь"]}
+{"id": "s-biz-01", "source": "synthetic", "category": "biz", "gold": "Нужно подготовить питч для инвесторов к среде.", "anglicisms": ["питч"]}
+{"id": "s-biz-02", "source": "synthetic", "category": "biz", "gold": "У нас хороший трекшн, но слабый ретеншн.", "anglicisms": ["трекшн", "ретеншн"]}
+{"id": "s-biz-03", "source": "synthetic", "category": "biz", "gold": "Лиды приходят с лендинга, но конверсия низкая.", "anglicisms": ["лиды", "лендинга"]}
+{"id": "s-biz-04", "source": "synthetic", "category": "biz", "gold": "Давай обсудим оффер и апсейл на созвоне.", "anglicisms": ["оффер", "апсейл"]}
+{"id": "s-biz-05", "source": "synthetic", "category": "biz", "gold": "Мы запускаем новый онбординг для юзеров.", "anglicisms": ["онбординг", "юзеров"]}
+{"id": "s-biz-06", "source": "synthetic", "category": "biz", "gold": "Какой у нас дедлайн по этому кейсу?", "anglicisms": ["дедлайн", "кейсу"]}
+{"id": "s-biz-07", "source": "synthetic", "category": "biz", "gold": "Собери фидбек от клиентов после демо.", "anglicisms": ["фидбек", "демо"]}
+{"id": "s-biz-08", "source": "synthetic", "category": "biz", "gold": "Нужен бриф от заказчика, без него не начинаем.", "anglicisms": ["бриф"]}
+{"id": "s-biz-09", "source": "synthetic", "category": "biz", "gold": "Этот таргет не окупается, выключай кампанию.", "anglicisms": ["таргет"]}
+{"id": "s-biz-10", "source": "synthetic", "category": "biz", "gold": "У нас митинг в три, не опаздывай.", "anglicisms": ["митинг"]}
+{"id": "s-biz-11", "source": "synthetic", "category": "biz", "gold": "Поставь это в роадмап на следующий квартал.", "anglicisms": ["роадмап"]}
+{"id": "s-biz-12", "source": "synthetic", "category": "biz", "gold": "Нам нужен копирайтер и хороший тимлид.", "anglicisms": ["копирайтер", "тимлид"]}
+{"id": "s-biz-13", "source": "synthetic", "category": "biz", "gold": "Это наш главный инсайт из кастдева.", "anglicisms": ["инсайт", "кастдева"]}
+{"id": "s-biz-14", "source": "synthetic", "category": "biz", "gold": "Давай проведём брейншторм по неймингу.", "anglicisms": ["брейншторм", "неймингу"]}
+{"id": "s-biz-15", "source": "synthetic", "category": "biz", "gold": "Пейвол показываем после третьего экрана.", "anglicisms": ["пейвол"]}
+{"id": "s-biz-16", "source": "synthetic", "category": "biz", "gold": "Отправь инвойс клиенту до конца дня.", "anglicisms": ["инвойс"]}
+{"id": "s-biz-17", "source": "synthetic", "category": "biz", "gold": "Сделаем воркшоп для команды продаж.", "anglicisms": ["воркшоп"]}
+{"id": "s-biz-18", "source": "synthetic", "category": "biz", "gold": "Это не наш скоуп, пусть решает продакт.", "anglicisms": ["скоуп", "продакт"]}
+{"id": "s-biz-19", "source": "synthetic", "category": "biz", "gold": "Мы теряем юзеров на чекауте.", "anglicisms": ["юзеров", "чекауте"]}
+{"id": "s-biz-20", "source": "synthetic", "category": "biz", "gold": "Нужен хороший сторителлинг для этого рилса.", "anglicisms": ["сторителлинг", "рилса"]}
+{"id": "s-biz-21", "source": "synthetic", "category": "biz", "gold": "Закажи рекламу у инфлюенсеров в этом сегменте.", "anglicisms": ["инфлюенсеров"]}
+{"id": "s-biz-22", "source": "synthetic", "category": "biz", "gold": "Комьюнити растёт, но вовлечённость падает.", "anglicisms": ["комьюнити"]}
+{"id": "s-biz-23", "source": "synthetic", "category": "biz", "gold": "Сделай мокап упаковки для презентации.", "anglicisms": ["мокап"]}
+{"id": "s-biz-24", "source": "synthetic", "category": "biz", "gold": "Стартап поднял раунд и нанимает джунов.", "anglicisms": ["стартап", "джунов"]}
+{"id": "s-biz-25", "source": "synthetic", "category": "biz", "gold": "Давай аутсорсить поддержку.", "anglicisms": ["аутсорсить"]}
+{"id": "s-biz-26", "source": "synthetic", "category": "biz", "gold": "Запусти ретаргетинг на тех, кто бросил корзину.", "anglicisms": ["ретаргетинг"]}
+{"id": "s-daily-01", "source": "synthetic", "category": "daily", "gold": "Окей, давай так и сделаем.", "anglicisms": ["окей"]}
+{"id": "s-daily-02", "source": "synthetic", "category": "daily", "gold": "Это полный кринж, если честно.", "anglicisms": ["кринж"]}
+{"id": "s-daily-03", "source": "synthetic", "category": "daily", "gold": "Нашёл классный лайфхак для уборки.", "anglicisms": ["лайфхак"]}
+{"id": "s-daily-04", "source": "synthetic", "category": "daily", "gold": "В выходные будем чилить на даче.", "anglicisms": ["чилить"]}
+{"id": "s-daily-05", "source": "synthetic", "category": "daily", "gold": "Сорри, я опоздаю минут на десять.", "anglicisms": ["сорри"]}
+{"id": "s-daily-06", "source": "synthetic", "category": "daily", "gold": "Это был настоящий челлендж для меня.", "anglicisms": ["челлендж"]}
+{"id": "s-daily-07", "source": "synthetic", "category": "daily", "gold": "У него сегодня плохой вайб.", "anglicisms": ["вайб"]}
+{"id": "s-daily-08", "source": "synthetic", "category": "daily", "gold": "Пойдём на шопинг после работы?", "anglicisms": ["шопинг"]}
+{"id": "s-daily-09", "source": "synthetic", "category": "daily", "gold": "Этот сериал сейчас все хайпят.", "anglicisms": ["хайпят"]}
+{"id": "s-daily-10", "source": "synthetic", "category": "daily", "gold": "Мой краш написал мне вчера.", "anglicisms": ["краш"]}
+{"id": "s-daily-11", "source": "synthetic", "category": "daily", "gold": "Давай закажем бургер и смузи.", "anglicisms": ["смузи"]}
+{"id": "s-daily-12", "source": "synthetic", "category": "daily", "gold": "Я сегодня на изи сдал экзамен.", "anglicisms": ["изи"]}
+{"id": "s-daily-13", "source": "synthetic", "category": "daily", "gold": "Он рили странный, я не шучу.", "anglicisms": ["рили"]}
+{"id": "s-daily-14", "source": "synthetic", "category": "daily", "gold": "Плиз, не забудь купить молоко.", "anglicisms": ["плиз"]}
+{"id": "s-daily-15", "source": "synthetic", "category": "daily", "gold": "Это просто фейк, не верь.", "anglicisms": ["фейк"]}
+{"id": "s-daily-16", "source": "synthetic", "category": "daily", "gold": "Ребята устроили пати на крыше.", "anglicisms": ["пати"]}
+{"id": "s-daily-17", "source": "synthetic", "category": "daily", "gold": "У неё новый лук, выглядит супер.", "anglicisms": ["лук"]}
+{"id": "s-daily-18", "source": "synthetic", "category": "daily", "gold": "Мы забронировали хостел у моря.", "anglicisms": ["хостел"]}
+{"id": "s-daily-19", "source": "synthetic", "category": "daily", "gold": "Запиши подкаст и выложи в плейлист.", "anglicisms": ["подкаст", "плейлист"]}
+{"id": "s-daily-20", "source": "synthetic", "category": "daily", "gold": "Купил новый гаджет, теперь разбираюсь.", "anglicisms": ["гаджет"]}
+{"id": "s-daily-21", "source": "synthetic", "category": "daily", "gold": "Он постоянно хейтит всё новое.", "anglicisms": ["хейтит"]}
+{"id": "s-daily-22", "source": "synthetic", "category": "daily", "gold": "Сделаем селфи на фоне заката?", "anglicisms": ["селфи"]}
+{"id": "s-daily-23", "source": "synthetic", "category": "daily", "gold": "Тренер дал мне новый воркаут.", "anglicisms": ["воркаут"]}
+{"id": "s-daily-24", "source": "synthetic", "category": "daily", "gold": "Я на лайте прошёл собеседование.", "anglicisms": ["лайте"]}
+{"id": "s-daily-25", "source": "synthetic", "category": "daily", "gold": "Го в кино вечером?", "anglicisms": ["го"]}
+{"id": "s-daily-26", "source": "synthetic", "category": "daily", "gold": "Это уже олдскул, так никто не делает.", "anglicisms": ["олдскул"]}
+{"id": "s-mixed-01", "source": "synthetic", "category": "mixed", "gold": "Сделай review этого pull request.", "anglicisms": ["review", "pull request"]}
+{"id": "s-mixed-02", "source": "synthetic", "category": "mixed", "gold": "Добавь в README раздел про установку.", "anglicisms": ["README"]}
+{"id": "s-mixed-03", "source": "synthetic", "category": "mixed", "gold": "Это breaking change, надо поднять major версию.", "anglicisms": ["breaking change", "major"], "plain": ["версию"]}
+{"id": "s-mixed-04", "source": "synthetic", "category": "mixed", "gold": "Посмотри stack trace, там null pointer.", "anglicisms": ["stack trace", "null pointer"]}
+{"id": "s-mixed-05", "source": "synthetic", "category": "mixed", "gold": "Сделай новый branch от main и закоммить туда.", "anglicisms": ["branch", "main", "закоммить"]}
+{"id": "s-mixed-06", "source": "synthetic", "category": "mixed", "gold": "Надо обновить dependencies и перезапустить build.", "anglicisms": ["dependencies", "build"]}
+{"id": "s-mixed-07", "source": "synthetic", "category": "mixed", "gold": "Это edge case, его можно не покрывать.", "anglicisms": ["edge case"]}
+{"id": "s-mixed-08", "source": "synthetic", "category": "mixed", "gold": "Открой issue и приложи скриншот.", "anglicisms": ["issue", "скриншот"]}
+{"id": "s-mixed-09", "source": "synthetic", "category": "mixed", "gold": "Поставь feature flag на эту функцию.", "anglicisms": ["feature flag"]}
+{"id": "s-mixed-10", "source": "synthetic", "category": "mixed", "gold": "Запусти unit tests перед тем, как пушить.", "anglicisms": ["unit tests", "пушить"]}
+{"id": "s-mixed-11", "source": "synthetic", "category": "mixed", "gold": "Сделай code review до конца дня.", "anglicisms": ["code review"]}
+{"id": "s-mixed-12", "source": "synthetic", "category": "mixed", "gold": "У нас memory leak в этом сервисе.", "anglicisms": ["memory leak", "сервисе"]}
+{"id": "s-mixed-13", "source": "synthetic", "category": "mixed", "gold": "Нужен hot reload, иначе долго.", "anglicisms": ["hot reload"]}
+{"id": "s-mixed-14", "source": "synthetic", "category": "mixed", "gold": "Выкати это как release candidate.", "anglicisms": ["release candidate"]}
+{"id": "s-mixed-15", "source": "synthetic", "category": "mixed", "gold": "Это known issue, фикс будет в следующем спринте.", "anglicisms": ["known issue", "фикс", "спринте"]}
+{"id": "s-mixed-16", "source": "synthetic", "category": "mixed", "gold": "Добавь dark mode в настройки.", "anglicisms": ["dark mode"]}
+{"id": "s-mixed-17", "source": "synthetic", "category": "mixed", "gold": "Проверь rate limit у этого эндпоинта.", "anglicisms": ["rate limit", "эндпоинта"]}
+{"id": "s-mixed-18", "source": "synthetic", "category": "mixed", "gold": "Напиши call to action покороче.", "anglicisms": ["call to action"]}
+{"id": "s-mixed-19", "source": "synthetic", "category": "mixed", "gold": "Нужно улучшить user experience на первом экране.", "anglicisms": ["user experience"]}
+{"id": "s-mixed-20", "source": "synthetic", "category": "mixed", "gold": "Пришли мне deadline и budget по проекту.", "anglicisms": ["deadline", "budget"]}
+{"id": "s-mixed-21", "source": "synthetic", "category": "mixed", "gold": "Сделаем landing page за два дня.", "anglicisms": ["landing page"]}
+{"id": "s-mixed-22", "source": "synthetic", "category": "mixed", "gold": "Это must have для первой версии.", "anglicisms": ["must have"]}
+{"id": "s-mixed-23", "source": "synthetic", "category": "mixed", "gold": "Запиши это в to do на завтра.", "anglicisms": ["to do"]}
+{"id": "s-mixed-24", "source": "synthetic", "category": "mixed", "gold": "Это просто work in progress, не суди строго.", "anglicisms": ["work in progress"]}
+{"id": "s-trap-01", "source": "synthetic", "category": "trap", "gold": "Закинь тикет в Jira и задеплой на Vercel.", "anglicisms": ["тикет", "задеплой"], "terms": ["Jira", "Vercel"], "heard": "Закинь тикет в джиру и задеплой на версель."}
+{"id": "s-trap-02", "source": "synthetic", "category": "trap", "gold": "Я запушил ветку в GitHub, сделай ревью.", "anglicisms": ["запушил", "ревью"], "terms": ["GitHub"], "heard": "Я запушил ветку в гитхаб, сделай ревью."}
+{"id": "s-trap-03", "source": "synthetic", "category": "trap", "gold": "Макет лежит в Figma, посмотри футер и хедер.", "anglicisms": ["футер", "хедер"], "terms": ["Figma"], "heard": "Макет лежит в фигме, посмотри футер и хедер."}
+{"id": "s-trap-04", "source": "synthetic", "category": "trap", "gold": "Напиши в Slack, что релиз переносится.", "anglicisms": ["релиз"], "terms": ["Slack"], "heard": "Напиши в слак, что релиз переносится."}
+{"id": "s-trap-05", "source": "synthetic", "category": "trap", "gold": "Заведи таску в Trello и поставь дедлайн.", "anglicisms": ["таску", "дедлайн"], "terms": ["Trello"], "heard": "Заведи таску в трелло и поставь дедлайн."}
+{"id": "s-trap-06", "source": "synthetic", "category": "trap", "gold": "Оплата идёт через PayPal, проверь чекаут.", "anglicisms": ["чекаут"], "terms": ["PayPal"], "heard": "Оплата идёт через пейпал, проверь чекаут."}
+{"id": "s-trap-07", "source": "synthetic", "category": "trap", "gold": "Приложение на Flutter, билд собирается долго.", "anglicisms": ["билд"], "terms": ["Flutter"], "heard": "Приложение на флаттере, билд собирается долго."}
+{"id": "s-trap-08", "source": "synthetic", "category": "trap", "gold": "Запиши ресерч в Notion и скинь линк.", "anglicisms": ["ресерч", "линк"], "terms": ["Notion"], "heard": "Запиши ресерч в ноушн и скинь линк."}
+{"id": "s-trap-09", "source": "synthetic", "category": "trap", "gold": "Созвон будет в Zoom, ссылку кину в чат.", "anglicisms": ["чат"], "terms": ["Zoom"], "heard": "Созвон будет в зуме, ссылку кину в чат."}
+{"id": "s-trap-10", "source": "synthetic", "category": "trap", "gold": "Открой Claude и попроси сделать рефакторинг.", "anglicisms": ["рефакторинг"], "terms": ["Claude"], "heard": "Открой клод и попроси сделать рефакторинг."}
+{"id": "s-trap-11", "source": "synthetic", "category": "trap", "gold": "Ошибки смотри в Sentry, там весь трейс.", "anglicisms": ["трейс"], "terms": ["Sentry"], "heard": "Ошибки смотри в сентри, там весь трейс."}
+{"id": "s-trap-12", "source": "synthetic", "category": "trap", "gold": "Залей видос в TikTok и в Instagram.", "anglicisms": ["видос"], "terms": ["TikTok", "Instagram"], "heard": "Залей видос в тикток и в инстаграм."}
+{"id": "s-trap-13", "source": "synthetic", "category": "trap", "gold": "Обложку для рилса сделаем в Canva.", "anglicisms": ["рилса"], "terms": ["Canva"], "heard": "Обложку для рилса сделаем в канве."}
+{"id": "s-trap-14", "source": "synthetic", "category": "trap", "gold": "Скинь файл в Telegram, я посмотрю с телефона.", "anglicisms": ["файл"], "terms": ["Telegram"], "heard": "Скинь файл в телеграм, я посмотрю с телефона."}
+{"id": "s-trap-15", "source": "synthetic", "category": "trap", "gold": "В Trello три колонки: бэклог, в работе и готово.", "anglicisms": ["бэклог"], "plain": ["три"], "terms": ["Trello"], "heard": "В трелло три колонки: бэклог, в работе и готово."}
+{"id": "s-trap-16", "source": "synthetic", "category": "trap", "gold": "Версию для Vercel собери отдельно.", "anglicisms": [], "plain": ["Версию"], "terms": ["Vercel"], "heard": "Версию для версель собери отдельно."}
+{"id": "s-trap-17", "source": "synthetic", "category": "trap", "gold": "Про демо расскажем в Teams, а не в Zoom.", "anglicisms": ["демо"], "terms": ["Teams", "Zoom"], "heard": "Про демо расскажем в тимсе, а не в зуме."}
+{"id": "s-trap-18", "source": "synthetic", "category": "trap", "gold": "Пипл в Slack спрашивает про PayPal.", "anglicisms": ["пипл"], "terms": ["Slack", "PayPal"], "heard": "Пипл в слаке спрашивает про пейпал."}
+{"id": "s-trap-19", "source": "synthetic", "category": "trap", "gold": "Футер на Flutter сверстан криво.", "anglicisms": ["футер"], "terms": ["Flutter"], "heard": "Футер на флаттере сверстан криво."}
+{"id": "s-trap-20", "source": "synthetic", "category": "trap", "gold": "Поставь задачу в Jira на рефакторинг хедера.", "anglicisms": ["рефакторинг", "хедера"], "terms": ["Jira"], "heard": "Поставь задачу в джире на рефакторинг хедера."}
+{"id": "s-trap-21", "source": "synthetic", "category": "trap", "gold": "Экспортируй макет из Figma и залей на GitHub.", "anglicisms": ["экспортируй"], "terms": ["Figma", "GitHub"], "heard": "Экспортируй макет из фигмы и залей на гитхаб."}
+{"id": "s-trap-22", "source": "synthetic", "category": "trap", "gold": "Это кейс для Notion или для Obsidian?", "anglicisms": ["кейс"], "terms": ["Notion", "Obsidian"], "heard": "Это кейс для ноушена или для обсидиана?"}
+{"id": "s-trap-23", "source": "synthetic", "category": "trap", "gold": "Подключи API OpenAI и проверь лимиты.", "anglicisms": ["лимиты"], "terms": ["API", "OpenAI"], "heard": "Подключи апи опен эй ай и проверь лимиты."}
+{"id": "s-trap-24", "source": "synthetic", "category": "trap", "gold": "KPI по ретеншну падает второй месяц.", "anglicisms": ["ретеншну"], "terms": ["KPI"], "heard": "Кипиай по ретеншну падает второй месяц."}
+{"id": "s-trap-25", "source": "synthetic", "category": "trap", "gold": "Задеплоил на Vercel, а логи смотрю в Sentry.", "anglicisms": ["задеплоил", "логи"], "terms": ["Vercel", "Sentry"], "heard": "Задеплоил на версель, а логи смотрю в сентри."}
+{"id": "s-trap-26", "source": "synthetic", "category": "trap", "gold": "Юзеры из Excel переезжают в Notion.", "anglicisms": ["юзеры"], "terms": ["Excel", "Notion"], "heard": "Юзеры из экселя переезжают в ноушн."}
+{"id": "s-trap-27", "source": "synthetic", "category": "trap", "gold": "Триал в Trello закончился, нужен апгрейд.", "anglicisms": ["триал", "апгрейд"], "terms": ["Trello"], "heard": "Триал в трелло закончился, нужен апгрейд."}
+{"id": "s-trap-28", "source": "synthetic", "category": "trap", "gold": "По пикселям сверь макет в Figma и вёрстку.", "anglicisms": ["пикселям"], "terms": ["Figma"], "heard": "По пикселям сверь макет в фигме и вёрстку."}
+{"id": "s-trap-29", "source": "synthetic", "category": "trap", "gold": "Кейсы выложим в LinkedIn.", "anglicisms": ["кейсы"], "terms": ["LinkedIn"], "heard": "Кейсы выложим в линкедин."}
+{"id": "s-trap-30", "source": "synthetic", "category": "trap", "gold": "Сумку с ноутом забыл, подключусь к Zoom с телефона.", "anglicisms": ["ноутом"], "plain": ["Сумку"], "terms": ["Zoom"], "heard": "Сумку с ноутом забыл, подключусь к зуму с телефона."}
+{"id": "s-trap-31", "source": "synthetic", "category": "trap", "gold": "На пару дней дай доступ в GitHub.", "anglicisms": [], "plain": ["пару"], "terms": ["GitHub"], "heard": "На пару дней дай доступ в гитхаб."}
+{"id": "s-trap-32", "source": "synthetic", "category": "trap", "gold": "Трек для рилса возьмём из Spotify.", "anglicisms": ["трек", "рилса"], "terms": ["Spotify"], "heard": "Трек для рилса возьмём из спотифая."}
+{"id": "s-trap-33", "source": "synthetic", "category": "trap", "gold": "Хиро-блок сверстай по макету из Figma.", "anglicisms": ["хиро-блок"], "terms": ["Figma"], "heard": "Хиро-блок сверстай по макету из фигмы."}
