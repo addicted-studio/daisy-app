@@ -2,7 +2,7 @@
 # Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
 """What Bloom puts in, from `score_cls.py`'s output: DictationBloom.picks and BloomCandidates.apply.
 
-    python3 -I bloom_apply.py SCORED.jsonl OUT.jsonl
+    python3 -I bloom_apply.py SCORED.jsonl OUT.jsonl [--no-loanwords]
 
 OUT: `{"id","rules","bloom","put":[{span,term,p,sound}],"held":[…]}`; `held` are offers the
 classifier would take (p ≥ 0.5) that `isNeverATerm` stops (plain words, swear words, everyday words).
@@ -30,10 +30,15 @@ def apply(text, put):
     return text
 
 def main():
-    src, dst = sys.argv[1:3]
+    args = [a for a in sys.argv[1:] if a != "--no-loanwords"]
+    src, dst = args[:2]
+    old = len(args) < len(sys.argv) - 1   # as before the loanwords: "loan" doesn't stop an offer
     with open(dst, "w") as out:
         for line in open(src):
             r = json.loads(line)
+            if old:
+                for c in r["cands"]:
+                    if c["blocked"] == "loan": c["blocked"] = ""
             free = [c for c in r["cands"] if not c["blocked"]]
             put = picks(free)
             held = picks([c for c in r["cands"] if c["blocked"]])

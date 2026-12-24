@@ -609,11 +609,12 @@ nonisolated public extension BloomCandidates {
     /// «джира».
     static let spokenPlainTerms = ["хиро"]
 
-    /// Whether `span` holds one of `plainWordPrefixes` or `plainWords`.
+    /// Whether `span` holds one of `plainWordPrefixes` or `plainWords`, or
+    /// a loanword (`isLoanword`, BloomLoanwords.swift).
     static func holdsPlainWord(_ span: String) -> Bool {
         matches(wordRegex, in: span).contains { word in
             let w = word.lowercased().replacingOccurrences(of: "ё", with: "е")
-            return plainWords.contains(w) || plainWordPrefixes.contains { w.hasPrefix($0) }
+            return plainWords.contains(w) || plainWordPrefixes.contains { w.hasPrefix($0) } || isLoanword(w)
         }
     }
 

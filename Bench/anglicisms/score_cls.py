@@ -3,6 +3,7 @@
 """Bloom's shipped classifier asked about every offer `stage` made.
 
     python -I score_cls.py MODEL_DIR STAGE.jsonl OUT.jsonl
+    python -I score_cls.py MODEL_DIR --save CHECKPOINT_DIR
 
 MODEL_DIR is the classifier as the app has it (…/Daisy/models/llm/daisy/bloom-classifier-2: MLX,
 embeddings at 4 bits, the rest at 8). It is put back into floats and run by transformers, so the
@@ -17,6 +18,9 @@ from transformers import AutoTokenizer, BertConfig, BertForSequenceClassificatio
 
 def load(mdir):
     cfg = json.load(open(os.path.join(mdir, "config.json")))
+    if "quantization" not in cfg:   # an ordinary checkpoint: a classifier in training
+        from transformers import AutoModelForSequenceClassification
+        return AutoModelForSequenceClassification.from_pretrained(mdir).eval()
     q = cfg.pop("quantization")
     raw = mx.load(os.path.join(mdir, "model.safetensors"))
     state = {}
@@ -38,6 +42,8 @@ def main():
     mdir, src, dst = sys.argv[1:4]
     tok = AutoTokenizer.from_pretrained(mdir)
     model = load(mdir)
+    if src == "--save":             # the shipped weights as an ordinary checkpoint, for the other tools
+        model.save_pretrained(dst); tok.save_pretrained(dst); return
     with open(dst, "w") as out:
         for line in open(src):
             r = json.loads(line)

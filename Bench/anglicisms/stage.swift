@@ -6,7 +6,8 @@
 // `rules` is the text after DictationPaste.correct's steps (the person's vocabulary when
 // ANGL_VOCAB names a JSON export of it, brands, abbreviations, domains, versions, «на маке»,
 // compounds). `cands` are DictationBloom.fix's offers for it, each with `blocked` (why
-// `isNeverATerm` drops it, or "") so the classifier can be asked about those too.
+// `isNeverATerm` drops it, or "") so the classifier can be asked about those too; "loan" is a
+// span only the loanwords hold (BloomLoanwords.swift), so one run tells with and without them.
 //
 //     build.sh makes it; usage: stage <bloom-dict.tsv> < in.jsonl > out.jsonl
 //     stage --terms <bloom-dict.tsv> <bloom-dict-en.tsv> prints the terms the cloud stream gets.
@@ -35,8 +36,21 @@ import Foundation
         return latin > 0 && latin == letters.count ? "en" : nil
     }
 
+    /// `holdsPlainWord` as it was before the loanwords (BloomLoanwords.swift, 24.12.2026).
+    static func listedPlain(_ span: String) -> Bool {
+        span.split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "_") }).contains { word in
+            let w = word.lowercased().replacingOccurrences(of: "ё", with: "е")
+            return BloomCandidates.plainWords.contains(w) || BloomCandidates.plainWordPrefixes.contains { w.hasPrefix($0) }
+        }
+    }
+
     static func main() throws {
         let args = CommandLine.arguments
+        if args.count >= 2, args[1] == "--loanwords" {
+            // The words of stdin (one a line) that `isLoanword` takes.
+            while let line = readLine() { if BloomCandidates.isLoanword(line) { print(line) } }
+            return
+        }
         if args.count >= 3, args[1] == "--terms" {
             // CloudDictation.terms: what the cloud stream is told to expect, in the app's order.
             var vocabulary: [String] = []
@@ -93,7 +107,8 @@ import Foundation
             if lang == "ru", fixed.count <= 600 {
                 for c in dictionary.sensibleCandidates(in: fixed) {
                     let why = BloomCandidates.holdsSwearWord(c.span) ? "swear"
-                        : BloomCandidates.holdsPlainWord(c.span) ? "plain"
+                        : listedPlain(c.span) ? "plain"
+                        : BloomCandidates.holdsPlainWord(c.span) ? "loan"
                         : BloomCandidates.isOnlyEverydayWords(c.span) ? "everyday" : ""
                     cands.append(["span": c.span, "term": c.term, "sound": c.score, "blocked": why,
                                   "marked": BloomCandidates.mark(fixed, span: c.span)])
