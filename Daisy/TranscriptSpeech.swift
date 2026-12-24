@@ -44,6 +44,23 @@ nonisolated enum TranscriptSpeech {
         spokenLines(in: transcript, stopAtFirst: true).isEmpty == false
     }
 
+    /// The words of a transcript body that is one italic note and nothing
+    /// else — «_No speech detected._» — without the Markdown marks and the
+    /// final period, or nil when the body holds anything more. The detail
+    /// window showed the underscores as text in a 600-point pane (Egor
+    /// 24.12).
+    static func soleNotice(in body: String) -> String? {
+        let lines = body.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        guard lines.count == 1, let line = lines.first,
+              line.count > 2, line.hasPrefix("_"), line.hasSuffix("_") else { return nil }
+        var words = String(line.dropFirst().dropLast())
+        guard !words.contains("_") else { return nil }
+        if words.hasSuffix("."), !words.dropLast().contains(".") { words.removeLast() }
+        return words.isEmpty ? nil : words
+    }
+
     /// The spoken lines alone, stamps and speaker labels removed, joined
     /// by newlines. Empty when nobody said anything.
     static func spokenText(_ transcript: String) -> String {
