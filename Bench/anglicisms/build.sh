@@ -7,6 +7,6 @@ here=${0:A:h}
 core=$here/../../Packages/DaisyCore/Sources/DaisyCore
 out=${1:-${TMPDIR:-/tmp}/anglicisms/stage}
 mkdir -p ${out:h}
-swiftc -O -parse-as-library -o $out $core/Vocabulary/{BrandTransliterations,DictationRules,SpokenAbbreviations,SpokenCompounds,SpokenDomains,SpokenMac,SpokenVersions}.swift $core/Dictation/{BloomCandidates,BloomLoanwords}.swift \
+swiftc -O -parse-as-library -o $out $core/Vocabulary/{BrandTransliterations,DictationRules,LatinLoanwords,SpokenAbbreviations,SpokenCompounds,SpokenDomains,SpokenMac,SpokenVersions}.swift $core/Dictation/{BloomCandidates,BloomLoanwords}.swift \
   $core/Summary/LanguageDetector.swift $here/stage.swift
 echo $out

@@ -112,6 +112,39 @@ held and train families, so no word of this set is in the rows) and not taken: i
 held words and rewrote more names. `ml/*.jsonl` are 35 phrases each in Ukrainian, German, Spanish and
 French with loanwords and no term; `ml_check.py` counts what a classifier swaps in them.
 
+## A loanword written in English (24.12.2026)
+
+`results-2026-12-24-latin.md`. `LatinLoanwords` (DaisyCore) writes «backlog» as «бэклог» where the word
+stands alone in a Russian sentence; `stage` runs it as the last of the rules, and alone with `--latin`:
+
+```sh
+ANGL_VOCAB=$RUN/vocab.json $RUN/stage --latin < in.jsonl > out.jsonl    # {"id","text"} in and out
+```
+
+It is measured two ways: the cloud records before and after it (`report.judge`), and every change it
+makes in texts where the English is right (this set's gold, the old benches, the dictation history).
+
+## A real voice
+
+`reading-ru.md` is 70 phrases to read aloud, `reading-ru.jsonl` their markup (`anglicisms`, `terms`,
+`english` for English said on purpose). None is a phrase of Egor's.
+
+Recording: QuickTime Player → File → New Audio Recording, the microphone the dictation uses, quality
+Maximum; read as a dictation, without the numbers, two seconds of silence between phrases; a phrase read
+wrong is read again whole. One file, kept outside git: `~/Develop/daisy-voice-bench/reading-ru.m4a`.
+The sound is a person's voice: it stays on the two Macs and is never pushed.
+
+Then, all on the Macs, no cloud:
+
+1. `ffmpeg -i reading-ru.m4a -ac 1 -ar 16000 all.wav`, and `silencedetect=noise=-35dB:d=0.9` for the pauses
+2. cut at the middle of each pause, 0.2 s of margin; 70 pieces expected. If the count differs (a phrase
+   read twice, a pause inside one), Parakeet reads each piece and the pieces are matched to the 70 phrases
+   by likeness of text in order; a repeated phrase keeps its last reading
+3. `asr_parakeet.sh` on the pieces (the second Mac), then `stage`, `score_cls.py`, `bloom_apply.py` and the
+   polish model of the Mac, as for the synthetic voice
+4. `report.py` with `reading-ru.jsonl` as the set: loanwords spoiled by step, terms written, and the same
+   phrases beside the synthetic voice's
+
 ## What it can't tell
 
 - The voice is synthetic: clear, always the same, and it reads English words its own way. Daisy keeps no

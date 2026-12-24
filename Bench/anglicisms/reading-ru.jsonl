@@ -1,0 +1,70 @@
+{"id": "v-it-01", "n": 1, "gold": "Нужно запушить эту ветку до обеда.", "anglicisms": ["запушить"], "source": "voice", "category": "it"}
+{"id": "v-it-02", "n": 2, "gold": "Задеплой это на стейдж, я посмотрю.", "anglicisms": ["Задеплой", "стейдж"], "source": "voice", "category": "it"}
+{"id": "v-it-03", "n": 3, "gold": "На проде всё работает, а на стейдже падает.", "anglicisms": ["проде", "стейдже"], "source": "voice", "category": "it"}
+{"id": "v-it-04", "n": 4, "gold": "Закоммить это и запушь, пожалуйста.", "anglicisms": ["Закоммить", "запушь"], "source": "voice", "category": "it"}
+{"id": "v-it-05", "n": 5, "gold": "В бэклоге лежит двадцать тасок, половину можно дропнуть.", "anglicisms": ["бэклоге", "тасок", "дропнуть"], "source": "voice", "category": "it"}
+{"id": "v-it-06", "n": 6, "gold": "Добавь лоадер, пока грузится дашборд.", "anglicisms": ["лоадер", "дашборд"], "source": "voice", "category": "it"}
+{"id": "v-it-07", "n": 7, "gold": "В хедере слетел паддинг, а в футере всё нормально.", "anglicisms": ["хедере", "паддинг", "футере"], "source": "voice", "category": "it"}
+{"id": "v-it-08", "n": 8, "gold": "Этот хук срабатывает дважды, надо пофиксить.", "anglicisms": ["хук", "пофиксить"], "source": "voice", "category": "it"}
+{"id": "v-it-09", "n": 9, "gold": "Сделай ренейм файла и поправь импорты.", "anglicisms": ["ренейм", "файла", "импорты"], "source": "voice", "category": "it"}
+{"id": "v-it-10", "n": 10, "gold": "Приложение крашится на старте после апдейта.", "anglicisms": ["крашится", "апдейта"], "source": "voice", "category": "it"}
+{"id": "v-it-11", "n": 11, "gold": "Сначала ревью, потом мерж, без апрува не мержим.", "anglicisms": ["ревью", "мерж", "апрува", "мержим"], "source": "voice", "category": "it"}
+{"id": "v-it-12", "n": 12, "gold": "Тултип закрывает кнопку, сдвинь его выше.", "anglicisms": ["Тултип"], "source": "voice", "category": "it"}
+{"id": "v-it-13", "n": 13, "gold": "Плейсхолдер в этом инпуте слишком длинный.", "anglicisms": ["Плейсхолдер", "инпуте"], "source": "voice", "category": "it"}
+{"id": "v-it-14", "n": 14, "gold": "Откати релиз и заведи баг в трекере.", "anglicisms": ["релиз", "баг", "трекере"], "source": "voice", "category": "it"}
+{"id": "v-it-15", "n": 15, "gold": "Проверь эндпоинт, он отдаёт пустой респонс.", "anglicisms": ["эндпоинт", "респонс"], "source": "voice", "category": "it"}
+{"id": "v-biz-16", "n": 16, "gold": "Лендинги готовы, осталось прикрутить аналитику.", "anglicisms": ["Лендинги"], "source": "voice", "category": "biz"}
+{"id": "v-biz-17", "n": 17, "gold": "С этого лендинга лиды идут дешевле.", "anglicisms": ["лендинга", "лиды"], "source": "voice", "category": "biz"}
+{"id": "v-biz-18", "n": 18, "gold": "Хук в первых трёх секундах слабый, давай сильнее.", "anglicisms": ["Хук"], "source": "voice", "category": "biz"}
+{"id": "v-biz-19", "n": 19, "gold": "Оффер хороший, но апсейл никто не берёт.", "anglicisms": ["Оффер", "апсейл"], "source": "voice", "category": "biz"}
+{"id": "v-biz-20", "n": 20, "gold": "Вчера выложил рилс, охваты выросли.", "anglicisms": ["рилс"], "source": "voice", "category": "biz"}
+{"id": "v-biz-21", "n": 21, "gold": "Собери мудборд и пару референсов к брифу.", "anglicisms": ["мудборд", "референсов", "брифу"], "source": "voice", "category": "biz"}
+{"id": "v-biz-22", "n": 22, "gold": "Этот стартап поднял раунд и нанимает джунов.", "anglicisms": ["стартап", "джунов"], "source": "voice", "category": "biz"}
+{"id": "v-biz-23", "n": 23, "gold": "Нужен новый тайтл и нормальное превью.", "anglicisms": ["тайтл", "превью"], "source": "voice", "category": "biz"}
+{"id": "v-biz-24", "n": 24, "gold": "Пейвол показываем после третьего экрана.", "anglicisms": ["Пейвол"], "source": "voice", "category": "biz"}
+{"id": "v-biz-25", "n": 25, "gold": "Занеси это в роадмап на следующий квартал.", "anglicisms": ["роадмап"], "source": "voice", "category": "biz"}
+{"id": "v-biz-26", "n": 26, "gold": "Фидбэк от клиента пришёл, там три комментария.", "anglicisms": ["Фидбэк"], "source": "voice", "category": "biz"}
+{"id": "v-biz-27", "n": 27, "gold": "Проведём воркшоп по неймингу в четверг.", "anglicisms": ["воркшоп", "неймингу"], "source": "voice", "category": "biz"}
+{"id": "v-biz-28", "n": 28, "gold": "Сделай кнопку кликабельной на всю ширину.", "anglicisms": ["кликабельной"], "source": "voice", "category": "biz"}
+{"id": "v-biz-29", "n": 29, "gold": "Саджесты в поиске работают медленно.", "anglicisms": ["Саджесты"], "source": "voice", "category": "biz"}
+{"id": "v-biz-30", "n": 30, "gold": "Это не наш скоуп, пусть решает продакт.", "anglicisms": ["скоуп", "продакт"], "source": "voice", "category": "biz"}
+{"id": "v-inflect-31", "n": 31, "gold": "Я запушил, но забыл закоммитить один файл.", "anglicisms": ["запушил", "закоммитить", "файл"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-32", "n": 32, "gold": "Мы задеплоили вчера, а сегодня откатили.", "anglicisms": ["задеплоили"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-33", "n": 33, "gold": "Расшарь мне этот файл, пожалуйста.", "anglicisms": ["Расшарь", "файл"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-34", "n": 34, "gold": "Он поресерчил конкурентов и принёс инсайты.", "anglicisms": ["поресерчил", "инсайты"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-35", "n": 35, "gold": "Давай поштурмим идеи для кампейна.", "anglicisms": ["поштурмим", "кампейна"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-36", "n": 36, "gold": "Заапрувь, пожалуйста, мой пулреквест.", "anglicisms": ["Заапрувь", "пулреквест"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-37", "n": 37, "gold": "Я это уже пофиксил и отревьюил.", "anglicisms": ["пофиксил", "отревьюил"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-38", "n": 38, "gold": "Не логинится, попробуй перелогиниться.", "anglicisms": ["логинится", "перелогиниться"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-39", "n": 39, "gold": "Скинь скриншот в тред, я гляну.", "anglicisms": ["скриншот", "тред"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-40", "n": 40, "gold": "Мы зарелизились без единого хотфикса.", "anglicisms": ["зарелизились", "хотфикса"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-41", "n": 41, "gold": "По ресерчу выходит, что тренд уже прошёл.", "anglicisms": ["ресерчу", "тренд"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-42", "n": 42, "gold": "К дедлайну не успеем, надо резать фичи.", "anglicisms": ["дедлайну", "фичи"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-43", "n": 43, "gold": "В мокапах телефона и компьютера разные шрифты.", "anglicisms": ["мокапах"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-44", "n": 44, "gold": "Поставь лайк и сделай репост.", "anglicisms": ["лайк", "репост"], "source": "voice", "category": "inflect"}
+{"id": "v-inflect-45", "n": 45, "gold": "Они хейтят всё, что хайпит.", "anglicisms": ["хейтят", "хайпит"], "source": "voice", "category": "inflect"}
+{"id": "v-daily-46", "n": 46, "gold": "Го в кино вечером?", "anglicisms": ["Го"], "source": "voice", "category": "daily"}
+{"id": "v-daily-47", "n": 47, "gold": "Сорри, я опоздаю минут на десять.", "anglicisms": ["Сорри"], "source": "voice", "category": "daily"}
+{"id": "v-daily-48", "n": 48, "gold": "Плиз, не трогай мой ноутбук.", "anglicisms": ["Плиз", "ноутбук"], "source": "voice", "category": "daily"}
+{"id": "v-daily-49", "n": 49, "gold": "Это было изи, я за час справился.", "anglicisms": ["изи"], "source": "voice", "category": "daily"}
+{"id": "v-daily-50", "n": 50, "gold": "У него сегодня плохой вайб.", "anglicisms": ["вайб"], "source": "voice", "category": "daily"}
+{"id": "v-daily-51", "n": 51, "gold": "Кринж, конечно, но смешно.", "anglicisms": ["Кринж"], "source": "voice", "category": "daily"}
+{"id": "v-daily-52", "n": 52, "gold": "С оплатой вроде всё гуд.", "anglicisms": ["гуд"], "source": "voice", "category": "daily"}
+{"id": "v-daily-53", "n": 53, "gold": "Давай созвон завтра в одиннадцать.", "anglicisms": ["созвон"], "source": "voice", "category": "daily"}
+{"id": "v-mixed-54", "n": 54, "gold": "Сделай review этого pull request.", "anglicisms": [], "source": "voice", "category": "mixed", "english": ["review", "pull request"]}
+{"id": "v-mixed-55", "n": 55, "gold": "Собери release build и отправь в TestFlight.", "anglicisms": [], "source": "voice", "category": "mixed", "terms": ["TestFlight"], "english": ["release build"]}
+{"id": "v-mixed-56", "n": 56, "gold": "Открой Xcode и запусти unit tests.", "anglicisms": [], "source": "voice", "category": "mixed", "terms": ["Xcode"], "english": ["unit tests"]}
+{"id": "v-mixed-57", "n": 57, "gold": "Переключись на ветку main и сделай git pull.", "anglicisms": [], "source": "voice", "category": "mixed", "english": ["main", "git pull"]}
+{"id": "v-mixed-58", "n": 58, "gold": "Напиши в README, как поднять dev server.", "anglicisms": [], "source": "voice", "category": "mixed", "english": ["dev server"]}
+{"id": "v-trap-59", "n": 59, "gold": "Заведи задачу в Jira и кинь ссылку в Slack.", "anglicisms": [], "source": "voice", "category": "trap", "terms": ["Jira", "Slack"]}
+{"id": "v-trap-60", "n": 60, "gold": "Макет лежит в Figma, посмотри последний фрейм.", "anglicisms": ["фрейм"], "source": "voice", "category": "trap", "terms": ["Figma"]}
+{"id": "v-trap-61", "n": 61, "gold": "Задеплоил на Vercel, домен пока старый.", "anglicisms": ["Задеплоил", "домен"], "source": "voice", "category": "trap", "terms": ["Vercel"]}
+{"id": "v-trap-62", "n": 62, "gold": "Залей это на GitHub и открой пулреквест.", "anglicisms": ["пулреквест"], "source": "voice", "category": "trap", "terms": ["GitHub"]}
+{"id": "v-trap-63", "n": 63, "gold": "Созвонимся в Zoom или в Google Meet?", "anglicisms": [], "source": "voice", "category": "trap", "terms": ["Google Meet", "Zoom"]}
+{"id": "v-trap-64", "n": 64, "gold": "Спроси у ChatGPT или у Claude, как лучше.", "anglicisms": [], "source": "voice", "category": "trap", "terms": ["ChatGPT", "Claude"]}
+{"id": "v-trap-65", "n": 65, "gold": "Оплата идёт через Stripe, вебхук уже настроен.", "anglicisms": ["вебхук"], "source": "voice", "category": "trap", "terms": ["Stripe"]}
+{"id": "v-trap-66", "n": 66, "gold": "Таблица в Notion, доступ я расшарил.", "anglicisms": ["расшарил"], "source": "voice", "category": "trap", "terms": ["Notion"]}
+{"id": "v-trap-67", "n": 67, "gold": "Ролик выложил в TikTok, обложку делаю в Canva.", "anglicisms": [], "source": "voice", "category": "trap", "terms": ["TikTok", "Canva"]}
+{"id": "v-trap-68", "n": 68, "gold": "Логи смотри в Sentry, там свежий краш.", "anglicisms": ["Логи", "краш"], "source": "voice", "category": "trap", "terms": ["Sentry"]}
+{"id": "v-trap-69", "n": 69, "gold": "Напиши ему в Telegram или в WhatsApp.", "anglicisms": [], "source": "voice", "category": "trap", "terms": ["Telegram", "WhatsApp"]}
+{"id": "v-trap-70", "n": 70, "gold": "Приложение уже в App Store, ждём Google Play.", "anglicisms": [], "source": "voice", "category": "trap", "terms": ["App Store", "Google Play"]}

@@ -23,6 +23,7 @@ import Foundation
         t = SpokenVersions.apply(to: t).text
         t = SpokenMac.apply(to: t).text
         t = SpokenCompounds.apply(to: t).text
+        t = LatinLoanwords.apply(to: t, userOwned: DictationRules.ownedWords(rules)).text
         return t
     }
 
@@ -46,6 +47,22 @@ import Foundation
 
     static func main() throws {
         let args = CommandLine.arguments
+        if args.count >= 2, args[1] == "--latin" {
+            // LatinLoanwords alone: stdin `{"id","text"}` → the same with `text` as it writes it.
+            var rules: [DictationReplacement] = []
+            if let path = ProcessInfo.processInfo.environment["ANGL_VOCAB"],
+               let data = FileManager.default.contents(atPath: path) {
+                rules = try JSONDecoder().decode([DictationReplacement].self, from: data)
+            }
+            let owned = DictationRules.ownedWords(rules)
+            while let line = readLine() {
+                guard var row = try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
+                      let text = row["text"] as? String else { continue }
+                row["text"] = LatinLoanwords.apply(to: text, userOwned: owned).text
+                print(String(decoding: try JSONSerialization.data(withJSONObject: row, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self))
+            }
+            return
+        }
         if args.count >= 2, args[1] == "--loanwords" {
             // The words of stdin (one a line) that `isLoanword` takes.
             while let line = readLine() { if BloomCandidates.isLoanword(line) { print(line) } }

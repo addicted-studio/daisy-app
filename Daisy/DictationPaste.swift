@@ -192,6 +192,13 @@ final class DictationPaste {
         let compounds = SpokenCompounds.apply(to: transcript)
         transcript = compounds.text
         dictionaryFixes += compounds.fixes
+        // A loanword said in Russian and written in English (Egor
+        // 24.12.2026: «запиши в backlog», «картинка в Hero»). Last, so
+        // the names the steps above write are already in place; before
+        // Bloom, which leaves «бэклог» alone.
+        let loanwords = LatinLoanwords.apply(to: transcript, userOwned: ownedWords())
+        transcript = loanwords.text
+        dictionaryFixes += loanwords.fixes
         // Feed the Home "fixes made by Daisy" widget.
         if counting { UsageStats.shared.recordFixes(dictionary: dictionaryFixes) }
         return transcript
@@ -249,6 +256,9 @@ final class DictationPaste {
         }
         if SpokenCompounds.apply(to: corrected).text == corrected {
             text = SpokenCompounds.apply(to: text).text
+        }
+        if LatinLoanwords.apply(to: corrected, userOwned: owned).text == corrected {
+            text = LatinLoanwords.apply(to: text, userOwned: owned).text
         }
         return text
     }
