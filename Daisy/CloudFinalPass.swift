@@ -20,9 +20,11 @@
 //  Mac. The recording never leaves the folder: what is sent is a copy.
 //
 //  On the server the job is deleted as soon as its text is on this disk,
-//  and whenever the pass gives up. A delete that didn't get through is
-//  remembered and tried again before the next pass; the server deletes
-//  everything by itself within a day.
+//  and whenever the pass gives up. Turning the switch off deletes every
+//  job this Mac still has there, the one a pass is waiting for included:
+//  that pass goes on on this Mac. A delete that didn't get through is
+//  remembered and tried again until it does, across launches; the server
+//  deletes everything by itself within a day.
 //
 
 import DaisyCore
@@ -93,6 +95,11 @@ final class CloudFinalPass {
 
     static let workFolder = ".daisy-cloud"
     static let pendingDeletesKey = "daisy.cloudTranscription.pendingDeletes"
+    /// The jobs this Mac has on the server now: made, and not yet deleted.
+    static let liveJobsKey = "daisy.cloudTranscription.liveJobs"
+    static let retryID = "cloud-transcription-deletes"
+    /// The switch went off while the server had the meeting.
+    nonisolated struct TurnedOff: Error {}
     /// The server's ceiling for one recording, and the vocabulary it takes.
     static let maxSeconds: Double = 4 * 3_600
     static let maxTerms = 200
@@ -105,6 +112,9 @@ final class CloudFinalPass {
     /// recording took the service 12 s on 19.12.2026).
     @ObservationIgnored var pollInterval: Duration = .seconds(3)
     @ObservationIgnored var patience: (Double) -> Duration = { .seconds(600 + $0 / 4) }
+    /// How many times the switch went off: a pass that began before the
+    /// last one stops asking the server.
+    @ObservationIgnored private var turnOffs = 0
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -208,6 +218,7 @@ final class CloudFinalPass {
         case CloudTranscriptionError.noAudio: return "no audio"
         case CloudTranscriptionError.tooLong: return "too long"
         case CloudTranscriptionError.notEnoughMinutes: return "not enough minutes"
+        case is TurnedOff: return "turned off"
         default: return "error \((error as NSError).domain) \((error as NSError).code)"
         }
     }
@@ -224,10 +235,17 @@ final class CloudFinalPass {
         let fm = FileManager.default
         let noteURL = work.appendingPathComponent("job.json")
         var jobID: String?
+        // The switch going off from here on ends the pass at the server:
+        // nothing more is sent, and the job is deleted (the catch below).
+        let turnOffs = self.turnOffs
+        func stillWanted() throws {
+            if self.turnOffs != turnOffs { throw TurnedOff() }
+        }
         // A job left by a run that was stopped while the server worked.
         if let data = try? Data(contentsOf: noteURL), let note = try? JSONDecoder().decode(Note.self, from: data) {
             if let job = try? await client.status(id: note.id), ["queued", "starting", "running", "done"].contains(job.state) {
                 jobID = note.id
+                noteLive(note.id)
             } else {
                 await delete(note.id, client)
             }
@@ -260,15 +278,19 @@ final class CloudFinalPass {
                     return out
                 }.value
                 guard !exported.isEmpty else { throw CloudTranscriptionError.noAudio }
+                try stillWanted()
                 let job = try await client.create(consentVersion: version, tracks: exported.map(\.0), language: language)
                 jobID = job.id
+                noteLive(job.id)
                 try? JSONEncoder().encode(Note(id: job.id, createdAt: Date())).write(to: noteURL, options: .atomic)
                 for (track, file) in exported {
                     guard let upload = job.uploads.first(where: { $0.track == track.name }) else { throw CloudTranscriptionError.unreachable }
+                    try stillWanted()
                     try await client.upload(file, to: upload)
                 }
                 // The copies are on the server; this Mac needs them no more.
                 for (_, file) in exported { try? fm.removeItem(at: file) }
+                try stillWanted()
                 cloud.note(try await client.start(id: job.id, biasTerms: biasTerms).allowance)
             }
             guard let id = jobID else { throw CloudTranscriptionError.unreachable }
@@ -277,6 +299,7 @@ final class CloudFinalPass {
             var misses = 0
             while true {
                 try Task.checkCancellation()
+                try stillWanted()
                 do {
                     let job = try await client.status(id: id)
                     misses = 0
@@ -293,6 +316,7 @@ final class CloudFinalPass {
                 if ContinuousClock.now >= deadline { throw CloudTranscriptionError.timedOut }
                 try await Task.sleep(for: pollInterval)
             }
+            try stillWanted()
             let data = try await client.result(id: id)
             guard let result = try? JSONDecoder().decode(CloudTranscriptionResult.self, from: data) else {
                 throw CloudTranscriptionError.failed(code: "unreadable result")
@@ -317,13 +341,23 @@ final class CloudFinalPass {
         set { defaults.set(Array(newValue.suffix(50)), forKey: Self.pendingDeletesKey) }
     }
 
+    private var liveJobs: [String] {
+        get { defaults.stringArray(forKey: Self.liveJobsKey) ?? [] }
+        set { defaults.set(Array(newValue.suffix(50)), forKey: Self.liveJobsKey) }
+    }
+
+    private func noteLive(_ id: String) {
+        if !liveJobs.contains(id) { liveJobs.append(id) }
+    }
+
     private func delete(_ id: String, _ client: CloudTranscriptionClient) async {
+        liveJobs.removeAll { $0 == id }
         do {
             try await client.delete(id: id)
         } catch CloudTranscriptionError.refused(404, _) {
             // Gone already.
         } catch {
-            pendingDeletes.append(id)
+            if !pendingDeletes.contains(id) { pendingDeletes.append(id) }
             log.info("Cloud final pass: a server job couldn't be deleted now, will be tried again")
         }
     }
@@ -333,6 +367,55 @@ final class CloudFinalPass {
         guard !waiting.isEmpty else { return }
         pendingDeletes = []
         for id in waiting { await delete(id, client) }
+    }
+
+    // MARK: - The switch going off
+
+    /// The switch went off: every job this Mac has on the server is
+    /// deleted, with its audio — the one a pass is waiting for (that pass
+    /// goes on on this Mac) and those of passes that were stopped. What
+    /// the server didn't hear is tried again until it does (`settleLater`).
+    /// The consent stays: it is the account's, and the iPhone and the
+    /// other Macs go by the same one.
+    func forgetServerAudio(client: CloudTranscriptionClient) async {
+        turnOffs += 1
+        let live = liveJobs
+        liveJobs = []
+        pendingDeletes += live.filter { !pendingDeletes.contains($0) }
+        guard !pendingDeletes.isEmpty else { return }
+        log.notice("Cloud transcription: turned off, \(self.pendingDeletes.count, privacy: .public) job(s) to delete on the server")
+        await settle(client: client)
+    }
+
+    /// Deletes what is waiting to be deleted. True when nothing waits.
+    @discardableResult
+    func settle(client: CloudTranscriptionClient) async -> Bool {
+        await flushPendingDeletes(client)
+        return pendingDeletes.isEmpty
+    }
+
+    /// What is still waiting is tried again: in 5, 15 and 60 s, then each
+    /// minute for ten, then whenever the network changes or the app comes
+    /// forward (`ModelServerRetry`), and at the next launch (`attach`).
+    func settleLater(cloud: CloudTranscription) {
+        guard !pendingDeletes.isEmpty else { return }
+        ModelServerRetry.shared.schedule(Self.retryID) { [weak self] in
+            guard let self else { return true }
+            return await self.settle(client: cloud.client())
+        }
+    }
+
+    /// At launch: the switch is watched, and what an earlier run of the
+    /// app couldn't delete is tried again.
+    func attach(to cloud: CloudTranscription = .shared) {
+        cloud.switchedOff = { [weak self, weak cloud] in
+            Task {
+                guard let self, let cloud else { return }
+                await self.forgetServerAudio(client: cloud.client())
+                self.settleLater(cloud: cloud)
+            }
+        }
+        settleLater(cloud: cloud)
     }
 }
 

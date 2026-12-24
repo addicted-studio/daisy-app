@@ -77,10 +77,6 @@ extension CloudTranscriptionClient {
         _ = try await call("dictation-consent", method: "PUT", body: ["version": version])
     }
 
-    func withdrawDictationConsent() async throws {
-        _ = try await call("dictation-consent", method: "DELETE")
-    }
-
     /// Reports what earlier keys were used for and, unless `next` is
     /// false, gets the key for the next stream. Short timeout: this may
     /// run with the dictation key held.
@@ -122,9 +118,23 @@ final class CloudDictation {
     var isEnabled: Bool {
         didSet {
             defaults.set(isEnabled, forKey: CloudDictationKeys.enabled)
-            if isEnabled { prepareKey() } else { dropKey() }
+            if isEnabled {
+                prepareKey()
+            } else {
+                dropKey()
+                // A dictation in the air: the stream closes now, and this
+                // Mac takes what was said.
+                if let take = openTake {
+                    openTake = nil
+                    Task { await take.cancel() }
+                    loadLocalModel()
+                }
+            }
         }
     }
+    /// The dictation whose stream may be open, to close it if the switch
+    /// goes off under it.
+    @ObservationIgnored private weak var openTake: CloudDictationTake?
 
     /// The policy version this account agreed to, as last heard from the server.
     private(set) var agreedVersion: String? {
@@ -221,14 +231,6 @@ final class CloudDictation {
         agreedVersion = version
         isEnabled = true
         log.notice("Cloud dictation: consent given for \(version, privacy: .public)")
-    }
-
-    /// Withdrawn: off at once on this Mac, whatever the server answers.
-    func withdraw(using client: CloudTranscriptionClient? = nil) async throws {
-        isEnabled = false
-        agreedVersion = nil
-        try await (client ?? self.client()).withdrawDictationConsent()
-        log.notice("Cloud dictation: consent withdrawn")
     }
 
     // MARK: Keys
@@ -376,6 +378,7 @@ final class CloudDictation {
             key: { try await CloudDictation.shared.key() },
             onFailure: { reason in Task { @MainActor in CloudDictation.shared.streamFailed(reason) } })
         Task { await take.start() }
+        opened(take)
         return take
     }
 
@@ -384,7 +387,14 @@ final class CloudDictation {
     private func streamFailed(_ reason: CloudDictationTake.Reason) {
         log.notice("Cloud dictation: the stream failed (\(reason.rawValue, privacy: .public)), this Mac takes the dictation")
         lastFallbackAt = Date()
-        if ParakeetEngine.isChosen(), !ParakeetEngine.shared.isReady, ParakeetEngine.hasCompleteModel() {
+        loadLocalModel()
+    }
+
+    /// A dictation's stream is opening: remembered until it is let go of.
+    func opened(_ take: CloudDictationTake) { openTake = take }
+
+    private func loadLocalModel() {
+        if !TestHost.isActive, ParakeetEngine.isChosen(), !ParakeetEngine.shared.isReady, ParakeetEngine.hasCompleteModel() {
             Task { await ParakeetEngine.shared.ensureLoaded() }
         }
     }

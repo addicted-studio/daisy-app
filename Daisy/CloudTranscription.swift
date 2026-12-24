@@ -91,8 +91,14 @@ final class CloudTranscription {
 
     /// The person's switch. Off by default; nothing turns it on for them.
     var isEnabled: Bool {
-        didSet { defaults.set(isEnabled, forKey: CloudTranscriptionKeys.enabled) }
+        didSet {
+            defaults.set(isEnabled, forKey: CloudTranscriptionKeys.enabled)
+            if oldValue, !isEnabled { switchedOff?() }
+        }
     }
+    /// The switch went from on to off, whoever turned it: what this Mac
+    /// still has on the server is deleted (`CloudFinalPass.attach`).
+    @ObservationIgnored var switchedOff: (() -> Void)?
     /// The policy version this account agreed to, as last heard from the
     /// server. The server's own record is what counts.
     private(set) var agreedVersion: String? {
@@ -200,14 +206,6 @@ final class CloudTranscription {
         isEnabled = true
         offerDismissed = true
         log.notice("Cloud transcription: consent given for \(version, privacy: .public)")
-    }
-
-    /// Withdrawn: off at once on this Mac, and the server deletes what it has.
-    func withdraw(using client: CloudTranscriptionClient? = nil) async throws {
-        isEnabled = false
-        try await (client ?? self.client()).withdrawConsent()
-        agreedVersion = nil
-        log.notice("Cloud transcription: consent withdrawn")
     }
 }
 

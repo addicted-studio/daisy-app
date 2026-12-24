@@ -39,6 +39,9 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
             // model before the adapter existed (13.12.2026).
             LocalPolishAdapter.fetchIfMissing()
             Task.detached(priority: .utility) { DictationBloom.removeOldModel(); DictationBloom.removeFirstClassifier() }
+            // Cloud transcription: turning it off deletes what this Mac
+            // still has on the server, now or as soon as the server hears.
+            CloudFinalPass.shared.attach()
         }
 
         // Apply the persisted System / Light / Dark preference globally.

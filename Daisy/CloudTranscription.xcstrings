@@ -32,16 +32,6 @@
         }
       }
     },
-    "Dictation audio": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Звук диктовки"
-          }
-        }
-      }
-    },
     "Dictation is recognized on a server as you speak. When the network is slow, this Mac does it. Comes with the Daisy Subscription": {
       "localizations": {
         "ru": {
@@ -68,16 +58,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Он используется только чтобы превратить речь в текст и после этого не хранится"
-          }
-        }
-      }
-    },
-    "Meeting audio": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Звук встреч"
           }
         }
       }
@@ -148,26 +128,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Говорящих по-прежнему разделяет этот Мак"
-          }
-        }
-      }
-    },
-    "Stop sending": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не отправлять"
-          }
-        }
-      }
-    },
-    "Stop sending and delete from the server": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не отправлять и удалить с сервера"
           }
         }
       }
@@ -502,6 +462,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "When you turn this off, meeting audio is deleted from the server": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда выключаешь, звук встреч удаляется с сервера"
+          }
+        }
+      }
+    },
+    "Dictation audio is not kept on the server": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук диктовки на сервере не хранится"
           }
         }
       }

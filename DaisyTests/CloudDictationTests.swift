@@ -7,8 +7,10 @@
 //  Cloud dictation (19.12.2026): the samples wait for the connection and
 //  none is lost; a text that came in time is the dictation's; a wait that
 //  ran out, a missing key or a dropped stream hands the dictation to this
-//  Mac, once, and a late text changes nothing; withdrawn consent turns the
-//  switch off. A socket of the tests' own; invented data only.
+//  Mac, once, and a late text changes nothing; a consent the server no
+//  longer holds turns the switch off, and the switch going off closes the
+//  stream of a dictation in the air. A socket of the tests' own; invented
+//  data only.
 //
 
 import Foundation
@@ -306,20 +308,37 @@ struct CloudDictationRouteTests {
         await #expect(throws: CloudTranscriptionError.unreachable) { _ = try await client().dictationKey(used: []) }
     }
 
-    @Test func theSwitchNeedsTheConsentAndWithdrawingItTurnsItOff() async throws {
+    @Test func theSwitchNeedsTheConsentAndTurningItOffLeavesTheConsentWithTheAccount() async throws {
         let cloud = store()
         #expect(!cloud.isEnabled && cloud.agreedVersion == nil)
         CloudServerStub.reset(["GET /v1/dictation-consent": (200, #"{"version":"2026-12-20","given":null,"current":false}"#),
-                               "PUT /v1/dictation-consent": (200, #"{"version":"2026-12-20"}"#),
-                               "DELETE /v1/dictation-consent": (200, #"{"withdrawn":true}"#)])
+                               "PUT /v1/dictation-consent": (200, #"{"version":"2026-12-20"}"#)])
         let consent = try #require(await cloud.refresh(using: client(), account: "anna"))
         #expect(consent == .init(version: "2026-12-20", current: false))
         #expect(cloud.availability?.available == true && cloud.agreedVersion == nil && !cloud.isEnabled)
         try await cloud.agree(to: consent.version, using: client())
         #expect(cloud.isEnabled && cloud.agreedVersion == "2026-12-20")
-        try await cloud.withdraw(using: client())
-        #expect(!cloud.isEnabled && cloud.agreedVersion == nil)
-        #expect(CloudServerStub.requests.map { "\($0.method) \($0.path)" }.suffix(2) == ["PUT /v1/dictation-consent", "DELETE /v1/dictation-consent"])
+        // Off is this Mac's alone: the server is told nothing, so the
+        // iPhone keyboard, which goes by the same consent, stays as it is,
+        // and on again asks nothing.
+        cloud.isEnabled = false
+        #expect(!cloud.isEnabled && cloud.agreedVersion == "2026-12-20")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(!CloudServerStub.requests.contains { $0.method == "DELETE" })
+    }
+
+    @Test func turningTheSwitchOffClosesTheStreamOfADictationInTheAir() async throws {
+        let cloud = store()
+        cloud.isEnabled = true
+        let socket = FakeSocket()
+        let take = CloudDictationTake(config: .init(), key: { key }, connect: { _ in socket },
+                                      sleep: { _ in try? await Task.sleep(for: .seconds(30)) })
+        await take.start()
+        cloud.opened(take)
+        take.append([0.1, 0.2])
+        cloud.isEnabled = false
+        // Nothing more is waited for: this Mac takes what was said.
+        #expect(await take.finish(within: 30) == .failed(.cancelled))
     }
 
     @Test func aConsentTheServerNoLongerHoldsTurnsTheSwitchOffAndARefusalHidesTheRow() async throws {
@@ -331,11 +350,6 @@ struct CloudDictationRouteTests {
         // Another policy, or withdrawn on another Mac.
         CloudServerStub.reset(["GET /v1/dictation-consent": (200, #"{"version":"2027-01-01","current":false}"#)])
         _ = await cloud.refresh(using: client(), account: "anna")
-        #expect(!cloud.isEnabled && cloud.agreedVersion == nil)
-        // Withdrawn while the server is away: off on this Mac all the same.
-        cloud.isEnabled = true
-        CloudServerStub.reset(["DELETE /v1/dictation-consent": (503, #"{"error":"unavailable"}"#)])
-        await #expect(throws: CloudTranscriptionError.self) { try await cloud.withdraw(using: client()) }
         #expect(!cloud.isEnabled && cloud.agreedVersion == nil)
         CloudServerStub.reset(["GET /v1/dictation-consent": (404, #"{"error":"not_found"}"#)])
         #expect(await cloud.refresh(using: client(), account: "anna") == nil)

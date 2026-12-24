@@ -14,6 +14,12 @@
 //  policy the sheet links to. Its strings live in their own table,
 //  CloudTranscription.xcstrings.
 //
+//  The switch is the only control (Egor, 24.12.2026: a second row with a
+//  «Stop sending» button said the same thing twice). Off: nothing more is
+//  sent from this Mac, and what it still has on the server is deleted
+//  (CloudFinalPass.forgetServerAudio). The yes to the policy stays with
+//  the account, so turning it back on asks nothing.
+//
 
 import DaisyCore
 import SwiftUI
@@ -21,6 +27,14 @@ import SwiftUI
 nonisolated enum CloudCopy {
     static func text(_ key: String.LocalizationValue) -> String {
         String(localized: key, table: "CloudTranscription")
+    }
+
+    /// A caption that ends in the link to the privacy policy: who receives
+    /// the audio is said there, not here.
+    static func withPolicyLink(_ key: String.LocalizationValue) -> AttributedString {
+        var link = AttributedString(text("Privacy policy"))
+        link.link = CloudTranscriptionClient.policyURL
+        return AttributedString(text(key) + ". ") + link
     }
 }
 
@@ -60,6 +74,9 @@ struct CloudTranscriptionRows: View {
                 Text(CloudCopy.text("Meetings are transcribed on a server instead of this Mac. Comes with the Daisy Subscription"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Text(CloudCopy.withPolicyLink("When you turn this off, meeting audio is deleted from the server"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 if showsMinutesLeft, cloud.isEnabled, let allowance = cloud.allowance {
                     Text(String(format: CloudCopy.text("%lld min left this month"), allowance.remainingMinutes))
                         .font(.caption)
@@ -78,13 +95,6 @@ struct CloudTranscriptionRows: View {
                         self.asking = nil
                         cloud.dismissOffer()
                     })
-            }
-            if cloud.agreedVersion != nil {
-                LabeledContent(CloudCopy.text("Meeting audio")) {
-                    Button(CloudCopy.text("Stop sending and delete from the server")) { run { try await cloud.withdraw() } }
-                        .buttonStyle(.bordered)
-                        .disabled(busy)
-                }
             }
             if let error {
                 Text(error)

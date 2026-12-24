@@ -13,6 +13,11 @@
 //  Mac and why is said here, who receives it is in the privacy policy.
 //  The strings share the CloudTranscription table.
 //
+//  The switch is the only control (Egor, 24.12.2026). Off: the stream of
+//  a dictation in the air closes and this Mac takes it; nothing of a
+//  dictation is kept on the server, so there is nothing to delete. The
+//  yes stays with the account: the iPhone keyboard goes by the same one.
+//
 
 import DaisyCore
 import SwiftUI
@@ -42,6 +47,9 @@ struct CloudDictationRows: View {
                 Text(CloudCopy.text("Dictation is recognized on a server as you speak. When the network is slow, this Mac does it. Comes with the Daisy Subscription"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Text(CloudCopy.withPolicyLink("Dictation audio is not kept on the server"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             .disabled(busy)
             .task { _ = await cloud.refresh() }
@@ -52,13 +60,6 @@ struct CloudDictationRows: View {
                         run { try await cloud.agree(to: asking.version) }
                     },
                     decline: { self.asking = nil })
-            }
-            if cloud.agreedVersion != nil {
-                LabeledContent(CloudCopy.text("Dictation audio")) {
-                    Button(CloudCopy.text("Stop sending")) { run { try await cloud.withdraw() } }
-                        .buttonStyle(.bordered)
-                        .disabled(busy)
-                }
             }
             if let error {
                 Text(error)

@@ -192,6 +192,19 @@ struct CloudTranscriptionSwitchTests {
         #expect(asks("boris", known: yes))
     }
 
+    @Test func whoeverTurnsTheSwitchOffIsHeardOnceAndTurningItOnIsNot() {
+        let cloud = CloudTranscription(defaults: defaults())
+        var heard = 0
+        cloud.switchedOff = { heard += 1 }
+        cloud.isEnabled = false
+        #expect(heard == 0)
+        cloud.isEnabled = true
+        #expect(heard == 0)
+        cloud.isEnabled = false
+        cloud.isEnabled = false
+        #expect(heard == 1)
+    }
+
     @Test func itIsOffUntilThePersonTurnsItOn() {
         let cloud = CloudTranscription(defaults: defaults())
         #expect(!cloud.isEnabled)
@@ -611,6 +624,63 @@ struct CloudFinalPassRunTests {
         #expect(FinalPassCheckpoint.load(from: folder, matching: key(folder))?.finished(.microphone).first?.segments.map(\.text) == ["Готово."])
     }
 
+    @Test func turningTheSwitchOffEndsThePassAtTheServerAndDeletesItsJob() async throws {
+        let folder = try recording(seconds: 20)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = defaults()
+        let cloud = CloudTranscription(defaults: store)
+        let pass = CloudFinalPass(defaults: store)
+        pass.pollInterval = .milliseconds(20)
+        CloudServerStub.reset(server(status: #"{"id":"\#(id)","state":"running"}"#))
+        let api = client()
+        let running = Task { try await pass.run(directory: folder, options: options, version: "v", cloud: cloud, client: api) }
+        for _ in 0..<400 where !CloudServerStub.requests.contains(where: { $0.path.hasSuffix("/start") }) { try await Task.sleep(for: .milliseconds(10)) }
+        await pass.forgetServerAudio(client: api)
+        // The meeting is not lost: the pass goes on on this Mac.
+        #expect(try await running.value == .local(reason: "turned off"))
+        let asked = CloudServerStub.requests.map { "\($0.method) \($0.path)" }
+        #expect(asked.contains("DELETE /v1/transcriptions/\(id)"))
+        #expect(!asked.contains("GET /v1/transcriptions/\(id)/result"))
+        #expect(FinalPassCheckpoint.load(from: folder, matching: key(folder)) == nil)
+        #expect(!FileManager.default.fileExists(atPath: folder.appendingPathComponent(CloudFinalPass.workFolder).path))
+        #expect(store.stringArray(forKey: CloudFinalPass.liveJobsKey) ?? [] == [])
+        #expect(store.stringArray(forKey: CloudFinalPass.pendingDeletesKey) ?? [] == [])
+    }
+
+    @Test func turningTheSwitchOffDeletesTheJobAStoppedPassLeft() async throws {
+        let folder = try recording(seconds: 20)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = defaults()
+        let cloud = CloudTranscription(defaults: store)
+        let pass = CloudFinalPass(defaults: store)
+        pass.pollInterval = .milliseconds(20)
+        CloudServerStub.reset(server(status: #"{"id":"\#(id)","state":"running"}"#))
+        let api = client()
+        let running = Task { try await pass.run(directory: folder, options: options, version: "v", cloud: cloud, client: api) }
+        for _ in 0..<400 where !CloudServerStub.requests.contains(where: { $0.path.hasSuffix("/start") }) { try await Task.sleep(for: .milliseconds(10)) }
+        running.cancel()
+        await #expect(throws: CancellationError.self) { _ = try await running.value }
+        #expect(store.stringArray(forKey: CloudFinalPass.liveJobsKey) == [id])
+
+        // The server is away when the switch goes off: remembered, also
+        // by the app that is launched next, and deleted once it answers.
+        CloudServerStub.reset(["DELETE /v1/transcriptions/\(id)": (503, #"{"error":"unavailable"}"#)])
+        await pass.forgetServerAudio(client: api)
+        #expect(store.stringArray(forKey: CloudFinalPass.liveJobsKey) ?? [] == [])
+        #expect(store.stringArray(forKey: CloudFinalPass.pendingDeletesKey) == [id])
+        let relaunched = CloudFinalPass(defaults: store)
+        #expect(await relaunched.settle(client: api) == false)
+        #expect(store.stringArray(forKey: CloudFinalPass.pendingDeletesKey) == [id])
+        CloudServerStub.reset(["DELETE /v1/transcriptions/\(id)": (200, #"{"deleted":true}"#)])
+        #expect(await relaunched.settle(client: api))
+        #expect(store.stringArray(forKey: CloudFinalPass.pendingDeletesKey) ?? [] == [])
+        #expect(CloudServerStub.requests.map { "\($0.method) \($0.path)" } == ["DELETE /v1/transcriptions/\(id)"])
+        // With nothing on the server the switch going off asks nothing.
+        CloudServerStub.reset([:])
+        await relaunched.forgetServerAudio(client: api)
+        #expect(CloudServerStub.requests.isEmpty)
+    }
+
     /// Against a real server, when the environment names one (daisy-api,
     /// scripts/local-transcribe-server.ts): DAISY_CLOUD_E2E_URL, _TOKEN and
     /// _DIR, a folder with microphone and system_audio tracks of speech.
@@ -644,8 +714,6 @@ struct CloudFinalPassRunTests {
         let after = try #require(await cloud.refresh(using: api)?.allowance?.remainingSeconds)
         print("CLOUD-E2E month: \(before) → \(after) s")
         #expect(after < before)
-        try await cloud.withdraw(using: api)
-        #expect(cloud.agreedVersion == nil)
     }
 }
 }

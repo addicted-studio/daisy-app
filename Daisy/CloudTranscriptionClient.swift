@@ -104,11 +104,6 @@ nonisolated struct CloudTranscriptionClient: Sendable {
         _ = try await call("audio-consent", method: "PUT", body: ["version": version])
     }
 
-    /// Withdrawn: the server deletes the record and every job of the account.
-    func withdrawConsent() async throws {
-        _ = try await call("audio-consent", method: "DELETE")
-    }
-
     func create(consentVersion: String, tracks: [Track], language: String?) async throws -> Job {
         var body: [String: Any] = [
             "consentVersion": consentVersion,
