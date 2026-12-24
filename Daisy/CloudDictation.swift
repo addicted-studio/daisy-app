@@ -346,82 +346,23 @@ final class CloudDictation {
         return now.timeIntervalSince(lastFallbackAt) >= keepsLocalModelFor
     }
 
-    /// The written forms of Bloom's trained dictionaries (bloom-dict.tsv,
-    /// Russian and English): the terms Daisy already knows how to spell.
-    /// With only the brand layer in the context the stream got 39 of 53
-    /// terms on the 50 phrases, as with no context at all.
-    nonisolated static let trainedTerms: [String] = ["bloom-dict", "bloom-dict-en"].flatMap { name -> [String] in
-        guard let url = Bundle.main.url(forResource: name, withExtension: "tsv"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
-        return text.split(separator: "\n").compactMap { line in
-            let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
-            return parts.count == 2 ? String(parts[1]) : nil
-        }
-    }
-
-    /// The words the stream is told to expect. Every one is paid for with
-    /// each dictation, as text the service reads before the sound: all 430
-    /// the app knows came to 2,000 tokens, $0.008 a dictation and thirty
-    /// times the sound of a six-second one (the service's usage log,
-    /// 19–24.12.2026). So a short list: the person's vocabulary first, the
-    /// plain words the service takes for a name («хиро» for Jira), then the
-    /// terms, names and abbreviations Daisy writes that this person has
-    /// dictated, the most used first. A term never dictated is left to the
-    /// rules and Bloom after the text.
-    nonisolated static func terms(vocabulary: [String], trained: [String] = trainedTerms, dictated: [String] = [],
-                                  limit: Int = 40, characters: Int = 320) -> [String] {
-        var seen = Set<String>()
-        var out: [String] = []
-        var room = characters
-        func take(_ term: String) {
-            let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard out.count < limit, !trimmed.isEmpty, trimmed.count <= 64, trimmed.count <= room,
-                  seen.insert(trimmed.lowercased()).inserted else { return }
-            out.append(trimmed)
-            room -= trimmed.count
-        }
-        for term in vocabulary + BloomCandidates.spokenPlainTerms { take(term) }
-        let uses = Self.uses(in: dictated)
-        guard !uses.isEmpty else { return out }
-        let known = trained + BrandCorrections.entries.map(\.latin) + SpokenAbbreviations.entries.map(\.written)
-        let ranked = known.enumerated()
-            .compactMap { index, term -> (term: String, uses: Int, index: Int)? in
-                let key = Self.words(of: term).joined(separator: " ")
-                guard let count = uses[key] else { return nil }
-                return (term, count, index)
-            }
-            .sorted { $0.uses != $1.uses ? $0.uses > $1.uses : $0.index < $1.index }
-        for entry in ranked { take(entry.term) }
-        return out
-    }
-
-    /// How often each word and pair of words stands in the texts.
-    nonisolated static func uses(in texts: [String]) -> [String: Int] {
-        var counts: [String: Int] = [:]
-        for text in texts {
-            let words = Self.words(of: text)
-            for (index, word) in words.enumerated() {
-                counts[word, default: 0] += 1
-                if index + 1 < words.count { counts[word + " " + words[index + 1], default: 0] += 1 }
-            }
-        }
-        return counts
-    }
-
-    nonisolated private static func words(of text: String) -> [String] {
-        text.lowercased().split { !($0.isLetter || $0.isNumber) }.map(String.init)
-    }
-
-    /// The list for this person, built again at most every ten minutes:
-    /// the history is up to 2,000 dictations.
-    @ObservationIgnored private var listed: (terms: [String], at: Date, vocabulary: [String])?
-    private func personalTerms(now: Date = Date()) -> [String] {
-        let vocabulary = DictationDictionary.shared.biasTerms()
-        if let listed, listed.vocabulary == vocabulary, now.timeIntervalSince(listed.at) < 600 { return listed.terms }
-        let terms = Self.terms(vocabulary: vocabulary, dictated: DictationHistory.shared.entries.map(\.text))
-        listed = (terms, now, vocabulary)
-        return terms
-    }
+    /// What the stream is told to expect: nothing but the plain words the
+    /// service takes for a name («хиро», or it writes Jira). No vocabulary
+    /// and no list of names. Every word here is paid for with each
+    /// dictation, as text the service reads before the sound: the 430
+    /// terms the app knows were 2,000 tokens, $0.008 a dictation against
+    /// $0.0005 for its sound, and the prepaid balance was gone in five
+    /// days (the service's usage log, 19–24.12.2026). And a list does harm
+    /// too. Egor's 50 phrases after the rules and Bloom (24.12.2026): no
+    /// list 13.9% word errors, 47 of 53 terms and none of 15 plain phrases
+    /// spoiled; his vocabulary and the 40 terms he dictates most, 15.1%,
+    /// 47 and 4 spoiled («Телеграмма пришла от бабушки» → Telegram). The
+    /// names are written after the text, on this Mac, by the rules and
+    /// Bloom.
+    nonisolated static let streamTerms: [String] = BloomCandidates.spokenPlainTerms
+    /// The most `streamTerms` may ever hold, in characters: about twenty
+    /// tokens. A test keeps it, so that a list doesn't come back unnoticed.
+    nonisolated static let streamTermsCeiling = 48
 
     /// The take for a dictation that starts now, or nil when this one
     /// stays on the Mac. `language`: the dictation's pinned language, if any.
@@ -429,7 +370,7 @@ final class CloudDictation {
         guard takesDictation else { return nil }
         let config = CloudDictationTake.Config(
             languageHints: language.map { [$0] } ?? [],
-            terms: personalTerms())
+            terms: Self.streamTerms)
         let take = CloudDictationTake(
             config: config,
             key: { try await CloudDictation.shared.key() },

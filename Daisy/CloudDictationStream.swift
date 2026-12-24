@@ -128,7 +128,8 @@ actor CloudDictationTake {
 
     struct Config: Equatable, Sendable {
         var languageHints: [String] = []
-        /// The person's vocabulary and the names Daisy knows, as context.
+        /// Words the stream is told to expect, as context. Paid for with
+        /// every dictation: `CloudDictation.streamTerms`.
         var terms: [String] = []
     }
 

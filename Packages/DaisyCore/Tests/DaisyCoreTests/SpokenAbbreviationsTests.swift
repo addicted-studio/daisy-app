@@ -36,6 +36,16 @@ struct SpokenAbbreviationsTests {
         #expect(result.fixes == 2)
     }
 
+    /// 24.12.2026, the cloud stream told no names, on «Мы перешли с ОСНО на
+    /// ПСН в этом году».
+    @Test("ОСНО written in Latin letters by the cloud stream")
+    func osnoInLatinLetters() {
+        #expect(fixed("Мы перешли с OSNO на PSN в этом году.").hasPrefix("Мы перешли с ОСНО на "))
+        #expect(fixed("Мы на Osno с прошлого года") == "Мы на ОСНО с прошлого года")
+        // Not inside another word.
+        #expect(fixed("Компания Osnova открылась") == "Компания Osnova открылась")
+    }
+
     @Test("What Parakeet wrote for the clips", arguments: [
         ("Мне надо заполнить ИННОГРН ИП.", "Мне надо заполнить ИНН ОГРНИП."),
         ("В договоре нужно указать АГРН компания.", "В договоре нужно указать ОГРН компания."),

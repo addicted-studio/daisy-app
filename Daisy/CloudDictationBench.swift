@@ -35,11 +35,11 @@ enum CloudDictationBench {
         }
         let localOnly = arguments.contains("--local-only")
         let wait = value("--wait").flatMap(Double.init).map { $0 / 1000 } ?? CloudDictation.waitSeconds
-        // `--vocabulary <file>`: a person's terms, one a line, in place of
-        // this Mac's own dictionary.
-        let vocabulary = value("--vocabulary").flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }?
-            .split(separator: "\n").map(String.init) ?? DictationDictionary.shared.biasTerms()
-        let terms = arguments.contains("--no-terms") ? [] : CloudDictation.terms(vocabulary: vocabulary)
+        // The stream is told what a dictation tells it (`CloudDictation.streamTerms`).
+        // `--vocabulary <file>`: more terms, one a line, to measure what a list does.
+        let more = value("--vocabulary").flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }?
+            .split(separator: "\n").map(String.init) ?? []
+        let terms = arguments.contains("--no-terms") ? [] : CloudDictation.streamTerms + more
         let coldKey = arguments.contains("--cold-key")
         let language = value("--language")
         let token = value("--token-file").flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }?

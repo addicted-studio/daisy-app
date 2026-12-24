@@ -131,7 +131,9 @@ public nonisolated enum SpokenAbbreviations {
         letters("НДС"),
         letters("НДФЛ"),
         letters("УСН"),
-        word("ОСНО"),
+        // «с OSNO на PSN»: the cloud stream writes it in Latin letters when it
+        // is told no names (24.12.2026), and Bloom then offered УСН for it.
+        word("ОСНО", heardAs: ["osno"]),
         letters("НПД"),
         letters("ЕНС"),
         letters("ЕНП"),
