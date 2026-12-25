@@ -28390,6 +28390,108 @@
         }
       }
     },
+    "whatsNew.recording.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live transcript is in the main window now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живой транскрипт теперь в основном окне"
+          }
+        }
+      }
+    },
+    "whatsNew.recording.line" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recording shows up in the Library from its first second. Open it and read along while the meeting runs"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись появляется в библиотеке с первой секунды. Открой её и читай, пока встреча идёт"
+          }
+        }
+      }
+    },
+    "whatsNew.recording.lowMemory.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your recording is in the main window now"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись теперь в основном окне"
+          }
+        }
+      }
+    },
+    "whatsNew.recording.lowMemory.line" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It shows up in the Library from its first second. The transcript is ready after the meeting"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Она появляется в библиотеке с первой секунды. Транскрипт будет готов после встречи"
+          }
+        }
+      }
+    },
+    "whatsNew.recording.openLibrary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Library"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть библиотеку"
+          }
+        }
+      }
+    },
+    "whatsNew.recording.scene" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transcript moves from the window under the Daisy icon into the main window"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транскрипт переезжает из окна под значком Daisy в основное окно"
+          }
+        }
+      }
+    },
     "whatsNew.link.terms" : {
       "extractionState" : "manual",
       "localizations" : {
