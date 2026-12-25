@@ -150,58 +150,50 @@ struct WhatsNewTests {
         #expect(!WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: d))
     }
 
-    @Test("the subscription's edition opens for someone who saw the Daisy key's")
-    func theEditionIsNew() {
+    @Test("the recording's edition opens for someone who saw the subscription's, a subscriber too")
+    func theEditionIsNew() throws {
         let d = scratch.make()
-        #expect(WhatsNew.edition == "subscription-2026-11")
-        d.set("daisy-key-2026-10-e", forKey: WhatsNew.seenKey)
+        #expect(WhatsNew.edition == "recording-in-library-2026-12")
+        d.set("subscription-2026-11", forKey: WhatsNew.seenKey)
         #expect(WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: d))
+        // It sells nothing: whether it opens no longer asks the account.
+        let source = try String(contentsOf: Self.repositoryRoot.appendingPathComponent("Daisy/WhatsNew.swift"), encoding: .utf8)
+        let presenter = try #require(source.components(separatedBy: "struct WhatsNewPresenter").last?
+            .components(separatedBy: "// MARK: - What «Subscribe» does").first)
+        #expect(presenter.contains("WhatsNewRecordingSheet()"))
+        #expect(!presenter.contains("subscription"), "the presenter reads the account again")
     }
 
-    @Test("a subscriber isn't sold the subscription: the edition counts as seen; an unknown status waits")
-    func notByItselfForASubscriber() {
-        // Signed out: this Mac has no subscription to use.
-        #expect(WhatsNew.arrival(signedIn: false, subscriptionActive: nil) == .open)
-        #expect(WhatsNew.arrival(signedIn: true, subscriptionActive: false) == .open)
-        // Seen, not skipped for ever: it stays in Help, Settings and About.
-        #expect(WhatsNew.arrival(signedIn: true, subscriptionActive: true) == .seen)
-        // The server didn't answer: nothing is known, so nothing is decided.
-        #expect(WhatsNew.arrival(signedIn: true, subscriptionActive: nil) == .later)
-    }
-
-    @Test("a fresh install has nothing to decide; signed out, the window opens and is marked only once shown")
-    func theOpeningDecision() {
-        let d = scratch.make()
-        // A fresh install: the tour is on, and marks the edition when it ends.
-        #expect(WhatsNew.arrive(hasShownFirstRun: false, signedIn: false, subscriptionActive: nil, defaults: d) == nil)
-        #expect(WhatsNew.arrive(hasShownFirstRun: false, signedIn: true, subscriptionActive: true, defaults: d) == nil)
-        #expect(d.string(forKey: WhatsNew.seenKey) == nil)
-        // An update, signed out: opens. Deciding marks nothing; the window does, as it appears.
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: false, subscriptionActive: nil, defaults: d) == .open)
-        #expect(WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: d))
-        WhatsNew.markSeen(defaults: d)
-        // Once per edition, whoever asks again.
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: false, subscriptionActive: nil, defaults: d) == nil)
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: true, subscriptionActive: false, defaults: d) == nil)
-    }
-
-    @Test("a status not known at launch is put off, and decided when it arrives")
-    func anUnknownStatusIsDecidedWhenItArrives() {
-        // No subscription after all: the window opens.
-        let free = scratch.make()
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: true, subscriptionActive: nil, defaults: free) == .later)
-        #expect(WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: free), "put off is not seen")
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: true, subscriptionActive: false, defaults: free) == .open)
-        // A subscriber after all: never opened, and marked seen, so the next launch doesn't ask.
-        let paid = scratch.make()
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: true, subscriptionActive: nil, defaults: paid) == .later)
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: true, subscriptionActive: true, defaults: paid) == .seen)
-        #expect(!WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: paid))
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: true, subscriptionActive: true, defaults: paid) == nil)
-        // Signed out while it was put off: nothing to wait for.
-        let out = scratch.make()
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: true, subscriptionActive: nil, defaults: out) == .later)
-        #expect(WhatsNew.arrive(hasShownFirstRun: true, signedIn: false, subscriptionActive: nil, defaults: out) == .open)
+    @Test("the recording's edition: every line in both languages, no full stop at the end, and no word that the window under the icon is gone")
+    func theRecordingEditionsLines() throws {
+        let url = Self.repositoryRoot.appendingPathComponent("Daisy/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let strings = try #require(json?["strings"] as? [String: [String: Any]])
+        for key in WhatsNewRecordingCopy.Key.allCases {
+            let entry = try #require(strings[key.rawValue], "\(key.rawValue)")
+            #expect(entry["extractionState"] as? String == "manual")
+            let localizations = try #require(entry["localizations"] as? [String: [String: Any]])
+            for language in ["en", "ru"] {
+                let value = try #require((localizations[language]?["stringUnit"] as? [String: Any])?["value"] as? String,
+                                         "\(key.rawValue) in \(language)")
+                #expect(!value.isEmpty && !value.hasSuffix(".") && !value.hasSuffix("!"), "\(value)")
+                // The window under the icon still ships (ContentView).
+                for gone in ["no longer", "gone", "removed", "больше нет", "убрали", "исчез"] {
+                    #expect(!value.localizedCaseInsensitiveContains(gone), "\(value)")
+                }
+            }
+        }
+        // A Mac in the light mode has no live transcript, and isn't promised one.
+        #expect(WhatsNewRecordingCopy.title(lowMemory: true) == .titleLowMemory)
+        #expect(WhatsNewRecordingCopy.line(lowMemory: true) == .lineLowMemory)
+        #expect(WhatsNewRecordingCopy.title(lowMemory: false) == .title)
+        let light = try #require(strings["whatsNew.recording.lowMemory.title"]?["localizations"] as? [String: [String: Any]])
+        let lightTitle = try #require((light["en"]?["stringUnit"] as? [String: Any])?["value"] as? String)
+        #expect(!lightTitle.localizedCaseInsensitiveContains("live"))
+        // What it still stands on: the live page and the window both exist.
+        for file in ["Daisy/LiveRecordingView.swift", "Daisy/ContentView.swift"] {
+            #expect(FileManager.default.fileExists(atPath: Self.repositoryRoot.appendingPathComponent(file).path), "\(file)")
+        }
     }
 
     @Test("the Daisy key's bubble waits while the window is on its way or up, and no longer")

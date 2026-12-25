@@ -4,8 +4,11 @@
 //  WhatsNew.swift
 //  Daisy
 //
-//  «What's New in Daisy»: a window that opens once after an update. This
-//  edition (Egor 28.11) says that the Daisy Subscription exists and can be
+//  «What's New in Daisy»: a window that opens once after an update. The
+//  edition it shows now is in WhatsNewRecording.swift (Egor 25.12: the
+//  running meeting and its live transcript are in the main window). This
+//  file keeps when it opens, and the edition before it, which no longer
+//  opens from here: the paywall. That edition (Egor 28.11) says that the Daisy Subscription exists and can be
 //  used instead of one's own API key, as a paywall after the iPhone's
 //  (DaisyLite, PaywallView.swift): a headline with what is promised about
 //  the text, what the subscription gives, two plans side by side with the
@@ -43,7 +46,11 @@ enum WhatsNew {
     // "-e": and that Settings are eight tabs with search (S4, Egor 24.10).
     // "subscription-2026-11": the Daisy Subscription instead of one's own
     // key, as a paywall (Egor 28.11; redrawn 30.11, the same edition).
-    nonisolated static let edition = "subscription-2026-11"
+    // "recording-in-library-2026-12": a running meeting is in the main
+    // window, its live transcript with it (Egor 25.12): one animated scene
+    // (WhatsNewRecording.swift). It sells nothing, so it opens for
+    // everyone who updates, a subscriber too.
+    nonisolated static let edition = "recording-in-library-2026-12"
     nonisolated static let seenKey = "daisy.whatsNew.seenEdition"
 
     static func shouldOpen(hasShownFirstRun: Bool, defaults: UserDefaults = .standard) -> Bool {
@@ -54,47 +61,7 @@ enum WhatsNew {
         defaults.set(edition, forKey: seenKey)
     }
 
-    /// What an update does with an edition not seen yet.
-    nonisolated enum Arrival: Equatable {
-        /// The window opens.
-        case open
-        /// It doesn't, and the edition counts as seen: the person has what
-        /// it offers. It stays in Help, Settings and About.
-        case seen
-        /// Not now, and not seen either: asked again at the next launch.
-        case later
-    }
-
-    /// This edition sells the subscription, so it doesn't open by itself
-    /// for someone who has one. `subscriptionActive` is the server's answer
-    /// for the signed-in account, nil when there was none: then nothing is
-    /// known, and a subscriber must not get the window because the network
-    /// was down for a moment — the next launch asks again. Signed out,
-    /// this Mac has no subscription to use, whatever the person owns.
-    nonisolated static func arrival(signedIn: Bool, subscriptionActive: Bool?) -> Arrival {
-        guard signedIn else { return .open }
-        switch subscriptionActive {
-        case true?: return .seen
-        case false?: return .open
-        case nil: return .later
-        }
-    }
-
-    /// The decision for an update, start to finish. Nil: nothing to decide
-    /// — a fresh install (the tour marks the edition), or an edition seen
-    /// already, by itself or by hand. A subscriber's edition is marked seen
-    /// here. `.later` is asked again with the same call when the status
-    /// arrives (`WhatsNewPresenter`), in the same launch or the next.
-    static func arrive(hasShownFirstRun: Bool, signedIn: Bool, subscriptionActive: Bool?,
-                       defaults: UserDefaults = .standard) -> Arrival? {
-        guard shouldOpen(hasShownFirstRun: hasShownFirstRun, defaults: defaults) else { return nil }
-        let arrival = arrival(signedIn: signedIn, subscriptionActive: subscriptionActive)
-        if arrival == .seen { markSeen(defaults: defaults) }
-        return arrival
-    }
-
-    /// This launch is through with the edition: it asked for the window,
-    /// marked it seen, or put it off until the status is known.
+    /// This launch is through with the edition: it asked for the window.
     static var settledThisLaunch = false
 
     /// The window is on its way or on screen, so what else would come up
@@ -120,10 +87,6 @@ struct WhatsNewPresenter: ViewModifier {
     /// over Settings (whose sheet closes for it), it comes up after.
     @State private var presented = false
     @State private var waiting: Task<Void, Never>?
-    /// The account's status wasn't known when the update was looked at
-    /// (`WhatsNew.Arrival.later`): decided again when it arrives.
-    @State private var awaitsStatus = false
-    private var account: DaisyAccountStore { .shared }
 
     func body(content: Content) -> some View {
         content
@@ -134,7 +97,7 @@ struct WhatsNewPresenter: ViewModifier {
                     if !shown { nav.showsWhatsNew = false }
                 }
             )) {
-                WhatsNewSheet(maxHeight: WhatsNewSheet.heightLimit(under: AppNavigation.mainWindow))
+                WhatsNewRecordingSheet()
                     // Here, not in the sheet: drawn in a test, the sheet
                     // must not write the person's own preferences.
                     .onAppear { WhatsNew.markSeen() }
@@ -168,37 +131,11 @@ struct WhatsNewPresenter: ViewModifier {
                     Task { @MainActor in await openAfterUpdate() }
                 }
             }
-            // The status that wasn't known at launch has arrived (Settings
-            // were opened, a summary asked for it), or the account is gone.
-            .onChange(of: account.subscription?.active) { _, _ in statusArrived() }
-            .onChange(of: account.isSignedIn) { _, _ in statusArrived() }
     }
 
-    /// The window by itself, unless the account signed in on this Mac has
-    /// the subscription already (`WhatsNew.arrival`).
+    /// The window by itself, once per edition, behind the other sheets.
     private func openAfterUpdate() async {
-        let active = account.isSignedIn ? await account.currentSubscription()?.active : nil
-        await settle(subscriptionActive: active)
-    }
-
-    private func statusArrived() {
-        guard awaitsStatus, !TestHost.isActive else { return }
-        // Undecided again until `settle` ends: the Daisy-key bubble waits
-        // on this, so the two don't come up together behind an open panel.
-        WhatsNew.settledThisLaunch = false
-        Task { @MainActor in await settle(subscriptionActive: account.subscription?.active) }
-    }
-
-    /// Decides with what is known now. Still once per edition and never for
-    /// a subscriber (`WhatsNew.arrive`), still behind the other sheets.
-    private func settle(subscriptionActive: Bool?) async {
-        // Signed in read here, after the answer: a session the server
-        // refused is signed out by now.
-        let signedIn = account.isSignedIn
-        let arrival = WhatsNew.arrive(hasShownFirstRun: settings.hasShownFirstRun, signedIn: signedIn,
-                                      subscriptionActive: signedIn ? subscriptionActive : nil)
-        awaitsStatus = arrival == .later
-        if arrival == .open, !Task.isCancelled, await SheetQueue.waitForNoPanel(),
+        if !Task.isCancelled, await SheetQueue.waitForNoPanel(),
            // Opened from Help meanwhile: seen already.
            WhatsNew.shouldOpen(hasShownFirstRun: settings.hasShownFirstRun) {
             nav.showsWhatsNew = true
