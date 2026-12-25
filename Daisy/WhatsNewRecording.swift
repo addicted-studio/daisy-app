@@ -168,12 +168,15 @@ struct WhatsNewRecordingScene: View {
         return lines
     }
     private var inMainWindow: Bool { shown != .window }
+    /// The main window takes the middle once the window under the icon
+    /// has gone from beside it.
+    private var windowShift: CGFloat { inMainWindow ? Layout.centred : 0 }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             menuBar
             mainWindow
-                .offset(x: Layout.window.minX, y: Layout.window.minY)
+                .offset(x: Layout.window.minX + windowShift, y: Layout.window.minY)
             iconWindow
                 .offset(x: Layout.popover.minX, y: Layout.popover.minY)
                 .opacity(inMainWindow ? 0 : 1)
@@ -218,6 +221,8 @@ struct WhatsNewRecordingScene: View {
         static let iconX: CGFloat = 494
         static let window = CGRect(x: 24, y: 44, width: 380, height: 188)
         static let popover = CGRect(x: 420, y: 30, width: 148, height: 122)
+        /// How far the main window moves to stand in the middle.
+        static let centred: CGFloat = (WhatsNewRecordingScene.size.width - window.width) / 2 - window.minX
         static let titleBar: CGFloat = 20
         static let sidebar: CGFloat = 62
         static let list: CGFloat = 118
@@ -374,7 +379,7 @@ struct WhatsNewRecordingScene: View {
                     .opacity(index < shownLines ? 1 : 0)
             }
         }
-        .offset(x: place.minX, y: place.minY)
+        .offset(x: place.minX + windowShift, y: place.minY)
         .opacity(showsTranscript ? 1 : 0)
     }
 
