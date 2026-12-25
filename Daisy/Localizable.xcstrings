@@ -28413,13 +28413,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recording shows up in the Library from its first second\nOpen it and read along while the meeting runs"
+            "value" : "A recording shows up in the Library from its first second.\nOpen it and read along while the meeting runs"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запись появляется в библиотеке с первой секунды\nОткрой её и читай, пока встреча идёт"
+            "value" : "Запись появляется в библиотеке с первой секунды.\nОткрой её и читай, пока встреча идёт"
           }
         }
       }
@@ -28447,13 +28447,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It shows up in the Library from its first second\nThe transcript is ready after the meeting"
+            "value" : "It shows up in the Library from its first second.\nThe transcript is ready after the meeting"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Она появляется в библиотеке с первой секунды\nТранскрипт будет готов после встречи"
+            "value" : "Она появляется в библиотеке с первой секунды.\nТранскрипт будет готов после встречи"
           }
         }
       }
