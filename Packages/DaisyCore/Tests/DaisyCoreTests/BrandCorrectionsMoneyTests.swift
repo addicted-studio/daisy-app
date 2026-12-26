@@ -149,6 +149,16 @@ struct BrandCorrectionsMoneyTests {
         #expect(fixed("api.mydaisy.io уже верно") == "api.mydaisy.io уже верно")
     }
 
+    @Test("Cloudflare in one word and in two (Egor 26.12)")
+    func cloudflare() {
+        #expect(fixed("домен на клаудфлере") == "домен на Cloudflare")
+        #expect(fixed("зашёл в клауд флер") == "зашёл в Cloudflare")
+        #expect(fixed("настрой клаудфлейр и клауд фейер") == "настрой Cloudflare и Cloudflare")
+        // Firebase is still Firebase.
+        #expect(fixed("проект в файрбейсе, не в фаербейс") == "проект в Firebase, не в Firebase")
+        #expect(fixed("облако, клауд, флёр тайны") == "облако, клауд, флёр тайны")
+    }
+
     @Test("Ordinary words that look close stay as they are")
     func ordinaryWords() {
         #expect(fixed("прямой эфир в семь") == "прямой эфир в семь")

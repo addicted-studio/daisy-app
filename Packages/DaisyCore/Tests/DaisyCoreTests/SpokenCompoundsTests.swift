@@ -33,4 +33,27 @@ struct SpokenCompoundsTests {
         #expect(SpokenCompounds.apply(to: text).text == text)
         #expect(SpokenCompounds.apply(to: text).fixes == 0)
     }
+
+    @Test("«в Cloudflare» heard as «вклад фейер» (26.12.2026)", arguments: [
+        // Egor's dictation of 26.12, as this Mac's recogniser wrote it.
+        ("Так я зашел, зарегистрировался, уточнее, авторизовался вклад фейер. Мэш можешь сам зайти там.",
+         "Так я зашел, зарегистрировался, уточнее, авторизовался в Cloudflare. Мэш можешь сам зайти там."),
+        ("Вклад флер зайди.", "В Cloudflare зайди."),
+        ("домен лежит вклад флэр", "домен лежит в Cloudflare"),
+    ])
+    func inCloudflare(heard: String, written: String) {
+        let fixed = SpokenCompounds.apply(to: heard)
+        #expect(fixed.text == written)
+        #expect(fixed.fixes == 1)
+    }
+
+    @Test("A deposit stays a deposit", arguments: [
+        "Открыл вклад в банке.",
+        "Вклад феерический, десять процентов.",
+        "Его вклад флеру не помог.",
+        "В Cloudflare уже зашёл.",
+    ])
+    func depositStays(text: String) {
+        #expect(SpokenCompounds.apply(to: text).text == text)
+    }
 }
