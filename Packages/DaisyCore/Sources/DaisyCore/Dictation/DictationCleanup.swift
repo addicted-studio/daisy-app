@@ -649,6 +649,12 @@ nonisolated public extension DictationCleanup {
     /// replaced. «раз на» → ОСНО 0.5; «эс эм эс» → SMS, «вуза» → ВУЗа 1.0.
     static let abbreviationSoundFloor = 0.7
 
+    /// The same for a product's name from the built-in table
+    /// (`BrandCorrections`) that the model wrote where the dictation had
+    /// none (Egor, 26.12.2026: «вклад фейер», said «в Cloudflare», came
+    /// back «в Firebase»).
+    static let brandSoundFloor = 0.4
+
     /// `answer` with each of the person's terms that the model put in
     /// place of words that don't sound like it put back as the dictation
     /// had them (Egor, 13–14.12.2026: «Си Джей», «йоу», «Вско» became
@@ -682,6 +688,17 @@ nonisolated public extension DictationCleanup {
             var brought = terms.filter {
                 BloomCandidates.containsWord($0.written, in: new) && !BloomCandidates.containsWord($0.written, in: old)
             }.map { (spellings: [$0.written] + $0.spoken, floor: termSoundFloor) }
+            // A product's name from the built-in table that the model
+            // brought (26.12: «вклад фейер» came back Firebase, which is
+            // in nobody's vocabulary): the same question, by the ways the
+            // table says the name is heard.
+            let lowered = new.lowercased()
+            for entry in BrandCorrections.entries
+            where lowered.contains(entry.latin.lowercased())
+                && !terms.contains(where: { $0.written.caseInsensitiveCompare(entry.latin) == .orderedSame })
+                && BloomCandidates.containsWord(entry.latin, in: new) && !BloomCandidates.containsWord(entry.latin, in: old) {
+                brought.append(([entry.latin] + entry.stems + entry.exact, brandSoundFloor))
+            }
             for word in ys[hunk.b] where isAbbreviation(word) && !xs.contains(where: { $0.lowercased() == word.lowercased() }) {
                 brought.append(([word], abbreviationSoundFloor))
             }

@@ -208,7 +208,10 @@ public nonisolated enum BrandCorrections {
         Entry(latin: "Unreal",     stems: ["анрил", "анриал"]),
         Entry(latin: "Grafana",    stems: ["графан"]),
         Entry(latin: "Sentry",     stems: ["сентри"]),
-        Entry(latin: "Cloudflare", stems: ["клаудфлер", "клаудфлэр", "клаудфлеар"]),
+        // In two words and with «ей» too (Egor 26.12: the polish made
+        // Firebase of what this Mac heard). «Клауд флер» is no Russian.
+        Entry(latin: "Cloudflare", stems: ["клаудфлер", "клаудфлэр", "клаудфлеар", "клаудфлейр", "клаудфлеер",
+                                           "клаудфейер", "клауд флер", "клауд флэр", "клауд флейр", "клауд фейер"]),
         Entry(latin: "Heroku",     stems: ["хероку", "героку"]),
         Entry(latin: "Confluence", stems: ["конфлюенс", "конфлуенс"]),
         Entry(latin: "Atlassian",  stems: ["атлассиан", "атласиан"]),

@@ -413,7 +413,30 @@ struct DictationCleanupHeardWordsTests {
         #expect(kept("Daisy пишет, Daisy слушает.", "Daisy пишет Daisy слушает") == "Daisy пишет, Daisy слушает.")
         // Words that aren't a term are the model's business.
         #expect(kept("Он сказал, что придёт.", "он сказал что прийдет") == "Он сказал, что придёт.")
-        #expect(DictationCleanup.keepingHeardWords("Daisy", input: "Вско", terms: []) == "Daisy")
+        #expect(DictationCleanup.keepingHeardWords("Привет, Маша.", input: "привет даша", terms: []) == "Привет, Маша.")
+    }
+
+    @Test("A product's name the polish made up goes back to what was said (26.12)")
+    func madeUpBrand() {
+        // Egor's dictation of 26.12, said «в Cloudflare»: what this Mac
+        // heard, and what the polish gave. Firebase is nobody's term.
+        #expect(DictationCleanup.keepingHeardWords(
+            "Так я зашел, зарегистрировался, уточнее, авторизовался в Firebase. Можешь сам зайти туда, да настроить все, что надо.",
+            input: "Так я зашел, зарегистрировался, уточнее, авторизовался вклад фейер. Мэш можешь сам зайти там, да настроить все, что надо.",
+            terms: [])
+            == "Так я зашел, зарегистрировался, уточнее, авторизовался вклад фейер Мэш. Можешь сам зайти туда, да настроить все, что надо.")
+        #expect(DictationCleanup.keepingHeardWords("Daisy", input: "Вско", terms: []) == "Вско")
+        // Said as the name, however it was written down, the name stays.
+        #expect(DictationCleanup.keepingHeardWords("Проект в Firebase.", input: "проект в файр бэйс", terms: [])
+                == "Проект в Firebase.")
+        #expect(DictationCleanup.keepingHeardWords("Проект в Firebase.", input: "проект в фаербейзе", terms: [])
+                == "Проект в Firebase.")
+        #expect(DictationCleanup.keepingHeardWords("Домен на Cloudflare.", input: "домен на клауд флаер", terms: [])
+                == "Домен на Cloudflare.")
+        #expect(DictationCleanup.keepingHeardWords("Открой Figma.", input: "открой фигму", terms: []) == "Открой Figma.")
+        // Already there: nothing to look at.
+        #expect(DictationCleanup.keepingHeardWords("Зашёл в Firebase.", input: "зашел в Firebase", terms: [])
+                == "Зашёл в Firebase.")
     }
 
     @Test("«футер» and «бейджи» stay what was said, whatever name they sound like (15.12)")
