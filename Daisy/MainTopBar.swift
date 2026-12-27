@@ -628,6 +628,11 @@ private struct WindowDragArea: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) {}
 
     final class Handle: NSView {
+        // The window is moved by `mouseDown` below, not by the title bar
+        // over the bar: a view that says yes here makes the title bar take
+        // every click at its place, the bar's buttons' included.
+        override var mouseDownCanMoveWindow: Bool { false }
+
         override func mouseDown(with event: NSEvent) {
             guard let window else { return }
             guard event.clickCount == 2 else {
