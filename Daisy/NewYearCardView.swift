@@ -56,17 +56,25 @@ struct NewYearCardSheet: View {
     var close: @MainActor () -> Void = {}
 
     static let width: CGFloat = 760
-    static let height: CGFloat = 800
+
+    /// With figures the card is 800 tall. Without them it is the greeting
+    /// alone (Egor 27.12: no paragraph in their place), and the window is
+    /// cut to it instead of leaving a hole above the buttons.
+    static func height(for figures: NewYearCard.Figures) -> CGFloat {
+        figures.isEnough ? 800 : 680
+    }
+
+    private var height: CGFloat { Self.height(for: figures) }
 
     var body: some View {
         Group {
-            if maxHeight < Self.height {
+            if maxHeight < height {
                 ScrollView { card }
             } else {
                 card
             }
         }
-        .frame(width: Self.width, height: min(Self.height, maxHeight))
+        .frame(width: Self.width, height: min(height, maxHeight))
         .background(Card.paper)
         .environment(\.colorScheme, .light)
     }
@@ -101,13 +109,6 @@ struct NewYearCardSheet: View {
                         .font(Card.font(14))
                         .foregroundStyle(Card.note)
                         .padding(.top, 18)
-                } else {
-                    Text(copy.text("quiet"))
-                        .font(Card.font(16))
-                        .lineSpacing(5)
-                        .foregroundStyle(Card.caption)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 28)
                 }
                 Spacer(minLength: 20)
                 HStack(spacing: 12) {
@@ -162,7 +163,7 @@ struct NewYearCardSheet: View {
             .padding(.bottom, 36)
             .frame(maxHeight: .infinity, alignment: .top)
         }
-        .frame(width: Self.width, height: Self.height, alignment: .top)
+        .frame(width: Self.width, height: height, alignment: .top)
     }
 }
 

@@ -32,7 +32,7 @@ struct NewYearCardLookTests {
     private func writeWindow(_ figures: NewYearCard.Figures, name: String, language: String, to directory: URL) throws {
         let hosting = NSHostingView(rootView: NewYearCardSheet(figures: figures, copy: NewYearCopy(language: language),
                                                                 showsWhatsNewLink: true))
-        hosting.frame = CGRect(x: 0, y: 0, width: NewYearCardSheet.width, height: NewYearCardSheet.height)
+        hosting.frame = CGRect(x: 0, y: 0, width: NewYearCardSheet.width, height: NewYearCardSheet.height(for: figures))
         let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .aqua)
         window.contentView = hosting

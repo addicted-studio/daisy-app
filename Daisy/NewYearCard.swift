@@ -9,7 +9,7 @@
 //  year in three figures: hours of recorded conversations, words dictated,
 //  days with Daisy. The figures are added up on this Mac from `UsageStats`
 //  and go nowhere: not to the server, not into `ImprovementStats`. Someone
-//  with too little recorded gets the same card without figures.
+//  with too little recorded gets the greeting alone, nothing in their place.
 //
 //  This file is what the card knows: the figures, when it opens, and its
 //  words. The window and the pictures to share are in NewYearCardView.swift.

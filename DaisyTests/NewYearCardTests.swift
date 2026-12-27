@@ -93,6 +93,15 @@ struct NewYearCardTests {
         #expect(all.shown.map(\.value) == [312, 486_000, 214])
     }
 
+    @Test func withoutFiguresTheWindowIsCutToTheGreeting() {
+        let few = NewYearCard.Figures(conversationSeconds: 1200, dictationWords: 300, days: 3)
+        let plenty = NewYearCard.Figures(conversationSeconds: 312 * 3600, dictationWords: 486_000, days: 214)
+        #expect(NewYearCardSheet.height(for: plenty) == 800)
+        #expect(NewYearCardSheet.height(for: few) < 800)
+        // Nothing stands in the figures' place.
+        #expect(NewYearCopy(language: "ru").text("quiet") == "newYear.quiet")
+    }
+
     // MARK: When it opens
 
     @Test func theSeasonIsTheLastDayOfTheYearThroughTheTenthOfJanuary() {
@@ -144,7 +153,7 @@ struct NewYearCardTests {
     }
 
     @Test func everyLineIsWrittenInBothLanguages() {
-        let keys = ["title", "thanks", "hoursValue", "note", "signature", "share", "continue", "quiet", "whatsNew",
+        let keys = ["title", "thanks", "hoursValue", "note", "signature", "share", "continue", "whatsNew",
                     "myYear", "square", "story", "menu", "file.square", "file.story"]
             + ["window.hours", "window.words", "days", "share.hours", "share.words"].flatMap { key in
                 ["one", "few", "many"].map { "\(key).\($0)" }

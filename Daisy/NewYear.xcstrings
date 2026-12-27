@@ -172,23 +172,6 @@
         }
       }
     },
-    "newYear.quiet": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You record meetings, dictate, and write to us when something works the wrong way. Daisy grows out of those letters. We will carry on in the new year"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ты записываешь встречи, диктуешь и пишешь нам, когда что-то работает не так. Из этих писем Daisy и растёт. В новом году продолжим"
-          }
-        }
-      }
-    },
     "newYear.share": {
       "extractionState": "manual",
       "localizations": {
