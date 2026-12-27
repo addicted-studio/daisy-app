@@ -587,7 +587,8 @@ private struct MainWindowChrome: ViewModifier {
 
 /// Keeps the window's close, minimise and zoom buttons centred on the
 /// top bar while the shell is in the window. The title bar is made as
-/// tall as the bar and the buttons are put on its centre line; the
+/// tall as the bar and only as wide as the buttons, which are put on its
+/// centre line; the
 /// system lays the title bar out again on a resize, a change of key
 /// window or of appearance, so the placement is repeated whenever the
 /// title bar's frame moves.
@@ -640,6 +641,12 @@ private struct TrafficLightsOnTheBar: NSViewRepresentable {
             let height = TopBarMetrics.height
             var frame = container.frame
             frame.size.height = height
+            // No wider than the buttons need: the title bar's view takes
+            // every click under it, and the bar's own buttons lie in the
+            // same strip (measured with a real click in
+            // MainTopBarLookTests, 27.12.2026).
+            frame.origin.x = 0
+            frame.size.width = TopBarMetrics.trafficLightsWidth
             frame.origin.y = frameView.isFlipped ? 0 : frameView.bounds.height - height
             if container.frame != frame { container.frame = frame }
             let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton]
