@@ -195,17 +195,27 @@ struct MainTopBarLookTests {
             #expect(abs(fromTop - TopBarMetrics.height / 2) <= 3)
             #expect(zoomFrame.maxX + 8 <= TopBarMetrics.trafficLightsWidth)
         }
-        // A click in the bar reaches the bar, not the title bar over it.
-        let inBar = NSPoint(x: frameView.bounds.midX, y: frameView.isFlipped ? TopBarMetrics.height / 2
-                                                                              : frameView.bounds.height - TopBarMetrics.height / 2)
-        let hit = frameView.hitTest(inBar)
-        let reachesContent = hit.map { view in
-            var current: NSView? = view
-            while let v = current { if v === window.contentView { return true }; current = v.superview }
-            return false
-        } ?? false
-        notes.append("click in the bar lands in: \(hit.map { String(describing: type(of: $0)) } ?? "nothing"), inside the content: \(reachesContent)")
-        #expect(reachesContent)
+        // A click in the bar reaches the bar, not the title bar over it:
+        // a real mouse down and up, posted to the app and routed by
+        // AppKit, on a section of the menu. (`hitTest` on the window's
+        // frame is no proof either way: it names the title bar's view
+        // even where AppKit hands the click on to the content.)
+        window.appearance = before.appearance
+        nav.section = .home
+        resize(CGSize(width: 1_080, height: 700))
+        try await Task.sleep(for: .seconds(1))
+        let inMenu = NSPoint(x: 457, y: window.frame.height - TopBarMetrics.height / 2)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let event = try #require(NSEvent.mouseEvent(
+                with: type, location: inMenu, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+            NSApp.postEvent(event, atStart: false)
+        }
+        try await Task.sleep(for: .seconds(1))
+        let hit = frameView.hitTest(frameView.convert(inMenu, from: nil))
+        notes.append("click on the menu at x 457: section went from home to \(nav.section); hitTest names \(hit.map { String(describing: type(of: $0)) } ?? "nothing")")
+        notes.append("window origin moved by the click: \(window.frame.origin != before.frame.origin && window.frame.minX != before.frame.minX)")
+        #expect(nav.section != .home)
         try notes.joined(separator: "\n").write(
             to: outputDirectory!.appendingPathComponent("top-menu-real-window.txt"), atomically: true, encoding: .utf8)
     }
