@@ -30,7 +30,6 @@ struct DictationView: View {
     }
 
     @State private var tab: Tab = .vocabulary
-    private static let tabOrder: [Tab] = [.vocabulary, .history]
     @State private var showingAddWord = false
     @State private var showingBulkImport = false
 
@@ -82,51 +81,88 @@ struct DictationView: View {
     }
 
     /// [Vocabulary | History] on the left, the vocabulary's actions on
-    /// the right.
+    /// the right. In a window too narrow for all of them, Export and Bulk
+    /// import fold into a ⋯ menu; Add word stays a button.
     private var pageBar: some View {
-        HStack(spacing: 8) {
-            GlassSegmentedControl(
-                selection: $tab,
-                segments: [
-                    .init(value: .vocabulary, title: String(localized: "Vocabulary")),
-                    .init(value: .history, title: String(localized: "History")),
-                ]
-            )
-            .accessibilityLabel("Dictation")
-            Spacer(minLength: 8)
-            // Export and bulk import — vocabulary tab only (nothing to
-            // import into History).
-            if tab == .vocabulary {
-                Button {
-                    exportVocabulary()
-                } label: {
-                    Text("Export vocabulary")
-                        .lineLimit(1)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                tabPicker
+                Spacer(minLength: 8)
+                if tab == .vocabulary {
+                    exportButton
+                    bulkImportButton
                 }
-                .disabled(DictationDictionary.shared.replacements.isEmpty)
-                .help("Save the vocabulary as a text file Daisy can import again")
-                Button {
-                    showingBulkImport = true
-                } label: {
-                    Text("Bulk import")
-                        .lineLimit(1)
+                addWordButton
+            }
+            HStack(spacing: 8) {
+                tabPicker
+                Spacer(minLength: 8)
+                if tab == .vocabulary {
+                    Menu {
+                        exportButton
+                        bulkImportButton
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .menuStyle(.button)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("More")
+                    .accessibilityLabel(Text("More"))
                 }
-                .help("Paste a list or import a file of words / corrections")
+                addWordButton
             }
-            // "Add word" on BOTH tabs so the affordance never disappears
-            // (Egor 2026-06-24).
-            Button {
-                showingAddWord = true
-            } label: {
-                Text("Add word")
-                    .lineLimit(1)
-            }
-            .help("Add a word to your dictation vocabulary")
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
         .padding(.horizontal, 20)
         .padding(.top, 4)
+    }
+
+    private var tabPicker: some View {
+        GlassSegmentedControl(
+            selection: $tab,
+            segments: [
+                .init(value: .vocabulary, title: String(localized: "Vocabulary")),
+                .init(value: .history, title: String(localized: "History")),
+            ]
+        )
+        .accessibilityLabel("Dictation")
+    }
+
+    // Export and bulk import — vocabulary tab only (nothing to import
+    // into History).
+    private var exportButton: some View {
+        Button {
+            exportVocabulary()
+        } label: {
+            Text("Export vocabulary")
+                .lineLimit(1)
+        }
+        .disabled(DictationDictionary.shared.replacements.isEmpty)
+        .help("Save the vocabulary as a text file Daisy can import again")
+    }
+
+    private var bulkImportButton: some View {
+        Button {
+            showingBulkImport = true
+        } label: {
+            Text("Bulk import")
+                .lineLimit(1)
+        }
+        .help("Paste a list or import a file of words / corrections")
+    }
+
+    /// "Add word" on BOTH tabs so the affordance never disappears
+    /// (Egor 2026-06-24).
+    private var addWordButton: some View {
+        Button {
+            showingAddWord = true
+        } label: {
+            Text("Add word")
+                .lineLimit(1)
+        }
+        .help("Add a word to your dictation vocabulary")
     }
 
     // MARK: - Tabs

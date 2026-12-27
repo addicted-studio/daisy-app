@@ -79,7 +79,7 @@ struct MainTopBarTests {
         #expect(!capsule(.idle).isDisabled)
         #expect(!capsule(.recording).isDisabled)
         #expect(!capsule(.paused).isDisabled)
-        #expect(!capsule(.failed).isDisabled)
+        #expect(!capsule(.failed("x")).isDisabled)
         for status in [RecordingSession.Status.preparing, .stopping, .summarizing] {
             #expect(capsule(status).isDisabled)
             #expect(capsule(status).helpText.isEmpty)
