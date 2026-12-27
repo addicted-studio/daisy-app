@@ -5080,13 +5080,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You talk, I keep the record. All of it stays on your Mac"
+            "value" : "You talk, I keep the record. Where it’s transcribed is up to you"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ты говоришь — я записываю. И всё остаётся на твоём Mac"
+            "value" : "Ты говоришь — я записываю. Где расшифровывать, решаешь ты"
           }
         }
       }
