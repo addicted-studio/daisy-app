@@ -169,24 +169,25 @@ struct NewYearCardSheet: View {
 // MARK: - The pictures to share
 
 /// Daisy's mark and name on the photograph, top left (Egor 27.12): white,
-/// the flower's centre yellow, as a daisy is. The mark is the app's own
+/// the flower's centre orange, as a daisy is. Nothing under it: no plate,
+/// no shadow, the photograph's sky is dark enough. The mark is the app's own
 /// vector; the name is set in the brand typeface, as on the site.
 private struct PhotographLogo: View {
     let markSize: CGFloat
-    private static let centre = Color(red: 250 / 255, green: 204 / 255, blue: 72 / 255)
+    let wordSize: CGFloat
+    private static let centre = Color(red: 245 / 255, green: 161 / 255, blue: 75 / 255)
 
     var body: some View {
         HStack(spacing: markSize * 0.24) {
-            DaisyMark(size: markSize, tint: .white)
+            DaisyMark(size: markSize, tint: Card.paper)
                 // The core of the vector is a circle of 10.5 in a 100 box.
                 .overlay(Circle().fill(Self.centre).frame(width: markSize * 0.215, height: markSize * 0.215))
             Text(verbatim: "Daisy")
-                .font(Card.font(markSize * 0.92, 600))
-                .tracking(-0.03 * markSize)
-                .foregroundStyle(.white)
+                .font(Card.font(wordSize, 600))
+                .tracking(-0.03 * wordSize)
+                .foregroundStyle(Card.paper)
         }
         .fixedSize()
-        .shadow(color: .black.opacity(0.28), radius: markSize * 0.2, y: 1)
         .accessibilityHidden(true)
     }
 }
@@ -236,7 +237,7 @@ struct NewYearSharePicture: View {
         VStack(alignment: .leading, spacing: 0) {
             CardPhotograph(width: 1080)
                 .overlay(alignment: .topLeading) {
-                    PhotographLogo(markSize: 46).padding(.leading, 72).padding(.top, 60)
+                    PhotographLogo(markSize: 52, wordSize: 46).padding(.leading, 72).padding(.top, 56)
                 }
             VStack(alignment: .leading, spacing: 0) {
                 SharePictureTitle(copy: copy, size: 72)
@@ -268,18 +269,22 @@ struct NewYearSharePicture: View {
         VStack(alignment: .leading, spacing: 0) {
             CardPhotograph(width: 1080)
                 .overlay(alignment: .topLeading) {
-                    PhotographLogo(markSize: 50).padding(.leading, 100).padding(.top, 64)
+                    PhotographLogo(markSize: 60, wordSize: 52).padding(.leading, 100).padding(.top, 64)
                 }
                 .padding(.top, 250)
+            // Lines are boxed at their type size, so the gaps are the
+            // mock-up's: 72 under the photograph, 64 under the title, 60
+            // between the figures, the last one ending above 1580.
             SharePictureTitle(copy: copy, size: 96)
+                .frame(height: 96)
                 .padding(.horizontal, 100)
-                .padding(.top, 60)
-            VStack(spacing: 0) {
+                .padding(.top, 72)
+            VStack(spacing: 60) {
                 ForEach(figures.shown) { figure in
                     HStack(alignment: .firstTextBaseline, spacing: 24) {
                         Text(copy.value(figure.kind, figure.value, in: .picture))
-                            .font(Card.font(128, 600))
-                            .tracking(-0.03 * 128)
+                            .font(Card.font(112, 600))
+                            .tracking(-0.03 * 112)
                             .lineLimit(1)
                             .foregroundStyle(Card.ink)
                         Spacer(minLength: 0)
@@ -288,11 +293,11 @@ struct NewYearSharePicture: View {
                             .foregroundStyle(Card.caption)
                             .lineLimit(1)
                     }
-                    .frame(height: 164)
+                    .frame(height: 112)
                 }
             }
             .padding(.horizontal, 100)
-            .padding(.top, 36)
+            .padding(.top, 64)
         }
     }
 }
