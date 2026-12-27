@@ -595,6 +595,10 @@ private struct MainWindowChrome: ViewModifier {
             // title container over the bar that takes its clicks
             // (measured in MainTopBarLookTests, 27.12.2026).
             .background(TrafficLightsOnTheBar())
+            // No title-bar background: SwiftUI turns it on by itself when
+            // a page scrolls under the title bar, and it showed as a grey
+            // block behind the traffic lights (Egor, 27.12.2026).
+            .daisyWindowToolbarHidden()
             .frame(minWidth: minWidth, minHeight: MainWindowShellFloor.height)
             // Warm ivory window background — matches mydaisy.io and defeats
             // macOS's default cool-gray windowBackgroundColor.
@@ -666,6 +670,16 @@ private struct TrafficLightsOnTheBar: NSViewRepresentable {
             frame.size.width = TopBarMetrics.trafficLightsWidth
             frame.origin.y = frameView.isFlipped ? 0 : frameView.bounds.height - height
             if container.frame != frame { container.frame = frame }
+            // The title bar paints nothing of its own: only the buttons
+            // show. Its background and decoration views are made clear
+            // rather than hidden — `isHidden` is the switch the system
+            // itself flips (a page scrolled under the title bar).
+            let titlebar = window.standardWindowButton(.closeButton)?.superview
+            for view in container.subviews where view !== titlebar && view.alphaValue != 0 {
+                view.alphaValue = 0
+            }
+            if !window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = true }
+            if window.titlebarSeparatorStyle != .none { window.titlebarSeparatorStyle = .none }
             let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton]
                 .compactMap(window.standardWindowButton)
             guard let first = buttons.first else { return }

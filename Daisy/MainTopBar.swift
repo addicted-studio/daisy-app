@@ -289,10 +289,10 @@ private struct TopBarSurface<S: InsettableShape>: View {
     var hovers = true
 
     var body: some View {
-        shape
-            .fill(Color.daisyBgElevated)
-            .daisyHover(shape, isEnabled: hovers)
-            .overlay(shape.strokeBorder(Color.daisyDivider, lineWidth: 0.5))
+        // Glass, as the window toolbar's own items had (Egor, 27.12.2026:
+        // «не стеклянные вот эти вот капсулы»); the glass draws its own rim.
+        DaisyGlassBackdrop(shape: shape)
+            .overlay(Color.clear.daisyHover(shape, isEnabled: hovers))
     }
 }
 
@@ -532,9 +532,8 @@ private struct UpdateCapsule: View {
             .frame(minWidth: TopBarMetrics.controlHeight)
             .frame(height: TopBarMetrics.controlHeight)
             .background(
-                Capsule()
-                    .fill(Color.daisyUpdateBadge)
-                    .daisyHover(Capsule(), isEnabled: !isDownloading, ink: .white)
+                DaisyGlassBackdrop(shape: Capsule(), tint: Color.daisyUpdateBadge)
+                    .overlay(Color.clear.daisyHover(Capsule(), isEnabled: !isDownloading, ink: .white))
             )
             .contentShape(Capsule())
         }

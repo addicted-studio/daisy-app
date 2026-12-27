@@ -149,17 +149,46 @@ struct GlassSegmentedControl<Value: Hashable>: View {
 /// `glassEffect()` DesignLibrary path (see file header + View+Compat).
 @available(macOS 26.0, *)
 private struct LiquidGlassCapsuleBackdrop: NSViewRepresentable {
+    /// Colours the glass (a filled, "prominent" control); nil is clear glass.
+    var tint: NSColor?
+
     func makeNSView(context: Context) -> CapsuleGlassNSView {
         let view = CapsuleGlassNSView()
         // We want ONLY the glass material as a backdrop; the SwiftUI
         // buttons render on top via `.background`, so there is no
         // `contentView` to embed.
+        view.tintColor = tint
         return view
     }
 
     func updateNSView(_ nsView: CapsuleGlassNSView, context: Context) {
         // Corner radius is kept in sync with height in `setFrameSize`
-        // (below); nothing dynamic to push here.
+        // (below); the tint follows the control's state.
+        if nsView.tintColor != tint { nsView.tintColor = tint }
+    }
+}
+
+/// Real Liquid Glass behind a capsule or round control that lives in the
+/// window's content — the top bar's controls (MainTopBar), which were
+/// toolbar items, and got the system's glass for free, until the bar
+/// moved into the content (27.12.2026). `shape` must be a capsule or a
+/// circle: the glass rounds itself to half its height. Before macOS 26
+/// there is no glass: a tinted control is its plain fill, a clear one the
+/// material capsule the app uses elsewhere.
+struct DaisyGlassBackdrop<S: InsettableShape>: View {
+    let shape: S
+    var tint: Color?
+
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            LiquidGlassCapsuleBackdrop(tint: tint.map { NSColor($0) })
+        } else if let tint {
+            shape.fill(tint)
+        } else {
+            shape
+                .fill(.regularMaterial)
+                .overlay(shape.strokeBorder(Color.daisyDivider, lineWidth: 0.5))
+        }
     }
 }
 

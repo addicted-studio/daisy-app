@@ -71,24 +71,15 @@ struct RecordCapsule: View {
             .frame(minWidth: TopBarMetrics.controlHeight)
             .frame(height: TopBarMetrics.controlHeight)
             .background(
-                Capsule()
-                    .fill(fill)
-                    // Hover sits INSIDE the background, on top of the
-                    // capsule's own fill: tinting over the label would
-                    // wash out the glyph and the timer instead of
-                    // lighting the button. White ink, not `.primary`:
-                    // this capsule is dark in BOTH colour schemes.
-                    // Disabled means nothing will happen on click, so
-                    // nothing lights.
-                    .daisyHover(
-                        Capsule(),
-                        isEnabled: !isDisabled,
-                        ink: .white
-                    )
-            )
-            .overlay(
-                Capsule()
-                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5)
+                // Glass in the capsule's colour, like the bar's other
+                // controls. The hover tint sits on the glass, UNDER the
+                // label: tinting over the label would wash out the glyph
+                // and the timer instead of lighting the button. White
+                // ink, not `.primary`: this capsule is dark in BOTH colour
+                // schemes. Disabled means nothing will happen on click,
+                // so nothing lights.
+                DaisyGlassBackdrop(shape: Capsule(), tint: fill)
+                    .overlay(Color.clear.daisyHover(Capsule(), isEnabled: !isDisabled, ink: .white))
             )
             .contentShape(Capsule())
             .animation(.easeInOut(duration: 0.18), value: status)

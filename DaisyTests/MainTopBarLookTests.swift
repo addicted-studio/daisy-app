@@ -248,6 +248,16 @@ struct MainTopBarLookTests {
         let barWorked = nav.section != .home
         if let container = window.standardWindowButton(.closeButton)?.superview?.superview {
             notes.append("title bar's frame: \(container.frame)")
+            func tree(_ view: NSView, _ depth: Int) {
+                notes.append(String(repeating: "  ", count: depth + 1)
+                    + "\(type(of: view)) \(view.frame) hidden \(view.isHidden) alpha \(view.alphaValue)")
+                if depth < 1 { view.subviews.forEach { tree($0, depth + 1) } }
+            }
+            tree(container, 0)
+            notes.append("titlebarAppearsTransparent: \(window.titlebarAppearsTransparent)")
+            // Nothing but the buttons' own view may paint in the title bar.
+            let titlebar = window.standardWindowButton(.closeButton)?.superview
+            #expect(container.subviews.allSatisfy { $0 === titlebar || $0.isHidden || $0.alphaValue == 0 })
         }
         // A click on the green button's place still belongs to the title bar.
         let onLights = frameView.hitTest(frameView.convert(NSPoint(x: 72, y: window.frame.height - 26), from: nil))
