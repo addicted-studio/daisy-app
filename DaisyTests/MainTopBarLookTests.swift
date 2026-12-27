@@ -213,6 +213,15 @@ struct MainTopBarLookTests {
             }
             try await Task.sleep(for: .seconds(1))
         }
+        // The test host starts in the background, where a click only asks
+        // for the window to come forward. `open` on the running app brings
+        // it forward the way the Dock would.
+        let open = Process()
+        open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        open.arguments = [Bundle.main.bundlePath]
+        try? open.run()
+        open.waitUntilExit()
+        try await Task.sleep(for: .seconds(2))
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .seconds(1))
