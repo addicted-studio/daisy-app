@@ -246,18 +246,12 @@ struct MainTopBarLookTests {
         let hit = frameView.hitTest(frameView.convert(inMenu, from: nil))
         notes.append("click on the menu at x 457: section went from home to \(nav.section); hitTest names \(hit.map { String(describing: type(of: $0)) } ?? "nothing")")
         let barWorked = nav.section != .home
-        // The same click with the bar's drag handle out of the way, to
-        // tell the handle's part from the title bar's.
-        func handles(in view: NSView) -> [NSView] {
-            (String(reflecting: type(of: view)).contains("WindowDragArea") ? [view] : []) + view.subviews.flatMap(handles)
+        if let container = window.standardWindowButton(.closeButton)?.superview?.superview {
+            notes.append("title bar's frame: \(container.frame)")
         }
-        let found = window.contentView.map(handles) ?? []
-        found.forEach { $0.isHidden = true }
-        nav.section = .home
-        try await Task.sleep(for: .seconds(1))
-        try await click(inMenu)
-        notes.append("the same click with \(found.count) drag handle(s) hidden: section is \(nav.section)")
-        found.forEach { $0.isHidden = false }
+        // A click on the green button's place still belongs to the title bar.
+        let onLights = frameView.hitTest(frameView.convert(NSPoint(x: 72, y: window.frame.height - 26), from: nil))
+        notes.append("hitTest on the zoom button names \(onLights.map { String(describing: type(of: $0)) } ?? "nothing")")
         notes.append("window moved meanwhile: \(window.frame.minX != before.frame.minX)")
         try notes.joined(separator: "\n").write(
             to: outputDirectory!.appendingPathComponent("top-menu-real-window.txt"), atomically: true, encoding: .utf8)
