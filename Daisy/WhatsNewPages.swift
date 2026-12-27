@@ -18,6 +18,7 @@
 //      the subscription, as what the subscription has.
 //
 
+import DaisyCore
 import SwiftUI
 
 extension WhatsNew {
