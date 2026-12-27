@@ -672,19 +672,41 @@ nonisolated public extension DictationCleanup {
     /// в раз на проверку» came back «в ОСНО проверку»). Read as a word and
     /// letter by letter (`BloomCandidates.key`), it has to sound like what
     /// it replaced: «эс эм эс» → SMS and «вуз» → ВУЗ stay.
+    ///
+    /// A swear word the model softened or left out goes back as it was
+    /// said, with the commas the dictation had around it (27.12).
     static func keepingHeardWords(_ answer: String, input: String,
                                   terms: [(written: String, spoken: [String])]) -> String {
         let terms = terms.filter { !$0.written.trimmingCharacters(in: .whitespaces).isEmpty }
-        let xs = BloomCandidates.matches(heardWordRegex, in: input)
+        let inputNS = input as NSString
+        let inputRanges = heardWordRegex.matches(in: input, range: NSRange(location: 0, length: inputNS.length)).map(\.range)
+        let xs = inputRanges.map { inputNS.substring(with: $0) }
         let ns = answer as NSString
         let ranges = heardWordRegex.matches(in: answer, range: NSRange(location: 0, length: ns.length)).map(\.range)
         let ys = ranges.map { ns.substring(with: $0) }
         let hunks = BloomCandidates.diff(xs.map { $0.lowercased() }, ys.map { $0.lowercased() })
         var out = answer
         // From the end, so the ranges before stay where they are.
-        for hunk in hunks.reversed() where !hunk.a.isEmpty && !hunk.b.isEmpty {
+        for hunk in hunks.reversed() where !hunk.a.isEmpty {
             let old = xs[hunk.a].joined(separator: " ")
             let new = ys[hunk.b].joined(separator: " ")
+            // A swear word softened or left out (27.12: «бля» came back
+            // «блин» twice, «нихуя» «ни хрена», and nine more were
+            // dropped in a week of Egor's dictations). It was said.
+            if BloomCandidates.holdsSwearWord(old), !BloomCandidates.holdsSwearWord(new) {
+                if hunk.b.isEmpty {
+                    out = puttingBack(hunk.a, before: hunk.b.lowerBound, into: out, answerWords: ranges,
+                                      input: inputNS, inputWords: inputRanges)
+                    continue
+                }
+                let start = ranges[hunk.b.lowerBound].location
+                let end = ranges[hunk.b.upperBound - 1].location + ranges[hunk.b.upperBound - 1].length
+                if let r = Range(NSRange(location: start, length: end - start), in: out) {
+                    out.replaceSubrange(r, with: old)
+                }
+                continue
+            }
+            guard !hunk.b.isEmpty else { continue }
             var brought = terms.filter {
                 BloomCandidates.containsWord($0.written, in: new) && !BloomCandidates.containsWord($0.written, in: old)
             }.map { (spellings: [$0.written] + $0.spoken, floor: termSoundFloor) }
@@ -715,6 +737,60 @@ nonisolated public extension DictationCleanup {
             let end = ranges[hunk.b.upperBound - 1].location + ranges[hunk.b.upperBound - 1].length
             guard let r = Range(NSRange(location: start, length: end - start), in: out) else { continue }
             out.replaceSubrange(r, with: old)
+        }
+        return out
+    }
+
+    /// The words of `input` the answer left out, put back with the
+    /// punctuation the dictation had around them: before the answer's
+    /// word `index`, or after its last one. `out` is the answer with
+    /// nothing changed before that place.
+    private static func puttingBack(_ dropped: Range<Int>, before index: Int, into out: String,
+                                    answerWords: [NSRange], input: NSString, inputWords: [NSRange]) -> String {
+        var out = out
+        let first = inputWords[dropped.lowerBound]
+        let last = inputWords[dropped.upperBound - 1]
+        if index < answerWords.count, dropped.upperBound < inputWords.count {
+            // «блядь, » before the word that followed it.
+            let next = inputWords[dropped.upperBound]
+            let piece = input.substring(with: NSRange(location: first.location, length: next.location - first.location))
+            let word = answerWords[index]
+            let now = out as NSString
+            guard word.location + word.length <= now.length else { return out }
+            var follows = now.substring(with: word)
+            // «Блядь, я пошёл» that came back «Я пошёл»: the capital was
+            // the model's, for a sentence it had made start there.
+            let said = input.substring(with: next)
+            if let saidFirst = said.first, saidFirst.isLowercase, let head = follows.first, head.isUppercase,
+               head.lowercased() == String(saidFirst) {
+                follows = String(saidFirst) + follows.dropFirst()
+            }
+            // What the answer has between the two words the swear word
+            // stood between: a space, a comma, or the stars it was
+            // masked with. Then the dictation's own commas come back
+            // with the word; any other mark is the model's and stays.
+            if index > 0, dropped.lowerBound > 0 {
+                let before = answerWords[index - 1].location + answerWords[index - 1].length
+                let gap = NSRange(location: before, length: word.location - before)
+                let between = now.substring(with: gap).filter { !"*＊•".contains($0) }
+                if between.allSatisfy({ $0 == " " || $0 == "," }) {
+                    let previous = inputWords[dropped.lowerBound - 1]
+                    let from = previous.location + previous.length
+                    let whole = input.substring(with: NSRange(location: from, length: next.location - from))
+                    return now.replacingCharacters(in: NSRange(location: before, length: word.location + word.length - before),
+                                                   with: whole + follows)
+                }
+            }
+            out = now.replacingCharacters(in: word, with: piece + follows)
+        } else if index > 0, dropped.lowerBound > 0 {
+            // «, нахуй» after the word it followed.
+            let previous = inputWords[dropped.lowerBound - 1]
+            let from = previous.location + previous.length
+            let piece = input.substring(with: NSRange(location: from, length: last.location + last.length - from))
+            let end = answerWords[index - 1].location + answerWords[index - 1].length
+            let now = out as NSString
+            guard end <= now.length else { return out }
+            out = now.replacingCharacters(in: NSRange(location: end, length: 0), with: piece)
         }
         return out
     }
