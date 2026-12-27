@@ -2774,7 +2774,7 @@ struct SettingsView: View {
                     Text("Write follow-ups in my voice")
                     Text(voiceProfileExists
                          ? "Rewrites just the follow-up draft using your style profile, after the summary is written. One extra request per meeting that has one."
-                         : "Needs a style profile first — open My style in the sidebar. Rewrites just the follow-up draft, at the cost of one extra request per meeting that has one.")
+                         : "Needs a style profile first — open My style in the menu at the top. Rewrites just the follow-up draft, at the cost of one extra request per meeting that has one.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     // Backlog 35: the honest line about the template's call.

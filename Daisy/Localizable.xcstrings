@@ -10130,22 +10130,22 @@
         }
       }
     },
-    "Click Record in the sidebar, from the menu bar (the daisy icon), or press %@." : {
+    "Click Record at the top, from the menu bar (the daisy icon), or press %@." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажми Record в боковой панели, начни запись из строки меню (значок ромашки) или нажми %@."
+            "value" : "Нажми «Записать» вверху окна, начни запись из строки меню (значок ромашки) или нажми %@."
           }
         }
       }
     },
-    "Click Record in the sidebar, or start one from the menu bar (the daisy icon)." : {
+    "Click Record at the top, or start one from the menu bar (the daisy icon)." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажми Record в боковой панели или начни запись из строки меню (значок ромашки)."
+            "value" : "Нажми «Записать» вверху окна или начни запись из строки меню (значок ромашки)."
           }
         }
       }
@@ -14918,12 +14918,12 @@
         }
       }
     },
-    "Generate your style profile first — open My style in the sidebar." : {
+    "Generate your style profile first — open My style in the menu at the top." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сначала создай профиль стиля — открой «Мой стиль» в боковом меню."
+            "value" : "Сначала создай профиль стиля — открой «Мой стиль» в меню вверху."
           }
         }
       }
@@ -17562,12 +17562,12 @@
         }
       }
     },
-    "Needs a style profile first — open My style in the sidebar. Rewrites just the follow-up draft, at the cost of one extra request per meeting that has one." : {
+    "Needs a style profile first — open My style in the menu at the top. Rewrites just the follow-up draft, at the cost of one extra request per meeting that has one." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сначала нужен профиль стиля — открой «Мой стиль» в боковом меню. Переписывает только черновик письма, ценой одного дополнительного запроса на встречу, у которой оно есть."
+            "value" : "Сначала нужен профиль стиля — открой «Мой стиль» в меню вверху. Переписывает только черновик письма, ценой одного дополнительного запроса на встречу, у которой оно есть."
           }
         }
       }

@@ -1450,9 +1450,9 @@ struct HomeView: View {
     private var firstRecordingHint: String {
         let hotkey = settings.recordHotkey
         guard hotkey.keyCode != nil else {
-            return String(localized: "Click Record in the sidebar, or start one from the menu bar (the daisy icon).")
+            return String(localized: "Click Record at the top, or start one from the menu bar (the daisy icon).")
         }
-        return String(localized: "Click Record in the sidebar, from the menu bar (the daisy icon), or press \(hotkey.label).")
+        return String(localized: "Click Record at the top, from the menu bar (the daisy icon), or press \(hotkey.label).")
     }
 }
 

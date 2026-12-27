@@ -591,13 +591,11 @@ private struct MainWindowChrome: ViewModifier {
             // An empty window toolbar, for its height alone: with one the
             // title bar is as tall as the bar drawn under it, and the
             // traffic lights sit on the bar's centre line instead of
-            // hugging the window's top edge. Nothing of ours goes into it
-            // — the bar is drawn by MainTopBar, in the content.
-            .toolbar { TitleBarSpacer() }
-            // `.hidden` tells macOS 26 not to composite its Liquid Glass
-            // material under the toolbar; the window's own cream
-            // `backgroundColor` (DaisyAppDelegate) shows through.
-            .daisyWindowToolbarHidden()
+            // hugging the window's top edge. Nothing goes into it — the
+            // bar is drawn by MainTopBar, in the content. It is AppKit's
+            // own, not a SwiftUI `.toolbar`: any SwiftUI item brings a
+            // title container that takes the clicks meant for the bar.
+            .background(TitleBarHeight())
             .frame(minWidth: minWidth, minHeight: MainWindowShellFloor.height)
             // Warm ivory window background — matches mydaisy.io and defeats
             // macOS's default cool-gray windowBackgroundColor.
@@ -605,22 +603,35 @@ private struct MainWindowChrome: ViewModifier {
     }
 }
 
-/// The toolbar's one item: nothing, with no glass of its own.
-private struct TitleBarSpacer: ToolbarContent {
-    var body: some ToolbarContent {
-        if #available(macOS 26.0, *) {
-            ToolbarItem(placement: .navigation) { nothing }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .navigation) { nothing }
-        }
-    }
+/// Gives the window an empty toolbar while the shell is in it, and takes
+/// it away with the shell (the onboarding tour has none).
+private struct TitleBarHeight: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Probe() }
+    func updateNSView(_ nsView: NSView, context: Context) { (nsView as? Probe)?.install() }
 
-    private var nothing: some View {
-        Color.clear
-            .frame(width: 1, height: 1)
-            .accessibilityHidden(true)
-            .allowsHitTesting(false)
+    final class Probe: NSView {
+        private static let identifier = "app.essazanov.Daisy.titleBarHeight"
+        private weak var host: NSWindow?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window == nil, let host, host.toolbar?.identifier == Self.identifier {
+                host.toolbar = nil
+            }
+            host = window
+            // After SwiftUI has finished with the window's toolbar.
+            DispatchQueue.main.async { [weak self] in self?.install() }
+        }
+
+        func install() {
+            guard let window, window.toolbar?.identifier != Self.identifier else { return }
+            let toolbar = NSToolbar(identifier: Self.identifier)
+            toolbar.showsBaselineSeparator = false
+            toolbar.allowsUserCustomization = false
+            window.titleVisibility = .hidden
+            window.toolbarStyle = .unified
+            window.toolbar = toolbar
+        }
     }
 }
 

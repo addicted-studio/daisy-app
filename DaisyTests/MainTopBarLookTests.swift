@@ -152,9 +152,14 @@ struct MainTopBarLookTests {
         func shoot(_ name: String, scheme: ColorScheme) async throws {
             window.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
             try await Task.sleep(for: .seconds(1.5))
-            frameView.layoutSubtreeIfNeeded()
-            let rep = try #require(frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds))
-            frameView.cacheDisplay(in: frameView.bounds, to: rep)
+            // The content alone: the title bar's own views (glass) do not
+            // draw into a bitmap, they wash the picture grey. The traffic
+            // lights are therefore not in these pictures; where they sit
+            // is measured below.
+            let content = try #require(window.contentView)
+            content.layoutSubtreeIfNeeded()
+            let rep = try #require(content.bitmapImageRepForCachingDisplay(in: content.bounds))
+            content.cacheDisplay(in: content.bounds, to: rep)
             try save(rep, name: "real-\(name)", scheme: scheme)
         }
         func resize(_ size: CGSize) {
@@ -185,7 +190,8 @@ struct MainTopBarLookTests {
             let fromTop = window.frame.height - closeFrame.midY
             notes.append("traffic lights: centre \(fromTop) pt from the top, right edge at \(zoomFrame.maxX) pt")
             notes.append("bar: \(TopBarMetrics.height) pt high, content starts at \(TopBarMetrics.trafficLightsWidth) pt")
-            notes.append("toolbar: \(window.toolbar.map { "\($0.items.count) item(s), style \(window.toolbarStyle.rawValue)" } ?? "none")")
+            notes.append("toolbar: \(window.toolbar.map { "\($0.identifier), \($0.items.count) item(s), style \(window.toolbarStyle.rawValue)" } ?? "none")")
+            #expect(window.toolbar != nil)
             #expect(abs(fromTop - TopBarMetrics.height / 2) <= 3)
             #expect(zoomFrame.maxX + 8 <= TopBarMetrics.trafficLightsWidth)
         }

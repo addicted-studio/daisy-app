@@ -71,7 +71,7 @@ struct RecordCapsule: View {
             .frame(minWidth: TopBarMetrics.controlHeight)
             .frame(height: TopBarMetrics.controlHeight)
             .background(
-                Capsule(style: .continuous)
+                Capsule()
                     .fill(fill)
                     // Hover sits INSIDE the background, on top of the
                     // capsule's own fill: tinting over the label would
@@ -81,16 +81,16 @@ struct RecordCapsule: View {
                     // Disabled means nothing will happen on click, so
                     // nothing lights.
                     .daisyHover(
-                        Capsule(style: .continuous),
+                        Capsule(),
                         isEnabled: !isDisabled,
                         ink: .white
                     )
             )
             .overlay(
-                Capsule(style: .continuous)
+                Capsule()
                     .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5)
             )
-            .contentShape(Capsule(style: .continuous))
+            .contentShape(Capsule())
             .animation(.easeInOut(duration: 0.18), value: status)
         }
         .buttonStyle(.plain)
