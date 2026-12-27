@@ -29,10 +29,11 @@ struct NewYearCardLookTests {
     private let noDictation = NewYearCard.Figures(conversationSeconds: 41 * 3600, dictationWords: 0, days: 22)
     private let quiet = NewYearCard.Figures(conversationSeconds: 1200, dictationWords: 300, days: 3)
 
-    private func writeWindow(_ figures: NewYearCard.Figures, name: String, language: String, to directory: URL) throws {
+    private func writeWindow(_ figures: NewYearCard.Figures, name: String, language: String, to directory: URL,
+                             maxHeight: CGFloat = .infinity) throws {
         let hosting = NSHostingView(rootView: NewYearCardSheet(figures: figures, copy: NewYearCopy(language: language),
-                                                                showsWhatsNewLink: true))
-        hosting.frame = CGRect(x: 0, y: 0, width: NewYearCardSheet.width, height: NewYearCardSheet.height(for: figures))
+                                                                maxHeight: maxHeight, showsWhatsNewLink: true))
+        hosting.frame = CGRect(origin: .zero, size: hosting.fittingSize)
         let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .aqua)
         window.contentView = hosting
@@ -51,6 +52,7 @@ struct NewYearCardLookTests {
             try writeWindow(full, name: "1-figures", language: language, to: directory)
             try writeWindow(quiet, name: "2-quiet", language: language, to: directory)
             try writeWindow(noDictation, name: "3-two-figures", language: language, to: directory)
+            try writeWindow(full, name: "4-figures-13-inch", language: language, to: directory, maxHeight: 704)
             for format in NewYearSharePicture.Format.allCases {
                 for (name, figures) in [("figures", full), ("two-figures", noDictation)] {
                     let png = try #require(NewYearShare.png(format, figures: figures, copy: NewYearCopy(language: language)))

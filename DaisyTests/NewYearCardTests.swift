@@ -102,6 +102,14 @@ struct NewYearCardTests {
         #expect(NewYearCopy(language: "ru").text("quiet") == "newYear.quiet")
     }
 
+    @Test func onASmallDisplayTheWholeCardIsDrawnSmaller() {
+        #expect(NewYearCardSheet.scale(height: 800, maxHeight: .infinity) == 1)
+        #expect(NewYearCardSheet.scale(height: 800, maxHeight: 900) == 1)
+        // A 13-inch MacBook Air with the Dock shown.
+        #expect(NewYearCardSheet.scale(height: 800, maxHeight: 704) == 0.88)
+        #expect(NewYearCardSheet.scale(height: 680, maxHeight: 704) == 1)
+    }
+
     // MARK: When it opens
 
     @Test func theSeasonIsTheLastDayOfTheYearThroughTheTenthOfJanuary() {

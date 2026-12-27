@@ -49,7 +49,9 @@ private struct CardPhotograph: View {
 struct NewYearCardSheet: View {
     let figures: NewYearCard.Figures
     var copy = NewYearCopy()
-    /// The tallest the window may be on this display; shorter, it scrolls.
+    /// The tallest the window may be on this display. A 13-inch MacBook Air
+    /// with the Dock shown leaves about 700: the whole card is then drawn
+    /// smaller, photograph and all, so nothing scrolls or is cut.
     var maxHeight: CGFloat = .infinity
     var showsWhatsNewLink = NewYearCard.linksToWhatsNew
     var openWhatsNew: @MainActor () -> Void = {}
@@ -66,16 +68,18 @@ struct NewYearCardSheet: View {
 
     private var height: CGFloat { Self.height(for: figures) }
 
+    /// 1 where the card fits; otherwise what brings its height to the limit.
+    nonisolated static func scale(height: CGFloat, maxHeight: CGFloat) -> CGFloat {
+        guard maxHeight > 0, maxHeight < height else { return 1 }
+        return maxHeight / height
+    }
+
     var body: some View {
-        Group {
-            if maxHeight < height {
-                ScrollView { card }
-            } else {
-                card
-            }
-        }
-        .frame(width: Self.width, height: min(height, maxHeight))
-        .background(Card.paper)
+        let scale = Self.scale(height: height, maxHeight: maxHeight)
+        return card
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: Self.width * scale, height: height * scale, alignment: .topLeading)
+            .background(Card.paper)
         .environment(\.colorScheme, .light)
     }
 
