@@ -283,7 +283,13 @@ enum CloudIntent {
             defer { isChecking = false }
             let features = await hooks.available()
             // Nothing from the server yet: the wish stays for the next change.
-            guard !features.isEmpty, await SheetQueue.waitForNoPanel(), due(),
+            guard !features.isEmpty else { return }
+            // What opens by itself after an update («What's New», the New
+            // Year card) goes first; this one waits its turn, a minute at most.
+            for _ in 0..<120 where WhatsNew.isAhead(hasShownFirstRun: true) {
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            guard await SheetQueue.waitForNoPanel(), due(),
                   let window = AppNavigation.mainWindow, window.isVisible else { return }
             // Asked once: answered either way, or closed, it isn't asked again.
             setWanted(false, defaults: defaults)
