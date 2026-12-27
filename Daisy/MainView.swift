@@ -588,14 +588,11 @@ private struct MainWindowChrome: ViewModifier {
         content
             // No title text: the bar's Daisy capsule is the name.
             .navigationTitle("")
-            // An empty window toolbar, for its height alone: with one the
-            // title bar is as tall as the bar drawn under it, and the
-            // traffic lights sit on the bar's centre line instead of
-            // hugging the window's top edge. Nothing goes into it — the
-            // bar is drawn by MainTopBar, in the content. It is AppKit's
-            // own, not a SwiftUI `.toolbar`: any SwiftUI item brings a
-            // title container that takes the clicks meant for the bar.
-            .background(TitleBarHeight())
+            // The traffic lights go down onto the bar's centre line. No
+            // window toolbar does it for us: even an empty one puts a
+            // title container over the bar that takes its clicks
+            // (measured in MainTopBarLookTests, 27.12.2026).
+            .background(TrafficLightsOnTheBar())
             .frame(minWidth: minWidth, minHeight: MainWindowShellFloor.height)
             // Warm ivory window background — matches mydaisy.io and defeats
             // macOS's default cool-gray windowBackgroundColor.
@@ -603,34 +600,73 @@ private struct MainWindowChrome: ViewModifier {
     }
 }
 
-/// Gives the window an empty toolbar while the shell is in it, and takes
-/// it away with the shell (the onboarding tour has none).
-private struct TitleBarHeight: NSViewRepresentable {
+/// Keeps the window's close, minimise and zoom buttons centred on the
+/// top bar while the shell is in the window. The title bar is made as
+/// tall as the bar and the buttons are put on its centre line; the
+/// system lays the title bar out again on a resize, a change of key
+/// window or of appearance, so the placement is repeated whenever the
+/// title bar's frame moves.
+private struct TrafficLightsOnTheBar: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { Probe() }
-    func updateNSView(_ nsView: NSView, context: Context) { (nsView as? Probe)?.install() }
+    func updateNSView(_ nsView: NSView, context: Context) { (nsView as? Probe)?.place() }
 
     final class Probe: NSView {
-        private static let identifier = "app.essazanov.Daisy.titleBarHeight"
-        private weak var host: NSWindow?
+        /// Where the system puts the first button beside a window toolbar.
+        private static let leading: CGFloat = 19
+        private var observers: [NSObjectProtocol] = []
+        private var placing = false
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            if window == nil, let host, host.toolbar?.identifier == Self.identifier {
-                host.toolbar = nil
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            guard let window else { return }
+            let center = NotificationCenter.default
+            let again: (Notification) -> Void = { [weak self] _ in
+                MainActor.assumeIsolated { self?.place() }
             }
-            host = window
-            // After SwiftUI has finished with the window's toolbar.
-            DispatchQueue.main.async { [weak self] in self?.install() }
+            for name in [NSWindow.didResizeNotification, NSWindow.didBecomeKeyNotification,
+                         NSWindow.didResignKeyNotification, NSWindow.didExitFullScreenNotification,
+                         NSWindow.didEnterFullScreenNotification] {
+                observers.append(center.addObserver(forName: name, object: window, queue: .main, using: again))
+            }
+            if let container = container(of: window) {
+                container.postsFrameChangedNotifications = true
+                observers.append(center.addObserver(forName: NSView.frameDidChangeNotification,
+                                                    object: container, queue: .main, using: again))
+            }
+            DispatchQueue.main.async { [weak self] in self?.place() }
         }
 
-        func install() {
-            guard let window, window.toolbar?.identifier != Self.identifier else { return }
-            let toolbar = NSToolbar(identifier: Self.identifier)
-            toolbar.showsBaselineSeparator = false
-            toolbar.allowsUserCustomization = false
-            window.titleVisibility = .hidden
-            window.toolbarStyle = .unified
-            window.toolbar = toolbar
+        override func viewDidChangeEffectiveAppearance() {
+            super.viewDidChangeEffectiveAppearance()
+            DispatchQueue.main.async { [weak self] in self?.place() }
+        }
+
+        private func container(of window: NSWindow) -> NSView? {
+            window.standardWindowButton(.closeButton)?.superview?.superview
+        }
+
+        func place() {
+            guard !placing, let window, !window.styleMask.contains(.fullScreen),
+                  let container = container(of: window), let frameView = container.superview else { return }
+            placing = true
+            defer { placing = false }
+            let height = TopBarMetrics.height
+            var frame = container.frame
+            frame.size.height = height
+            frame.origin.y = frameView.isFlipped ? 0 : frameView.bounds.height - height
+            if container.frame != frame { container.frame = frame }
+            let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton]
+                .compactMap(window.standardWindowButton)
+            guard let first = buttons.first else { return }
+            // The system's own spacing, measured rather than assumed.
+            let step = buttons.count > 1 ? abs(buttons[1].frame.minX - first.frame.minX) : 0
+            for (index, button) in buttons.enumerated() {
+                let origin = NSPoint(x: Self.leading + CGFloat(index) * step,
+                                     y: ((height - button.frame.height) / 2).rounded())
+                if button.frame.origin != origin { button.setFrameOrigin(origin) }
+            }
         }
     }
 }
