@@ -59,12 +59,32 @@
         }
       }
     },
+    "Remove a stray «ну»" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирать лишнее «ну»"
+          }
+        }
+      }
+    },
     "Takes hesitation sounds out of dictated text: “uh”, “um”, «э-э», «м-м». Your words stay as you said them. Works on this Mac, with any engine." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Убирает из диктовки звуки-паузы: «э-э», «м-м», uh, um. Слова остаются как сказаны. Работает на этом Маке, на любом движке."
+          }
+        }
+      }
+    },
+    "Takes «ну» out of dictated Russian where a comma follows it: «Ну, давай» becomes «Давай». «Ну да» and «ну вот» stay. History keeps the text as you said it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирает «ну» там, где после него запятая: «Ну, давай» → «Давай». «Ну да» и «ну вот» остаются. В истории остаётся текст как сказано."
           }
         }
       }

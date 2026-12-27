@@ -357,6 +357,14 @@ final class AppSettings {
         didSet { defaults.set(dictationRemovesFillerSounds, forKey: CloudTranscriptCleanup.dictationDefaultsKey) }
     }
 
+    /// The Russian «ну» that fills a pause taken out of dictated text
+    /// (Egor 27.12.2026). Default OFF: it is a word, and the switch above
+    /// promises that words stay. The key lives on `DictationFillerNu`
+    /// because DictationPaste reads it straight from UserDefaults.
+    var dictationRemovesFillerNu: Bool {
+        didSet { defaults.set(dictationRemovesFillerNu, forKey: DictationFillerNu.defaultsKey) }
+    }
+
     /// Deliver dictation through the clipboard + ⌘V instead of typing it
     /// as key events when a field refuses a direct Accessibility insert
     /// (web views, Electron). Default OFF: typed text never touches what
@@ -1554,6 +1562,7 @@ final class AppSettings {
         defaults.removeObject(forKey: "daisy.polishDictationInMyVoice")
         self.fixBrandNamesInDictation = defaults.object(forKey: BrandCorrections.defaultsKey) as? Bool ?? true
         self.dictationRemovesFillerSounds = CloudTranscriptCleanup.removesDictationFillers(defaults)
+        self.dictationRemovesFillerNu = DictationFillerNu.isOn(defaults)
         self.dictationPastesViaClipboard = defaults.bool(forKey: Self.k_dictationPastesViaClipboard)
         self.fixesDictationByContext = defaults.bool(forKey: DictationCleanup.enabledKey)
         // Decode HotkeyChoice from UserDefaults JSON. Fall back to

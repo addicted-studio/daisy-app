@@ -21,6 +21,7 @@
 
 import enum DaisyCore.DictationCleanup
 import struct DaisyCore.DictationCleanupContext
+import enum DaisyCore.DictationFillerNu
 import Foundation
 import Testing
 @testable import Daisy
@@ -789,9 +790,12 @@ struct DictationStepsTests {
         /// What was already written down when the wait for the model began.
         var historyAtWait: [String] = []
         var corpusAtWait: [String] = []
+        /// What the model was given.
+        var asked: [String] = []
     }
 
     private func steps(_ record: Record, respell: @escaping (String, String) -> String = { cleaned, _ in cleaned },
+                       dropFillerWords: @escaping (String) -> String = { $0 },
                        clean: @escaping (String) async -> DictationSteps.Cleaned) -> DictationSteps {
         DictationSteps(
             correct: { $0.replacingOccurrences(of: "фигма", with: "Figma") },
@@ -812,7 +816,34 @@ struct DictationStepsTests {
             },
             respell: respell,
             countCleanup: { record.cleanups += 1 },
-            deliver: { text, moved in record.delivered.append((text, moved)) })
+            deliver: { text, moved in record.delivered.append((text, moved)) },
+            dropFillerWords: dropFillerWords)
+    }
+
+    @Test("a stray «ну» leaves what is pasted; the history keeps it beside, the corpus keeps the person's (27.12)")
+    func fillerNu() async {
+        let record = Record()
+        await steps(record, dropFillerWords: DictationFillerNu.withoutNu) { text in
+            record.asked.append(text)
+            return DictationSteps.Cleaned(text: text, outcome: .unchanged)
+        }.run("Ну, давай снизим.")
+        // The model reads the text that will be pasted.
+        #expect(record.asked == ["Давай снизим."])
+        #expect(record.delivered.map(\.text) == ["Давай снизим."])
+        #expect(record.history.map(\.text) == ["Давай снизим."])
+        // «Copy as recognized» gives the words back.
+        #expect(record.history.map(\.recognized) == ["Ну, давай снизим."])
+        #expect(record.corpus == ["Ну, давай снизим."])
+        // Not a fix by a model: nothing for the counter.
+        #expect(record.cleanups == 0)
+    }
+
+    @Test("with the switch off «ну» stays, and the entry has no second text")
+    func fillerNuOff() async {
+        let record = Record()
+        await steps(record) { DictationSteps.Cleaned(text: $0, outcome: .unchanged) }.run("Ну, давай снизим.")
+        #expect(record.delivered.map(\.text) == ["Ну, давай снизим."])
+        #expect(record.history.map(\.recognized) == [nil])
     }
 
     @Test("written down before the wait; the history takes the corrected text, the corpus keeps the person's")

@@ -1864,6 +1864,14 @@ struct SettingsView: View {
                 .settingsRow(.removeFillerSounds)
                 .help("Takes hesitation sounds out of dictated text: “uh”, “um”, «э-э», «м-м». Your words stay as you said them. Works on this Mac, with any engine.")
 
+                // «Ну» that fills a pause (27.12.2026): a word, so a
+                // switch of its own, off unless turned on.
+                Toggle(isOn: $settings.dictationRemovesFillerNu) {
+                    Text("Remove a stray «ну»")
+                }
+                .settingsRow(.removeFillerNu)
+                .help("Takes «ну» out of dictated Russian where a comma follows it: «Ну, давай» becomes «Давай». «Ну да» and «ну вот» stay. History keeps the text as you said it.")
+
                 // Off by default (28.11.2026): with a cloud provider it
                 // sends every dictation's text there. The caption says
                 // where the text goes; turning it on asks first.

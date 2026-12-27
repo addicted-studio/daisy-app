@@ -133,9 +133,20 @@ final class DictationPaste {
     @discardableResult
     func prepare(_ input: String) -> String {
         let transcript = correct(input)
-        DictationHistory.shared.record(transcript)
+        let entry = DictationHistory.shared.record(transcript)
         appendToCorpus(transcript)
-        return transcript
+        // The history keeps the words as said beside what is pasted.
+        let spoken = Self.withoutFillerWords(transcript)
+        if spoken != transcript, let entry { DictationHistory.shared.replace(entry, with: spoken) }
+        return spoken
+    }
+
+    /// «Ну» that fills a pause taken out when Settings → Dictation asks
+    /// for it (27.12.2026, off unless turned on). Not part of `correct`:
+    /// the history and the voice profile get the text before this step,
+    /// and a command to Daisy is left alone.
+    static func withoutFillerWords(_ text: String) -> String {
+        DictationFillerNu.isOn() ? DictationFillerNu.withoutNu(text) : text
     }
 
     /// The person's vocabulary, the built-in brand layer and the Russian
@@ -331,7 +342,8 @@ final class DictationPaste {
             deliver: { [self] text, moved in await deliver(text, context: .freshDictation, targetMoved: moved) },
             began: { [order] in order.began($0) },
             landed: { [order] in order.landed($0) },
-            bloom: { await DictationBloom.fix($0) })
+            bloom: { await DictationBloom.fix($0) },
+            dropFillerWords: { Self.withoutFillerWords($0) })
     }
 
     // MARK: - Cleanup by context

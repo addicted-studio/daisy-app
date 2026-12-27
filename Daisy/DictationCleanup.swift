@@ -779,6 +779,9 @@ struct DictationSteps {
     /// Bloom: the misheard terms put right on this Mac
     /// (`DictationBloom`), before the cleanup by context.
     var bloom: (String) async -> String = { $0 }
+    /// «Ну» that fills a pause taken out, when the person asked for it
+    /// (`DictationFillerNu`, 27.12).
+    var dropFillerWords: (String) -> String = { $0 }
 
     /// The text is in the history and the corpus BEFORE the answer is
     /// awaited: quitting, or a crash, during those seconds must not take
@@ -791,8 +794,14 @@ struct DictationSteps {
         let entry = recordHistory(heard)
         if let entry { began(entry) }
         appendCorpus(heard)
-        let corrected = await bloom(heard)
-        if corrected != heard {
+        // After the history and the corpus have the words as said: the
+        // entry keeps them as `recognized` («Copy as recognized»), and
+        // the profile learns how the person speaks. Before Bloom and the
+        // model, which then read the text that will be pasted.
+        let spoken = dropFillerWords(heard)
+        if spoken != heard, let entry { replaceHistory(entry, spoken) }
+        let corrected = await bloom(spoken)
+        if corrected != spoken {
             if let entry { replaceHistory(entry, corrected) }
             countCleanup()
         }
