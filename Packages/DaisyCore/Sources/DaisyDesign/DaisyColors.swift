@@ -57,6 +57,7 @@ extension Color {
     public static let daisyRecording = Color(DaisyPalette.recording)
     public static let daisyRecordingPulse = Color(DaisyPalette.recordingPulse)
     public static let daisyUpdateAccent = Color(DaisyPalette.updateAccent)
+    public static let daisyUpdateBadge = Color(DaisyPalette.updateBadge)
     public static let daisyDictation = Color(DaisyPalette.dictation)
     public static let daisyDictationPulse = Color(DaisyPalette.dictationPulse)
     public static let daisyVoiceNote = Color(DaisyPalette.voiceNote)

@@ -4,11 +4,12 @@
 //  MainView.swift
 //  Daisy
 //
-//  Primary UI. NavigationSplitView with the content sections in the
-//  sidebar (Home / Library / Dictation / My style) and the matching
-//  content in the detail pane. Settings and About are sheets of this
-//  window (SettingsPanel.swift, 01.11.2026); the two rows at the foot of
-//  the sidebar are buttons that bring them up.
+//  Primary UI. One bar in the row of the traffic lights (MainTopBar.swift:
+//  the Daisy capsule, the four sections, the gear, Record) and the
+//  selected section's page under it. Until 27.12.2026 the sections were a
+//  sidebar of a NavigationSplitView. Settings and About are sheets of
+//  this window (SettingsPanel.swift, 01.11.2026): the gear and the Daisy
+//  capsule bring them up.
 //
 //  Section selection is held in `AppNavigation.shared` so that other
 //  surfaces (menu bar popover, floating widget) can route to a section
@@ -28,10 +29,10 @@ enum MainSection: String, Hashable, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// Destinations that hold the user's own material. These fill the
-    /// sidebar from the top. Settings and About, pinned under them, are
-    /// not sections since 31.10.2026: they open the Settings and About
-    /// sheets of this window (`SidebarUtility`).
+    /// Destinations that hold the user's own material: the items of the
+    /// top bar's menu, in order. Settings and About are not sections
+    /// since 31.10.2026: they are sheets of this window, opened by the
+    /// gear and by the Daisy capsule.
     static var primaryCases: [MainSection] { allCases }
 
     var title: String {
@@ -64,41 +65,6 @@ enum MainSection: String, Hashable, CaseIterable, Identifiable, Sendable {
         // waveform reads as "your voice" — pairs with the Voice section
         // that profiles how you speak/write.
         case .voice:       "waveform"
-        }
-    }
-}
-
-/// The housekeeping rows pinned to the bottom of the main sidebar (Egor,
-/// 2026-08-31): where you go to configure the app, not where you work —
-/// under Home/Library/Notes they had the same weight as the content and
-/// pushed the recording capsule further from the eye; bottom-anchored is
-/// also where macOS users look for them (Mail, Music, Xcode). Since
-/// 31.10.2026 they are buttons instead of main-window sections; since
-/// 01.11 they open the Settings sheet (on the tab it was left on) and the
-/// About sheet of this window.
-enum SidebarUtility: CaseIterable, Identifiable {
-    case settings, about
-
-    var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .settings: String(localized: "Settings")
-        case .about:    String(localized: "About")
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .settings: "gearshape"
-        case .about:    "info.circle"
-        }
-    }
-
-    @MainActor func open() {
-        switch self {
-        case .settings: AppNavigation.shared.openSettings()
-        case .about:    AppNavigation.shared.openAbout()
         }
     }
 }
@@ -351,7 +317,7 @@ final class AppNavigation {
     }
 
     /// The Settings sheet of the main window, on the tab it was left on.
-    /// «Daisy → Settings…» ⌘,, the main sidebar's Settings row, the menu
+    /// «Daisy → Settings…» ⌘,, the top bar's gear, the menu
     /// bar and the widget; the main window comes up first if it is closed
     /// or behind another app.
     func openSettings() {
@@ -367,8 +333,8 @@ final class AppNavigation {
         showMainWindow()
     }
 
-    /// The About sheet: «About Daisy» in the app menu and the main
-    /// sidebar's About row.
+    /// The About sheet: «About Daisy» in the app menu and the Daisy
+    /// capsule of the top bar.
     func openAbout() {
         present(.about)
     }
@@ -447,43 +413,33 @@ struct MainView: View {
     @Bindable var session: RecordingSession
     @Bindable var settings: AppSettings
     @Bindable var nav = AppNavigation.shared
-    @Bindable private var updater = SparkleUpdater.shared
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
-    @State private var sidebarSelection: MainSection? = .home
     /// Shared Library selection state, hoisted out of the (now split)
     /// list + detail columns so both can read/write one selection. Owned
-    /// here — ABOVE the shell-arity branch — so each tab's selection,
-    /// query and filters survive the split's remount when the user
-    /// navigates away and back. One model per scope keeps Library and
-    /// Notes independent, mirroring the pre-refactor per-tab `@State`.
+    /// here, above the page switch, so the selection, query and filters
+    /// survive the user navigating away and back.
     @State private var libraryModel = LibraryModel(scope: .all)
     @State private var showsTapPermission = false
     @Bindable private var tour = OnboardingTourController.shared
 
     var body: some View {
-        // The shell arity branches per section (see `splitShell`).
-        // Window / toolbar chrome that must attach to the
-        // NavigationSplitView itself lives in `MainWindowChrome`, applied
-        // inside each branch. The app-lifecycle modifiers below
-        // (sidebar-selection sync, the main window's own wiring) sit out
-        // HERE on the stable body so they survive both the split
-        // subtree's remount when the user enters / leaves Library or
-        // Notes AND the one-time onboarding → shell swap: state owned by
-        // MainView (`libraryModel`, `sidebarSelection`) lives above the
-        // branch. (The tour's dictation-key picker re-registers the key
-        // through `SettingsWiring`, which outlives every window.)
+        // The app-lifecycle modifiers below sit out HERE on the stable
+        // body so they survive both a change of section and the one-time
+        // onboarding → shell swap: state owned by MainView
+        // (`libraryModel`) lives above the branch. (The tour's
+        // dictation-key picker re-registers the key through
+        // `SettingsWiring`, which outlives every window.)
         Group {
             if !OnboardingTourController.showsTour(hasShownFirstRun: settings.hasShownFirstRun,
                                                    isActive: tour.isActive) {
-                splitShell
+                shell
             } else {
-                // The first-run tour owns the WHOLE window — no sidebar:
+                // The first-run tour owns the WHOLE window — no top bar:
                 // showing navigation that can't be used yet is worse than
                 // showing none. A replay from Help / About takes it the
                 // same way. `OnboardingTourController.finish()` flips
                 // `hasShownFirstRun` (and ends a replay), and this branch
                 // swaps to the ordinary shell in place. MainWindowChrome
-                // (toolbar pill, 860pt floor) stays off here on purpose:
+                // (the shell's floor) stays off here on purpose:
                 // the tour has no toolbar, suppresses the window title
                 // itself, and allows a narrower window.
                 OnboardingTourView(session: session, settings: settings)
@@ -527,16 +483,6 @@ struct MainView: View {
                 try? await Task.sleep(for: .seconds(3600))
             }
         }
-        // Keep the local sidebar selection mirrored with the shared
-        // AppNavigation state so external surfaces (menu bar / widget)
-        // can switch sections by mutating `AppNavigation.shared`.
-        .onAppear { sidebarSelection = nav.section }
-        .onChange(of: sidebarSelection) { _, new in
-            if let new, new != nav.section { nav.section = new }
-        }
-        .onChange(of: nav.section) { _, new in
-            if sidebarSelection != new { sidebarSelection = new }
-        }
         // A changed setting is applied by `SettingsWiring`, which lives as
         // long as the app, whichever windows are open. What stays here is
         // the main window's own: the Daisy-key introduction, the Library
@@ -544,508 +490,143 @@ struct MainView: View {
         .modifier(MainWindowWiring(settings: settings, session: session))
     }
 
-    // MARK: Shell arity
+    // MARK: Shell
 
-    /// Library and Notes render as a GENUINE three-column split so the
-    /// window's Liquid Glass toolbar breaks into column-aligned sections
-    /// (Daisy pill over the sidebar, Tags pill over the list, the detail
-    /// action pills over the detail). Every other section keeps the
-    /// original TWO-column split (a full-width page in the detail column,
-    /// no dead middle band — `NavigationSplitViewVisibility` has no
-    /// "hide the middle column only" state, which is exactly why a
-    /// single always-3-column shell can't work for the full-width pages).
-    ///
-    /// The two branches use different `NavigationSplitView` initializers,
-    /// so switching between them remounts the split subtree. That's
-    /// acceptable: it only happens on a section navigation, and the state
-    /// that must survive (sidebar selection + the two Library models) is
-    /// owned by MainView, above the branch.
-    @ViewBuilder
-    private var splitShell: some View {
-        if nav.section == .library {
-            threeColumnSplit
-        } else {
-            twoColumnSplit
-        }
-    }
-
-    /// Full-width sections (Home / Dictation / My style). Unchanged from the pre-refactor shell: a
-    /// sidebar and a single detail column.
-    private var twoColumnSplit: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility) {
-            sidebar
-                .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
-        } detail: {
-            detail
+    /// The bar, and under it the page of the selected section. The bar
+    /// lies in the title-bar row, so the shell runs to the window's top
+    /// edge; the pages start under the bar.
+    private var shell: some View {
+        VStack(spacing: 0) {
+            MainTopBar(session: session, settings: settings)
+            MainPage(section: nav.section, session: session, settings: settings, libraryModel: libraryModel)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // 2026-09-19 — inherited tint is ink, not amber: it lands on
-                // every plain/bordered button in the pane, and buttons are
+                // every plain/bordered button in the page, and buttons are
                 // black and gray. Controls that genuinely signal live capture
                 // (progress bars, the record capsule) tint themselves.
                 .tint(Color.daisyTextPrimary)
         }
-        .modifier(MainWindowChrome())
-    }
-
-    /// Library / Notes: [sidebar] | [session list] | [session detail].
-    /// The list is the CONTENT column so its toolbar items (Tags pill)
-    /// land in the list region of the window toolbar; the detail column
-    /// carries `SessionDetailView` and its trailing action pills in the
-    /// detail region. `.id(nav.section)` gives Library and Notes distinct
-    /// identities so switching between the two cleanly re-runs the list
-    /// column's default-selection / deep-link `onAppear` — the shared
-    /// models, owned above, still persist each tab's selection.
-    private var threeColumnSplit: some View {
-        let model = libraryModel
-        return NavigationSplitView(columnVisibility: $columnVisibility) {
-            sidebar
-                .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
-        } content: {
-            LibraryListColumn(model: model, recording: session)
-                // Fixed width (single value) → the list/detail divider is
-                // not draggable; the centre column stays put (Egor).
-                .navigationSplitViewColumnWidth(320)
-                .id(nav.section)
-        } detail: {
-            LibraryDetailColumn(model: model, recording: session)
-                // Sane minimum so the transcript pane isn't over-wide at
-                // its floor; flexes to fill the remaining window width.
-                .navigationSplitViewColumnWidth(min: 420, ideal: 640)
-                .tint(Color.daisyTextPrimary)
-                .id(nav.section)
-        }
-        .modifier(MainWindowChrome())
-    }
-
-    // MARK: Sidebar
-
-    private var sidebar: some View {
-        // Let AppKit render sidebar selection. Keeping selection ownership in
-        // `List(selection:)` gives the sidebar its standard macOS keyboard,
-        // focus and accessibility behaviour, and prevents a second custom
-        // highlight from fighting the system-selected row.
-        List(selection: $sidebarSelection) {
-            Section {
-                // Settings / About are NOT here — they live in the
-                // bottom inset below, under the update row.
-                ForEach(MainSection.primaryCases) { section in
-                    // `List(.sidebar)` draws the SELECTION chip for us
-                    // but no hover — these rows sat inert under the
-                    // cursor while Settings and About, which are
-                    // hand-drawn below the list, lit up (Egor,
-                    // 2026-09-13).
-                    //
-                    // Geometry is the same trick RecordCapsule uses
-                    // below: `List(.sidebar)` adds ~8pt of implicit
-                    // horizontal inset, so a row filling its content
-                    // frame is 8pt narrower per side than the chip.
-                    // Negative row insets cancel that, and the 8pt goes
-                    // back on the row body — glyphs don't move, and the
-                    // hover pill lands exactly on the chip instead of
-                    // jumping wider the moment you click.
-                    //
-                    // The row paints its own selection, the same
-                    // rounded fill `utilityRow` uses, and an opaque
-                    // row background hides AppKit's chip underneath.
-                    // The chip's metrics aren't ours to set: it ran
-                    // 2pt taller and 3pt narrower than the Settings
-                    // pill, the hover was a text-high sliver on a bare
-                    // `Label`, and the footer pill was a third size —
-                    // three shapes for one sidebar (Egor, 2026-09-18).
-                    // Selection still lives in `List(selection:)`, so
-                    // keyboard, focus and accessibility are untouched.
-                    // The 1pt row insets keep this group's pitch equal
-                    // to the footer's `VStack(spacing: 2)`.
-                    //
-                    // `contentShape` BEFORE `daisyHover`: the tint opts
-                    // out of hit testing, so without a shape underneath
-                    // the hover region would be just the icon and the
-                    // words, and most of the row would stay dead.
-                    // Paint UNDER, so the ink is untouched, and nothing
-                    // lights on the selected row — a second highlight
-                    // reads as a second selection.
-                    sidebarRowBody(title: section.title, systemImage: section.systemImage)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(sidebarSelection == section ? Color.daisySidebarSelection : Color.clear)
-                        )
-                        .contentShape(Rectangle())
-                        .daisyHover(
-                            isEnabled: sidebarSelection != section,
-                            overContent: false
-                        )
-                        .listRowBackground(Color.daisyBgSidebar)
-                        .listRowInsets(EdgeInsets(top: 1, leading: -8, bottom: 1, trailing: -8))
-                        .tag(section)
-                }
-            }
-
-            // Recording capsule sits directly under nav items, no
-            // section header — header label was visual noise.
-            Section {
-                RecordCapsule(session: session, settings: settings)
-                    // 2026-05-25 — capsule was visibly narrower than
-                    // the Home / Library / etc. selection chips above.
-                    // `List(.sidebar)` adds ~8pt implicit horizontal
-                    // inset that we can't override directly. Negative
-                    // listRowInsets cancel that inset so the capsule's
-                    // outer edges land at the same x-coordinates as
-                    // the highlight chip on the row above. Combined
-                    // with the capsule's own 10pt internal text
-                    // padding the visual width now matches.
-                    .listRowInsets(EdgeInsets(top: 14, leading: -8, bottom: 4, trailing: -8))
-                    .listRowBackground(Color.clear)
-
-                // Stop & save (and, below it, Stop & discard) live next
-                // to the toggle capsule so a user mid-session can
-                // finalise — or bin a mistake — without hunting in the
-                // kebab menu. Only during recording / paused.
-                if session.status == .recording || session.status == .paused {
-                    // One row for both Stop buttons (Egor, 25.09): as two
-                    // list rows they sat ~1.5 pt apart, against the
-                    // ~15 pt between the Pause capsule and Stop & save.
-                    // The spacing here is that gap, so the trio reads as
-                    // three evenly spaced capsules.
-                    VStack(spacing: 15) {
-                        Button {
-                            Task { await session.stop() }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "stop.fill")
-                                    .font(.callout.weight(.semibold))
-                                Text("Stop & save")
-                                    .font(.callout.weight(.medium))
-                                    .lineLimit(1)
-                                Spacer(minLength: 0)
-                            }
-                            // 2026-05-25 — padding tracks RecordCapsule's
-                            // pad recipe exactly so the two capsules
-                            // render as a matched pair (same width, same
-                            // height, same internal rhythm — Pause toggle
-                            // on top, Stop & save underneath). Egor's
-                            // pass bumped horizontal 8 → 12 to give the
-                            // stop glyph + label room from the capsule
-                            // curve. If RecordCapsule's h-pad ever moves,
-                            // bump this one in lockstep.
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 14)
-                            .foregroundStyle(Color.daisyTextPrimary)
-                            .background(
-                                Capsule(style: .continuous)
-                                    .fill(Color.daisyBgElevated)
-                                    // Hover tints the capsule's own fill,
-                                    // never the label: 5% ink over the
-                                    // destructive red below would mute it
-                                    // exactly where it matters. Scheme ink is
-                                    // right here — unlike the record capsule,
-                                    // this fill follows the colour scheme.
-                                    .daisyHover(Capsule(style: .continuous))
-                            )
-                            .overlay(
-                                Capsule(style: .continuous).strokeBorder(Color.daisyDivider, lineWidth: 0.5)
-                            )
-                        }
-                        .buttonStyle(.plain)
-
-                        // Stop & discard — third and last, because it's the
-                        // one that destroys. Same capsule recipe as Stop &
-                        // save (matched trio) with destructive ink instead
-                        // of a filled red button: a red slab directly under
-                        // the two neutral capsules would pull the eye to the
-                        // action we least want tapped. Never fires without
-                        // the confirmation alert — the same one the widget's
-                        // right-click menu raises.
-                        Button {
-                            DiscardRecordingPrompt.confirmAndDiscard(session)
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "trash")
-                                    .font(.callout.weight(.semibold))
-                                Text("Stop & discard")
-                                    .font(.callout.weight(.medium))
-                                    .lineLimit(1)
-                                Spacer(minLength: 0)
-                            }
-                            // Tracks RecordCapsule's pad recipe in lockstep
-                            // with the Stop & save button above it.
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 14)
-                            .foregroundStyle(Color.daisyError)
-                            .background(
-                                Capsule(style: .continuous)
-                                    .fill(Color.daisyBgElevated)
-                                    // Hover tints the capsule's own fill,
-                                    // never the label: 5% ink over the
-                                    // destructive red below would mute it
-                                    // exactly where it matters. Scheme ink is
-                                    // right here — unlike the record capsule,
-                                    // this fill follows the colour scheme.
-                                    .daisyHover(Capsule(style: .continuous))
-                            )
-                            .overlay(
-                                Capsule(style: .continuous).strokeBorder(Color.daisyDivider, lineWidth: 0.5)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .help("Stop recording and delete it — audio, transcript and screenshots. Asks first.")
-                    }
-                    // Same negative-inset compensation as RecordCapsule
-                    // above so the Stop buttons line up with the capsule
-                    // edges (and therefore with the sidebar row chips
-                    // above) instead of sitting indented.
-                    .listRowInsets(EdgeInsets(top: 0, leading: -8, bottom: 4, trailing: -8))
-                    .listRowBackground(Color.clear)
-                }
-
-                // System-audio status row — UNDER the Stop button.
-                // Order: tap-target first, status second. The status
-                // is informational ("here's what's being captured");
-                // putting it above Stop made the eye land on a label
-                // before the actionable button, which felt wrong.
-                // Muted when the user opted out of meeting-permission
-                // reminders (Settings → Privacy → "Don't remind me").
-                if (session.status == .recording || session.status == .paused),
-                   !settings.suppressMeetingPermissionReminders {
-                    SystemAudioStatusPill(session: session)
-                        // 2026-05-25 — top inset 0 → 12 per Egor's
-                        // pass. The status pill belongs to a
-                        // different visual family than the Pause /
-                        // Stop & save / Stop & discard capsules above
-                        // (capsules =
-                        // primary actions; pill = informational
-                        // status). Pre-bump the 4pt gap inherited
-                        // from Pause→Stop made the three rows read
-                        // as one undifferentiated stack. 12pt drops
-                        // the pill far enough below the action pair
-                        // to be parsed as "status note on the
-                        // current recording" rather than "third
-                        // button in a row".
-                        .listRowInsets(EdgeInsets(top: 12, leading: -8, bottom: 8, trailing: -8))
-                        .listRowBackground(Color.clear)
-                }
-
-                // One-time speech-model download progress. Unlike the
-                // rows above this is NOT gated on recording state: the
-                // big Whisper download (~626 MB) kicks off at first
-                // launch, before the user ever hits Record, and used to
-                // be visible only in the widget tooltip + Settings
-                // badge. The pill renders nothing once engines are
-                // ready, so in the common steady state this row simply
-                // isn't there. Same negative-inset compensation as the
-                // pills above; 12pt top gap = informational-row rhythm
-                // (matches SystemAudioStatusPill's spacing rationale).
-                ModelDownloadPill(settings: settings)
-                    .listRowInsets(EdgeInsets(top: 12, leading: -8, bottom: 8, trailing: -8))
-                    .listRowBackground(Color.clear)
-            }
-        }
-        .listStyle(.sidebar)
-        // Keep the sidebar on the same paper surface as cards instead of
-        // letting the system material darken it against the window.
-        .scrollContentBackground(.hidden)
-        .background(Color.daisyBgSidebar)
-        // Foot of the sidebar: the update affordance (only when there IS
-        // an update) sitting directly above the two housekeeping
-        // destinations. Order matters — "Update" appears above Settings
-        // rather than below it, so the row that comes and goes never
-        // shifts the two rows the user reaches for by muscle memory.
-        .safeAreaInset(edge: .bottom, spacing: 0) { sidebarFooter }
-    }
-
-    /// Update row + the pinned Settings / About rows.
-    private var sidebarFooter: some View {
-        VStack(spacing: 2) {
-            updateFooter
-            ForEach(SidebarUtility.allCases) { utility in
-                utilityRow(utility)
-            }
-        }
-        .padding(.bottom, 8)
-        .background(Color.daisyBgSidebar)
-    }
-
-    /// The one row body both sidebar groups draw — the `List` rows on
-    /// top and the hand-drawn Settings / About below. Body text, a
-    /// large-scale symbol in a fixed 24pt column, 8×6 padding: the
-    /// Settings row is the reference and the list rows follow it, so
-    /// the text column, the pill height and the hover all line up.
-    /// The bottom rows were once `.callout` with an 18pt icon slot and
-    /// read as a smaller family (Egor, 2026-09-07); the top rows were
-    /// a bare `Label` whose text sat ~4pt further left than Settings'
-    /// and whose hover was text-high (Egor, 2026-09-18).
-    private func sidebarRowBody(title: String, systemImage: String) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .symbolRenderingMode(.monochrome)
-                .font(.body)
-                .imageScale(.large)
-                .frame(width: 24)
-            Text(title)
-                .font(.body)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(Color.daisySidebarInk)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// A bottom-pinned row, hand-drawn because it lives outside
-    /// `List(selection:)`. Mirrors the List row's geometry and colours so
-    /// the two groups read as one sidebar: same ink, same 8pt outer inset.
-    /// A button, never selected: it opens the Settings or About sheet of
-    /// this window (01.11.2026).
-    private func utilityRow(_ utility: SidebarUtility) -> some View {
-        Button {
-            utility.open()
-        } label: {
-            // Shape first: the hover tint opts out of hit testing.
-            sidebarRowBody(title: utility.title, systemImage: utility.systemImage)
-                .contentShape(Rectangle())
-                .daisyHover(overContent: false)
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 8)
-    }
-
-    /// Bottom-of-sidebar "Обновиться" row. Renders nothing in the steady
-    /// state (up to date) so it costs zero space until there's an update.
-    /// Orange per Egor's spec — see the `daisyUpdateAccent` note about the
-    /// clash with the recording-reserved amber.
-    @ViewBuilder
-    private var updateFooter: some View {
-        if let upd = updater.availableUpdate {
-            // Installs what is downloaded; while Sparkle is still fetching
-            // it, says so and waits — a click then did nothing (29.09).
-            let downloading = updater.stagedVersion == nil ? updater.downloadingVersion : nil
-            Button {
-                updater.checkOrInstall()
-            } label: {
-                // Same column and type as the rows it now sits above.
-                HStack(spacing: 10) {
-                    Group {
-                        if downloading != nil {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Image(systemName: "arrowshape.down.circle.fill")
-                                .font(.body)
-                                .imageScale(.large)
-                        }
-                    }
-                    .frame(width: 24)
-                    Text(downloading.map { String(localized: "sidebar.updateDownloading",
-                                                  defaultValue: "Downloading \($0)…") }
-                         ?? String(localized: "sidebar.update", defaultValue: "Update"))
-                        .font(.body.weight(.medium))
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .foregroundStyle(Color.daisyUpdateAccent)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .daisyHover(overContent: false)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(downloading != nil)
-            .help(Text("Update available: \(upd.shortVersion)"))
-            // Bottom padding and the sidebar ground now belong to
-            // `sidebarFooter`, which stacks this row above Settings /
-            // About; owning them here too double-padded the group.
-            .padding(.horizontal, 8)
-        }
+        .ignoresSafeArea(.container, edges: .top)
+        .modifier(MainWindowChrome(minWidth: MainWindowShellFloor.width(for: nav.section)))
     }
 
     // MARK: Detail
+}
 
-    @ViewBuilder
-    private var detail: some View {
-        switch nav.section {
+/// The page of a section, under the top bar.
+struct MainPage: View {
+    let section: MainSection
+    let session: RecordingSession
+    let settings: AppSettings
+    let libraryModel: LibraryModel
+
+    var body: some View {
+        switch section {
         case .home:
             HomeView(session: session)
         case .library:
-            LibraryView(scope: .all)
+            library
         case .dictation:
             DictationView()
         case .voice:
             VoiceView(settings: settings)
         }
     }
+
+    /// Library: [session list] | [session detail]. Each column carries
+    /// its own controls — the tag filter above the list, the session's
+    /// actions on its title row — now that there is no window toolbar to
+    /// put them in.
+    private var library: some View {
+        HStack(spacing: 0) {
+            LibraryListColumn(model: libraryModel, recording: session)
+                // Fixed width: the list/detail divider is not draggable;
+                // the list stays put (Egor).
+                .frame(width: MainWindowShellFloor.libraryListWidth)
+            Rectangle()
+                .fill(Color.daisyDivider)
+                .frame(width: 1)
+            LibraryDetailColumn(model: libraryModel, recording: session)
+                // Sane minimum so the transcript pane isn't over-narrow at
+                // the window's floor; flexes to fill the remaining width.
+                .frame(minWidth: MainWindowShellFloor.libraryDetailMinWidth, maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
 }
 
 // MARK: - Main window chrome
 
-/// Window- and toolbar-level chrome shared by both shell branches
-/// (`twoColumnSplit` / `threeColumnSplit`). Bundled into a ViewModifier
-/// so it's declared once but applied DIRECTLY to each `NavigationSplitView`:
-/// a `.toolbar` must attach to the split view itself to populate the
-/// window toolbar, so this can't move above the shell-arity branch.
 /// The shell's window floor. A named, internal constant (not inlined in
 /// MainWindowChrome, which is private) because onboarding reads it too:
 /// the tour allows a narrower window (560pt) and pre-grows the window to
 /// THIS floor before handing over to the shell — one source, so the two
-/// can't drift apart and reintroduce the 300pt snap on finishing first run.
+/// can't drift apart and reintroduce the snap on finishing first run.
+///
+/// 620 since the sidebar went (27.12.2026; it was 860): a full-width page
+/// needs no more, and the top bar folds its words away to fit. The
+/// Library asks for what its two columns need.
 enum MainWindowShellFloor {
-    static let width: CGFloat = 860
+    static let width: CGFloat = 620
     static let height: CGFloat = 560
+
+    static let libraryListWidth: CGFloat = 320
+    static let libraryDetailMinWidth: CGFloat = 420
+
+    static func width(for section: MainSection) -> CGFloat {
+        switch section {
+        case .library: libraryListWidth + 1 + libraryDetailMinWidth
+        case .home, .dictation, .voice: width
+        }
+    }
 }
 
+/// Window-level chrome of the shell.
 private struct MainWindowChrome: ViewModifier {
+    let minWidth: CGFloat
 
     func body(content: Content) -> some View {
         content
-            // Brand pill goes into `.navigation` placement — the leading
-            // zone of the window toolbar (over the sidebar). Empty
-            // navigation title suppresses the system-rendered "Daisy"
-            // text that would otherwise show alongside our pill.
+            // No title text: the bar's Daisy capsule is the name.
             .navigationTitle("")
-            // 2026-05-27 — remove SwiftUI's auto-generated sidebar toggle.
-            // Apple macOS-26 UAF: the toggle's backing `NSSegmentedCell`
-            // dereferences deallocated class metadata during layout /
-            // mouseDown (same Swift-concurrency↔AppKit bridge UAF family
-            // as the documented 26.0.1 Button crash), reproducing every
-            // time a recording starts on 1.0.7.3 / 26.2. Hiding the
-            // toggle means SwiftUI never materializes the buggy cell.
-            .toolbar(removing: .sidebarToggle)
-            .toolbar {
-                // Leading placement — native macOS apps put back/forward
-                // here. With the AppKit title-bar transparency in
-                // DaisyAppDelegate + the hidden toolbar background below,
-                // leading-placement items don't push the sidebar down.
-                ToolbarItem(placement: .navigation) {
-                    // Wordmark only — the DaisyMark glyph was dropped here
-                    // (Egor, 2026-07-21) so the brand pill is just the name.
-                    Text("Daisy")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.primary)
-                        // Inner padding sits inside the auto-fitted Liquid
-                        // Glass brand pill so the wordmark has room from the
-                        // pill's left and right edges instead of hugging them.
-                        .padding(.horizontal, 12)
-                }
-            }
-            // `.hidden` (NOT `.visible` — `.visible` paints a solid bar
-            // that breaks sidebar-to-top). `.hidden` tells macOS 26 not to
-            // composite its Liquid Glass material under the toolbar, which
-            // was leaving white strips around toolbar items; the window's
-            // own cream `backgroundColor` (DaisyAppDelegate) shows through.
+            // An empty window toolbar, for its height alone: with one the
+            // title bar is as tall as the bar drawn under it, and the
+            // traffic lights sit on the bar's centre line instead of
+            // hugging the window's top edge. Nothing of ours goes into it
+            // — the bar is drawn by MainTopBar, in the content.
+            .toolbar { TitleBarSpacer() }
+            // `.hidden` tells macOS 26 not to composite its Liquid Glass
+            // material under the toolbar; the window's own cream
+            // `backgroundColor` (DaisyAppDelegate) shows through.
             .daisyWindowToolbarHidden()
-            .frame(minWidth: MainWindowShellFloor.width, minHeight: MainWindowShellFloor.height)
+            .frame(minWidth: minWidth, minHeight: MainWindowShellFloor.height)
             // Warm ivory window background — matches mydaisy.io and defeats
-            // macOS's default cool-gray windowBackgroundColor. Sidebar's
-            // frosted material still composes on top of this warm base.
+            // macOS's default cool-gray windowBackgroundColor.
             .daisyWindowBackground(Color.daisyBgPrimary)
-            // `List(.sidebar)` takes its native selection colour from the
-            // NavigationSplitView owner, not from a tint on the inner List.
-            // A pale neutral tint keeps that system highlight gray.
-            .tint(Color.daisySidebarSelection)
+    }
+}
+
+/// The toolbar's one item: nothing, with no glass of its own.
+private struct TitleBarSpacer: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(macOS 26.0, *) {
+            ToolbarItem(placement: .navigation) { nothing }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .navigation) { nothing }
+        }
+    }
+
+    private var nothing: some View {
+        Color.clear
+            .frame(width: 1, height: 1)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
     }
 }
 
 // MARK: - System audio status pill
 
-/// Tiny status row under the Stop button during active recording.
+/// Tiny status row on the running recording's page (LiveRecordingView).
 /// Tells the user what's actually being captured right now, in
 /// plain language — no "capture", "stream", "permission" jargon
 /// that needs decoding mid-meeting.
@@ -1183,7 +764,7 @@ struct SystemAudioStatusPill: View {
 
 /// The single most relevant speech-model load in flight, unified across
 /// the three ASR engines (whose `LoadState` enums are distinct types).
-/// `ModelDownloadPill` (main-window sidebar) and the popover's progress
+/// `ModelLoadRing` (the main window top bar), `ModelDownloadPill` and the popover's progress
 /// bar in `ContentView` both resolve through this, so the two surfaces
 /// always describe the same download.
 ///
@@ -1252,7 +833,52 @@ enum ModelLoadActivity: Equatable {
     }
 }
 
-/// Sidebar progress row for the one-time speech-model download
+extension ModelLoadActivity {
+    /// The fraction to draw, nil when there is none to trust (checking
+    /// the cache, Core ML warming up with no estimate).
+    var fraction: Double? {
+        switch self {
+        case .checking: nil
+        case .downloading(let progress, _): min(max(progress, 0), 1)
+        case .loading(let estimatedProgress): estimatedProgress.map { min(max($0, 0), 1) }
+        }
+    }
+
+    /// What is going on, in words — the pill's line, and the tooltip and
+    /// VoiceOver label of the top bar's ring.
+    var label: String {
+        switch self {
+        case .checking:
+            return String(localized: "Checking models…")
+        case .downloading(let progress, let totalMB):
+            // "Downloading model… 412 / 626 MB" when the model size is
+            // known, else a bare percentage. Bytes give the "it's actually
+            // moving" signal a lone percentage can't.
+            if let totalMB {
+                let done = Int((Double(totalMB) * min(max(progress, 0), 1)).rounded())
+                let mb = "\(done) / \(totalMB) MB"
+                return String(localized: "modelload.downloading.mb",
+                              defaultValue: "Downloading model… \(mb)")
+            }
+            return String(localized: "Downloading model… \(Int(progress * 100))%")
+        case .loading(let estimatedProgress):
+            // CoreML does not expose exact specialization progress, so the
+            // percentage is marked approximate and reaches 100 only on
+            // success.
+            if let estimatedProgress {
+                let percent = Int((min(max(estimatedProgress, 0), 1) * 100).rounded())
+                return String(localized: "Preparing model… about \(percent)%")
+            }
+            return String(localized: "modelload.preparing.recordable",
+                          defaultValue: "Preparing speech recognition — you can already record")
+        }
+    }
+}
+
+/// Progress row for the one-time speech-model download — on the running
+/// recording's page; the main window's top bar shows the same load as a
+/// ring (`ModelLoadRing`).
+/// The one-time speech-model download
 /// (Whisper is ~626 MB on a fresh install; Parakeet / Nemotron when
 /// those dictation engines are enabled). Until 1.0.7.19 the only
 /// surfaces were the widget tooltip and the Settings → Transcription
@@ -1278,46 +904,12 @@ struct ModelDownloadPill: View {
         case .checking?:
             // Eyes, not a download arrow — nothing is downloading yet,
             // Daisy is just looking around (cache check / repo resolve).
-            pill(label: String(localized: "Checking models…"), icon: "eyes", progress: nil)
-        case .downloading(let progress, let totalMB)?:
-            pill(
-                label: downloadLabel(progress: progress, totalMB: totalMB),
-                icon: "arrow.down.circle",
-                progress: min(max(progress, 0), 1)
-            )
-        case .loading(let estimatedProgress)?:
-            pill(
-                label: loadingLabel(progress: estimatedProgress),
-                icon: "arrow.down.circle",
-                progress: estimatedProgress
-            )
+            pill(label: ModelLoadActivity.checking.label, icon: "eyes", progress: nil)
+        case let activity?:
+            pill(label: activity.label, icon: "arrow.down.circle", progress: activity.fraction)
         case nil:
             EmptyView()
         }
-    }
-
-    /// "Downloading model… 412 / 626 MB" when the model size is known,
-    /// else a bare percentage. Bytes give the "it's actually moving"
-    /// signal a lone percentage can't.
-    private func downloadLabel(progress: Double, totalMB: Int?) -> String {
-        if let totalMB {
-            let done = Int((Double(totalMB) * min(max(progress, 0), 1)).rounded())
-            let mb = "\(done) / \(totalMB) MB"
-            return String(localized: "modelload.downloading.mb",
-                          defaultValue: "Downloading model… \(mb)")
-        }
-        return String(localized: "Downloading model… \(Int(progress * 100))%")
-    }
-
-    /// CoreML does not expose exact specialization progress, so the
-    /// percentage is marked approximate and reaches 100 only on success.
-    private func loadingLabel(progress: Double?) -> String {
-        if let progress {
-            let percent = Int((min(max(progress, 0), 1) * 100).rounded())
-            return String(localized: "Preparing model… about \(percent)%")
-        }
-        return String(localized: "modelload.preparing.recordable",
-                      defaultValue: "Preparing speech recognition — you can already record")
     }
 
     /// Banner-family chip — cinnamon accent (informational, not a

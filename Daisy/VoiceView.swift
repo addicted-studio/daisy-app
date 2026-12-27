@@ -89,37 +89,13 @@ struct VoiceView: View {
         .sheet(isPresented: $showingImport) {
             VoiceImportView(initialLanguage: language)
         }
-        // Edit + Update live as toolbar pills (CTA style, like the other
-        // sections) — only once a profile exists. There is deliberately no
+        // Edit + Update sit at the right of the page's title (`header`)
+        // — only once a profile exists. There is deliberately no
         // "apply to every dictation" switch here: the profile is learned
         // FROM dictations, so applying it back to them is an expensive
         // no-op (and it was — ~7.5 s and a cloud round trip per dictation,
         // 2026-09-12). The style goes where the text is not already the
         // person's own: follow-ups, and the rewrite hotkey on a selection.
-        .toolbar {
-            if store.hasProfile, tab == .voice {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showingEdit = true
-                    } label: {
-                        Text("Edit")
-                            .padding(.horizontal, 10)
-                    }
-                    .help("Edit your profile text, or paste one carried over from another app (Granola, Wispr Flow…)")
-                }
-                if let language = language, store.canGenerate(for: language) {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            Task { await store.generate(language: language) }
-                        } label: {
-                            Text("Update")
-                                .padding(.horizontal, 10)
-                        }
-                        .help("Rebuild this language’s profile from your latest dictations")
-                    }
-                }
-            }
-        }
         // Edit / replace the current profile text (pre-filled with the
         // active style instruction), in the Style-prompt editor.
         .sheet(isPresented: $showingEdit) {
@@ -170,6 +146,43 @@ struct VoiceView: View {
     }
 
     private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            headerText
+            Spacer(minLength: 0)
+            headerActions
+        }
+    }
+
+    /// Edit + Update, at the right of the title — only once a profile
+    /// exists. (Pills of the window toolbar until the top bar, 27.12.2026.)
+    @ViewBuilder
+    private var headerActions: some View {
+        if store.hasProfile, tab == .voice {
+            HStack(spacing: 8) {
+                Button {
+                    showingEdit = true
+                } label: {
+                    Text("Edit")
+                        .lineLimit(1)
+                }
+                .help("Edit your profile text, or paste one carried over from another app (Granola, Wispr Flow…)")
+                if let language = language, store.canGenerate(for: language) {
+                    Button {
+                        Task { await store.generate(language: language) }
+                    } label: {
+                        Text("Update")
+                            .lineLimit(1)
+                    }
+                    .help("Rebuild this language’s profile from your latest dictations")
+                }
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .fixedSize()
+        }
+    }
+
+    private var headerText: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("My style")
                 // Brand display title, matching the Home greeting.

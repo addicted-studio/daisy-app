@@ -7,7 +7,7 @@
 //  Settings and About as sheets of the main window (Egor, 01.11.2026; a
 //  window of its own 31.10–01.11), presented like «What's New»: Settings
 //  with a sidebar of the eight tabs, About on its own with no sidebar. Shown by ⌘, / «About Daisy»,
-//  the main sidebar's two bottom rows and every link into Settings — on
+//  the top bar’s gear and Daisy capsule and every link into Settings — on
 //  the link's tab, with its row pending for the page, the main window
 //  brought up first.
 //
@@ -58,11 +58,10 @@ struct SettingsPanelTests {
         #expect(SettingsPanel.sidebarWidth > 0)
     }
 
-    /// Settings and About are not pages of the main window's sidebar.
-    @Test func theMainSidebarHasNoSettingsOrAboutPage() {
+    /// Settings and About are not pages of the main window's menu.
+    @Test func theMainMenuHasNoSettingsOrAboutPage() {
         #expect(MainSection.allCases == [.home, .library, .dictation, .voice])
         #expect(MainSection.primaryCases == MainSection.allCases)
-        #expect(SidebarUtility.allCases == [.settings, .about])
     }
 
     // MARK: - The sheets
@@ -77,7 +76,7 @@ struct SettingsPanelTests {
         #expect(PanelSize.height(PanelSize.preferredHeight, in: floor.height) == floor.height - 2 * PanelSize.margin)
         #expect(PanelSize.width(SettingsPanel.preferredWidth, in: 10) == 0)
         #expect(AboutPanel.preferredWidth < SettingsPanel.preferredWidth)
-        #expect(PanelSize.width(AboutPanel.preferredWidth, in: floor.width) == AboutPanel.preferredWidth)
+        #expect(PanelSize.width(AboutPanel.preferredWidth, in: floor.width) == floor.width - 2 * PanelSize.margin)
     }
 
     // MARK: - Showing it
@@ -121,7 +120,7 @@ struct SettingsPanelTests {
         #expect(nav.pendingSettingsRow == nil)
     }
 
-    /// ⌘, and the sidebar's Settings row reopen on the page left open.
+    /// ⌘, and the top bar’s gear reopen on the page left open.
     @Test func settingsReopensOnThePageItWasLeftOn() {
         let sandbox = NavigationSandbox()
         defer { sandbox.restore() }
@@ -134,13 +133,13 @@ struct SettingsPanelTests {
 
         nav.closePanel()
         #expect(nav.panel == nil)
-        SidebarUtility.settings.open()
+        nav.openSettings()
         #expect(nav.panel == .settings)
         #expect(nav.settingsTab == .privacy)
         #expect(sandbox.opened == ["main", "main"])
     }
 
-    /// «About Daisy» and the sidebar's About row open the About sheet —
+    /// «About Daisy» and the top bar's Daisy capsule open the About sheet —
     /// and leave Settings' tab alone.
     @Test func aboutOpensItsOwnSheet() {
         let sandbox = NavigationSandbox()
@@ -153,7 +152,7 @@ struct SettingsPanelTests {
         #expect(nav.settingsTab == .shortcuts)
 
         nav.closePanel()
-        SidebarUtility.about.open()
+        nav.openAbout()
         #expect(nav.panel == .about)
         // ⌘, from About switches to Settings, on its tab.
         nav.openSettings()
