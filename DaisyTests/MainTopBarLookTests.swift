@@ -223,8 +223,16 @@ struct MainTopBarLookTests {
         open.waitUntilExit()
         try await Task.sleep(for: .seconds(2))
         NSApp.activate(ignoringOtherApps: true)
+        // A sheet on the window (What's New, a permission question) takes
+        // every click meant for it: in the test host it is put away.
+        if let sheet = window.attachedSheet {
+            notes.append("a sheet was up: \(type(of: sheet)), \(Int(sheet.frame.width))×\(Int(sheet.frame.height))")
+            window.endSheet(sheet)
+            try await Task.sleep(for: .seconds(1))
+        }
         window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .seconds(1))
+        notes.append("key window: \(NSApp.keyWindow.map { "\(type(of: $0)) «\($0.title)»" } ?? "none"); windows: \(NSApp.windows.filter(\.isVisible).map { "\(type(of: $0)) \(Int($0.frame.width))×\(Int($0.frame.height))" }.joined(separator: ", ")); main can become key: \(window.canBecomeKey)")
         notes.append("window is key: \(window.isKeyWindow), app is active: \(NSApp.isActive)")
         // The control: the same kind of click on a button of the page
         // («Open Library» on Home), to know that such clicks work at all.
