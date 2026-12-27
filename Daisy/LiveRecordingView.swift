@@ -180,20 +180,20 @@ struct LiveRecordingView: View {
         .liveTranslationDownloads(session.liveTranslation)
     }
 
-    /// What the menu-bar window showed and the sidebar may not: the model
-    /// still loading, and the other side of the call not being heard.
+    /// What the menu-bar window showed: the model still loading, and
+    /// whether the other side of the call is being heard.
     @ViewBuilder
     private var warnings: some View {
         if session.status == .preparing {
             ModelDownloadPill(settings: settings)
         }
-        switch session.systemAudioStatus {
-        case .denied, .failed:
-            if !settings.suppressMeetingPermissionReminders {
-                SystemAudioStatusPill(session: session)
-            }
-        default:
-            EmptyView()
+        // The other side of the call: heard («Recording both sides») or
+        // not, with a click that fixes it. Here since the sidebar went
+        // (27.12.2026). Muted when the person opted out of
+        // meeting-permission reminders (Settings → Privacy).
+        if !settings.suppressMeetingPermissionReminders {
+            SystemAudioStatusPill(session: session)
+                .fixedSize(horizontal: true, vertical: false)
         }
     }
 

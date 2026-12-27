@@ -130,11 +130,9 @@ final class LibraryModel {
 // MARK: - List column (content column of the split)
 
 /// The session list: search header, folder chips, the list itself, the
-/// Tags-filter toolbar pill, bulk-delete keyboard shortcuts + alert, and
-/// the deep-link / default-selection wiring. Lives in the split's
-/// `content:` column; its `.toolbar` items therefore land in the list
-/// region of the window toolbar (Tags pill pinned to that region's
-/// trailing edge). All selection/filter state is in the shared `model`.
+/// Tags filter, bulk-delete keyboard shortcuts + alert, and the
+/// deep-link / default-selection wiring. The left column of the Library.
+/// All selection/filter state is in the shared `model`.
 struct LibraryListColumn: View {
     @Bindable var model: LibraryModel
     /// The app's recording session: its running recording gets a row at
@@ -287,15 +285,6 @@ struct LibraryListColumn: View {
             }) { request in
                 LinkImportPrompt(request: request) { source in
                     acceptedLink = source
-                }
-            }
-            .toolbar {
-                // Shown whenever ANY session anywhere carries a tag, or a
-                // tag filter is active — never yanked away mid-filter.
-                if store.sessions.contains(where: { !$0.tag.isEmpty }) || model.tagFilter != nil {
-                    ToolbarItem(placement: .primaryAction) {
-                        tagSelector
-                    }
                 }
             }
             .task {
@@ -650,6 +639,13 @@ struct LibraryListColumn: View {
                 TextField("Search transcripts…", text: $model.query)
                     .textFieldStyle(.plain)
                 Spacer(minLength: 0)
+                // The tag filter, above the list it narrows (it was a pill
+                // in the window toolbar until the top bar, 27.12.2026).
+                // Shown whenever ANY session anywhere carries a tag, or a
+                // tag filter is active — never yanked away mid-filter.
+                if store.sessions.contains(where: { !$0.tag.isEmpty }) || model.tagFilter != nil {
+                    tagSelector
+                }
             }
             .padding(.horizontal, 12)
             .padding(.top, 12)
@@ -1054,18 +1050,19 @@ struct LibraryListColumn: View {
                 }
             }
         } label: {
-            // DEFAULT style + toolbar = the system Liquid Glass pill (same
-            // as Daisy / Add tag). NO capsule and NO .plain/.borderless —
-            // those suppress the pill. `.menuIndicator(.hidden)` = no chevron.
             HStack(spacing: 4) {
                 Image(systemName: "tag")
                 Text(tagSelectorLabel)
+                    .lineLimit(1)
             }
-            .foregroundStyle(Color.daisyTextPrimary)
-            .padding(.horizontal, 8)
+            .font(.callout)
+            .foregroundStyle(model.tagFilter == nil ? Color.daisyTextSecondary : Color.daisyTextPrimary)
+            .contentShape(Rectangle())
         }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .menuIndicator(.hidden)
-        .tint(Color.daisyTextPrimary)
+        .fixedSize()
         .help("Filter by tag")
     }
 
@@ -1205,8 +1202,7 @@ struct LibraryListColumn: View {
 // MARK: - Detail column (detail column of the split)
 
 /// The session detail pane: one selected session → `SessionDetailView`
-/// (whose own `.toolbar` supplies the Add-tag / Summarize / ⋯ items in
-/// the detail region), several selected → a bulk-delete empty state,
+/// (whose title row carries the Add-tag / Summarize / ⋯ actions), several selected → a bulk-delete empty state,
 /// none → a "pick a recording" placeholder. Reads the shared `model`.
 struct LibraryDetailColumn: View {
     @Bindable var model: LibraryModel

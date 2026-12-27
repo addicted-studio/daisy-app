@@ -377,12 +377,6 @@ struct SessionDetailView: View {
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        // Action buttons live in the window toolbar's trailing zone,
-        // at the same vertical level as the Daisy brand pill on the
-        // leading side. macOS 26 Liquid Glass wraps each ToolbarItem
-        // in its own pill automatically — visual grammar matches the
-        // Daisy mark + title pill on the left.
-        .toolbar { detailToolbar }
         .sheet(item: $quoteSelection) { request in
             QuoteSheet(session: session, transcript: mappedTranscriptText, selection: request.text)
         }
@@ -530,60 +524,27 @@ struct SessionDetailView: View {
         .frame(minWidth: 720, idealWidth: 1_000, minHeight: 480, idealHeight: 700)
     }
 
-    // MARK: - Toolbar items (top-right corner of window)
+    // MARK: - Session actions (right end of the title row)
 
-    @ToolbarContentBuilder
-    private var detailToolbar: some ToolbarContent {
-        // macOS 26 Liquid Glass sizing rule (load-bearing — read before
-        // touching either pill): a toolbar control gets its OWN auto-fitted
-        // glass capsule ONLY when it draws its own background, i.e. the
-        // DEFAULT button/menu style. That capsule wraps the control's whole
-        // label *including internal padding*, so padding on the label widens
-        // the PILL. A `.borderless`/`.borderlessButton` style suppresses that
-        // background; the control then borrows the enclosing container's
-        // glass and its label padding is absorbed as layout margin OUTSIDE
-        // the pill — which only widens the GAP, never the capsule. (That was
-        // the long-standing ⋯ bug: borderlessButton + ToolbarItemGroup +
-        // .fixedSize() made `.padding(.horizontal,24)` read as a gap, not
-        // width.) Both items below therefore use their OWN ToolbarItem with
-        // the DEFAULT style and pad the LABEL.
-        //
-        // Summarize is the primary action — its own capsule with a WORD
-        // label (Egor, 2026-06-13), not a bare sparkle peer of copy/more.
-        // Plain-text `Button` title (no `systemImage`) keeps the WORD visible
-        // rather than collapsing to icon-only — that collapse is why the old
-        // `Label` showed only the sparkle. So: text title + default style =
-        // proper text pill.
-        // Pin the three detail-section controls to the TRAILING edge of the
-        // detail column's toolbar section (window right edge), where they lived
-        // in the old 2-column layout. In the genuine 3-column
-        // NavigationSplitView each column owns its own toolbar section; inside
-        // the detail section the `.primaryAction` items resolve to the section's
-        // LEADING edge (just right of the list/detail divider, next to the Tags
-        // pill) because nothing in the detail section reserves leading space for
-        // them to push against — there's no principal/title content here, and
-        // the pre-26 implicit flexible spacer that used to trail-align
-        // primaryAction no longer spans an individual column section.
-        //
-        // macOS 26 replaces that implicit spacer with an explicit one:
-        // `ToolbarSpacer(.flexible)` is greedy space that consumes the
-        // section's free width. Declared FIRST in the primaryAction region, it
-        // pushes the whole group to the section's trailing edge. `.flexible`
-        // draws NO glass and is NOT an item, so it doesn't disturb each
-        // control's own default-style capsule (all three pills survive) and it
-        // doesn't touch the list/sidebar sections. Declaration order after the
-        // spacer is preserved, so the visual order stays tag → Summarize → ⋯.
-        // macOS 26 only — pre-26 the implicit primary-action spacer already
-        // trailing-pins these, and `ToolbarSpacer` doesn't exist there.
-        if #available(macOS 26.0, *) {
-            ToolbarSpacer(.flexible, placement: .primaryAction)
+    /// Tag, Summarize and ⋯ — on the session's title row since the top
+    /// bar (27.12.2026); they were pills of the window toolbar before.
+    /// Summarize is the primary action and keeps its WORD (Egor,
+    /// 2026-06-13), not a bare sparkle.
+    private var detailActions: some View {
+        HStack(spacing: 8) {
+            detailActionItems
         }
+        .fixedSize()
+    }
+
+    @ViewBuilder
+    private var detailActionItems: some View {
         // Tag capsule — leftmost of the primary-action cluster, so it
         // sits to the LEFT of Summarize (declaration order = left→right).
-        ToolbarItem(placement: .primaryAction) {
+        Group {
             tagToolbarButton
         }
-        ToolbarItem(placement: .primaryAction) {
+        Group {
             Button {
                 attemptReSummarize()
             } label: {
@@ -598,24 +559,23 @@ struct SessionDetailView: View {
                             .controlSize(.small)
                         Text("Summarizing…")
                     }
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 4)
                 } else {
                     Text("Summarize")
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 4)
                 }
             }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
             // Waits for the transcript (31.10): a summary made while the
             // final pass still runs is a summary of screenshot links.
             .disabled(isRunningAction || session.transcriptURL == nil || summarizeBlockedReason != nil)
             .help(summarizeBlockedReason ?? String(localized: "Re-summarize via current provider"))
         }
-        // ⋯ overflow menu — its OWN ToolbarItem (NOT a ToolbarItemGroup) so,
-        // exactly like Summarize, the default-styled control draws its own
-        // Liquid Glass capsule that auto-fits around the padded label. The
-        // standalone Copy button was removed (Egor 2026-06-16 — its
+        // ⋯ overflow menu. The standalone Copy button was removed (Egor 2026-06-16 — its
         // both-flavours behaviour read as ambiguous next to Summarize);
         // single-flavour copies live in this ⋯ menu.
-        ToolbarItem(placement: .primaryAction) {
+        Group {
             Menu {
                 Menu {
                     ForEach(FolderStore.shared.allFolders) { f in
@@ -719,11 +679,12 @@ struct SessionDetailView: View {
                     .frame(width: 20, height: 20)
             }
             .buttonBorderShape(.circle)
-            // DEFAULT menu style (do NOT set `.borderlessButton`): only the
-            // default style draws the control's own Liquid Glass background.
             // `.menuIndicator(.hidden)` hides its disclosure chevron so the
             // circle holds just the centred ⋯ glyph.
+            .menuStyle(.button)
+            .buttonStyle(.bordered)
             .menuIndicator(.hidden)
+            .fixedSize()
             // Menu in a macOS 26 toolbar inherits `.tint` for its label
             // glyph — bypasses Image.foregroundStyle. Pin the tint locally so
             // the ellipsis matches the other toolbar text instead of going
@@ -816,51 +777,72 @@ struct SessionDetailView: View {
     /// the padding here is the capsule's interior breathing room, the same
     /// way `.padding(.horizontal, 10)` widens the Summarize pill. The kebab
     /// is the only caller now that Copy was removed, so this only affects ⋯.
-    // MARK: - Header (title + metadata; actions live in toolbar)
+    // MARK: - Header (title with the session's actions, metadata)
+
+    private var titleField: some View {
+        TextField("Untitled", text: $titleDraft)
+            .font(.daisyTitle)
+            .textFieldStyle(.plain)
+            .focused($titleFieldFocused)
+            .lineLimit(1)
+            .onSubmit {
+                commitTitle()
+                titleFieldFocused = false
+            }
+            .onChange(of: titleFieldFocused) { _, isFocused in
+                // Commit on blur so clicking away persists the rename.
+                if !isFocused { commitTitle() }
+            }
+            .help("Click to rename this recording")
+            // Renaming works without a transcript too: SessionStore
+            // falls back to renaming the folder itself (2026-08-21,
+            // Finder-created/empty folders were stuck with their
+            // directory name). Only the LIVE recording is off-limits.
+            .disabled(session.id == SessionStore.shared.activeRecordingDirName)
+    }
+
+    private var metadataRow: some View {
+        HStack(spacing: 8) {
+            // The tour's demo meeting says so where it's opened, too.
+            if session.isDemo { DemoBadge() }
+            Text(formattedDate)
+            Text("·")
+            Text(formattedDuration)
+            // Header used to surface two more chips here:
+            //   • transcription locale ("AUTO" / "EN" / "RU"),
+            //     already controlled in Settings → Transcription
+            //     and doesn't change anything the user sees in
+            //     the transcript itself;
+            //   • a `speaker.wave.2` icon flagging that system
+            //     audio was captured — read as cryptic visual
+            //     debt, since the user already knows they
+            //     recorded a meeting (the title literally says
+            //     "Meeting 2026-…").
+            // Removed in 1.0.6.4 — header now stays date · duration.
+            // Tag moved to a toolbar capsule (left of Summarize) on
+            // 2026-06-20 (Egor) — see `tagToolbarButton`.
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            TextField("Untitled", text: $titleDraft)
-                .font(.daisyTitle)
-                .textFieldStyle(.plain)
-                .focused($titleFieldFocused)
-                .lineLimit(1)
-                .onSubmit {
-                    commitTitle()
-                    titleFieldFocused = false
+            // The title with the session's actions at its right; in a
+            // pane too narrow for both, the actions go under the title.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 12) {
+                    titleField
+                        .frame(minWidth: 200)
+                    Spacer(minLength: 0)
+                    detailActions
                 }
-                .onChange(of: titleFieldFocused) { _, isFocused in
-                    // Commit on blur so clicking away persists the rename.
-                    if !isFocused { commitTitle() }
+                VStack(alignment: .leading, spacing: 8) {
+                    titleField
+                    detailActions
                 }
-                .help("Click to rename this recording")
-                // Renaming works without a transcript too: SessionStore
-                // falls back to renaming the folder itself (2026-08-21,
-                // Finder-created/empty folders were stuck with their
-                // directory name). Only the LIVE recording is off-limits.
-                .disabled(session.id == SessionStore.shared.activeRecordingDirName)
-            HStack(spacing: 8) {
-                // The tour's demo meeting says so where it's opened, too.
-                if session.isDemo { DemoBadge() }
-                Text(formattedDate)
-                Text("·")
-                Text(formattedDuration)
-                // Header used to surface two more chips here:
-                //   • transcription locale ("AUTO" / "EN" / "RU"),
-                //     already controlled in Settings → Transcription
-                //     and doesn't change anything the user sees in
-                //     the transcript itself;
-                //   • a `speaker.wave.2` icon flagging that system
-                //     audio was captured — read as cryptic visual
-                //     debt, since the user already knows they
-                //     recorded a meeting (the title literally says
-                //     "Meeting 2026-…").
-                // Removed in 1.0.6.4 — header now stays date · duration.
-                // Tag moved to a toolbar capsule (left of Summarize) on
-                // 2026-06-20 (Egor) — see `tagToolbarButton`.
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            metadataRow
         }
         .onAppear {
             tagDraft = session.tag
@@ -1100,8 +1082,12 @@ struct SessionDetailView: View {
         } label: {
             Text(session.tag.isEmpty ? String(localized: "Add tag") : session.tag)
                 .lineLimit(1)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 4)
         }
+        // On the button itself, not on the row: the popover's own
+        // buttons must not inherit it.
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
         .help("Tag this recording")
         .popover(isPresented: $showTagPopover, arrowEdge: .bottom) {
             tagPopoverContent

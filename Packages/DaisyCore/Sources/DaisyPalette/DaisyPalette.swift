@@ -42,6 +42,13 @@ public nonisolated enum DaisyPalette {
     // as the recording amber; nudged slightly redder to separate them.
     public static let updateAccent = DaisyColorPair(light: 0xE8620E, dark: 0xFF8A3D)
 
+    // Saturated violet for the main window's «Update» capsule (Egor,
+    // 27.12.2026): the one filled control in the top bar that is neither
+    // Record's charcoal nor the recording orange, so nobody takes it for
+    // either. The words and the arrow on it are white; both values clear
+    // 4.5:1 against white.
+    public static let updateBadge = DaisyColorPair(light: 0x7C4DFF, dark: 0x7E50FF)
+
     // ─── Dictation mode (lilac) ───────────────────────────────────────
     //
     // Vivid lilac, same volume / saturation as the recording orange —

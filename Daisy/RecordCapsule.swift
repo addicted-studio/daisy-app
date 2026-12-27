@@ -4,102 +4,82 @@
 //  RecordCapsule.swift
 //  Daisy
 //
-//  Liquid Glass record-button that lives in the sidebar of MainView.
-//  Replaces the giant Start/Stop button that used to dominate
-//  HomeView. The capsule shape reads as a system control (similar to
-//  Voice Memos / iOS Control Center), and the colour transition from
-//  cool accent → system orange does the heavy lifting visually —
-//  "you're now recording" without needing a textbook explanation.
+//  The record button of the main window's top bar (MainTopBar.swift).
+//  Until 27.12.2026 it was a wide capsule in the sidebar; now it hugs its
+//  content, 34 pt high, at the right end of the bar. The colour does the
+//  talking — charcoal while idle, orange the moment a microphone is live.
 //
 //  States:
-//   • idle / finished / failed → accent-tinted capsule, "Record"
-//   • recording                → orange capsule, "Stop · 01:23"
+//   • idle / finished / failed → charcoal capsule, "Record" + hotkey chip
+//   • recording                → orange capsule, "Pause · 01:23", all white
+//   • paused                   → grey capsule, "Resume · 01:23"
 //   • preparing/stopping       → dimmed capsule with hourglass
 //   • summarizing              → dimmed capsule with sparkles
+//
+//  Stop & save and Stop & discard sit next to it in the bar, not in it.
 //
 
 import SwiftUI
 
-/// Shared pill-button geometry — the record button and onboarding's
-/// Back/Continue actions both read as the app's "big action" idiom, so
-/// they share one source for padding/font instead of two hand-tuned
-/// copies drifting apart. Capsule shape gives the radius for free (a
-/// capsule is always fully round) — nothing to name for that part.
 // `DaisyCapsuleMetrics` lives in the shared DaisyDesign package (E-1).
 
 struct RecordCapsule: View {
-    @Bindable var session: RecordingSession
-    @Bindable var settings: AppSettings
+    let status: RecordingSession.Status
+    let elapsed: TimeInterval
+    /// The global record hotkey as text, nil when there is none.
+    let hotkeyLabel: String?
+    /// False in a narrow window: a round button with the glyph alone —
+    /// and, while a recording runs, the glyph and the timer.
+    var showsWords = true
+    let action: () -> Void
+
+    private var isCapturing: Bool { status == .recording || status == .paused }
 
     var body: some View {
-        Button(action: handleTap) {
-            // 2026-05-25 — HStack spacing 8 → 6 to match the implicit
-            // icon-to-text spacing of `Label(systemImage:)` rows in
-            // `List(.sidebar)`. Pre-fix the icon-to-text gap inside
-            // the capsule was visibly wider than inside the Home /
-            // Library / Connections / Settings / About rows above,
-            // so even with matching outer width the internal rhythm
-            // looked off.
+        Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.callout.weight(.semibold))
-                Text(label)
-                    .font(DaisyCapsuleMetrics.font)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                if session.status == .recording || session.status == .paused {
-                    Text(formatTime(session.elapsed))
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(Color.white)
-                } else if let label = hotkeyLabel {
-                    // Idle: show the configured global record hotkey as a
-                    // chip (mirrors the popover Record button) so the
-                    // shortcut is discoverable in the main window too.
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 16)
+                if showsWords {
                     Text(label)
+                        .font(DaisyCapsuleMetrics.font)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                if isCapturing {
+                    Text(Self.formatTime(elapsed))
+                        .font(.system(.caption, design: .monospaced).weight(.medium))
+                        .monospacedDigit()
+                        .fixedSize()
+                } else if showsWords, let hotkeyLabel {
+                    // Idle: the global record hotkey as a chip, so the
+                    // shortcut is discoverable in the main window too.
+                    Text(hotkeyLabel)
                         .font(.caption2.weight(.medium))
-                        .foregroundStyle(foreground.opacity(0.55))
+                        .foregroundStyle(Color.white.opacity(0.72))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(Color.black.opacity(0.06)))
+                        .background(Capsule().fill(Color.white.opacity(0.14)))
+                        .fixedSize()
                 }
             }
-            // 2026-05-25 — horizontal padding bumped 8 → 12 per Egor's
-            // sidebar pass. Pre-bump the 8pt inset (chosen to
-            // compensate the Capsule curve so the icon aligned with
-            // the sidebar row chip x-position) made the play/pause
-            // glyph sit too close to the left curve and the timer
-            // too close to the right curve — text "breathed" less
-            // than the equivalent padding in the row chips above.
-            // 12pt restores air around both ends; the icon x drifts
-            // ~4pt inward of the sidebar row chip but the capsule
-            // now reads as a self-contained pill rather than an
-            // over-stretched one. Stop & save below got the same
-            // bump for matched-pair rhythm.
-            .padding(.horizontal, DaisyCapsuleMetrics.horizontalPadding)
-            // 2026-05-25 — bumped vertical padding 8 → 14 (+6 each
-            // side = +12pt total height) per Egor's eyeball pass on
-            // the sidebar. Previously the capsule felt tight against
-            // the row labels above it; with the bigger touch target
-            // the Record button now reads as the unambiguous primary
-            // action of the sidebar, matches the visual weight of
-            // the brand mark + Daisy pill above.
-            .padding(.vertical, DaisyCapsuleMetrics.verticalPadding)
-            .frame(maxWidth: .infinity)
-            .foregroundStyle(foreground)
+            // White on every fill, the recording orange included (Egor,
+            // 27.12.2026): glyph, word and timer.
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, showsWords || isCapturing ? 14 : 0)
+            .frame(minWidth: TopBarMetrics.controlHeight)
+            .frame(height: TopBarMetrics.controlHeight)
             .background(
                 Capsule(style: .continuous)
                     .fill(fill)
                     // Hover sits INSIDE the background, on top of the
-                    // capsule's own fill: `fill` is a real colour, and
-                    // tinting over the label would wash out the glyph and
-                    // the timer instead of lighting the button.
-                    //
-                    // White ink, not `.primary`: this capsule is dark in
-                    // BOTH colour schemes, so in light mode `.primary`
-                    // would be 5% black on near-black — invisible — and
-                    // while recording it would dim the orange rather than
-                    // lift it. Disabled means nothing will happen on
-                    // click, so nothing lights.
+                    // capsule's own fill: tinting over the label would
+                    // wash out the glyph and the timer instead of
+                    // lighting the button. White ink, not `.primary`:
+                    // this capsule is dark in BOTH colour schemes.
+                    // Disabled means nothing will happen on click, so
+                    // nothing lights.
                     .daisyHover(
                         Capsule(style: .continuous),
                         isEnabled: !isDisabled,
@@ -108,47 +88,22 @@ struct RecordCapsule: View {
             )
             .overlay(
                 Capsule(style: .continuous)
-                    .strokeBorder(stroke, lineWidth: 0.5)
+                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5)
             )
-            .daisyGlass(in: Capsule(style: .continuous))
-            .animation(.easeInOut(duration: 0.18), value: session.status)
+            .contentShape(Capsule(style: .continuous))
+            .animation(.easeInOut(duration: 0.18), value: status)
         }
         .buttonStyle(.plain)
         .keyboardShortcut(.space, modifiers: [])
         .disabled(isDisabled)
         .help(helpText)
-    }
-
-    // MARK: - Action
-
-    private func handleTap() {
-        // Sidebar capsule mirrors the widget: tap toggles
-        // pause/resume during an active session. Stop & save is the
-        // dedicated Stop button in the popover / kebab — not here.
-        switch session.status {
-        case .recording:
-            Task { await session.pause() }
-        case .paused:
-            Task { await session.resume() }
-        case .idle, .finished, .failed:
-            Task { await session.start() }
-        case .preparing, .stopping, .summarizing:
-            return
-        }
+        .accessibilityLabel(Text(label))
     }
 
     // MARK: - Style per state
 
-    /// Configured global record hotkey label, or nil if disabled — shown
-    /// as a chip on the idle button, mirroring the popover Record button.
-    private var hotkeyLabel: String? {
-        let choice = settings.recordHotkey
-        guard choice.keyCode != nil else { return nil }
-        return choice.label
-    }
-
-    private var icon: String {
-        switch session.status {
+    var icon: String {
+        switch status {
         case .recording:                              return "pause.fill"
         case .paused:                                  return "play.fill"
         // Summarizing = sparkles (the AI step), matching the popover
@@ -159,15 +114,11 @@ struct RecordCapsule: View {
         }
     }
 
-    private var label: String {
-        // 2026-05-25 — idle / finished label changed "Start" → "Record"
-        // to match the verb used everywhere else in the app (toolbar
-        // play button, dock badge title, hotkey hint "⌘⇧R"). "Start"
-        // is generic — start what? — and Daisy's three modes (meeting,
-        // voice note, dictation) are all variants of "record". The
-        // recording-state labels (Pause / Resume / Stop) stay as
+    var label: String {
+        // "Record", not "Start": the verb used everywhere else in the
+        // app. The recording-state labels (Pause / Resume) stay as
         // standard media verbs once a session is in flight.
-        switch session.status {
+        switch status {
         case .recording:    return String(localized: "Pause")
         case .paused:       return String(localized: "Resume")
         case .preparing:    return String(localized: "Preparing…")
@@ -180,7 +131,7 @@ struct RecordCapsule: View {
     }
 
     private var fill: Color {
-        switch session.status {
+        switch status {
         // Colour signals the state the user is currently in. Orange is a
         // literal live-microphone signal; paused stays neutral.
         case .recording:                              return .daisyRecording
@@ -193,22 +144,15 @@ struct RecordCapsule: View {
         }
     }
 
-    /// Every capsule fill state uses white ink, including charcoal idle.
-    private var foreground: Color { .white }
-
-    private var stroke: Color {
-        Color.white.opacity(0.12)
-    }
-
-    private var isDisabled: Bool {
-        switch session.status {
+    var isDisabled: Bool {
+        switch status {
         case .preparing, .stopping, .summarizing:     return true
         default:                                       return false
         }
     }
 
-    private var helpText: String {
-        switch session.status {
+    var helpText: String {
+        switch status {
         case .recording:    return String(localized: "Pause (Space)")
         case .paused:       return String(localized: "Resume (Space)")
         case .idle:         return String(localized: "Start a new recording (Space)")
@@ -218,7 +162,7 @@ struct RecordCapsule: View {
         }
     }
 
-    private func formatTime(_ s: TimeInterval) -> String {
+    static func formatTime(_ s: TimeInterval) -> String {
         let total = Int(s.rounded())
         let h = total / 3600
         let m = (total % 3600) / 60

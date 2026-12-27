@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "topbar.stop" : {
+      "comment" : "Top bar, while a recording runs: the capsule that stops and saves it. One short word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стоп"
+          }
+        }
+      }
+    },
     "Recommended for this Mac. The transcript appears after the meeting, the other side’s speakers told apart." : {
       "localizations" : {
         "ru" : {

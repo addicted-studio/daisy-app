@@ -30,13 +30,6 @@ struct DictationView: View {
     }
 
     @State private var tab: Tab = .vocabulary
-    /// The two tabs as the toolbar's own tab control (see ToolbarTabs):
-    /// a custom glass strip in the toolbar vanishes into «>>» in a narrow
-    /// window, the system's folds into a pop-up (26.09, as Settings).
-    @State private var toolbarTabs = ToolbarTabs(identifier: "app.essazanov.Daisy.dictationTabs")
-    /// See SettingsView: installing vs. refused after every retry.
-    @State private var toolbarTabsInstalled = false
-    @State private var toolbarTabsFailed = false
     private static let tabOrder: [Tab] = [.vocabulary, .history]
     @State private var showingAddWord = false
     @State private var showingBulkImport = false
@@ -66,19 +59,11 @@ struct DictationView: View {
     @Bindable private var history = DictationHistory.shared
 
     var body: some View {
-        // The tabs are the toolbar's own tab control (toolbarTabs); only
-        // if the toolbar will not keep it do they show above the page.
+        // The tabs and the page's actions are a row of the page itself,
+        // under the window's top bar (27.12.2026; they were items of the
+        // window toolbar while there was one to put them in).
         VStack(spacing: 12) {
-            if toolbarTabsFailed {
-                Picker("Dictation", selection: $tab) {
-                    Text("Vocabulary").tag(Tab.vocabulary)
-                    Text("History").tag(Tab.history)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-                .padding(.top, 12)
-            }
+            pageBar
             Group {
                 switch tab {
                 case .vocabulary: vocabularyTab
@@ -94,67 +79,54 @@ struct DictationView: View {
         .sheet(isPresented: $showingBulkImport) {
             BulkImportVocabularyView()
         }
-        .toolbar {
-            // Bulk import — vocabulary tab only (nothing to import into
-            // History). Sits left of "Add word".
+    }
+
+    /// [Vocabulary | History] on the left, the vocabulary's actions on
+    /// the right.
+    private var pageBar: some View {
+        HStack(spacing: 8) {
+            GlassSegmentedControl(
+                selection: $tab,
+                segments: [
+                    .init(value: .vocabulary, title: String(localized: "Vocabulary")),
+                    .init(value: .history, title: String(localized: "History")),
+                ]
+            )
+            .accessibilityLabel("Dictation")
+            Spacer(minLength: 8)
+            // Export and bulk import — vocabulary tab only (nothing to
+            // import into History).
             if tab == .vocabulary {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        exportVocabulary()
-                    } label: {
-                        Text("Export vocabulary")
-                            .fontWeight(.regular)
-                            .padding(.horizontal, 10)
-                    }
-                    .disabled(DictationDictionary.shared.replacements.isEmpty)
-                    .help("Save the vocabulary as a text file Daisy can import again")
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showingBulkImport = true
-                    } label: {
-                        Text("Bulk import")
-                            .fontWeight(.regular)
-                            .padding(.horizontal, 10)
-                    }
-                    .help("Paste a list or import a file of words / corrections")
-                }
-            }
-            // "Add word" in the window toolbar top-right (like the Library
-            // "Summarize" pill). Shown on BOTH tabs so the affordance
-            // never disappears (Egor 2026-06-24).
-            ToolbarItem(placement: .primaryAction) {
                 Button {
-                    showingAddWord = true
+                    exportVocabulary()
                 } label: {
-                    Text("Add word")
-                        // Regular, like the tab titles beside them —
-                        // a toolbar text button is semibold by default.
-                        .fontWeight(.regular)
-                        .padding(.horizontal, 10)
+                    Text("Export vocabulary")
+                        .lineLimit(1)
                 }
-                .help("Add a word to your dictation vocabulary")
+                .disabled(DictationDictionary.shared.replacements.isEmpty)
+                .help("Save the vocabulary as a text file Daisy can import again")
+                Button {
+                    showingBulkImport = true
+                } label: {
+                    Text("Bulk import")
+                        .lineLimit(1)
+                }
+                .help("Paste a list or import a file of words / corrections")
             }
-        }
-        .background(WindowFinder { window in
-            guard let window, !toolbarTabsInstalled else { return }
-            toolbarTabs.onSelect = { index in
-                if Self.tabOrder.indices.contains(index) { tab = Self.tabOrder[index] }
+            // "Add word" on BOTH tabs so the affordance never disappears
+            // (Egor 2026-06-24).
+            Button {
+                showingAddWord = true
+            } label: {
+                Text("Add word")
+                    .lineLimit(1)
             }
-            toolbarTabs.onLost = { toolbarTabsFailed = true }
-            toolbarTabsInstalled = true
-            toolbarTabs.installRetrying(
-                in: window,
-                titles: [String(localized: "Vocabulary"), String(localized: "History")],
-                selected: { Self.tabOrder.firstIndex(of: tab) ?? 0 }
-            ) { ok in toolbarTabsFailed = !ok }
-        })
-        .onChange(of: tab) { _, new in toolbarTabs.select(Self.tabOrder.firstIndex(of: new) ?? 0) }
-        .onDisappear {
-            toolbarTabs.uninstall()
-            toolbarTabsInstalled = false
-            toolbarTabsFailed = false
+            .help("Add a word to your dictation vocabulary")
         }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
     }
 
     // MARK: - Tabs
