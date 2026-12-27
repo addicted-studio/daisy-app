@@ -168,30 +168,39 @@ struct NewYearCardSheet: View {
 
 // MARK: - The pictures to share
 
-/// «My 2026» with Daisy's mark and name beside it. The mark is the app's
-/// own vector; the name is set in the brand typeface, as on the site.
-private struct SharePictureHeading: View {
-    let copy: NewYearCopy
-    let titleSize: CGFloat
+/// Daisy's mark and name on the photograph, top left (Egor 27.12): white,
+/// the flower's centre yellow, as a daisy is. The mark is the app's own
+/// vector; the name is set in the brand typeface, as on the site.
+private struct PhotographLogo: View {
     let markSize: CGFloat
+    private static let centre = Color(red: 250 / 255, green: 204 / 255, blue: 72 / 255)
 
     var body: some View {
-        HStack(alignment: .center, spacing: 0) {
-            Text(copy.text("myYear"))
-                .font(Card.font(titleSize, 600))
-                .tracking(-0.037 * titleSize)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Spacer(minLength: 24)
-            HStack(spacing: markSize * 0.24) {
-                DaisyMark(size: markSize, tint: Card.ink)
-                Text(verbatim: "Daisy")
-                    .font(Card.font(markSize * 0.92, 600))
-                    .tracking(-0.03 * markSize)
-            }
-            .fixedSize()
+        HStack(spacing: markSize * 0.24) {
+            DaisyMark(size: markSize, tint: .white)
+                // The core of the vector is a circle of 10.5 in a 100 box.
+                .overlay(Circle().fill(Self.centre).frame(width: markSize * 0.215, height: markSize * 0.215))
+            Text(verbatim: "Daisy")
+                .font(Card.font(markSize * 0.92, 600))
+                .tracking(-0.03 * markSize)
+                .foregroundStyle(.white)
         }
-        .foregroundStyle(Card.ink)
+        .fixedSize()
+        .shadow(color: .black.opacity(0.28), radius: markSize * 0.2, y: 1)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct SharePictureTitle: View {
+    let copy: NewYearCopy
+    let size: CGFloat
+
+    var body: some View {
+        Text(copy.text("myYear"))
+            .font(Card.font(size, 600))
+            .tracking(-0.037 * size)
+            .lineLimit(1)
+            .foregroundStyle(Card.ink)
     }
 }
 
@@ -226,8 +235,11 @@ struct NewYearSharePicture: View {
     private var square: some View {
         VStack(alignment: .leading, spacing: 0) {
             CardPhotograph(width: 1080)
+                .overlay(alignment: .topLeading) {
+                    PhotographLogo(markSize: 46).padding(.leading, 72).padding(.top, 60)
+                }
             VStack(alignment: .leading, spacing: 0) {
-                SharePictureHeading(copy: copy, titleSize: 72, markSize: 50)
+                SharePictureTitle(copy: copy, size: 72)
                 HStack(alignment: .top, spacing: 56) {
                     ForEach(figures.shown) { figure in
                         VStack(alignment: .leading, spacing: 0) {
@@ -254,11 +266,14 @@ struct NewYearSharePicture: View {
     /// Nothing below 1580: the bottom of a story is the app's own controls.
     private var story: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SharePictureHeading(copy: copy, titleSize: 96, markSize: 56)
-                .padding(.horizontal, 100)
-                .padding(.top, 250)
             CardPhotograph(width: 1080)
-                .padding(.top, 56)
+                .overlay(alignment: .topLeading) {
+                    PhotographLogo(markSize: 50).padding(.leading, 100).padding(.top, 64)
+                }
+                .padding(.top, 250)
+            SharePictureTitle(copy: copy, size: 96)
+                .padding(.horizontal, 100)
+                .padding(.top, 60)
             VStack(spacing: 0) {
                 ForEach(figures.shown) { figure in
                     HStack(alignment: .firstTextBaseline, spacing: 24) {
@@ -273,11 +288,11 @@ struct NewYearSharePicture: View {
                             .foregroundStyle(Card.caption)
                             .lineLimit(1)
                     }
-                    .frame(height: 140)
+                    .frame(height: 164)
                 }
             }
             .padding(.horizontal, 100)
-            .padding(.top, 56)
+            .padding(.top, 36)
         }
     }
 }
