@@ -10,6 +10,7 @@
 //  Defaults of the tests' own.
 //
 
+import AppKit
 import Foundation
 import Testing
 @testable import Daisy
