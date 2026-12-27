@@ -28,6 +28,8 @@
 //
 
 import AppKit
+import DaisyCore
+import Observation
 import SwiftUI
 
 /// What the one consent covers.
@@ -112,9 +114,97 @@ struct TourCloudHooks {
             return agreed
         },
         priceLine: {
-            let plan = DaisyAccountStore.Plan.month
-            return SubscriptionTrial.offerLine(for: plan, status: DaisyAccountStore.shared.subscription) ?? plan.priceLine
+            let store = DaisyAccountStore.shared
+            return PlanTrial.priceLine(plan: .month, status: store.isSignedIn ? store.subscription : nil,
+                                       publicDays: PlanTrial.shared.days)
         })
+}
+
+// MARK: - The trial, for someone not signed in
+
+/// How long the plans' trial is, as the server tells anyone: GET /v1/plans
+/// (daisy-api, src/plan-trial.ts) answers `{"trialDays":{"month":3,
+/// "year":null}}` without an account — `null`: no trial — and 503 while it
+/// doesn't know. The website's pricing page reads the same. No price is
+/// in it: the price is `DaisyAccountStore.Plan.price`, as everywhere.
+///
+/// For the tour's «В облаке», shown before there is an account. A
+/// signed-in account's own `trialOffer` has the last word: it is absent
+/// for someone who had the trial already.
+@MainActor
+@Observable
+final class PlanTrial {
+    static let shared = PlanTrial()
+
+    /// The trial of each plan, in days; nil: none.
+    nonisolated struct Days: Equatable, Sendable {
+        var month: Int?
+        var year: Int?
+
+        subscript(plan: DaisyAccountStore.Plan) -> Int? {
+            switch plan {
+            case .month: month
+            case .year: year
+            }
+        }
+    }
+
+    /// The last answer; nil before one, and after a read that failed —
+    /// then nothing is said about a trial.
+    private(set) var days: Days?
+    @ObservationIgnored private var readAt: Date?
+    @ObservationIgnored private var reading = false
+
+    /// An answer is good for this long (the server keeps its own for ten
+    /// minutes).
+    nonisolated static let lasts: TimeInterval = 600
+
+    /// The answer's body. Nil for anything that isn't the route's 200.
+    nonisolated static func parse(_ json: [String: Any]?) -> Days? {
+        guard let trial = json?["trialDays"] as? [String: Any] else { return nil }
+        func days(_ plan: String) -> Int? {
+            // A JSON `true` is an NSNumber too, and not a count of days.
+            guard let number = trial[plan] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                  number.intValue > 0 else { return nil }
+            return number.intValue
+        }
+        return Days(month: days("month"), year: days("year"))
+    }
+
+    nonisolated static func isFresh(readAt: Date?, now: Date) -> Bool {
+        guard let readAt else { return false }
+        return now.timeIntervalSince(readAt) < lasts
+    }
+
+    /// The words beside «Подписка Daisy»: «Пробный период 3 дня, затем
+    /// $7,99 в месяц», or the price alone. `status`: the signed-in
+    /// account's, when it is known — then only its own offer counts.
+    nonisolated static func priceLine(plan: DaisyAccountStore.Plan, status: DaisySubscriptionStatus?, publicDays: Days?) -> String {
+        if let status {
+            return SubscriptionTrial.offerLine(for: plan, status: status) ?? plan.priceLine
+        }
+        guard let days = publicDays?[plan] else { return plan.priceLine }
+        return SubscriptionTrialCopy.offer(days: days, priceLine: plan.priceLine)
+    }
+
+    /// Asks the server unless the last answer is fresh. No answer, a
+    /// refusal or 503: nothing is known, and the line goes without a trial.
+    func refresh(session: URLSession = .shared, now: Date = Date()) async {
+        guard !reading, !Self.isFresh(readAt: readAt, now: now) else { return }
+        reading = true
+        defer { reading = false }
+        var request = URLRequest(url: DaisyAccountStore.base.appendingPathComponent("plans"))
+        request.timeoutInterval = 10
+        guard let (data, response) = try? await session.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let parsed = Self.parse(try? JSONSerialization.jsonObject(with: data) as? [String: Any]) else {
+            days = nil
+            readAt = nil
+            return
+        }
+        days = parsed
+        readAt = now
+    }
 }
 
 // MARK: - The consent's words

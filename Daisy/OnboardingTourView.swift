@@ -45,6 +45,11 @@ struct OnboardingTourView: View {
         .animation(reduceMotion ? nil : .spring(duration: 0.6), value: stepsAside)
         .background(Color.daisyBgPrimary)
         .onAppear { tour.attach(settings: settings, session: session) }
+        // The plans' trial, for «В облаке» on step 8: read early, so the
+        // card has it by then; again there if this one failed.
+        .task(id: tour.tour.step == .models) {
+            if !TestHost.isActive { await PlanTrial.shared.refresh() }
+        }
         .onChange(of: session.isDictating) { _, listening in tour.setListening(listening) }
         .onChange(of: settings.dictationHotkey) { _, _ in tour.refreshBubble() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

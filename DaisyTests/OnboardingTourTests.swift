@@ -12,6 +12,7 @@
 //
 
 import AppKit
+import DaisyCore
 import Foundation
 import Testing
 @testable import Daisy
@@ -648,5 +649,61 @@ struct OnboardingTourPlaceTests {
         #expect(OnboardingCopy.placeCloudPrice(line).contains(line))
         #expect(OnboardingCopy.cloudSubscribeLine(line).hasPrefix(line))
         #expect(OnboardingCopy.doneModelDownloading(doneMB: 700, totalMB: 600).contains("600"))
+    }
+}
+
+@Suite("Plans' trial — the public answer")
+struct PlanTrialTests {
+    private func json(_ text: String) -> [String: Any]? {
+        (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
+    }
+
+    @Test("GET /v1/plans: the days of each plan; null is no trial")
+    func parse() {
+        #expect(PlanTrial.parse(json(#"{"trialDays":{"month":3,"year":null}}"#)) == PlanTrial.Days(month: 3, year: nil))
+        #expect(PlanTrial.parse(json(#"{"trialDays":{"month":3,"year":7}}"#)) == PlanTrial.Days(month: 3, year: 7))
+        // Only the plans the checkout sells are in the answer.
+        #expect(PlanTrial.parse(json(#"{"trialDays":{"year":7}}"#)) == PlanTrial.Days(month: nil, year: 7))
+        #expect(PlanTrial.parse(json(#"{"trialDays":{"month":1,"year":null}}"#)) == PlanTrial.Days(month: 1, year: nil))
+        #expect(PlanTrial.parse(json(#"{"trialDays":{"month":0,"year":-1}}"#)) == PlanTrial.Days(month: nil, year: nil))
+        #expect(PlanTrial.parse(json(#"{"trialDays":{"month":"3","year":true}}"#)) == PlanTrial.Days(month: nil, year: nil))
+    }
+
+    @Test("Anything but the route's answer is nothing known")
+    func parseRefusals() {
+        #expect(PlanTrial.parse(json(#"{"error":"unavailable"}"#)) == nil)
+        #expect(PlanTrial.parse(json(#"{"trialDays":3}"#)) == nil)
+        #expect(PlanTrial.parse(nil) == nil)
+    }
+
+    @Test("Not signed in: the public days go into the line; none known, the price alone")
+    func signedOutLine() {
+        let price = DaisyAccountStore.Plan.month.priceLine
+        #expect(PlanTrial.priceLine(plan: .month, status: nil, publicDays: PlanTrial.Days(month: 3, year: nil))
+                == SubscriptionTrialCopy.offer(days: 3, priceLine: price))
+        // Offline, an error, or the plan has no trial: no word of one.
+        #expect(PlanTrial.priceLine(plan: .month, status: nil, publicDays: nil) == price)
+        #expect(PlanTrial.priceLine(plan: .month, status: nil, publicDays: PlanTrial.Days(month: nil, year: 7)) == price)
+    }
+
+    @Test("Signed in: only the account's own offer counts")
+    func signedInLine() {
+        let price = DaisyAccountStore.Plan.month.priceLine
+        let days = PlanTrial.Days(month: 3, year: nil)
+        // Had the trial already: the server offers none, whatever the plans say.
+        let used = DaisySubscriptionStatus(active: false, sources: [], trialRemaining: 0)
+        #expect(PlanTrial.priceLine(plan: .month, status: used, publicDays: days) == price)
+        let offered = DaisySubscriptionStatus(active: false, sources: [], trialRemaining: 3,
+                                              trialOffer: .init(days: 5, plans: ["month"]))
+        #expect(PlanTrial.priceLine(plan: .month, status: offered, publicDays: days)
+                == SubscriptionTrialCopy.offer(days: 5, priceLine: price))
+    }
+
+    @Test("An answer is asked for again after ten minutes")
+    func freshness() {
+        let now = Date()
+        #expect(!PlanTrial.isFresh(readAt: nil, now: now))
+        #expect(PlanTrial.isFresh(readAt: now.addingTimeInterval(-599), now: now))
+        #expect(!PlanTrial.isFresh(readAt: now.addingTimeInterval(-600), now: now))
     }
 }
