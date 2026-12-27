@@ -37,7 +37,9 @@ private struct CardPhotograph: View {
             .resizable()
             .interpolation(.high)
             .aspectRatio(16 / 9, contentMode: .fit)
-            .frame(width: width)
+            // Both sides fixed: beside a column that takes what is left, a
+            // picture free to shrink would give up height and show margins.
+            .frame(width: width, height: width * 9 / 16)
             .accessibilityHidden(true)
     }
 }

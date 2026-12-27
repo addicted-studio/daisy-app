@@ -132,7 +132,7 @@ struct NewYearCardTests {
     // MARK: Words
 
     @Test(arguments: [(1, "one"), (2, "few"), (4, "few"), (5, "many"), (11, "many"), (12, "many"), (21, "one"),
-                      (22, "few"), (111, "many"), (214, "few"), (312, "many"), (486_000, "many"), (486_001, "one")])
+                      (22, "few"), (111, "many"), (214, "many"), (203, "few"), (312, "many"), (486_000, "many"), (486_001, "one")])
     func russianCountsInThreeForms(value: Int, form: String) {
         #expect(NewYearCopy.pluralForm(value, language: "ru") == form)
     }
@@ -171,7 +171,8 @@ struct NewYearCardTests {
         #expect(en.caption(.hours, 312, in: .window) == "hours of conversations recorded")
         #expect(ru.value(.hours, 312, in: .picture) == "312")
         #expect(ru.caption(.hours, 312, in: .picture) == "часов встреч")
-        #expect(ru.caption(.days, 214, in: .picture) == "дня с Daisy")
+        #expect(ru.caption(.days, 214, in: .picture) == "дней с Daisy")
+        #expect(ru.caption(.days, 203, in: .window) == "дня с Daisy")
         #expect(en.value(.words, 486_000, in: .picture) == "486,000")
     }
 
