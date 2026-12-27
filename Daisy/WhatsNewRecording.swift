@@ -18,6 +18,9 @@
 //  LowMemoryMac) the transcript comes after the meeting, and the lines say
 //  that instead of promising a live one.
 //
+//  27.12: the window has more pages than this one (WhatsNewPages.swift);
+//  the sheet here turns them, and this scene is the transcript's page.
+//
 //  When it opens is in WhatsNew.swift.
 //
 
@@ -35,7 +38,6 @@ nonisolated enum WhatsNewRecordingCopy {
         /// The light mode: there is no live transcript to promise.
         case titleLowMemory = "whatsNew.recording.lowMemory.title"
         case lineLowMemory = "whatsNew.recording.lowMemory.line"
-        case openLibrary = "whatsNew.recording.openLibrary"
         /// What VoiceOver hears in place of the scene.
         case scene = "whatsNew.recording.scene"
     }
@@ -51,56 +53,63 @@ nonisolated enum WhatsNewRecordingCopy {
 // MARK: - The window
 
 struct WhatsNewRecordingSheet: View {
-    private let lowMemory: Bool
+    private let audience: WhatsNewAudience
+    private let pages: [WhatsNewPage]
     private let still: WhatsNewRecordingScene.Phase?
-    private let openLibrary: @MainActor () -> Void
+    private let openSettings: @MainActor () -> Void
+    @State private var index: Int
     @Environment(\.dismiss) private var dismiss
 
     static let width: CGFloat = 640
 
-    /// `lowMemory`: nil is this Mac's. `still`: the scene stands at that
-    /// moment instead of playing (the tests' pictures). `openLibrary`: nil
-    /// is the app's own Library.
-    init(lowMemory: Bool? = nil, still: WhatsNewRecordingScene.Phase? = nil,
-         openLibrary: (@MainActor () -> Void)? = nil) {
-        self.lowMemory = lowMemory ?? LowMemoryMac.isActive
+    /// `audience`: nil is this Mac and this account. `start`: the page it
+    /// opens on, the first by default. `still`: the scenes stand instead
+    /// of playing, the transcript's at that moment (the tests' pictures).
+    /// `openSettings`: nil is Settings at the subscription's block, where
+    /// the cloud's switches are.
+    init(audience: WhatsNewAudience? = nil, start: WhatsNewPage? = nil,
+         still: WhatsNewRecordingScene.Phase? = nil, openSettings: (@MainActor () -> Void)? = nil) {
+        let audience = audience ?? .current
+        self.audience = audience
+        pages = audience.pages
         self.still = still
-        self.openLibrary = openLibrary ?? { AppNavigation.shared.section = .library }
+        self.openSettings = openSettings ?? { AppNavigation.shared.openInSettings(.ai, row: .daisySubscription) }
+        _index = State(initialValue: start.flatMap { audience.pages.firstIndex(of: $0) } ?? 0)
     }
+
+    private var page: WhatsNewPage { pages[index] }
+    private var isLast: Bool { index == pages.count - 1 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(WhatsNewRecordingCopy.text(WhatsNewRecordingCopy.title(lowMemory: lowMemory)))
+                Text(WhatsNewPagesCopy.title(page, for: audience))
                     .font(.daisyDisplay(size: 26))
                     .tracking(-0.6)
                     .foregroundStyle(Color.daisyTextPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(WhatsNewRecordingCopy.text(WhatsNewRecordingCopy.line(lowMemory: lowMemory)))
+                // Two lines' room on every page: the window keeps its
+                // height from one page to the next.
+                Text(WhatsNewPagesCopy.line(page, for: audience))
                     .font(.system(size: 14))
                     .foregroundStyle(Color.daisyTextSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2, reservesSpace: true)
             }
             // Clear of the close button.
             .padding(.trailing, 36)
             .padding(.bottom, 18)
+            .id(page)
+            .transition(.opacity)
 
-            WhatsNewRecordingScene(still: still, showsTranscript: !lowMemory)
+            scene
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(WhatsNewRecordingCopy.text(.scene)))
+                .accessibilityLabel(Text(WhatsNewPagesCopy.scene(page)))
+                .id(page)
+                .transition(.opacity)
                 .padding(.bottom, 16)
 
-            Button {
-                openLibrary()
-                dismiss()
-            } label: {
-                Text(WhatsNewRecordingCopy.text(.openLibrary))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 3)
-            }
-            .buttonStyle(.daisyPrimary)
-            .keyboardShortcut(.defaultAction)
+            footer
         }
         .padding(.horizontal, 24)
         .padding(.top, 24)
@@ -109,6 +118,67 @@ struct WhatsNewRecordingSheet: View {
         .fixedSize(horizontal: false, vertical: true)
         .background(Color.daisyBgPrimary)
         .overlay(alignment: .topTrailing) { closeButton }
+    }
+
+    @ViewBuilder private var scene: some View {
+        switch page {
+        case .menu: WhatsNewMenuScene(plays: still == nil)
+        case .transcript:
+            WhatsNewRecordingScene(still: still, showsTranscript: !audience.lowMemory, topMenu: audience.topMenu)
+        case .bloom: WhatsNewBloomScene(plays: still == nil)
+        case .cloud: WhatsNewCloudScene(plays: still == nil)
+        }
+    }
+
+    /// The cloud's way on at the left, the pages' dots in the middle,
+    /// «Next» at the right; on the last page it is «Done».
+    private var footer: some View {
+        ZStack {
+            if pages.count > 1 {
+                HStack(spacing: 6) {
+                    ForEach(pages.indices, id: \.self) { dot in
+                        Circle()
+                            .fill(Color.daisyTextPrimary.opacity(dot == index ? 0.85 : 0.18))
+                            .frame(width: 6, height: 6)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            HStack(spacing: 8) {
+                if page == .cloud {
+                    Button {
+                        openSettings()
+                        dismiss()
+                    } label: {
+                        Text(WhatsNewPagesCopy.text(audience.subscribed ? .openSettings : .subscription))
+                            .padding(.vertical, 3)
+                    }
+                    .buttonStyle(.daisySecondary)
+                }
+                Spacer(minLength: 0)
+                // The left arrow goes a page back; nothing to see.
+                Button { go(to: index - 1) } label: { Text(WhatsNewPagesCopy.text(.back)) }
+                    .keyboardShortcut(.leftArrow, modifiers: [])
+                    .buttonStyle(.plain)
+                    .frame(width: 0, height: 0)
+                    .opacity(0)
+                    .disabled(index == 0)
+                Button {
+                    if isLast { dismiss() } else { go(to: index + 1) }
+                } label: {
+                    Text(WhatsNewPagesCopy.text(isLast ? .done : .next))
+                        .frame(minWidth: 72)
+                        .padding(.vertical, 3)
+                }
+                .buttonStyle(.daisyPrimary)
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+
+    private func go(to target: Int) {
+        guard pages.indices.contains(target) else { return }
+        withAnimation(.easeInOut(duration: 0.25)) { index = target }
     }
 
     /// Where a window's way out is looked for; Esc does the same.
@@ -151,6 +221,9 @@ struct WhatsNewRecordingScene: View {
     /// False in the light mode: the recording moves, with no lines of
     /// transcript to show while it runs.
     let showsTranscript: Bool
+    /// The main window as it is with the top bar: no sidebar, the
+    /// sections in the title row.
+    var topMenu = false
 
     @State private var phase: Phase = .window
     @State private var lines = Self.firstLines
@@ -171,6 +244,7 @@ struct WhatsNewRecordingScene: View {
     /// The main window takes the middle once the window under the icon
     /// has gone from beside it.
     private var windowShift: CGFloat { inMainWindow ? Layout.centred : 0 }
+    private var sidebarWidth: CGFloat { topMenu ? 0 : Layout.sidebar }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -287,10 +361,22 @@ struct WhatsNewRecordingScene: View {
             }
             .padding(.leading, 9)
             .frame(height: Layout.titleBar)
+            .overlay {
+                if topMenu {
+                    HStack(spacing: 4) {
+                        ForEach(0..<4, id: \.self) { index in
+                            // The Library is the section open.
+                            bar(width: 26, opacity: index == 1 ? 0.42 : 0.14)
+                        }
+                    }
+                }
+            }
             Divider()
             HStack(spacing: 0) {
-                sidebar
-                Divider()
+                if !topMenu {
+                    sidebar
+                    Divider()
+                }
                 list
                 Divider()
                 page
@@ -370,7 +456,8 @@ struct WhatsNewRecordingScene: View {
     // MARK: The transcript
 
     private var travellingBlock: some View {
-        let place = inMainWindow ? Layout.blockInWindow : Layout.blockInPopover
+        let place = inMainWindow
+            ? Layout.blockInWindow.offsetBy(dx: sidebarWidth - Layout.sidebar, dy: 0) : Layout.blockInPopover
         return VStack(alignment: .leading, spacing: 9) {
             ForEach(0..<Self.allLines, id: \.self) { index in
                 Capsule()
