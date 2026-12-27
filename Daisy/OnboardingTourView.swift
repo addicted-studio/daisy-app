@@ -203,7 +203,9 @@ private struct TourPermissionRow: View {
 
 // MARK: - 1 Hello
 
-private struct HelloScene: View {
+/// Not private, as `ModelsScene` and `DoneScene`: the look tests draw them
+/// (OnboardingTourLookTests).
+struct HelloScene: View {
     @State private var shown = false
     @State private var leaving = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -561,7 +563,7 @@ private struct MeetingScene: View {
 /// «Где расшифровывать?» (Egor 27.12): two cards, a click picks and moves
 /// on. «В облаке» leads to the one consent (a subscriber) or to the
 /// subscription (anyone else) — `OnboardingTourController.choosePlace`.
-private struct ModelsScene: View {
+struct ModelsScene: View {
     @Bindable private var tour = OnboardingTourController.shared
 
     var body: some View {
@@ -816,8 +818,10 @@ private struct CloudSubscribeScene: View {
 
 // MARK: - 9 Done
 
-private struct DoneScene: View {
+struct DoneScene: View {
     @Bindable private var tour = OnboardingTourController.shared
+    /// For the look tests: the model's state to draw, in place of the real one.
+    var modelStatus: TourModelStatus?
 
     var body: some View {
         SceneColumn {
@@ -825,7 +829,7 @@ private struct DoneScene: View {
                 .padding(.bottom, 6)
             TourHeading(text: OnboardingCopy.text(.doneTitle))
             TourLine(text: OnboardingCopy.doneLine(tour.daisyKey))
-            DoneModelLine()
+            DoneModelLine(status: modelStatus ?? tour.modelStatus)
             HStack(spacing: 10) {
                 Button(OnboardingCopy.text(.doneOpen)) { tour.finish() }
                     .buttonStyle(.tourPrimary)
@@ -847,11 +851,12 @@ private struct DoneScene: View {
 /// Daisy» never waits for it: the rest comes down in the background and
 /// the first recording waits (`OnboardingTourController.finishModels`).
 private struct DoneModelLine: View {
+    let status: TourModelStatus
     @Bindable private var tour = OnboardingTourController.shared
     @Bindable private var whisper = WhisperEngine.shared
 
     var body: some View {
-        switch tour.modelStatus {
+        switch status {
         case .downloading(let progress):
             progressLine(OnboardingCopy.doneModelDownloading(
                 doneMB: Int(progress * Double(whisper.activeModelSizeMB)), totalMB: whisper.activeModelSizeMB))

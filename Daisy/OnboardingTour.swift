@@ -1225,6 +1225,16 @@ final class OnboardingTourController {
     /// Tests drive the state without the window (`attach` needs one).
     func startForTesting(_ tour: OnboardingTour = OnboardingTour()) {
         self.tour = tour
+        resetCloud()
         isActive = true
+    }
+
+    /// Puts back what `startForTesting` changed — for a test that had to
+    /// use `shared` (the scenes read it): the test host is the real app.
+    func stopForTesting() {
+        resetCloud()
+        cloudHooks = .live
+        tour = OnboardingTour()
+        isActive = false
     }
 }
