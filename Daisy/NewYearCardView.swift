@@ -364,7 +364,10 @@ struct NewYearCardPresenter: ViewModifier {
                     close: { nav.showsNewYearCard = false })
                     // Here, not in the sheet: drawn in a test, the sheet
                     // must not write the person's own preferences.
-                    .onAppear { NewYearCard.markSeen() }
+                    .onAppear {
+                        NewYearCard.markSeen()
+                        NewYearCard.openedThisRun = true
+                    }
             }
             .onChange(of: nav.showsNewYearCard, initial: true) { _, wanted in
                 waiting?.cancel()
@@ -391,6 +394,27 @@ struct NewYearCardPresenter: ViewModifier {
                     Task { @MainActor in await openAtLaunch() }
                 }
             }
+            // A Daisy that was running before the season began.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                openOnActivation()
+            }
+    }
+
+    /// Daisy came to the front. Nothing waits here: if now is a bad moment,
+    /// the next time it comes to the front is asked again.
+    private func openOnActivation() {
+        guard !TestHost.isActive, let window = AppNavigation.mainWindow, window.isVisible else { return }
+        let sheetUp = window.attachedSheet != nil || nav.panel != nil || nav.showsWhatsNew
+            || nav.showsNewYearCard || tapPermissionShowing
+        // The launch's own decision is still on its way: leave it to that.
+        let launching = NewYearCard.claimsLaunch(hasShownFirstRun: settings.hasShownFirstRun)
+            && !NewYearCard.settledThisLaunch
+        guard !launching, NewYearCard.opensOnActivation(
+            due: NewYearCard.opens(hasShownFirstRun: settings.hasShownFirstRun),
+            openedThisRun: NewYearCard.openedThisRun,
+            busy: RecordingSession.isRecordingLive || RecordingSession.dictationIsLive,
+            sheetUp: sheetUp) else { return }
+        nav.showsNewYearCard = true
     }
 
     private func openAtLaunch() async {

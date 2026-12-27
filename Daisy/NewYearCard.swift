@@ -166,6 +166,18 @@ enum NewYearCard {
         return claims
     }
 
+    // MARK: - Coming back to a Daisy that never quit
+
+    /// Daisy sits in the menu bar for days: someone who updated on the 27th
+    /// and never quit would miss the season. So the card is also looked at
+    /// when Daisy comes to the front with its main window, once a run by
+    /// itself, never over a recording, a dictation or another sheet.
+    static var openedThisRun = false
+
+    nonisolated static func opensOnActivation(due: Bool, openedThisRun: Bool, busy: Bool, sheetUp: Bool) -> Bool {
+        due && !openedThisRun && !busy && !sheetUp
+    }
+
     /// On its way or on screen: what else comes up by itself waits.
     static func isAhead(hasShownFirstRun: Bool) -> Bool {
         AppNavigation.shared.showsNewYearCard

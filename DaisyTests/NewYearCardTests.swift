@@ -179,6 +179,31 @@ struct NewYearCardTests {
         #expect(!NewYearCard.claimsLaunch(hasShownFirstRun: true))
     }
 
+    // MARK: A Daisy that never quit
+
+    @Test func comingToTheFrontOpensItOnceAndNeverOverWork() {
+        #expect(NewYearCard.opensOnActivation(due: true, openedThisRun: false, busy: false, sheetUp: false))
+        // Out of season, or seen already.
+        #expect(!NewYearCard.opensOnActivation(due: false, openedThisRun: false, busy: false, sheetUp: false))
+        // Once a run by itself: a rehearsal is always due.
+        #expect(!NewYearCard.opensOnActivation(due: true, openedThisRun: true, busy: false, sheetUp: false))
+        // A recording or a dictation under way.
+        #expect(!NewYearCard.opensOnActivation(due: true, openedThisRun: false, busy: true, sheetUp: false))
+        // Settings, «What's New» or any other sheet is up.
+        #expect(!NewYearCard.opensOnActivation(due: true, openedThisRun: false, busy: false, sheetUp: true))
+    }
+
+    @Test func aDaisyRunningSinceTheTwentySeventhGetsItOnTheTwentyEighth() {
+        let defaults = scratch.make()
+        func due(_ day: Date) -> Bool {
+            NewYearCard.opens(hasShownFirstRun: true, now: day, rehearsal: false, defaults: defaults, calendar: calendar)
+        }
+        #expect(!NewYearCard.opensOnActivation(due: due(date(2026, 12, 27, 23)), openedThisRun: false, busy: false, sheetUp: false))
+        #expect(NewYearCard.opensOnActivation(due: due(date(2026, 12, 28, 9)), openedThisRun: false, busy: false, sheetUp: false))
+        NewYearCard.markSeen(rehearsal: false, defaults: defaults)
+        #expect(!NewYearCard.opensOnActivation(due: due(date(2026, 12, 29, 9)), openedThisRun: false, busy: false, sheetUp: false))
+    }
+
     // MARK: A rehearsal
 
     @Test func theLaunchArgumentIsADay() throws {
