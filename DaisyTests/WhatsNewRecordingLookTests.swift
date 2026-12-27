@@ -25,9 +25,13 @@ struct WhatsNewRecordingLookTests {
         ProcessInfo.processInfo.environment["DAISY_LOOK_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
 
-    private func draw(_ phase: WhatsNewRecordingScene.Phase, lowMemory: Bool, scheme: ColorScheme) throws -> (Data, CGSize) {
-        let hosting = NSHostingView(rootView: WhatsNewRecordingSheet(lowMemory: lowMemory, still: phase, openLibrary: {})
-            .environment(\.colorScheme, scheme))
+    private func sheet(_ audience: WhatsNewAudience, _ page: WhatsNewPage,
+                       _ phase: WhatsNewRecordingScene.Phase = .live) -> WhatsNewRecordingSheet {
+        WhatsNewRecordingSheet(audience: audience, start: page, still: phase, openSettings: {})
+    }
+
+    private func draw(_ view: WhatsNewRecordingSheet, scheme: ColorScheme) throws -> Data {
+        let hosting = NSHostingView(rootView: view.environment(\.colorScheme, scheme))
         let size = hosting.fittingSize
         hosting.frame = CGRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -37,33 +41,46 @@ struct WhatsNewRecordingLookTests {
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
         let rep = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
         hosting.cacheDisplay(in: hosting.bounds, to: rep)
-        return (try #require(rep.representation(using: .png, properties: [:])), size)
+        return try #require(rep.representation(using: .png, properties: [:]))
     }
 
-    @Test("the sheet is its fixed width and fits a 13-inch MacBook Air, in this run's language")
+    @Test("every page is the same size and fits a 13-inch MacBook Air, in this run's language")
     func theSheetFits() throws {
-        for lowMemory in [false, true] {
-            let size = NSHostingView(rootView: WhatsNewRecordingSheet(lowMemory: lowMemory, still: .live, openLibrary: {})).fittingSize
-            #expect(size.width == WhatsNewRecordingSheet.width)
-            #expect(size.height < 520, "\(size.height)")
+        var heights: Set<CGFloat> = []
+        let people = [WhatsNewAudience(), WhatsNewAudience(lowMemory: true), WhatsNewAudience(subscribed: false),
+                      WhatsNewAudience(cloudDictation: false)]
+        for audience in people {
+            for page in audience.pages {
+                let size = NSHostingView(rootView: sheet(audience, page)).fittingSize
+                #expect(size.width == WhatsNewRecordingSheet.width)
+                #expect(size.height < 520, "\(page) \(size.height)")
+                heights.insert(size.height)
+            }
         }
+        // The window doesn't jump from page to page.
+        #expect(heights.count == 1, "\(heights)")
     }
 
     @Test func drawEveryMoment() throws {
         guard let directory = outputDirectory else { return }
         let language = Locale.current.language.languageCode?.identifier ?? "en"
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let moments: [(String, WhatsNewRecordingScene.Phase, Bool)] = [
-            ("1-window", .window, false),
-            ("2-moved", .moved, false),
-            ("3-live", .live, false),
-            ("4-light-mode", .live, true),
+        let everyone = WhatsNewAudience()
+        let moments: [(String, WhatsNewRecordingSheet)] = [
+            ("1-menu", sheet(everyone, .menu)),
+            ("2-transcript-window", sheet(everyone, .transcript, .window)),
+            ("2-transcript-live", sheet(everyone, .transcript, .live)),
+            ("2-transcript-sidebar", sheet(WhatsNewAudience(topMenu: false), .transcript, .live)),
+            ("2-transcript-light-mode", sheet(WhatsNewAudience(lowMemory: true), .transcript, .live)),
+            ("3-bloom", sheet(everyone, .bloom)),
+            ("4-cloud", sheet(everyone, .cloud)),
+            ("4-cloud-meetings", sheet(WhatsNewAudience(cloudDictation: false), .cloud)),
+            ("4-cloud-no-subscription", sheet(WhatsNewAudience(subscribed: false), .cloud)),
         ]
-        for (name, phase, lowMemory) in moments {
+        for (name, view) in moments {
             for scheme in [ColorScheme.light, .dark] {
-                let (png, _) = try draw(phase, lowMemory: lowMemory, scheme: scheme)
-                try png.write(to: directory.appendingPathComponent(
-                    "whatsnew-recording-\(name)-\(language)-\(scheme == .dark ? "dark" : "light").png"))
+                try draw(view, scheme: scheme).write(to: directory.appendingPathComponent(
+                    "whatsnew-\(name)-\(language)-\(scheme == .dark ? "dark" : "light").png"))
             }
         }
     }

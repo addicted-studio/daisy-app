@@ -169,13 +169,14 @@ struct WhatsNewTests {
         let url = Self.repositoryRoot.appendingPathComponent("Daisy/Localizable.xcstrings")
         let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
         let strings = try #require(json?["strings"] as? [String: [String: Any]])
-        for key in WhatsNewRecordingCopy.Key.allCases {
-            let entry = try #require(strings[key.rawValue], "\(key.rawValue)")
+        let keys = WhatsNewRecordingCopy.Key.allCases.map(\.rawValue) + WhatsNewPagesCopy.Key.allCases.map(\.rawValue)
+        for key in keys {
+            let entry = try #require(strings[key], "\(key)")
             #expect(entry["extractionState"] as? String == "manual")
             let localizations = try #require(entry["localizations"] as? [String: [String: Any]])
             for language in ["en", "ru"] {
                 let value = try #require((localizations[language]?["stringUnit"] as? [String: Any])?["value"] as? String,
-                                         "\(key.rawValue) in \(language)")
+                                         "\(key) in \(language)")
                 #expect(!value.isEmpty && !value.hasSuffix(".") && !value.hasSuffix("!"), "\(value)")
                 // The window under the icon still ships (ContentView).
                 for gone in ["no longer", "gone", "removed", "больше нет", "убрали", "исчез"] {
@@ -194,6 +195,30 @@ struct WhatsNewTests {
         for file in ["Daisy/LiveRecordingView.swift", "Daisy/ContentView.swift"] {
             #expect(FileManager.default.fileExists(atPath: Self.repositoryRoot.appendingPathComponent(file).path), "\(file)")
         }
+    }
+
+    @Test("a page is shown only to someone it is true for")
+    func thePagesFollowThePerson() {
+        // Everything on: the four pages, the menu first.
+        #expect(WhatsNewAudience().pages == [.menu, .transcript, .bloom, .cloud])
+        // A release without the top bar: the page about it is out.
+        #expect(WhatsNewAudience(topMenu: false).pages == [.transcript, .bloom, .cloud])
+        // A Mac where Bloom doesn't run.
+        #expect(WhatsNewAudience(bloom: false).pages == [.menu, .transcript, .cloud])
+        // A subscriber the server offers no cloud: nothing to turn on.
+        #expect(WhatsNewAudience(cloudMeetings: false, cloudDictation: false).pages == [.menu, .transcript, .bloom])
+        // Without the subscription the cloud is what the subscription has.
+        let outside = WhatsNewAudience(subscribed: false, cloudMeetings: false, cloudDictation: false)
+        #expect(outside.pages.last == .cloud)
+        #expect(WhatsNewPagesCopy.cloudLine(for: outside) == .cloudSubscriptionLine)
+        // Dictation is in the words only for a subscriber who is offered it.
+        let meetingsOnly = WhatsNewAudience(cloudDictation: false)
+        #expect(!meetingsOnly.cloudNamesDictation)
+        #expect(WhatsNewPagesCopy.cloudLine(for: meetingsOnly) == .cloudMeetingsLine)
+        #expect(WhatsNewPagesCopy.cloudLine(for: WhatsNewAudience()) == .cloudLine)
+        // The transcript's page keeps the light mode's words.
+        #expect(WhatsNewPagesCopy.title(.transcript, for: WhatsNewAudience(lowMemory: true))
+            == WhatsNewRecordingCopy.text(.titleLowMemory))
     }
 
     @Test("the Daisy key's bubble waits while the window is on its way or up, and no longer")
