@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
+//
+//  NewYearCard.swift
+//  Daisy
+//
+//  The New Year card (Egor 25–27.12.2026): a window that opens once
+//  between 31 December and 10 January with a thank-you and the person's own
+//  year in three figures: hours of recorded conversations, words dictated,
+//  days with Daisy. The figures are added up on this Mac from `UsageStats`
+//  and go nowhere: not to the server, not into `ImprovementStats`. Someone
+//  with too little recorded gets the same card without figures.
+//
+//  This file is what the card knows: the figures, when it opens, and its
+//  words. The window and the pictures to share are in NewYearCardView.swift.
+//
+
+import Foundation
+
+enum NewYearCard {
+    /// The year the card is about. Next year's card is a new picture and a
+    /// new number here.
+    nonisolated static let year = 2026
+    nonisolated static let seenKey = "daisy.newYearCard.seenYear"
+
+    // MARK: - The figures
+
+    struct Figures: Equatable, Sendable {
+        /// Recorded conversations: everything timed, less the dictations.
+        var conversationSeconds: Double
+        var dictationWords: Int
+        /// Days with at least one recording or dictation.
+        var days: Int
+
+        /// Whole hours, to the nearest.
+        var hours: Int { Int((conversationSeconds / 3600).rounded()) }
+
+        /// Under this the card thanks without figures: a number like
+        /// «2 days» reads as a reproach, not as a year. Five days with
+        /// Daisy, and an hour of conversations or a thousand words.
+        var isEnough: Bool {
+            days >= 5 && (conversationSeconds >= 3600 || dictationWords >= 1000)
+        }
+
+        enum Kind: Equatable, Sendable { case hours, words, days }
+
+        struct Figure: Equatable, Sendable, Identifiable {
+            let kind: Kind
+            let value: Int
+            var id: Int { [Kind.hours, .words, .days].firstIndex(of: kind) ?? 0 }
+        }
+
+        /// What is shown, in order. A figure that came to nothing is left
+        /// out and the others stay.
+        var shown: [Figure] {
+            [Figure(kind: .hours, value: hours), Figure(kind: .words, value: dictationWords),
+             Figure(kind: .days, value: days)].filter { $0.value > 0 }
+        }
+    }
+
+    /// The year's figures from the per-day rows of `UsageStats` (keys are
+    /// local days, `yyyy-MM-dd`).
+    static func figures(days: [String: UsageStats.DayStat], year: Int = NewYearCard.year) -> Figures {
+        let prefix = String(format: "%04d-", year)
+        var figures = Figures(conversationSeconds: 0, dictationWords: 0, days: 0)
+        for (key, day) in days where key.hasPrefix(prefix) {
+            figures.conversationSeconds += max(0, day.seconds - day.dictationSeconds)
+            figures.dictationWords += max(0, day.dictationWords)
+            if day.count > 0 { figures.days += 1 }
+        }
+        return figures
+    }
+
+    // MARK: - When it opens
+
+    /// 31 December of the card's year through 10 January, by the Mac's clock.
+    nonisolated static func isSeason(_ now: Date, calendar: Calendar = .current) -> Bool {
+        within(now, from: (year, 12, 31), before: (year + 1, 1, 11), calendar: calendar)
+    }
+
+    /// Help keeps the card through January, for someone who wants it again.
+    nonisolated static func isInHelpMenu(_ now: Date, calendar: Calendar = .current) -> Bool {
+        within(now, from: (year, 12, 31), before: (year + 1, 2, 1), calendar: calendar)
+    }
+
+    nonisolated private static func within(_ now: Date, from: (Int, Int, Int), before: (Int, Int, Int),
+                                           calendar: Calendar) -> Bool {
+        func day(_ d: (Int, Int, Int)) -> Date? {
+            calendar.date(from: DateComponents(year: d.0, month: d.1, day: d.2))
+        }
+        guard let start = day(from), let end = day(before) else { return false }
+        return now >= start && now < end
+    }
+
+    /// Once, in season, and never before the tour: a fresh install gets the
+    /// card at its next launch.
+    nonisolated static func shouldOpen(hasShownFirstRun: Bool, now: Date = Date(),
+                                       defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
+        hasShownFirstRun && isSeason(now, calendar: calendar) && defaults.integer(forKey: seenKey) != year
+    }
+
+    nonisolated static func markSeen(defaults: UserDefaults = .standard) {
+        defaults.set(year, forKey: seenKey)
+    }
+
+    // MARK: - One window a launch
+
+    /// Whether this launch is the card's, decided once, the first time it is
+    /// asked: «What's New» must get the same answer after the card has been
+    /// marked seen, and waits for the next launch (`WhatsNewPresenter`).
+    private static var launchIsTheCards: Bool?
+    /// The card asked for its window this launch, or found it had no need to.
+    static var settledThisLaunch = false
+
+    static func claimsLaunch(hasShownFirstRun: Bool) -> Bool {
+        if let launchIsTheCards { return launchIsTheCards }
+        let claims = !TestHost.isActive && shouldOpen(hasShownFirstRun: hasShownFirstRun)
+        launchIsTheCards = claims
+        return claims
+    }
+
+    /// On its way or on screen: what else comes up by itself waits.
+    static func isAhead(hasShownFirstRun: Bool) -> Bool {
+        AppNavigation.shared.showsNewYearCard
+            || (claimsLaunch(hasShownFirstRun: hasShownFirstRun) && !settledThisLaunch)
+    }
+
+    /// «What's new in December» on the card without figures opens «What's
+    /// New». While that window is still the subscription's paywall the link
+    /// would promise news and show prices, so it isn't drawn.
+    nonisolated static var linksToWhatsNew: Bool { WhatsNew.edition != "subscription-2026-11" }
+}
+
+// MARK: - Words
+
+/// The card's words in one language. The app's own by default; a look test
+/// asks for a language by name to draw both in one run.
+struct NewYearCopy {
+    let language: String
+    private let bundle: Bundle
+
+    init(language: String? = nil) {
+        let code = language ?? Bundle.main.preferredLocalizations.first ?? "en"
+        self.language = code
+        bundle = language.flatMap { Bundle.main.path(forResource: $0, ofType: "lproj") }
+            .flatMap(Bundle.init(path:)) ?? .main
+    }
+
+    var locale: Locale { Locale(identifier: language) }
+
+    func text(_ key: String) -> String {
+        bundle.localizedString(forKey: "newYear.\(key)", value: nil, table: "NewYear")
+    }
+
+    func number(_ value: Int) -> String {
+        value.formatted(.number.locale(locale))
+    }
+
+    enum Place { case window, picture }
+
+    /// The figure as it is written: «312 ч» in the Russian window, where the
+    /// caption goes on «разговоров записано»; the bare number elsewhere.
+    func value(_ kind: NewYearCard.Figures.Kind, _ value: Int, in place: Place) -> String {
+        guard kind == .hours, place == .window else { return number(value) }
+        return String(format: text("hoursValue"), number(value))
+    }
+
+    func caption(_ kind: NewYearCard.Figures.Kind, _ value: Int, in place: Place) -> String {
+        let form = Self.pluralForm(value, language: language)
+        switch (kind, place) {
+        case (.hours, .window): return text("window.hours.\(form)")
+        case (.hours, .picture): return text("share.hours.\(form)")
+        case (.words, .window): return text("window.words.\(form)")
+        case (.words, .picture): return text("share.words.\(form)")
+        case (.days, _): return text("days.\(form)")
+        }
+    }
+
+    /// «1 день, 2 дня, 5 дней». The number and its caption are two labels of
+    /// different sizes, so the form is picked here and not by a format string.
+    nonisolated static func pluralForm(_ value: Int, language: String) -> String {
+        guard language.hasPrefix("ru") else { return value == 1 ? "one" : "many" }
+        let tens = value % 100, ones = value % 10
+        if ones == 1, tens != 11 { return "one" }
+        if (2...4).contains(ones), !(12...14).contains(tens) { return "few" }
+        return "many"
+    }
+}

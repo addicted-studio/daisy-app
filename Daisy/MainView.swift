@@ -268,7 +268,22 @@ final class AppNavigation {
     /// update, or from the Help menu. One sheet at a time: a Settings or
     /// About sheet steps aside for it.
     var showsWhatsNew = false {
-        didSet { if showsWhatsNew { panel = nil } }
+        didSet {
+            if showsWhatsNew {
+                panel = nil
+                showsNewYearCard = false
+            }
+        }
+    }
+    /// The New Year card is on screen (NewYearCard.swift): once in its
+    /// season, or from the Help menu. One sheet at a time, as above.
+    var showsNewYearCard = false {
+        didSet {
+            if showsNewYearCard {
+                panel = nil
+                showsWhatsNew = false
+            }
+        }
     }
     private init() {}
 
@@ -347,6 +362,7 @@ final class AppNavigation {
     /// any other sheet is waited out (MainPanelSheet).
     private func present(_ sheet: MainPanel) {
         if showsWhatsNew { showsWhatsNew = false }
+        if showsNewYearCard { showsNewYearCard = false }
         panel = sheet
         showMainWindow()
     }
@@ -487,13 +503,14 @@ struct MainView: View {
         // sheet — after onboarding, before any call.
         .sheet(isPresented: $showsTapPermission) { TapPermissionSheet() }
         .modifier(WhatsNewPresenter(settings: settings, tapPermissionShowing: showsTapPermission))
+        .modifier(NewYearCardPresenter(settings: settings, tapPermissionShowing: showsTapPermission))
         .task(id: settings.hasShownFirstRun) {
             guard settings.hasShownFirstRun else { return }
             // «What's New» opened from the Help menu is already up: one
             // sheet at a time; the question waits for the next launch.
-            if ProcessTapPermission.shouldAsk, !nav.showsWhatsNew {
+            if ProcessTapPermission.shouldAsk, !nav.showsWhatsNew, !nav.showsNewYearCard {
                 // A Settings link that brought Daisy up goes first.
-                guard await SheetQueue.waitForNoPanel(), !nav.showsWhatsNew else { return }
+                guard await SheetQueue.waitForNoPanel(), !nav.showsWhatsNew, !nav.showsNewYearCard else { return }
                 showsTapPermission = true
             } else {
                 ProcessTapPermission.recheckIfDenied()

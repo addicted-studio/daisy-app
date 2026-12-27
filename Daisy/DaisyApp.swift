@@ -215,6 +215,9 @@ struct DaisyApp: App {
                 }
                 .keyboardShortcut("?", modifiers: [.command])
                 WhatsNewMenuItem(enabled: settings.hasShownFirstRun)
+                if NewYearCard.isInHelpMenu(Date()) {
+                    NewYearCardMenuItem(enabled: settings.hasShownFirstRun)
+                }
                 TourAgainMenuItem(settings: settings)
                 Divider()
                 // Tester feedback channel: collects the last 24 h of
@@ -489,6 +492,21 @@ private struct WhatsNewMenuItem: View {
     var body: some View {
         Button("What’s New in Daisy") {
             AppNavigation.shared.showsWhatsNew = true
+            openWindow(id: "main")
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        .disabled(!enabled)
+    }
+}
+
+/// Help → New Year Card, through January: the card again, on the main window.
+private struct NewYearCardMenuItem: View {
+    let enabled: Bool
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button(NewYearCopy().text("menu")) {
+            AppNavigation.shared.showsNewYearCard = true
             openWindow(id: "main")
             NSApp.activate(ignoringOtherApps: true)
         }

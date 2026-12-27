@@ -105,8 +105,14 @@ enum WhatsNew {
     }
 
     static func isAhead(hasShownFirstRun: Bool) -> Bool {
-        isAhead(due: shouldOpen(hasShownFirstRun: hasShownFirstRun), settled: settledThisLaunch,
-                showing: AppNavigation.shared.showsWhatsNew)
+        // The New Year card took this launch: this window isn't coming, and
+        // the card is what the Daisy key's bubble waits for.
+        if NewYearCard.claimsLaunch(hasShownFirstRun: hasShownFirstRun) {
+            return AppNavigation.shared.showsWhatsNew || NewYearCard.isAhead(hasShownFirstRun: hasShownFirstRun)
+        }
+        return isAhead(due: shouldOpen(hasShownFirstRun: hasShownFirstRun), settled: settledThisLaunch,
+                       showing: AppNavigation.shared.showsWhatsNew)
+            || AppNavigation.shared.showsNewYearCard
     }
 }
 
@@ -154,7 +160,10 @@ struct WhatsNewPresenter: ViewModifier {
                 // The process-tap question goes first: when it will be asked,
                 // this opens once its sheet closes (below). Read live — the
                 // modifier's own copy is from before MainView decided.
+                // The New Year card's launch (NewYearCard.swift): never two
+                // windows in a row, this one comes at the next launch.
                 guard !TestHost.isActive,
+                      !NewYearCard.claimsLaunch(hasShownFirstRun: settings.hasShownFirstRun),
                       WhatsNew.shouldOpen(hasShownFirstRun: settings.hasShownFirstRun),
                       !ProcessTapPermission.shouldAsk else { return }
                 // Let the window settle first; a Settings link that brought
@@ -164,7 +173,9 @@ struct WhatsNewPresenter: ViewModifier {
                 await openAfterUpdate()
             }
             .onChange(of: tapPermissionShowing) { _, showing in
-                if !showing, !TestHost.isActive, WhatsNew.shouldOpen(hasShownFirstRun: settings.hasShownFirstRun) {
+                if !showing, !TestHost.isActive,
+                   !NewYearCard.claimsLaunch(hasShownFirstRun: settings.hasShownFirstRun),
+                   WhatsNew.shouldOpen(hasShownFirstRun: settings.hasShownFirstRun) {
                     Task { @MainActor in await openAfterUpdate() }
                 }
             }

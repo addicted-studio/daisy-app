@@ -1,0 +1,377 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 Egor Sazanov, addicted. Additional terms: NOTICE.md
+//
+//  NewYearCardView.swift
+//  Daisy
+//
+//  The New Year card's window and the two pictures «Share» saves: a square
+//  and a tall one for stories, drawn here from the same photograph and the
+//  same figures (NewYearCard.swift). The card is paper and ink whatever the
+//  Mac's appearance, like a card that came by post. The photograph is never
+//  cropped or written over.
+//
+
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+// MARK: - Paper and ink
+
+private enum Card {
+    static let paper = Color(red: 1, green: 254 / 255, blue: 252 / 255)
+    static let ink = Color(red: 40 / 255, green: 40 / 255, blue: 36 / 255)
+    static let caption = Color(red: 98 / 255, green: 98 / 255, blue: 93 / 255)
+    static let note = Color(red: 112 / 255, green: 111 / 255, blue: 105 / 255)
+    static let photograph = "NewYearCard2026"
+
+    static func font(_ size: CGFloat, _ weight: CGFloat = 400) -> Font {
+        DaisyBrandFont.font(size: size, weight: weight)
+    }
+}
+
+private struct CardPhotograph: View {
+    let width: CGFloat
+
+    var body: some View {
+        Image(Card.photograph)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .frame(width: width)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - The window
+
+struct NewYearCardSheet: View {
+    let figures: NewYearCard.Figures
+    var copy = NewYearCopy()
+    /// The tallest the window may be on this display; shorter, it scrolls.
+    var maxHeight: CGFloat = .infinity
+    var showsWhatsNewLink = NewYearCard.linksToWhatsNew
+    var openWhatsNew: @MainActor () -> Void = {}
+    var close: @MainActor () -> Void = {}
+
+    static let width: CGFloat = 760
+    static let height: CGFloat = 800
+
+    var body: some View {
+        Group {
+            if maxHeight < Self.height {
+                ScrollView { card }
+            } else {
+                card
+            }
+        }
+        .frame(width: Self.width, height: min(Self.height, maxHeight))
+        .background(Card.paper)
+        .environment(\.colorScheme, .light)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            CardPhotograph(width: Self.width)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(copy.text("title"))
+                    .font(Card.font(56, 600))
+                    .tracking(-0.037 * 56)
+                    .accessibilityAddTraits(.isHeader)
+                Text(copy.text("thanks"))
+                    .font(Card.font(22))
+                    .padding(.top, 6)
+                if figures.isEnough {
+                    HStack(alignment: .top, spacing: 44) {
+                        ForEach(figures.shown) { figure in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(copy.value(figure.kind, figure.value, in: .window))
+                                    .font(Card.font(44, 600))
+                                    .tracking(-0.02 * 44)
+                                Text(copy.caption(figure.kind, figure.value, in: .window))
+                                    .font(Card.font(15))
+                                    .foregroundStyle(Card.caption)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .padding(.top, 30)
+                    Text(copy.text("note"))
+                        .font(Card.font(14))
+                        .foregroundStyle(Card.note)
+                        .padding(.top, 18)
+                } else {
+                    Text(copy.text("quiet"))
+                        .font(Card.font(16))
+                        .lineSpacing(5)
+                        .foregroundStyle(Card.caption)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 28)
+                }
+                Spacer(minLength: 20)
+                HStack(spacing: 12) {
+                    Text(copy.text("signature"))
+                        .font(Card.font(16, 500))
+                    Spacer()
+                    if figures.isEnough {
+                        Menu {
+                            Button(copy.text("square")) { NewYearShare.save(.square, figures: figures, copy: copy) }
+                            Button(copy.text("story")) { NewYearShare.save(.story, figures: figures, copy: copy) }
+                        } label: {
+                            Text(copy.text("share"))
+                                .font(Card.font(15, 500))
+                                .foregroundStyle(Card.ink)
+                                .padding(.horizontal, 20)
+                                .frame(height: 40)
+                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Card.ink.opacity(0.28)))
+                                .contentShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                        .menuStyle(.button)
+                        .buttonStyle(.plain)
+                        .menuIndicator(.hidden)
+                        .fixedSize()
+                    } else if showsWhatsNewLink {
+                        Button(action: openWhatsNew) {
+                            Text(copy.text("whatsNew"))
+                                .font(Card.font(15, 500))
+                                .underline()
+                                .foregroundStyle(Card.ink)
+                                .padding(.horizontal, 8)
+                                .frame(height: 40)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button(action: close) {
+                        Text(copy.text("continue"))
+                            .font(Card.font(15, 500))
+                            .foregroundStyle(Card.paper)
+                            .padding(.horizontal, 22)
+                            .frame(height: 40)
+                            .background(Card.ink, in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut(.defaultAction)
+                }
+            }
+            .foregroundStyle(Card.ink)
+            .padding(.horizontal, 48)
+            .padding(.top, 30)
+            .padding(.bottom, 36)
+            .frame(maxHeight: .infinity, alignment: .top)
+        }
+        .frame(width: Self.width, height: Self.height, alignment: .top)
+    }
+}
+
+// MARK: - The pictures to share
+
+/// «My 2026» with Daisy's mark and name beside it. The mark is the app's
+/// own vector; the name is set in the brand typeface, as on the site.
+private struct SharePictureHeading: View {
+    let copy: NewYearCopy
+    let titleSize: CGFloat
+    let markSize: CGFloat
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 0) {
+            Text(copy.text("myYear"))
+                .font(Card.font(titleSize, 600))
+                .tracking(-0.037 * titleSize)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Spacer(minLength: 24)
+            HStack(spacing: markSize * 0.24) {
+                DaisyMark(size: markSize, tint: Card.ink)
+                Text(verbatim: "Daisy")
+                    .font(Card.font(markSize * 0.92, 600))
+                    .tracking(-0.03 * markSize)
+            }
+            .fixedSize()
+        }
+        .foregroundStyle(Card.ink)
+    }
+}
+
+struct NewYearSharePicture: View {
+    enum Format: String, CaseIterable, Sendable {
+        case square, story
+
+        var size: CGSize {
+            switch self {
+            case .square: CGSize(width: 1080, height: 1080)
+            case .story: CGSize(width: 1080, height: 1920)
+            }
+        }
+    }
+
+    let format: Format
+    let figures: NewYearCard.Figures
+    let copy: NewYearCopy
+
+    var body: some View {
+        Group {
+            switch format {
+            case .square: square
+            case .story: story
+            }
+        }
+        .frame(width: format.size.width, height: format.size.height, alignment: .top)
+        .background(Card.paper)
+        .environment(\.colorScheme, .light)
+    }
+
+    private var square: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            CardPhotograph(width: 1080)
+            VStack(alignment: .leading, spacing: 0) {
+                SharePictureHeading(copy: copy, titleSize: 72, markSize: 50)
+                HStack(alignment: .top, spacing: 56) {
+                    ForEach(figures.shown) { figure in
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(copy.value(figure.kind, figure.value, in: .picture))
+                                .font(Card.font(96, 600))
+                                .tracking(-0.03 * 96)
+                                .lineLimit(1)
+                            Text(copy.caption(figure.kind, figure.value, in: .picture))
+                                .font(Card.font(32))
+                                .foregroundStyle(Card.caption)
+                                .lineLimit(1)
+                        }
+                        .fixedSize()
+                    }
+                }
+                .padding(.top, 44)
+            }
+            .foregroundStyle(Card.ink)
+            .padding(.horizontal, 72)
+            .padding(.top, 60)
+        }
+    }
+
+    /// Nothing below 1580: the bottom of a story is the app's own controls.
+    private var story: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SharePictureHeading(copy: copy, titleSize: 96, markSize: 56)
+                .padding(.horizontal, 100)
+                .padding(.top, 250)
+            CardPhotograph(width: 1080)
+                .padding(.top, 56)
+            VStack(spacing: 0) {
+                ForEach(figures.shown) { figure in
+                    HStack(alignment: .firstTextBaseline, spacing: 24) {
+                        Text(copy.value(figure.kind, figure.value, in: .picture))
+                            .font(Card.font(128, 600))
+                            .tracking(-0.03 * 128)
+                            .lineLimit(1)
+                            .foregroundStyle(Card.ink)
+                        Spacer(minLength: 0)
+                        Text(copy.caption(figure.kind, figure.value, in: .picture))
+                            .font(Card.font(40))
+                            .foregroundStyle(Card.caption)
+                            .lineLimit(1)
+                    }
+                    .frame(height: 140)
+                }
+            }
+            .padding(.horizontal, 100)
+            .padding(.top, 56)
+        }
+    }
+}
+
+@MainActor
+enum NewYearShare {
+    /// The picture as a PNG at its own size in pixels, whatever the display.
+    static func png(_ format: NewYearSharePicture.Format, figures: NewYearCard.Figures,
+                    copy: NewYearCopy = NewYearCopy()) -> Data? {
+        let renderer = ImageRenderer(content: NewYearSharePicture(format: format, figures: figures, copy: copy))
+        renderer.scale = 1
+        renderer.isOpaque = true
+        guard let image = renderer.cgImage else { return nil }
+        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+    }
+
+    /// The Mac's own save window, the name filled in.
+    static func save(_ format: NewYearSharePicture.Format, figures: NewYearCard.Figures, copy: NewYearCopy) {
+        guard let data = png(format, figures: figures, copy: copy) else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.png]
+        panel.canCreateDirectories = true
+        panel.nameFieldStringValue = copy.text("file.\(format.rawValue)") + ".png"
+        panel.begin { answer in
+            guard answer == .OK, let url = panel.url else { return }
+            do {
+                try data.write(to: url, options: .atomic)
+            } catch {
+                NSApp.presentError(error)
+            }
+        }
+    }
+}
+
+// MARK: - Opening it
+
+/// Opens the card once in its season, after the process-tap question (a
+/// sheet of its own) is out of the way, and whenever the Help menu asks.
+struct NewYearCardPresenter: ViewModifier {
+    let settings: AppSettings
+    let tapPermissionShowing: Bool
+    @Bindable private var nav = AppNavigation.shared
+    @State private var presented = false
+    @State private var waiting: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: Binding(
+                get: { presented },
+                set: { shown in
+                    presented = shown
+                    if !shown { nav.showsNewYearCard = false }
+                }
+            )) {
+                NewYearCardSheet(
+                    figures: NewYearCard.figures(days: UsageStats.shared.days),
+                    maxHeight: WhatsNewSheet.heightLimit(under: AppNavigation.mainWindow),
+                    openWhatsNew: { nav.showsWhatsNew = true },
+                    close: { nav.showsNewYearCard = false })
+                    // Here, not in the sheet: drawn in a test, the sheet
+                    // must not write the person's own preferences.
+                    .onAppear { NewYearCard.markSeen() }
+            }
+            .onChange(of: nav.showsNewYearCard, initial: true) { _, wanted in
+                waiting?.cancel()
+                guard wanted else {
+                    presented = false
+                    return
+                }
+                waiting = Task { @MainActor in
+                    guard await SheetQueue.waitUntilClear(), nav.showsNewYearCard else { return }
+                    presented = true
+                }
+            }
+            .task(id: settings.hasShownFirstRun) {
+                guard NewYearCard.claimsLaunch(hasShownFirstRun: settings.hasShownFirstRun),
+                      !ProcessTapPermission.shouldAsk else { return }
+                // Let the window settle first, as «What's New» does.
+                try? await Task.sleep(for: .seconds(1.2))
+                guard !Task.isCancelled else { return }
+                await openAtLaunch()
+            }
+            .onChange(of: tapPermissionShowing) { _, showing in
+                if !showing, NewYearCard.claimsLaunch(hasShownFirstRun: settings.hasShownFirstRun),
+                   !NewYearCard.settledThisLaunch {
+                    Task { @MainActor in await openAtLaunch() }
+                }
+            }
+    }
+
+    private func openAtLaunch() async {
+        if await SheetQueue.waitForNoPanel(),
+           // Opened from Help meanwhile: seen already.
+           NewYearCard.shouldOpen(hasShownFirstRun: settings.hasShownFirstRun) {
+            nav.showsNewYearCard = true
+        }
+        NewYearCard.settledThisLaunch = true
+    }
+}
