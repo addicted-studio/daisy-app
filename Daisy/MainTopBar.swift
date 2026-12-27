@@ -185,6 +185,12 @@ struct MainTopBarContent: View {
         }
         .frame(height: TopBarMetrics.height)
         .frame(maxWidth: .infinity)
+        // The empty stretches of the bar move the window, as a title bar
+        // does: the bar lies where the title bar was.
+        .background(WindowDragArea())
+        // Above the page: a page's background reaches up under the title
+        // bar (backgrounds ignore the safe area) and would cover the bar.
+        .zIndex(1)
     }
 
     private func row(_ density: TopBarDensity) -> some View {
@@ -267,8 +273,8 @@ private struct BrandCapsule: View {
                 .foregroundStyle(Color.daisyTextPrimary)
                 .padding(.horizontal, 14)
                 .frame(height: TopBarMetrics.controlHeight)
-                .background(TopBarSurface(shape: Capsule(style: .continuous)))
-                .contentShape(Capsule(style: .continuous))
+                .background(TopBarSurface(shape: Capsule()))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .help("About Daisy")
@@ -310,7 +316,7 @@ private struct SectionMenu: View {
         }
         .padding(3)
         .frame(height: TopBarMetrics.controlHeight)
-        .background(TopBarSurface(shape: Capsule(style: .continuous), hovers: false))
+        .background(TopBarSurface(shape: Capsule(), hovers: false))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Sections"))
         .accessibilityAddTraits(.isTabBar)
@@ -343,13 +349,13 @@ private struct SectionMenuItem: View {
             .padding(.horizontal, showsTitle ? 12 : 9)
             .frame(maxHeight: .infinity)
             .background(
-                Capsule(style: .continuous)
+                Capsule()
                     .fill(isSelected ? Color.daisySidebarSelection : Color.clear)
             )
-            .contentShape(Capsule(style: .continuous))
+            .contentShape(Capsule())
             // Nothing lights on the selected item: a second highlight
             // reads as a second selection.
-            .daisyHover(Capsule(style: .continuous), isEnabled: !isSelected, overContent: false)
+            .daisyHover(Capsule(), isEnabled: !isSelected, overContent: false)
         }
         .buttonStyle(.plain)
         .onHover { inside in
@@ -526,11 +532,11 @@ private struct UpdateCapsule: View {
             .frame(minWidth: TopBarMetrics.controlHeight)
             .frame(height: TopBarMetrics.controlHeight)
             .background(
-                Capsule(style: .continuous)
+                Capsule()
                     .fill(Color.daisyUpdateBadge)
-                    .daisyHover(Capsule(style: .continuous), isEnabled: !isDownloading, ink: .white)
+                    .daisyHover(Capsule(), isEnabled: !isDownloading, ink: .white)
             )
-            .contentShape(Capsule(style: .continuous))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .disabled(isDownloading)
@@ -583,8 +589,8 @@ private struct RecordControls: View {
             .padding(.horizontal, showsWords ? 14 : 0)
             .frame(minWidth: TopBarMetrics.controlHeight)
             .frame(height: TopBarMetrics.controlHeight)
-            .background(TopBarSurface(shape: Capsule(style: .continuous)))
-            .contentShape(Capsule(style: .continuous))
+            .background(TopBarSurface(shape: Capsule()))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .help("Stop & save")
@@ -610,5 +616,29 @@ private struct RecordControls: View {
         .fixedSize()
         .help("More")
         .accessibilityLabel(Text("More"))
+    }
+}
+
+// MARK: - Moving the window
+
+/// The bar's background: drag it to move the window, double-click it for
+/// what the system does on a title bar's double click.
+private struct WindowDragArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Handle() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    final class Handle: NSView {
+        override func mouseDown(with event: NSEvent) {
+            guard let window else { return }
+            guard event.clickCount == 2 else {
+                window.performDrag(with: event)
+                return
+            }
+            switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+            case "None": break
+            case "Minimize": window.performMiniaturize(nil)
+            default: window.performZoom(nil)
+            }
+        }
     }
 }
