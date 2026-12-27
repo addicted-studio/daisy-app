@@ -622,6 +622,8 @@ private struct TrafficLightsOnTheBar: NSViewRepresentable {
         private static let leading: CGFloat = 19
         private var observers: [NSObjectProtocol] = []
         private var placing = false
+        /// The title bar's own painting views and the watch on each.
+        private var watched: [(view: NSView, watch: NSKeyValueObservation)] = []
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
@@ -671,12 +673,19 @@ private struct TrafficLightsOnTheBar: NSViewRepresentable {
             frame.origin.y = frameView.isFlipped ? 0 : frameView.bounds.height - height
             if container.frame != frame { container.frame = frame }
             // The title bar paints nothing of its own: only the buttons
-            // show. Its background and decoration views are made clear
-            // rather than hidden — `isHidden` is the switch the system
-            // itself flips (a page scrolled under the title bar).
+            // show. The system shows its background view again by itself
+            // (a page scrolled under the title bar), so each such view is
+            // watched and hidden again.
             let titlebar = window.standardWindowButton(.closeButton)?.superview
-            for view in container.subviews where view !== titlebar && view.alphaValue != 0 {
-                view.alphaValue = 0
+            for view in container.subviews where view !== titlebar {
+                if !view.isHidden { view.isHidden = true }
+                if !watched.contains(where: { $0.view === view }) {
+                    let watch = view.observe(\.isHidden) { [weak self] view, _ in
+                        guard !view.isHidden else { return }
+                        DispatchQueue.main.async { self?.place() }
+                    }
+                    watched.append((view, watch))
+                }
             }
             if !window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = true }
             if window.titlebarSeparatorStyle != .none { window.titlebarSeparatorStyle = .none }

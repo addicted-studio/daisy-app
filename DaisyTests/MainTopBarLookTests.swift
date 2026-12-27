@@ -257,7 +257,7 @@ struct MainTopBarLookTests {
             notes.append("titlebarAppearsTransparent: \(window.titlebarAppearsTransparent)")
             // Nothing but the buttons' own view may paint in the title bar.
             let titlebar = window.standardWindowButton(.closeButton)?.superview
-            #expect(container.subviews.allSatisfy { $0 === titlebar || $0.isHidden || $0.alphaValue == 0 })
+            #expect(container.subviews.allSatisfy { $0 === titlebar || $0.isHidden })
         }
         // A click on the green button's place still belongs to the title bar.
         let onLights = frameView.hitTest(frameView.convert(NSPoint(x: 72, y: window.frame.height - 26), from: nil))
