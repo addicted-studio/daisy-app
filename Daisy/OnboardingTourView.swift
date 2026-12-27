@@ -551,100 +551,249 @@ private struct MeetingScene: View {
     }
 }
 
-// MARK: - 8 Models
+// MARK: - 8 Where to transcribe
 
+/// «Где расшифровывать?» (Egor 27.12): two cards, a click picks and moves
+/// on. «В облаке» leads to the one consent (a subscriber) or to the
+/// subscription (anyone else) — `OnboardingTourController.choosePlace`.
 private struct ModelsScene: View {
     @Bindable private var tour = OnboardingTourController.shared
-    @Bindable private var whisper = WhisperEngine.shared
+
+    var body: some View {
+        switch tour.cloud {
+        case .choosing:
+            PlaceChoiceScene()
+        case .checking:
+            SceneColumn {
+                TourHeading(text: OnboardingCopy.text(.placeTitle))
+                ProgressView().controlSize(.small)
+            }
+        case .consent(let features):
+            CloudConsentScene(features: features)
+        case .subscription:
+            CloudSubscribeScene()
+        case .unavailable:
+            SceneColumn {
+                TourHeading(text: OnboardingCopy.text(.cloudUnavailableTitle))
+                TourLine(text: OnboardingCopy.text(.cloudUnavailableLine))
+                Button(OnboardingCopy.text(.next)) { tour.stayOnThisMac() }
+                    .buttonStyle(.tourPrimary)
+                    .keyboardShortcut(.defaultAction)
+                    .padding(.top, 8)
+            }
+        }
+    }
+}
+
+private struct PlaceChoiceScene: View {
+    @Bindable private var tour = OnboardingTourController.shared
+    @State private var picked: OnboardingTour.Place?
+
+    var body: some View {
+        let lowMemory = tour.cloudHooks.isLowMemory
+        SceneColumn {
+            TourHeading(text: OnboardingCopy.text(.placeTitle))
+            TourLine(text: OnboardingCopy.text(lowMemory ? .placeLineLowMemory : .placeLine))
+            HStack(alignment: .top, spacing: 12) {
+                PlaceCard(title: OnboardingCopy.text(.placeMacTitle),
+                          badge: nil,
+                          pros: [OnboardingCopy.text(.placeMacStays), OnboardingCopy.text(.placeMacOffline)],
+                          cons: [OnboardingCopy.text(lowMemory ? .placeMacLate : .placeMacLoad)],
+                          price: OnboardingCopy.text(.placeMacPrice),
+                          isPicked: picked == .thisMac) { pick(.thisMac) }
+                PlaceCard(title: OnboardingCopy.text(.placeCloudTitle),
+                          badge: lowMemory ? OnboardingCopy.text(.placeCloudAdvised) : nil,
+                          pros: [OnboardingCopy.text(.placeCloudAnyMac),
+                                 OnboardingCopy.text(lowMemory ? .placeCloudFaster : .placeCloudNoLoad)],
+                          cons: [OnboardingCopy.text(.placeCloudLeaves), OnboardingCopy.text(.placeCloudOnline)],
+                          price: OnboardingCopy.placeCloudPrice(tour.cloudHooks.priceLine()),
+                          isPicked: picked == .cloud) { pick(.cloud) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 6)
+            // «Пропустить» is this Mac: nothing leaves it unasked.
+            Button(OnboardingCopy.text(.skipStep)) { pick(.thisMac) }
+                .buttonStyle(.tourGhost)
+                .padding(.top, 6)
+        }
+    }
+
+    /// The card lights up, then the tour moves on (as on «Ты»).
+    private func pick(_ place: OnboardingTour.Place) {
+        guard picked == nil else { return }
+        picked = place
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            OnboardingTourController.shared.choosePlace(place)
+        }
+    }
+}
+
+/// A card of «Где расшифровывать?»: `TourCard`'s look, with what speaks
+/// for the place, what against, and what it costs.
+private struct PlaceCard: View {
+    let title: String
+    let badge: String?
+    let pros: [String]
+    let cons: [String]
+    let price: String
+    var isPicked = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Text(title)
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(Color.daisyTextPrimary)
+                    if let badge {
+                        Text(badge)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.daisyAccent)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .overlay(Capsule().strokeBorder(Color.daisyAccent, lineWidth: 1))
+                    }
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(pros, id: \.self) { row("plus", $0, Color.daisyTextPrimary) }
+                    ForEach(cons, id: \.self) { row("minus", $0, Color.daisyTextSecondary) }
+                }
+                Spacer(minLength: 0)
+                Text(price)
+                    .font(.caption)
+                    .foregroundStyle(Color.daisyTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(14)
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .background(Color.daisyBgSidebar, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(isPicked ? Color.daisyAccent : Color.daisyDivider, lineWidth: isPicked ? 1.5 : 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func row(_ symbol: String, _ text: String, _ color: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: symbol)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color.daisyTextSecondary)
+                .frame(width: 10)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// «Отправлять звук в облако?»: one yes for meetings and dictation. The
+/// words are `TourCloudCopy.consentLines`; who receives the audio is in
+/// the policy the screen links to.
+private struct CloudConsentScene: View {
+    let features: Set<TourCloudFeature>
+    @Bindable private var tour = OnboardingTourController.shared
 
     var body: some View {
         SceneColumn {
-            TourHeading(text: OnboardingCopy.text(.modelsTitle))
-            TourLine(text: OnboardingCopy.text(.modelsLine))
-            modelRow
-            ImprovementConsentRow()
-                .frame(maxWidth: 460)
-            HStack(spacing: 10) {
-                if tour.modelsReady {
-                    Button(OnboardingCopy.text(.next)) { tour.next() }
-                        .buttonStyle(.tourPrimary)
-                        .keyboardShortcut(.defaultAction)
-                } else {
-                    // Never parked here (no network, no disk): the model
-                    // finishes in the background, the first recording waits.
-                    Button(OnboardingCopy.text(.skipStep)) { tour.next() }
-                        .buttonStyle(.tourGhost)
+            TourHeading(text: OnboardingCopy.text(.cloudConsentTitle))
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(TourCloudCopy.consentLines(features), id: \.self) { line in
+                    Text(line)
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, 6)
-        }
-    }
-
-    /// One state from the one preparation — begun at launch on a fresh
-    /// install, or on «Ты» — shown once: a ready model needs no wait here.
-    private var status: TourModelStatus { tour.modelStatus }
-
-    private var fraction: Double {
-        switch status {
-        case .ready: 1
-        case .downloading(let progress): progress
-        default: 0
-        }
-    }
-
-    /// The prototype's `.dl` row: name, size, a bar.
-    private var modelRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(OnboardingCopy.text(.modelsStandard))
-                    .font(.callout)
-                Spacer(minLength: 8)
-                Group {
-                    switch status {
-                    case .downloading(let progress):
-                        Text("\(Int(progress * Double(whisper.activeModelSizeMB))) / \(whisper.activeModelSizeMB) MB")
-                    case .ready:
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.daisySuccess)
-                    default:
-                        Text(verbatim: "\(whisper.activeModelSizeMB) MB")
-                    }
-                }
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(Color.daisyTextSecondary)
-            }
-            ProgressView(value: fraction)
-                .progressViewStyle(.linear)
-                .tint(Color.daisyAccent)
-            switch status {
-            case .preparing(let stage):
-                Text(stage)
-                    .font(.caption)
-                    .foregroundStyle(Color.daisyTextSecondary)
-            case .failed(let error):
+            .padding(14)
+            .frame(maxWidth: 460, alignment: .leading)
+            .background(Color.daisyBgSidebar, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.daisyDivider, lineWidth: 1))
+            TourLine(text: CloudCopy.text("You can stop this in Settings at any time"))
+            Link(CloudCopy.text("Privacy policy"), destination: CloudTranscriptionClient.policyURL)
+                .font(.callout)
+            if let error = tour.cloudError {
                 Text(error)
                     .font(.caption)
                     .foregroundStyle(Color.daisyWarningText)
                     .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-                Button("Download and check") { tour.retryPreparation() }
-                    .controlSize(.small)
-            default:
-                EmptyView()
             }
-            // Something optional (speech detection) didn't come down: said
-            // beside the state, not in place of a failure.
-            if case .failed = status {} else if let notice = tour.preparation.notice {
-                Text(notice)
+            HStack(spacing: 10) {
+                Button(CloudCopy.text("Not now")) { tour.declineCloud() }
+                    .buttonStyle(.tourGhost)
+                Button(CloudCopy.text("Send audio")) { tour.agreeToCloud() }
+                    .buttonStyle(.tourPrimary)
+                if tour.isAgreeingToCloud { ProgressView().controlSize(.small) }
+            }
+            .disabled(tour.isAgreeingToCloud)
+            .padding(.top, 8)
+        }
+    }
+}
+
+/// «Облако входит в Подписку Daisy», for someone not signed in or without
+/// the subscription. «Оформить подписку» is the paywall's own way in
+/// (`WhatsNewPurchase`): the question about sending text, signing in, the
+/// payment page in the browser. Then the tour goes on and this Mac
+/// transcribes; the consent comes once the payment is seen (`CloudIntent`).
+private struct CloudSubscribeScene: View {
+    @Bindable private var tour = OnboardingTourController.shared
+    @Bindable private var store = DaisyAccountStore.shared
+    @State private var purchase = WhatsNewPurchase()
+
+    private let plan = DaisyAccountStore.Plan.month
+
+    var body: some View {
+        SceneColumn {
+            TourHeading(text: OnboardingCopy.text(.cloudSubscribeTitle))
+            TourLine(text: OnboardingCopy.cloudSubscribeLine(tour.cloudHooks.priceLine()))
+            if let error = purchase.error {
+                Text(error)
                     .font(.caption)
-                    .foregroundStyle(Color.daisyTextSecondary)
+                    .foregroundStyle(Color.daisyWarningText)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            HStack(spacing: 10) {
+                Button(OnboardingCopy.text(.cloudSubscribeStay)) { tour.stayOnThisMac() }
+                    .buttonStyle(.tourGhost)
+                Button(String(localized: "daisySubscription.subscribe", defaultValue: "Subscribe")) {
+                    follow(purchase.subscribe(plan: plan, store: store, openSettings: {}))
+                }
+                .buttonStyle(.tourPrimary)
+                if purchase.isWorking { ProgressView().controlSize(.small) }
+            }
+            .disabled(purchase.isWorking)
+            .padding(.top, 8)
         }
-        .padding(14)
-        .frame(maxWidth: 460)
-        .background(Color.daisyBgSidebar, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.daisyDivider, lineWidth: 1))
+        .onDisappear { purchase.cancel() }
+        // What the click still needs is asked here, as in «What's New».
+        .daisySendTextQuestion(isPresented: Binding(get: { purchase.step == .consent }, set: { _ in }),
+                               onCancel: { purchase.dismissed(.consent) }) {
+            follow(purchase.consentGiven(plan: plan, store: store, openSettings: {}))
+        }
+        .sheet(isPresented: Binding(get: { purchase.step == .signIn },
+                                    set: { shown in if !shown { purchase.dismissed(.signIn) } })) {
+            DaisySignInSheet(store: store, purpose: .subscribe) {
+                follow(purchase.signedIn(plan: plan, store: store, openSettings: {}))
+            }
+        }
+    }
+
+    /// A click that ended with nothing more to ask and nothing failed: the
+    /// payment page is open, or the account turned out to be subscribed.
+    private func follow(_ click: Task<Void, Never>?) {
+        guard let click else { return }
+        Task { @MainActor in
+            await click.value
+            guard !Task.isCancelled, purchase.step == nil, purchase.error == nil else { return }
+            tour.subscriptionStarted()
+        }
     }
 }
 
@@ -659,6 +808,7 @@ private struct DoneScene: View {
                 .padding(.bottom, 6)
             TourHeading(text: OnboardingCopy.text(.doneTitle))
             TourLine(text: OnboardingCopy.doneLine(tour.daisyKey))
+            DoneModelLine()
             HStack(spacing: 10) {
                 Button(OnboardingCopy.text(.doneOpen)) { tour.finish() }
                     .buttonStyle(.tourPrimary)
@@ -667,6 +817,52 @@ private struct DoneScene: View {
                     .buttonStyle(.tourGhost)
             }
             .padding(.top, 8)
+            // Asked on the tour's last step (it stood on the models step).
+            ImprovementConsentRow()
+                .frame(maxWidth: 460)
+                .padding(.top, 10)
         }
+    }
+}
+
+/// Where the standard speech model is, in one line — what the models step
+/// showed with a bar until 27.12. Nothing once it is ready. «Открыть
+/// Daisy» never waits for it: the rest comes down in the background and
+/// the first recording waits (`OnboardingTourController.finishModels`).
+private struct DoneModelLine: View {
+    @Bindable private var tour = OnboardingTourController.shared
+    @Bindable private var whisper = WhisperEngine.shared
+
+    var body: some View {
+        switch tour.modelStatus {
+        case .downloading(let progress):
+            progressLine(OnboardingCopy.doneModelDownloading(
+                doneMB: Int(progress * Double(whisper.activeModelSizeMB)), totalMB: whisper.activeModelSizeMB))
+        case .preparing(let stage) where !whisper.isReady:
+            progressLine(stage)
+        case .failed(let error):
+            VStack(spacing: 6) {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(Color.daisyWarningText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                Button("Download and check") { tour.retryPreparation() }
+                    .controlSize(.small)
+            }
+            .frame(maxWidth: 420)
+        default:
+            EmptyView()
+        }
+    }
+
+    private func progressLine(_ text: String) -> some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text(text).monospacedDigit()
+        }
+        .font(.caption)
+        .foregroundStyle(Color.daisyTextSecondary)
     }
 }

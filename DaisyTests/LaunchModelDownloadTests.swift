@@ -252,7 +252,7 @@ struct LaunchModelDownloadOwnerTests {
         models.open()
     }
 
-    @Test("A model already ready when the step comes: the step is done, nothing prepared again")
+    @Test("A model already ready when the step comes: nothing prepared again")
     func readyNeedsNoWait() async {
         let models = FakeTourModels()
         models.open()
@@ -266,7 +266,10 @@ struct LaunchModelDownloadOwnerTests {
         #expect(tour.tour.step == .models)
         tour.modelsStepEntered()
         await settle()
-        #expect(tour.tour.isStepDone)
+        // The step is the choice of where to transcribe now (27.12): the
+        // model's readiness no longer finishes it.
+        #expect(tour.modelsReady)
+        #expect(!tour.tour.isStepDone)
         #expect(models.prepares == 1)
     }
 

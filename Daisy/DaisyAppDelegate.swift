@@ -79,6 +79,9 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
         // changing, asks the summary provider again.
         DaisyAccountStore.shared.onChange = {
             Task { @MainActor in await Summarizer.shared.refreshAvailability() }
+            // «В облаке» picked in the tour before there was a subscription:
+            // now that the account changed, the consent may be due.
+            CloudIntent.check()
         }
         // Paid for from Settings → AI: that is a yes to writing summaries
         // on the subscription, so «Summaries are written by» moves to it.

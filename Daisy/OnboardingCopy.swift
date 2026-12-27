@@ -93,16 +93,54 @@ enum OnboardingCopy {
         case meetingRecording = "tour.meeting.recording"
         case meetingDone = "tour.meeting.done"
 
-        // 8 Models
-        case modelsTitle = "tour.models.title"
-        case modelsLine = "tour.models.line"
-        case modelsStandard = "tour.models.standard"
+        // 8 Where to transcribe (27.12). The step keeps the raw value
+        // «models» of the one that stood here, so the keys keep the prefix.
+        case placeTitle = "tour.models.where.title"
+        case placeLine = "tour.models.where.line"
+        /// On a Mac with 8 GB, in place of `placeLine`.
+        case placeLineLowMemory = "tour.models.where.lineLowMemory"
+        case placeMacTitle = "tour.models.mac.title"
+        case placeMacStays = "tour.models.mac.stays"
+        case placeMacOffline = "tour.models.mac.offline"
+        case placeMacLoad = "tour.models.mac.load"
+        /// On a Mac with 8 GB, in place of `placeMacLoad`.
+        case placeMacLate = "tour.models.mac.late"
+        case placeMacPrice = "tour.models.mac.price"
+        case placeCloudTitle = "tour.models.cloud.title"
+        case placeCloudAnyMac = "tour.models.cloud.anyMac"
+        case placeCloudNoLoad = "tour.models.cloud.noLoad"
+        /// On a Mac with 8 GB, in place of `placeCloudNoLoad`.
+        case placeCloudFaster = "tour.models.cloud.faster"
+        case placeCloudLeaves = "tour.models.cloud.leaves"
+        case placeCloudOnline = "tour.models.cloud.online"
+        /// «Подписка Daisy. %@» — %@ is the trial and the price, or the price.
+        case placeCloudPrice = "tour.models.cloud.price"
+        /// The mark on the cloud card on a Mac with 8 GB.
+        case placeCloudAdvised = "tour.models.cloud.advised"
+
+        // 8, «В облаке» for a subscriber: the one consent
+        case cloudConsentTitle = "tour.models.consent.title"
+        case cloudConsentMeetings = "tour.models.consent.meetings"
+        case cloudConsentDictation = "tour.models.consent.dictation"
+
+        // 8, «В облаке» without the subscription
+        case cloudSubscribeTitle = "tour.models.subscribe.title"
+        /// «%@. Пока расшифровываю на этом Маке» — %@ as in `placeCloudPrice`.
+        case cloudSubscribeLine = "tour.models.subscribe.line"
+        case cloudSubscribeStay = "tour.models.subscribe.stay"
+
+        // 8, a subscriber whose cloud the server didn't give
+        case cloudUnavailableTitle = "tour.models.unavailable.title"
+        case cloudUnavailableLine = "tour.models.unavailable.line"
 
         // 9 Done
         case doneTitle = "tour.done.title"
         /// %@ is the Daisy key.
         case doneLine = "tour.done.line"
         case doneOpen = "tour.done.open"
+        /// «Модель речи скачивается: %1$lld из %2$lld МБ» — what the models
+        /// step used to wait for, in one line.
+        case doneModelDownloading = "tour.done.modelDownloading"
 
         /// The step this line belongs to; nil for the lines every step shares.
         var step: OnboardingTour.Step? {
@@ -115,7 +153,8 @@ enum OnboardingCopy {
         var isFormat: Bool {
             switch self {
             case .holdKey, .dictationBubble, .stylePlaceholder, .styleBubble,
-                 .styleCounter, .daisyKeyBubble, .doneLine: true
+                 .styleCounter, .daisyKeyBubble, .doneLine,
+                 .placeCloudPrice, .cloudSubscribeLine, .doneModelDownloading: true
             default: false
             }
         }
@@ -153,6 +192,13 @@ enum OnboardingCopy {
     static func styleBubble(_ choice: HotkeyChoice) -> String { format(.styleBubble, keyName(choice)) }
     static func daisyKeyBubble(_ choice: HotkeyChoice) -> String { format(.daisyKeyBubble, keyName(choice)) }
     static func doneLine(_ choice: HotkeyChoice) -> String { format(.doneLine, keyName(choice)) }
+
+    static func placeCloudPrice(_ priceLine: String) -> String { format(.placeCloudPrice, priceLine) }
+    static func cloudSubscribeLine(_ priceLine: String) -> String { format(.cloudSubscribeLine, priceLine) }
+
+    static func doneModelDownloading(doneMB: Int, totalMB: Int) -> String {
+        format(.doneModelDownloading, Int64(min(doneMB, totalMB)), Int64(totalMB))
+    }
 
     static func styleCounter(words: Int, threshold: Int) -> String {
         format(.styleCounter, Int64(min(words, threshold)), Int64(threshold))

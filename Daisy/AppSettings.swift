@@ -2123,6 +2123,11 @@ final class AppSettings {
     nonisolated static let k_tourStep = "daisy.tour.step"
     nonisolated static let k_tourPath = "daisy.tour.path"
     nonisolated static let k_tourAccessibilityAsked = "daisy.tour.accessibilityAsked"
+    /// «В облаке» was picked in the tour by someone without the
+    /// subscription (or the server gave nothing yet): once the subscription
+    /// is there, the consent is asked one time (`CloudIntent`). Outlives
+    /// the tour, unlike the three keys above.
+    nonisolated static let k_cloudWantedInTour = "daisy.cloud.wantedInTour"
     private static let k_hasSeenAcousticLoopbackExplainer =
         "daisy.hasSeenAcousticLoopbackExplainer"
     private static let k_autoSendNotion = "daisy.autoSendNotion"

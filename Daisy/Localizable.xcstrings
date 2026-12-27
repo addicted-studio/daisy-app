@@ -5006,6 +5006,23 @@
         }
       }
     },
+    "tour.done.modelDownloading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the speech model: %1$lld of %2$lld MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель речи скачивается: %1$lld из %2$lld МБ"
+          }
+        }
+      }
+    },
     "tour.done.open" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5278,53 +5295,427 @@
         }
       }
     },
-    "tour.models.line" : {
+    "tour.models.cloud.advised" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "600 MB, once. After that I don’t need the internet"
+            "value" : "My pick"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "600 МБ, один раз. Потом интернет мне не нужен"
+            "value" : "Советую"
           }
         }
       }
     },
-    "tour.models.standard" : {
+    "tour.models.cloud.anyMac" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard model — meetings and dictation"
+            "value" : "No powerful Mac needed"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стандартная модель — встречи и диктовка"
+            "value" : "Не нужен мощный Мак"
           }
         }
       }
     },
-    "tour.models.title" : {
+    "tour.models.cloud.faster" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I’ll download the speech model"
+            "value" : "A server does it faster"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скачаю модель речи"
+            "value" : "На сервере выйдет быстрее"
+          }
+        }
+      }
+    },
+    "tour.models.cloud.leaves" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio goes to a server and is deleted after transcription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук уходит на сервер, после расшифровки удаляется"
+          }
+        }
+      }
+    },
+    "tour.models.cloud.noLoad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription puts no load on the Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расшифровка не нагружает Мак"
+          }
+        }
+      }
+    },
+    "tour.models.cloud.online" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs the internet. Offline, the Mac transcribes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен интернет. Без сети расшифрует Мак"
+          }
+        }
+      }
+    },
+    "tour.models.cloud.price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy Subscription. %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка Daisy. %@"
+          }
+        }
+      }
+    },
+    "tour.models.cloud.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the cloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В облаке"
+          }
+        }
+      }
+    },
+    "tour.models.consent.dictation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictation audio goes out while you hold the key and isn’t kept on the server"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук диктовки уходит, пока ты держишь клавишу, и на сервере не хранится"
+          }
+        }
+      }
+    },
+    "tour.models.consent.meetings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeting audio goes to Daisy’s cloud and on to our speech recognition partner. It is deleted after transcription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук встречи уходит в облако Daisy и передаётся нашему партнёру по распознаванию речи. После расшифровки он удаляется"
+          }
+        }
+      }
+    },
+    "tour.models.consent.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send audio to the cloud?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять звук в облако?"
+          }
+        }
+      }
+    },
+    "tour.models.mac.late" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transcript comes after the meeting, and not right away"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Транскрипт появится после встречи, и не сразу"
+          }
+        }
+      }
+    },
+    "tour.models.mac.load" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Mac transcribes a long meeting itself, which is heavy work for it"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длинную встречу Мак расшифровывает сам, это его нагружает"
+          }
+        }
+      }
+    },
+    "tour.models.mac.offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works without the internet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает без интернета"
+          }
+        }
+      }
+    },
+    "tour.models.mac.price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатно"
+          }
+        }
+      }
+    },
+    "tour.models.mac.stays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio stays on the Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звук не покидает Мак"
+          }
+        }
+      }
+    },
+    "tour.models.mac.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Маке"
+          }
+        }
+      }
+    },
+    "tour.models.subscribe.line" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. For now I transcribe on this Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Пока расшифровываю на этом Маке"
+          }
+        }
+      }
+    },
+    "tour.models.subscribe.stay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay on this Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаться на этом Маке"
+          }
+        }
+      }
+    },
+    "tour.models.subscribe.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cloud comes with the Daisy Subscription"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облако входит в Подписку Daisy"
+          }
+        }
+      }
+    },
+    "tour.models.unavailable.line" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For now I transcribe on this Mac. I’ll ask again when the cloud is there"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока расшифровываю на этом Маке. Спрошу ещё раз, когда облако появится"
+          }
+        }
+      }
+    },
+    "tour.models.unavailable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cloud isn’t answering yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облако пока не отвечает"
+          }
+        }
+      }
+    },
+    "tour.models.where.line" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meetings and dictation can be set separately later"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встречи и диктовку потом можно настроить по отдельности"
+          }
+        }
+      }
+    },
+    "tour.models.where.lineLowMemory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac has 8 GB of memory, so transcription takes a while. Meetings and dictation can be set separately later"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Маке 8 ГБ памяти, расшифровка идёт долго. Встречи и диктовку потом можно настроить по отдельности"
+          }
+        }
+      }
+    },
+    "tour.models.where.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where should I transcribe?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где расшифровывать?"
           }
         }
       }

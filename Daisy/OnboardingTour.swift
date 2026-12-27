@@ -22,6 +22,10 @@
 //     did: `hasShownFirstRun`, «What's New» marked seen, the window grown
 //     to the shell's floor.
 //
+//  Step 8 asks where to transcribe — this Mac or the cloud (Egor 27.12);
+//  what stands behind its cloud branch is in OnboardingCloudChoice.swift.
+//  The speech model it used to wait for comes down in the background.
+//
 //  Calendar, the processing plan, the summary provider and templates are
 //  no longer asked here — they move to contextual tips (package E).
 //
@@ -44,8 +48,19 @@ nonisolated struct OnboardingTour: Equatable, Sendable {
         case daisyKey
         /// Full path only.
         case meeting
+        /// «Где расшифровывать?» (Egor 27.12): this Mac or the cloud. Until
+        /// then the step showed the standard model coming down, hence the
+        /// name and the raw value — kept, so a tour saved on the old step
+        /// resumes on the choice. The model still comes down in the
+        /// background; «Готово» says where it is.
         case models
         case done
+    }
+
+    /// The pick on «Где расшифровывать?». «Пропустить» is `thisMac`.
+    enum Place: String, Sendable {
+        case thisMac
+        case cloud
     }
 
     /// The pick on «Ты»: what Daisy is for. Not an app mode — it only
@@ -70,8 +85,6 @@ nonisolated struct OnboardingTour: Equatable, Sendable {
         case noteSaved
         /// The demo or the person's own recording is on screen.
         case meetingShown
-        /// The standard model is downloaded and checked.
-        case modelsReady
     }
 
     private(set) var step: Step
@@ -106,7 +119,6 @@ nonisolated struct OnboardingTour: Equatable, Sendable {
         case .passageRead: .style
         case .noteSaved: .daisyKey
         case .meetingShown: .meeting
-        case .modelsReady: .models
         }
     }
 
@@ -133,6 +145,14 @@ nonisolated struct OnboardingTour: Equatable, Sendable {
     mutating func choosePath(_ path: Path) {
         guard step == .you else { return }
         self.path = path
+        next()
+    }
+
+    /// A card on «Где расшифровывать?», or what its cloud branch ended in
+    /// (the consent answered, «Остаться на этом Маке»): the tour moves on.
+    /// What the pick turns on is the controller's (`choosePlace`).
+    mutating func placeChosen() {
+        guard step == .models else { return }
         next()
     }
 
@@ -341,6 +361,16 @@ final class OnboardingTourController {
     /// A key is held and Daisy is listening — the bubble says «Слушаю…».
     private(set) var isListening = false
     private(set) var meeting: MeetingPhase = .choosing
+    /// «Где расшифровывать?»: the two cards, or what «В облаке» led to.
+    private(set) var cloud: TourCloudPhase = .choosing
+    /// «Отправлять звук» is on its way to the server.
+    private(set) var isAgreeingToCloud = false
+    /// The words of an «Отправлять звук» that didn't go through.
+    private(set) var cloudError: String?
+    /// The account, the server and the switches behind the cloud branch —
+    /// the app's own, or a test's.
+    @ObservationIgnored var cloudHooks: TourCloudHooks = .live
+    @ObservationIgnored private var cloudTask: Task<Void, Never>?
     private(set) var isAskingMeetingAccess = false
     /// The tour already fired the one-shot Accessibility prompt (macOS asks
     /// once; after that only System Settings helps). Persisted.
@@ -462,6 +492,7 @@ final class OnboardingTourController {
         tour = OnboardingTour()
         practiceText = ""
         meeting = .choosing
+        resetCloud()
         isListening = false
         isActive = true
         // The window shows the tour once MainView sees `isActive`; if the
@@ -499,6 +530,9 @@ final class OnboardingTourController {
         isActive = false
         practiceText = ""
         settings?.hasShownFirstRun = true
+        // «В облаке» without a subscription, paid for while the tour was
+        // still up: the consent is asked now, in the app's own window.
+        CloudIntent.check()
     }
 
     /// The model's side of `finish`: skipped or not ready yet, the model
@@ -536,6 +570,117 @@ final class OnboardingTourController {
         // models now (otherwise after the model, `preparationEnded`).
         fetchSpeakerFilesIfWanted()
         enter()
+    }
+
+    // MARK: Where to transcribe
+
+    /// A card on «Где расшифровывать?», or «Пропустить» (this Mac). This
+    /// Mac: the tour moves on, and nothing is sent anywhere. The cloud: a
+    /// subscriber is asked the one consent for meetings and dictation;
+    /// anyone else is told the cloud comes with the subscription, and the
+    /// wish is remembered (`CloudIntent`) so the consent is asked once the
+    /// subscription is there. The task is the server being asked, for the
+    /// tests to wait on.
+    @discardableResult
+    func choosePlace(_ place: OnboardingTour.Place) -> Task<Void, Never>? {
+        // The card's 350 ms can lose to «Пропустить тур».
+        guard isActive, tour.step == .models, cloud == .choosing else { return nil }
+        switch place {
+        case .thisMac:
+            CloudIntent.setWanted(false, defaults: defaults)
+            placeChosen()
+            return nil
+        case .cloud:
+            guard cloudHooks.isSubscribed() else {
+                CloudIntent.setWanted(true, defaults: defaults)
+                cloud = .subscription
+                return nil
+            }
+            return askCloudFeatures()
+        }
+    }
+
+    /// What the server gives this subscriber: the consent for it, or — it
+    /// gave nothing, or didn't answer — this Mac for now, the wish kept.
+    private func askCloudFeatures() -> Task<Void, Never> {
+        cloud = .checking
+        cloudTask?.cancel()
+        let hooks = cloudHooks
+        let task = Task { [weak self] in
+            let features = await hooks.available()
+            guard let self, !Task.isCancelled, self.isActive, self.tour.step == .models,
+                  self.cloud == .checking else { return }
+            if features.isEmpty {
+                CloudIntent.setWanted(true, defaults: self.defaults)
+                self.cloud = .unavailable
+            } else {
+                self.cloud = .consent(features)
+            }
+        }
+        cloudTask = task
+        return task
+    }
+
+    /// «Отправлять звук»: both yeses go to the server and both switches
+    /// turn on (`TourCloudHooks.agree`), then the tour moves on. Refused
+    /// or unanswered, the screen stays and says so.
+    @discardableResult
+    func agreeToCloud() -> Task<Void, Never>? {
+        guard isActive, tour.step == .models, case .consent(let features) = cloud, !isAgreeingToCloud else { return nil }
+        isAgreeingToCloud = true
+        cloudError = nil
+        let hooks = cloudHooks
+        return Task { [weak self] in
+            let agreed = await hooks.agree(features)
+            guard let self else { return }
+            self.isAgreeingToCloud = false
+            guard self.isActive, self.tour.step == .models, case .consent = self.cloud else { return }
+            if agreed {
+                CloudIntent.setWanted(false, defaults: self.defaults)
+                self.placeChosen()
+            } else {
+                self.cloudError = CloudCopy.text("The server didn't answer. Try again")
+            }
+        }
+    }
+
+    /// «Не сейчас» on the consent: this Mac, and the question isn't kept
+    /// for later — it was answered.
+    func declineCloud() {
+        guard isActive, tour.step == .models, case .consent = cloud, !isAgreeingToCloud else { return }
+        CloudIntent.setWanted(false, defaults: defaults)
+        placeChosen()
+    }
+
+    /// «Остаться на этом Маке», or «Дальше» when the cloud didn't answer:
+    /// the tour goes on, this Mac transcribes, the wish stays remembered.
+    func stayOnThisMac() {
+        guard isActive, tour.step == .models, cloud == .subscription || cloud == .unavailable else { return }
+        placeChosen()
+    }
+
+    /// «Оформить подписку» came to its end: the payment page is open in
+    /// the browser (the tour goes on; the consent is asked once the
+    /// payment is seen), or signing in showed a subscription that was
+    /// there all along (the consent is asked now).
+    @discardableResult
+    func subscriptionStarted() -> Task<Void, Never>? {
+        guard isActive, tour.step == .models, cloud == .subscription else { return nil }
+        if cloudHooks.isSubscribed() { return askCloudFeatures() }
+        placeChosen()
+        return nil
+    }
+
+    private func placeChosen() {
+        tour.placeChosen()
+        enter()
+    }
+
+    private func resetCloud() {
+        cloudTask?.cancel()
+        cloudTask = nil
+        cloud = .choosing
+        cloudError = nil
     }
 
     func handle(_ event: OnboardingTour.Event) {
@@ -588,6 +733,9 @@ final class OnboardingTourController {
             meeting = .choosing
         case .models:
             showWidget()
+            resetCloud()
+            // As when this step showed the download: a model that failed
+            // on the way here is tried again by itself.
             modelsStepEntered()
         case .done:
             showWidget()
@@ -614,6 +762,9 @@ final class OnboardingTourController {
             if case .recording = meeting, let session, Self.isCapturing(session) {
                 Task { await session.stop() }
             }
+        case .models:
+            cloudTask?.cancel()
+            cloudTask = nil
         default:
             break
         }
@@ -856,13 +1007,12 @@ final class OnboardingTourController {
     /// The one place the standard model's preparation starts. A preparation
     /// on its way — this one, started in this same turn, or the background
     /// one after «Skip for now» — is reused, never doubled; a model already
-    /// ready finishes the models step at once. True when it started `work`.
+    /// ready starts nothing. True when it started `work`.
     @discardableResult
     func runPreparation(alreadyReady: Bool,
                         _ work: @escaping @MainActor (ModelPreparation) async -> Void) -> Bool {
         guard preparationTask == nil, !preparation.isRunning,
               ModelPreparation.activePreparations == 0, !alreadyReady else {
-            checkModelsReady()
             return false
         }
         let preparation = preparation
@@ -879,7 +1029,6 @@ final class OnboardingTourController {
             finishedDuringPreparation = false
             if let models, !models.isReady(preparation) { models.completeInBackground() }
         }
-        checkModelsReady()
         fetchSpeakerFilesIfWanted()
     }
 
@@ -915,16 +1064,19 @@ final class OnboardingTourController {
         }
     }
 
-    /// The models step came: the preparation begun at launch or on «Ты» is
-    /// shown, a ready model finishes the step at once, a failed one is
-    /// tried again by itself.
+    /// «Где расшифровывать?» came (the models step, until 27.12): the
+    /// preparation begun at launch or on «Ты» goes on, a failed one is
+    /// tried again by itself. Nothing waits for it here any more: it is
+    /// needed whatever the pick (offline, the live transcript, speakers),
+    /// «Готово» says where it is in one line, and `finish` hands what is
+    /// left to the background (`finishModels`).
     func modelsStepEntered() { startPreparation() }
 
-    /// The models step's «Скачать и проверить» after a failure.
+    /// «Скачать и проверить» on «Готово» after a failure.
     func retryPreparation() { startPreparation(userInitiated: true) }
 
-    /// Where the standard model is, for the models step and the line under
-    /// the practice field.
+    /// Where the standard model is, for the line under the practice field
+    /// and the one on «Готово».
     var modelStatus: TourModelStatus {
         var progress: Double?
         if case .downloading(let fraction) = WhisperEngine.shared.state { progress = fraction }
@@ -935,10 +1087,6 @@ final class OnboardingTourController {
 
     var modelsReady: Bool {
         models?.isReady(preparation) ?? false
-    }
-
-    private func checkModelsReady() {
-        if modelsReady { handle(.modelsReady) }
     }
 
     // MARK: Keys and locale

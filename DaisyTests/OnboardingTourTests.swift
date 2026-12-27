@@ -62,6 +62,25 @@ struct OnboardingTourStepsTests {
         #expect(tour.step == .models)
     }
 
+    @Test("«Где расшифровывать?» stands where the models step stood, eighth of nine")
+    func placeStep() {
+        #expect(OnboardingTour.Step.models.rawValue == "models")
+        #expect(OnboardingTour(step: .models, path: .full).number == 8)
+        #expect(OnboardingTour(step: .models, path: .full).total == 9)
+        #expect(OnboardingTour.steps(for: .full).suffix(2) == [.models, .done])
+        #expect(OnboardingTour.steps(for: .dictationOnly).suffix(2) == [.models, .done])
+    }
+
+    @Test("A place is chosen on its own step only, and moves the tour to «Готово»")
+    func placeChosen() {
+        var tour = OnboardingTour(step: .models, path: .full)
+        tour.placeChosen()
+        #expect(tour.step == .done)
+        var early = OnboardingTour(step: .meeting, path: .full)
+        early.placeChosen()
+        #expect(early.step == .meeting)
+    }
+
     @Test("The path is picked on «Ты» only")
     func pathOnlyOnYou() {
         var tour = OnboardingTour(step: .dictation, path: .full)
@@ -101,7 +120,7 @@ struct OnboardingTourEventTests {
     typealias Event = OnboardingTour.Event
 
     static let events: [Event] = [
-        .widgetMoved, .widgetKept, .dictationLanded, .passageRead, .noteSaved, .meetingShown, .modelsReady,
+        .widgetMoved, .widgetKept, .dictationLanded, .passageRead, .noteSaved, .meetingShown,
     ]
 
     @Test("Each event finishes its own step and no other")
@@ -127,7 +146,6 @@ struct OnboardingTourEventTests {
         #expect(OnboardingTour.step(finishedBy: .passageRead) == .style)
         #expect(OnboardingTour.step(finishedBy: .noteSaved) == .daisyKey)
         #expect(OnboardingTour.step(finishedBy: .meetingShown) == .meeting)
-        #expect(OnboardingTour.step(finishedBy: .modelsReady) == .models)
     }
 
     @Test("A step finishes once; moving on resets it")
@@ -204,6 +222,27 @@ struct OnboardingTourResumeTests {
     func stepNotInPath() {
         #expect(OnboardingTour.resumeStep(savedRaw: "meeting", path: .dictationOnly) == .daisyKey)
         #expect(OnboardingTour.resumeStep(savedRaw: "meeting", path: .full) == .meeting)
+    }
+
+    @Test("A tour saved on the old models step resumes on the choice, on either path")
+    func resumeFromOldModelsStep() {
+        for path in [OnboardingTour.Path.full, .dictationOnly] {
+            let d = defaults()
+            d.set("models", forKey: AppSettings.k_tourStep)
+            d.set(path.rawValue, forKey: AppSettings.k_tourPath)
+            let loaded = OnboardingTour.load(from: d)
+            #expect(loaded.step == .models)
+            #expect(loaded.path == path)
+            #expect(!loaded.isStepDone)
+        }
+    }
+
+    @Test("Clearing the tour's snapshot leaves the wish for the cloud")
+    func clearKeepsCloudWish() {
+        let d = defaults()
+        CloudIntent.setWanted(true, defaults: d)
+        OnboardingTour.clear(d)
+        #expect(CloudIntent.isWanted(defaults: d))
     }
 
     @Test("Clearing removes the snapshot")
@@ -395,5 +434,219 @@ struct TourBubbleSkipTests {
         )
         let view = TourBubbleView(content: content)
         #expect(view.pillButtons.map(\.title) == ["Keep it here", "Skip"])
+    }
+}
+
+/// The account, the server and the switches behind «В облаке», faked.
+@MainActor
+final class FakeTourCloud {
+    var subscribed = false
+    var features: Set<TourCloudFeature> = [.meetings, .dictation]
+    var agreeSucceeds = true
+    private(set) var asked = 0
+    private(set) var agreedTo: [Set<TourCloudFeature>] = []
+    var lowMemory = false
+    var price = "$7.99 a month"
+
+    var hooks: TourCloudHooks {
+        TourCloudHooks(
+            isLowMemory: lowMemory,
+            isSubscribed: { [unowned self] in self.subscribed },
+            available: { [unowned self] in
+                self.asked += 1
+                return self.features
+            },
+            agree: { [unowned self] features in
+                self.agreedTo.append(features)
+                return self.agreeSucceeds
+            },
+            priceLine: { [unowned self] in self.price })
+    }
+}
+
+@Suite("Onboarding tour — where to transcribe")
+@MainActor
+struct OnboardingTourPlaceTests {
+    private let scratch = ScratchDefaults("OnboardingTourPlaceTests")
+
+    private func make(_ cloud: FakeTourCloud, at step: OnboardingTour.Step = .models)
+        -> (controller: OnboardingTourController, defaults: UserDefaults) {
+        let defaults = scratch.make()
+        let controller = OnboardingTourController.forTesting(defaults: defaults)
+        controller.cloudHooks = cloud.hooks
+        controller.startForTesting(OnboardingTour(step: step, path: .full))
+        return (controller, defaults)
+    }
+
+    @Test("«На этом Маке»: the tour moves on, nothing is asked, no wish is kept")
+    func thisMac() {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        let (tour, defaults) = make(cloud)
+        CloudIntent.setWanted(true, defaults: defaults)
+        #expect(tour.choosePlace(.thisMac) == nil)
+        #expect(tour.tour.step == .done)
+        #expect(cloud.asked == 0)
+        #expect(cloud.agreedTo.isEmpty)
+        #expect(!CloudIntent.isWanted(defaults: defaults))
+    }
+
+    @Test("A place is picked on its step only")
+    func onlyOnItsStep() {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        let (tour, defaults) = make(cloud, at: .meeting)
+        #expect(tour.choosePlace(.cloud) == nil)
+        #expect(tour.tour.step == .meeting)
+        #expect(tour.cloud == .choosing)
+        #expect(cloud.asked == 0)
+        #expect(!CloudIntent.isWanted(defaults: defaults))
+    }
+
+    @Test("«В облаке», a subscriber: the consent for what the server gives; the yes gives both and moves on")
+    func subscriberAgrees() async {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        let (tour, defaults) = make(cloud)
+        let asking = tour.choosePlace(.cloud)
+        #expect(tour.cloud == .checking)
+        await asking?.value
+        #expect(tour.cloud == .consent([.meetings, .dictation]))
+        #expect(tour.tour.step == .models)
+        #expect(cloud.agreedTo.isEmpty)          // nothing is on before the yes
+        await tour.agreeToCloud()?.value
+        #expect(cloud.agreedTo == [[.meetings, .dictation]])
+        #expect(tour.tour.step == .done)
+        #expect(!CloudIntent.isWanted(defaults: defaults))
+    }
+
+    @Test("The consent names only what the server gives this account")
+    func consentForOneFeature() async {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        cloud.features = [.dictation]
+        let (tour, _) = make(cloud)
+        await tour.choosePlace(.cloud)?.value
+        #expect(tour.cloud == .consent([.dictation]))
+        #expect(TourCloudCopy.consentLines([.dictation]) == [OnboardingCopy.text(.cloudConsentDictation)])
+        #expect(TourCloudCopy.consentLines([.meetings, .dictation]).count == 3)
+        await tour.agreeToCloud()?.value
+        #expect(cloud.agreedTo == [[.dictation]])
+    }
+
+    @Test("«Не сейчас» on the consent: this Mac, nothing agreed to, not asked again later")
+    func subscriberDeclines() async {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        let (tour, defaults) = make(cloud)
+        await tour.choosePlace(.cloud)?.value
+        tour.declineCloud()
+        #expect(tour.tour.step == .done)
+        #expect(cloud.agreedTo.isEmpty)
+        #expect(!CloudIntent.isWanted(defaults: defaults))
+    }
+
+    @Test("A yes the server didn't take: the consent stays and says so, and can be tried again")
+    func agreeFails() async {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        cloud.agreeSucceeds = false
+        let (tour, _) = make(cloud)
+        await tour.choosePlace(.cloud)?.value
+        await tour.agreeToCloud()?.value
+        #expect(tour.tour.step == .models)
+        #expect(tour.cloud == .consent([.meetings, .dictation]))
+        #expect(tour.cloudError != nil)
+        #expect(!tour.isAgreeingToCloud)
+        cloud.agreeSucceeds = true
+        await tour.agreeToCloud()?.value
+        #expect(tour.tour.step == .done)
+        #expect(tour.cloudError == nil)
+    }
+
+    @Test("«В облаке» without the subscription: its screen, the wish kept, the server not asked")
+    func notSubscribed() {
+        let cloud = FakeTourCloud()
+        let (tour, defaults) = make(cloud)
+        #expect(tour.choosePlace(.cloud) == nil)
+        #expect(tour.cloud == .subscription)
+        #expect(tour.tour.step == .models)
+        #expect(cloud.asked == 0)
+        #expect(CloudIntent.isWanted(defaults: defaults))
+        tour.stayOnThisMac()
+        #expect(tour.tour.step == .done)
+        #expect(cloud.agreedTo.isEmpty)
+        // Kept past the tour, for when the subscription is there.
+        #expect(CloudIntent.isWanted(defaults: defaults))
+    }
+
+    @Test("«Оформить подписку», the payment page open: the tour goes on, the wish stays")
+    func paymentPageOpened() {
+        let cloud = FakeTourCloud()
+        let (tour, defaults) = make(cloud)
+        tour.choosePlace(.cloud)
+        #expect(tour.subscriptionStarted() == nil)
+        #expect(tour.tour.step == .done)
+        #expect(CloudIntent.isWanted(defaults: defaults))
+    }
+
+    @Test("Signing in showed a subscription that was there: the consent is asked in the tour")
+    func subscribedOnSignIn() async {
+        let cloud = FakeTourCloud()
+        let (tour, _) = make(cloud)
+        tour.choosePlace(.cloud)
+        cloud.subscribed = true
+        await tour.subscriptionStarted()?.value
+        #expect(tour.tour.step == .models)
+        #expect(tour.cloud == .consent([.meetings, .dictation]))
+    }
+
+    @Test("A subscriber the server gives nothing: this Mac for now, the wish kept")
+    func nothingFromServer() async {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        cloud.features = []
+        let (tour, defaults) = make(cloud)
+        await tour.choosePlace(.cloud)?.value
+        #expect(tour.cloud == .unavailable)
+        #expect(CloudIntent.isWanted(defaults: defaults))
+        tour.stayOnThisMac()
+        #expect(tour.tour.step == .done)
+    }
+
+    @Test("«Пропустить тур» while the server is asked: its answer changes nothing")
+    func skippedWhileAsking() async {
+        let cloud = FakeTourCloud()
+        cloud.subscribed = true
+        let (tour, _) = make(cloud)
+        let asking = tour.choosePlace(.cloud)
+        tour.skipTour()
+        await asking?.value
+        #expect(tour.tour.step == .done)
+        #expect(tour.cloud == .checking)
+        #expect(tour.agreeToCloud() == nil)
+        #expect(cloud.agreedTo.isEmpty)
+    }
+
+    @Test("The step has no bubble: it lives in the window")
+    func noBubble() {
+        let (tour, _) = make(FakeTourCloud())
+        #expect(tour.bubbleContent() == nil)
+    }
+
+    @Test("The consent is asked later only with the wish, the subscription, and no tour on screen")
+    func laterConsent() {
+        #expect(CloudIntent.shouldAsk(wanted: true, subscribed: true, tourShowing: false))
+        #expect(!CloudIntent.shouldAsk(wanted: false, subscribed: true, tourShowing: false))
+        #expect(!CloudIntent.shouldAsk(wanted: true, subscribed: false, tourShowing: false))
+        #expect(!CloudIntent.shouldAsk(wanted: true, subscribed: true, tourShowing: true))
+    }
+
+    @Test("The price under «В облаке» and on the subscription's screen is the one given")
+    func priceLines() {
+        let line = "3-day trial, then $7.99 a month"
+        #expect(OnboardingCopy.placeCloudPrice(line).contains(line))
+        #expect(OnboardingCopy.cloudSubscribeLine(line).hasPrefix(line))
+        #expect(OnboardingCopy.doneModelDownloading(doneMB: 700, totalMB: 600).contains("600"))
     }
 }
