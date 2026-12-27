@@ -5,7 +5,7 @@
 //  Daisy
 //
 //  The New Year card (Egor 25–27.12.2026): a window that opens once
-//  between 31 December and 10 January with a thank-you and the person's own
+//  between 28 December and 10 January with a thank-you and the person's own
 //  year in three figures: hours of recorded conversations, words dictated,
 //  days with Daisy. The figures are added up on this Mac from `UsageStats`
 //  and go nowhere: not to the server, not into `ImprovementStats`. Someone
@@ -73,14 +73,16 @@ enum NewYearCard {
 
     // MARK: - When it opens
 
-    /// 31 December of the card's year through 10 January, by the Mac's clock.
+    /// 28 December of the card's year through 10 January, by the Mac's
+    /// clock. Not from the 31st (Egor 27.12): by then many have stopped
+    /// working and would meet the card in the middle of January.
     nonisolated static func isSeason(_ now: Date, calendar: Calendar = .current) -> Bool {
-        within(now, from: (year, 12, 31), before: (year + 1, 1, 11), calendar: calendar)
+        within(now, from: (year, 12, 28), before: (year + 1, 1, 11), calendar: calendar)
     }
 
     /// Help keeps the card through January, for someone who wants it again.
     nonisolated static func isInHelpMenu(_ now: Date, calendar: Calendar = .current) -> Bool {
-        within(now, from: (year, 12, 31), before: (year + 1, 2, 1), calendar: calendar)
+        within(now, from: (year, 12, 28), before: (year + 1, 2, 1), calendar: calendar)
     }
 
     nonisolated private static func within(_ now: Date, from: (Int, Int, Int), before: (Int, Int, Int),
@@ -108,10 +110,10 @@ enum NewYearCard {
 
     // MARK: - A rehearsal
 
-    /// The card has to be opened and looked at before 31 December, so «today»
+    /// The card has to be opened and looked at before its first day, so «today»
     /// can be given at launch:
     ///
-    ///     Daisy.app/Contents/MacOS/Daisy -daisy.newYearCard.now 2026-12-31
+    ///     Daisy.app/Contents/MacOS/Daisy -daisy.newYearCard.now 2026-12-28
     ///
     /// Both the window and the Help item read it. It is taken from the
     /// launch arguments only, never from saved preferences, so it can't

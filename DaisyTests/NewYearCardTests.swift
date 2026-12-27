@@ -112,16 +112,19 @@ struct NewYearCardTests {
 
     // MARK: When it opens
 
-    @Test func theSeasonIsTheLastDayOfTheYearThroughTheTenthOfJanuary() {
-        #expect(!NewYearCard.isSeason(date(2026, 12, 30, 23, 59), calendar: calendar))
-        #expect(NewYearCard.isSeason(date(2026, 12, 31, 0, 0), calendar: calendar))
+    @Test func theSeasonIsFromTheTwentyEighthThroughTheTenthOfJanuary() {
+        #expect(!NewYearCard.isSeason(date(2026, 12, 27, 23, 59), calendar: calendar))
+        #expect(NewYearCard.isSeason(date(2026, 12, 28, 0, 0), calendar: calendar))
+        #expect(NewYearCard.isSeason(date(2026, 12, 31), calendar: calendar))
+        #expect(NewYearCard.isSeason(date(2027, 1, 1, 0, 0), calendar: calendar))
         #expect(NewYearCard.isSeason(date(2027, 1, 10, 23, 59), calendar: calendar))
         #expect(!NewYearCard.isSeason(date(2027, 1, 11, 0, 0), calendar: calendar))
         #expect(!NewYearCard.isSeason(date(2027, 12, 31), calendar: calendar))
     }
 
     @Test func helpKeepsItThroughJanuary() {
-        #expect(!NewYearCard.isInHelpMenu(date(2026, 12, 30), calendar: calendar))
+        #expect(!NewYearCard.isInHelpMenu(date(2026, 12, 27, 23, 59), calendar: calendar))
+        #expect(NewYearCard.isInHelpMenu(date(2026, 12, 28, 0, 0), calendar: calendar))
         #expect(NewYearCard.isInHelpMenu(date(2027, 1, 31, 23, 59), calendar: calendar))
         #expect(!NewYearCard.isInHelpMenu(date(2027, 2, 1, 0, 0), calendar: calendar))
     }
@@ -132,6 +135,36 @@ struct NewYearCardTests {
         #expect(NewYearCard.shouldOpen(hasShownFirstRun: true, now: now, defaults: defaults, calendar: calendar))
         NewYearCard.markSeen(rehearsal: false, defaults: defaults)
         #expect(!NewYearCard.shouldOpen(hasShownFirstRun: true, now: now, defaults: defaults, calendar: calendar))
+    }
+
+    @Test func seenInDecemberItStaysSeenInJanuary() {
+        let defaults = scratch.make()
+        #expect(NewYearCard.opens(hasShownFirstRun: true, now: date(2026, 12, 28), rehearsal: false,
+                                  defaults: defaults, calendar: calendar))
+        NewYearCard.markSeen(rehearsal: false, defaults: defaults)
+        for day in [date(2026, 12, 29), date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 10)] {
+            #expect(!NewYearCard.opens(hasShownFirstRun: true, now: day, rehearsal: false,
+                                       defaults: defaults, calendar: calendar))
+        }
+        // Not seen in December: January still brings it.
+        let fresh = scratch.make()
+        #expect(NewYearCard.opens(hasShownFirstRun: true, now: date(2027, 1, 3), rehearsal: false,
+                                  defaults: fresh, calendar: calendar))
+    }
+
+    @Test func inJanuaryTheCardIsStillAboutTheYearThatEnded() {
+        // The year is the card's, not the clock's: nothing here reads today.
+        #expect(NewYearCard.year == 2026)
+        let rows: [String: Day] = [
+            "2026-12-28": Day(words: 5000, seconds: 7200, count: 2, dictationWords: 1200, dictationSeconds: 600),
+            "2027-01-02": Day(words: 9000, seconds: 9000, count: 5, dictationWords: 9000, dictationSeconds: 900),
+        ]
+        let figures = NewYearCard.figures(days: rows)
+        #expect(figures.days == 1)
+        #expect(figures.dictationWords == 1200)
+        #expect(figures.conversationSeconds == 6600)
+        #expect(NewYearCopy(language: "ru").text("myYear") == "Мой 2026 год")
+        #expect(NewYearCopy(language: "en").text("myYear") == "My 2026")
     }
 
     @Test func neverBeforeTheTourOrOutOfSeason() {
