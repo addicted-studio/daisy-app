@@ -99,8 +99,53 @@ enum NewYearCard {
         hasShownFirstRun && isSeason(now, calendar: calendar) && defaults.integer(forKey: seenKey) != year
     }
 
-    nonisolated static func markSeen(defaults: UserDefaults = .standard) {
+    /// A rehearsal leaves no mark: whoever tried the card before the day
+    /// still gets it on the day.
+    nonisolated static func markSeen(rehearsal: Bool = NewYearCard.isRehearsal, defaults: UserDefaults = .standard) {
+        guard !rehearsal else { return }
         defaults.set(year, forKey: seenKey)
+    }
+
+    // MARK: - A rehearsal
+
+    /// The card has to be opened and looked at before 31 December, so «today»
+    /// can be given at launch:
+    ///
+    ///     Daisy.app/Contents/MacOS/Daisy -daisy.newYearCard.now 2026-12-31
+    ///
+    /// Both the window and the Help item read it. It is taken from the
+    /// launch arguments only, never from saved preferences, so it can't
+    /// stick. Such a launch opens the card whether or not it was seen and
+    /// marks nothing; «What's New» still waits one launch, not for good.
+    nonisolated static let nowArgument = "daisy.newYearCard.now"
+
+    /// Noon of `yyyy-MM-dd`; nil for anything else, which is then ignored.
+    nonisolated static func rehearsalDate(_ text: String?, calendar: Calendar = .current) -> Date? {
+        guard let text else { return nil }
+        let parts = text.split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
+              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]) else { return nil }
+        let asked = DateComponents(year: year, month: month, day: day, hour: 12)
+        guard let date = calendar.date(from: asked) else { return nil }
+        // «2026-02-31» rolls over into March: not a date, not taken.
+        let made = calendar.dateComponents([.year, .month, .day], from: date)
+        return made.year == year && made.month == month && made.day == day ? date : nil
+    }
+
+    nonisolated static let rehearsal: Date? = rehearsalDate(
+        UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[nowArgument] as? String)
+
+    nonisolated static var isRehearsal: Bool { rehearsal != nil }
+    /// The Mac's clock, or the day a rehearsal asked for.
+    nonisolated static var now: Date { rehearsal ?? Date() }
+
+    /// `shouldOpen` as the app asks it: by `now`, and in a rehearsal
+    /// whatever the mark says.
+    nonisolated static func opens(hasShownFirstRun: Bool, now: Date = NewYearCard.now,
+                                  rehearsal: Bool = NewYearCard.isRehearsal,
+                                  defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
+        if rehearsal { return hasShownFirstRun && isSeason(now, calendar: calendar) }
+        return shouldOpen(hasShownFirstRun: hasShownFirstRun, now: now, defaults: defaults, calendar: calendar)
     }
 
     // MARK: - One window a launch
@@ -114,7 +159,7 @@ enum NewYearCard {
 
     static func claimsLaunch(hasShownFirstRun: Bool) -> Bool {
         if let launchIsTheCards { return launchIsTheCards }
-        let claims = !TestHost.isActive && shouldOpen(hasShownFirstRun: hasShownFirstRun)
+        let claims = !TestHost.isActive && opens(hasShownFirstRun: hasShownFirstRun)
         launchIsTheCards = claims
         return claims
     }

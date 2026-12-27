@@ -122,7 +122,7 @@ struct NewYearCardTests {
         let defaults = scratch.make()
         let now = date(2027, 1, 2)
         #expect(NewYearCard.shouldOpen(hasShownFirstRun: true, now: now, defaults: defaults, calendar: calendar))
-        NewYearCard.markSeen(defaults: defaults)
+        NewYearCard.markSeen(rehearsal: false, defaults: defaults)
         #expect(!NewYearCard.shouldOpen(hasShownFirstRun: true, now: now, defaults: defaults, calendar: calendar))
     }
 
@@ -136,6 +136,49 @@ struct NewYearCardTests {
     @Test func aTestRunNeverTakesTheLaunch() {
         // DaisyTests run inside the app: nothing opens by itself there.
         #expect(!NewYearCard.claimsLaunch(hasShownFirstRun: true))
+    }
+
+    // MARK: A rehearsal
+
+    @Test func theLaunchArgumentIsADay() throws {
+        let day = try #require(NewYearCard.rehearsalDate("2026-12-31", calendar: calendar))
+        #expect(day == date(2026, 12, 31, 12))
+        #expect(NewYearCard.isSeason(day, calendar: calendar))
+        #expect(NewYearCard.isInHelpMenu(day, calendar: calendar))
+    }
+
+    @Test(arguments: ["", "tomorrow", "2026-13-01", "2026-02-31", "31.12.2026", "2026-12", "2026-12-31T10:00",
+                      "26-12-31", "2026-1-5", "YES"])
+    func anythingElseIsIgnored(text: String) {
+        #expect(NewYearCard.rehearsalDate(text, calendar: calendar) == nil)
+    }
+
+    @Test func noArgumentNoRehearsal() {
+        #expect(NewYearCard.rehearsalDate(nil, calendar: calendar) == nil)
+        // The tests are launched without it: the Mac's clock is what counts.
+        #expect(!NewYearCard.isRehearsal)
+    }
+
+    @Test func aRehearsalLeavesNoMark() {
+        let defaults = scratch.make()
+        NewYearCard.markSeen(rehearsal: true, defaults: defaults)
+        #expect(defaults.object(forKey: NewYearCard.seenKey) == nil)
+        let day = date(2026, 12, 31)
+        // So the card still opens on the day itself.
+        #expect(NewYearCard.opens(hasShownFirstRun: true, now: day, rehearsal: false, defaults: defaults, calendar: calendar))
+        NewYearCard.markSeen(rehearsal: false, defaults: defaults)
+        #expect(defaults.integer(forKey: NewYearCard.seenKey) == NewYearCard.year)
+    }
+
+    @Test func aRehearsalOpensWhateverTheMark() {
+        let defaults = scratch.make()
+        NewYearCard.markSeen(rehearsal: false, defaults: defaults)
+        let day = date(2026, 12, 31)
+        #expect(!NewYearCard.opens(hasShownFirstRun: true, now: day, rehearsal: false, defaults: defaults, calendar: calendar))
+        #expect(NewYearCard.opens(hasShownFirstRun: true, now: day, rehearsal: true, defaults: defaults, calendar: calendar))
+        // Still in season only, and never before the tour.
+        #expect(!NewYearCard.opens(hasShownFirstRun: true, now: date(2026, 12, 27), rehearsal: true, defaults: defaults, calendar: calendar))
+        #expect(!NewYearCard.opens(hasShownFirstRun: false, now: day, rehearsal: true, defaults: defaults, calendar: calendar))
     }
 
     // MARK: Words

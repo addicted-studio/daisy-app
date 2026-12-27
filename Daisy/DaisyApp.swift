@@ -215,7 +215,7 @@ struct DaisyApp: App {
                 }
                 .keyboardShortcut("?", modifiers: [.command])
                 WhatsNewMenuItem(enabled: settings.hasShownFirstRun)
-                if NewYearCard.isInHelpMenu(Date()) {
+                if NewYearCard.isInHelpMenu(NewYearCard.now) {
                     NewYearCardMenuItem(enabled: settings.hasShownFirstRun)
                 }
                 TourAgainMenuItem(settings: settings)

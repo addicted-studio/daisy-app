@@ -392,7 +392,7 @@ struct NewYearCardPresenter: ViewModifier {
     private func openAtLaunch() async {
         if await SheetQueue.waitForNoPanel(),
            // Opened from Help meanwhile: seen already.
-           NewYearCard.shouldOpen(hasShownFirstRun: settings.hasShownFirstRun) {
+           NewYearCard.opens(hasShownFirstRun: settings.hasShownFirstRun) {
             nav.showsNewYearCard = true
         }
         NewYearCard.settledThisLaunch = true
