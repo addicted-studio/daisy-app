@@ -191,7 +191,7 @@ struct MainTopBarLookTests {
             notes.append("traffic lights: centre \(fromTop) pt from the top, right edge at \(zoomFrame.maxX) pt")
             notes.append("bar: \(TopBarMetrics.height) pt high, content starts at \(TopBarMetrics.trafficLightsWidth) pt")
             notes.append("toolbar: \(window.toolbar.map { "\($0.identifier), \($0.items.count) item(s), style \(window.toolbarStyle.rawValue)" } ?? "none")")
-            #expect(window.toolbar != nil)
+            #expect(window.toolbar == nil)
             #expect(abs(fromTop - TopBarMetrics.height / 2) <= 3)
             #expect(zoomFrame.maxX + 8 <= TopBarMetrics.trafficLightsWidth)
         }
