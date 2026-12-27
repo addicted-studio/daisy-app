@@ -464,7 +464,9 @@ struct MainView: View {
             guard settings.hasShownFirstRun else { return }
             // «What's New» opened from the Help menu is already up: one
             // sheet at a time; the question waits for the next launch.
-            if ProcessTapPermission.shouldAsk, !nav.showsWhatsNew, !nav.showsNewYearCard {
+            // Not in the test host: nobody is there to answer, and the
+            // sheet would take every click a look test sends the window.
+            if ProcessTapPermission.shouldAsk, !TestHost.isActive, !nav.showsWhatsNew, !nav.showsNewYearCard {
                 // A Settings link that brought Daisy up goes first.
                 guard await SheetQueue.waitForNoPanel(), !nav.showsWhatsNew, !nav.showsNewYearCard else { return }
                 showsTapPermission = true
