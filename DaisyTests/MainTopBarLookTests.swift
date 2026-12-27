@@ -204,17 +204,34 @@ struct MainTopBarLookTests {
         nav.section = .home
         resize(CGSize(width: 1_080, height: 700))
         try await Task.sleep(for: .seconds(1))
-        let inMenu = NSPoint(x: 457, y: window.frame.height - TopBarMetrics.height / 2)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let event = try #require(NSEvent.mouseEvent(
-                with: type, location: inMenu, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-            NSApp.postEvent(event, atStart: false)
+        func click(_ point: NSPoint) async throws {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = try #require(NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+                NSApp.postEvent(event, atStart: false)
+            }
+            try await Task.sleep(for: .seconds(1))
         }
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
         try await Task.sleep(for: .seconds(1))
+        notes.append("window is key: \(window.isKeyWindow), app is active: \(NSApp.isActive)")
+        // The control: the same kind of click on a button of the page
+        // («Open Library» on Home), to know that such clicks work at all.
+        try await click(NSPoint(x: 558, y: window.frame.height - 484))
+        notes.append("control click on the page's «Open Library»: section is \(nav.section)")
+        let controlWorked = nav.section == .library
+        nav.section = .home
+        try await Task.sleep(for: .seconds(1))
+        let inMenu = NSPoint(x: 457, y: window.frame.height - TopBarMetrics.height / 2)
+        try await click(inMenu)
         let hit = frameView.hitTest(frameView.convert(inMenu, from: nil))
         notes.append("click on the menu at x 457: section went from home to \(nav.section); hitTest names \(hit.map { String(describing: type(of: $0)) } ?? "nothing")")
-        notes.append("window origin moved by the click: \(window.frame.origin != before.frame.origin && window.frame.minX != before.frame.minX)")
+        try notes.joined(separator: "\n").write(
+            to: outputDirectory!.appendingPathComponent("top-menu-real-window.txt"), atomically: true, encoding: .utf8)
+        // Without a working control the click proves nothing either way.
+        #expect(controlWorked)
         #expect(nav.section != .home)
         try notes.joined(separator: "\n").write(
             to: outputDirectory!.appendingPathComponent("top-menu-real-window.txt"), atomically: true, encoding: .utf8)
