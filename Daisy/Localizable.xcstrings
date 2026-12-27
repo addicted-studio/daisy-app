@@ -5414,6 +5414,23 @@
         }
       }
     },
+    "tour.models.cloud.priceAfterTrial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daisy Subscription, then %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка Daisy, затем %@"
+          }
+        }
+      }
+    },
     "tour.models.cloud.title" : {
       "extractionState" : "manual",
       "localizations" : {

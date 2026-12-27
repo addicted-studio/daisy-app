@@ -40,6 +40,12 @@ nonisolated enum SubscriptionTrialCopy {
         CloudCopy.text("\(days)-day trial, then \(priceLine)")
     }
 
+    /// «3-day trial», where the price stands on a line of its own (the
+    /// tour's «В облаке» card).
+    static func days(_ days: Int) -> String {
+        CloudCopy.text("\(days)-day trial")
+    }
+
     /// «30 min of 3 h»: the trial's counts are for all of it, so no
     /// «today» and no «this month».
     static func amount(_ meter: DaisySubscriptionStatus.Trial.Meter, locale: Locale = .current) -> String {

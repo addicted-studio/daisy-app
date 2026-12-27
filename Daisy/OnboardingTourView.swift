@@ -611,7 +611,10 @@ private struct PlaceChoiceScene: View {
                           pros: [OnboardingCopy.text(.placeCloudAnyMac),
                                  OnboardingCopy.text(lowMemory ? .placeCloudFaster : .placeCloudNoLoad)],
                           cons: [OnboardingCopy.text(.placeCloudLeaves), OnboardingCopy.text(.placeCloudOnline)],
-                          price: OnboardingCopy.placeCloudPrice(tour.cloudHooks.priceLine()),
+                          trial: tour.cloudHooks.trialDays().map(SubscriptionTrialCopy.days),
+                          price: tour.cloudHooks.trialDays() == nil
+                              ? OnboardingCopy.placeCloudPrice(tour.cloudHooks.planPrice())
+                              : OnboardingCopy.placeCloudPriceAfterTrial(tour.cloudHooks.planPrice()),
                           isPicked: picked == .cloud) { pick(.cloud) }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -641,6 +644,8 @@ private struct PlaceCard: View {
     let badge: String?
     let pros: [String]
     let cons: [String]
+    /// «Пробный период 3 дня», above the price, when there is one to offer.
+    var trial: String?
     let price: String
     var isPicked = false
     let action: () -> Void
@@ -666,10 +671,17 @@ private struct PlaceCard: View {
                     ForEach(cons, id: \.self) { row("minus", $0, Color.daisyTextSecondary) }
                 }
                 Spacer(minLength: 0)
-                Text(price)
-                    .font(.caption)
-                    .foregroundStyle(Color.daisyTextSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    if let trial {
+                        Text(trial)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.daisyTextPrimary)
+                    }
+                    Text(price)
+                        .font(.caption)
+                        .foregroundStyle(Color.daisyTextSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -68,6 +68,11 @@ struct TourCloudHooks {
     /// this account the trial, else «$7,99 в месяц»: the days are the
     /// server's, the price is the plan's.
     var priceLine: () -> String
+    /// The trial's days alone, when there is one to offer (as `priceLine`
+    /// decides), and the plan's price without it: the cloud card says the
+    /// trial on a line of its own.
+    var trialDays: () -> Int?
+    var planPrice: () -> String
 
     static let live = TourCloudHooks(
         isLowMemory: LowMemoryMac.isActive,
@@ -117,7 +122,13 @@ struct TourCloudHooks {
             let store = DaisyAccountStore.shared
             return PlanTrial.priceLine(plan: .month, status: store.isSignedIn ? store.subscription : nil,
                                        publicDays: PlanTrial.shared.days)
-        })
+        },
+        trialDays: {
+            let store = DaisyAccountStore.shared
+            return PlanTrial.offeredDays(plan: .month, status: store.isSignedIn ? store.subscription : nil,
+                                         publicDays: PlanTrial.shared.days)
+        },
+        planPrice: { DaisyAccountStore.Plan.month.priceLine })
 }
 
 // MARK: - The trial, for someone not signed in
@@ -180,11 +191,19 @@ final class PlanTrial {
     /// $7,99 в месяц», or the price alone. `status`: the signed-in
     /// account's, when it is known — then only its own offer counts.
     nonisolated static func priceLine(plan: DaisyAccountStore.Plan, status: DaisySubscriptionStatus?, publicDays: Days?) -> String {
-        if let status {
-            return SubscriptionTrial.offerLine(for: plan, status: status) ?? plan.priceLine
-        }
-        guard let days = publicDays?[plan] else { return plan.priceLine }
+        guard let days = offeredDays(plan: plan, status: status, publicDays: publicDays) else { return plan.priceLine }
         return SubscriptionTrialCopy.offer(days: days, priceLine: plan.priceLine)
+    }
+
+    /// The trial there is to offer on this plan, in days: the account's
+    /// own offer when its status is known (as `SubscriptionTrial.offerLine`
+    /// reads it), else what the server tells anyone.
+    nonisolated static func offeredDays(plan: DaisyAccountStore.Plan, status: DaisySubscriptionStatus?, publicDays: Days?) -> Int? {
+        if let status {
+            guard !status.active, let offer = status.trialOffer, offer.plans.contains(plan.rawValue) else { return nil }
+            return offer.days
+        }
+        return publicDays?[plan]
     }
 
     /// Asks the server unless the last answer is fresh. No answer, a

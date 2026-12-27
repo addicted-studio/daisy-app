@@ -115,6 +115,9 @@ enum OnboardingCopy {
         case placeCloudOnline = "tour.models.cloud.online"
         /// «Подписка Daisy. %@» — %@ is the trial and the price, or the price.
         case placeCloudPrice = "tour.models.cloud.price"
+        /// «Подписка Daisy, затем %@» — %@ is the price; under the trial's
+        /// own line, when there is a trial.
+        case placeCloudPriceAfterTrial = "tour.models.cloud.priceAfterTrial"
         /// The mark on the cloud card on a Mac with 8 GB.
         case placeCloudAdvised = "tour.models.cloud.advised"
 
@@ -154,7 +157,7 @@ enum OnboardingCopy {
             switch self {
             case .holdKey, .dictationBubble, .stylePlaceholder, .styleBubble,
                  .styleCounter, .daisyKeyBubble, .doneLine,
-                 .placeCloudPrice, .cloudSubscribeLine, .doneModelDownloading: true
+                 .placeCloudPrice, .placeCloudPriceAfterTrial, .cloudSubscribeLine, .doneModelDownloading: true
             default: false
             }
         }
@@ -194,6 +197,7 @@ enum OnboardingCopy {
     static func doneLine(_ choice: HotkeyChoice) -> String { format(.doneLine, keyName(choice)) }
 
     static func placeCloudPrice(_ priceLine: String) -> String { format(.placeCloudPrice, priceLine) }
+    static func placeCloudPriceAfterTrial(_ priceLine: String) -> String { format(.placeCloudPriceAfterTrial, priceLine) }
     static func cloudSubscribeLine(_ priceLine: String) -> String { format(.cloudSubscribeLine, priceLine) }
 
     static func doneModelDownloading(doneMB: Int, totalMB: Int) -> String {

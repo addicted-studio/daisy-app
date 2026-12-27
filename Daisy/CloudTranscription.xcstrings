@@ -466,6 +466,40 @@
         }
       }
     },
+    "%lld-day trial": {
+      "localizations": {
+        "ru": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пробный период %lld день"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пробный период %lld дня"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пробный период %lld дней"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Пробный период %lld дня"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "When you turn this off, meeting audio is deleted from the server": {
       "localizations": {
         "ru": {

@@ -448,6 +448,7 @@ final class FakeTourCloud {
     private(set) var agreedTo: [Set<TourCloudFeature>] = []
     var lowMemory = false
     var price = "$7.99 a month"
+    var trial: Int?
 
     var hooks: TourCloudHooks {
         TourCloudHooks(
@@ -461,7 +462,9 @@ final class FakeTourCloud {
                 self.agreedTo.append(features)
                 return self.agreeSucceeds
             },
-            priceLine: { [unowned self] in self.price })
+            priceLine: { [unowned self] in self.price },
+            trialDays: { [unowned self] in self.trial },
+            planPrice: { [unowned self] in self.price })
     }
 }
 
@@ -697,6 +700,23 @@ struct PlanTrialTests {
                                               trialOffer: .init(days: 5, plans: ["month"]))
         #expect(PlanTrial.priceLine(plan: .month, status: offered, publicDays: days)
                 == SubscriptionTrialCopy.offer(days: 5, priceLine: price))
+    }
+
+    @Test("The card's own trial line: the days there are to offer, or none")
+    func offeredDays() {
+        let days = PlanTrial.Days(month: 3, year: nil)
+        #expect(PlanTrial.offeredDays(plan: .month, status: nil, publicDays: days) == 3)
+        #expect(PlanTrial.offeredDays(plan: .year, status: nil, publicDays: days) == nil)
+        #expect(PlanTrial.offeredDays(plan: .month, status: nil, publicDays: nil) == nil)
+        let used = DaisySubscriptionStatus(active: false, sources: [], trialRemaining: 0)
+        #expect(PlanTrial.offeredDays(plan: .month, status: used, publicDays: days) == nil)
+        let offered = DaisySubscriptionStatus(active: false, sources: [], trialRemaining: 3,
+                                              trialOffer: .init(days: 5, plans: ["month"]))
+        #expect(PlanTrial.offeredDays(plan: .month, status: offered, publicDays: days) == 5)
+        #expect(PlanTrial.offeredDays(plan: .year, status: offered, publicDays: days) == nil)
+        // The two lines of the card: the trial, then the price after it.
+        #expect(SubscriptionTrialCopy.days(3).contains("3"))
+        #expect(OnboardingCopy.placeCloudPriceAfterTrial("$7.99 a month").hasSuffix("$7.99 a month"))
     }
 
     @Test("An answer is asked for again after ten minutes")
