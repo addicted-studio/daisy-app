@@ -66,9 +66,6 @@ struct LiveRecordingLookTests {
             translation: translation,
             translationFor: { translations[$0.id] },
             resetKey: nil,
-            onPause: {},
-            onResume: {},
-            onStop: {},
             catchUp: { .tooQuiet },
             eventMenu: {
                 Image(systemName: eventTitle == nil ? "calendar" : "calendar.badge.checkmark")
