@@ -180,7 +180,7 @@ struct DaisyGlassBackdrop<S: InsettableShape>: View {
     var tint: Color?
 
     var body: some View {
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), !TestHost.drawsPictures {
             LiquidGlassCapsuleBackdrop(tint: tint.map { NSColor($0) })
         } else if let tint {
             shape.fill(tint)
