@@ -542,12 +542,10 @@ struct MainPage: View {
     private var library: some View {
         HStack(spacing: 0) {
             LibraryListColumn(model: libraryModel, recording: session)
-                // Fixed width: the list/detail divider is not draggable;
-                // the list stays put (Egor).
+                // Fixed width, not draggable: the list stays put. No line
+                // between the list and the detail either, the columns' own
+                // padding separates them (Egor, 28.12.2026).
                 .frame(width: MainWindowShellFloor.libraryListWidth)
-            Rectangle()
-                .fill(Color.daisyDivider)
-                .frame(width: 1)
             LibraryDetailColumn(model: libraryModel, recording: session)
                 // Sane minimum so the transcript pane isn't over-narrow at
                 // the window's floor; flexes to fill the remaining width.
@@ -576,7 +574,7 @@ enum MainWindowShellFloor {
 
     static func width(for section: MainSection) -> CGFloat {
         switch section {
-        case .library: libraryListWidth + 1 + libraryDetailMinWidth
+        case .library: libraryListWidth + libraryDetailMinWidth
         case .home, .dictation, .voice: width
         }
     }

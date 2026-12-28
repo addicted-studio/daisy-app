@@ -114,7 +114,7 @@ struct MainTopBarTests {
             #expect(MainWindowShellFloor.width(for: section) == MainWindowShellFloor.width)
         }
         #expect(MainWindowShellFloor.width(for: .library)
-                == MainWindowShellFloor.libraryListWidth + 1 + MainWindowShellFloor.libraryDetailMinWidth)
+                == MainWindowShellFloor.libraryListWidth + MainWindowShellFloor.libraryDetailMinWidth)
         #expect(MainWindowShellFloor.width(for: .library) > MainWindowShellFloor.width)
     }
 
