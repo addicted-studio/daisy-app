@@ -170,9 +170,6 @@ struct LiveRecordingView: View {
             translation: translates ? session.liveTranslation : nil,
             translationFor: { translates ? session.liveTranslation.translation(for: $0) : nil },
             resetKey: session.sessionDirectory,
-            onPause: { Task { await session.pause() } },
-            onResume: { Task { await session.resume() } },
-            onStop: { Task { await session.stop() } },
             catchUp: { await session.catchUpRecap() },
             eventMenu: { eventMenu },
             warnings: { warnings }
@@ -271,9 +268,6 @@ struct LiveRecordingPage<EventMenu: View, Warnings: View>: View {
     let translationFor: (TranscriptSegment) -> String?
     /// Changes with the recording: a recap belongs to the one it was asked in.
     let resetKey: URL?
-    let onPause: () -> Void
-    let onResume: () -> Void
-    let onStop: () -> Void
     let catchUp: () async -> CatchUp.Outcome
     @ViewBuilder let eventMenu: () -> EventMenu
     @ViewBuilder let warnings: () -> Warnings
@@ -348,35 +342,10 @@ struct LiveRecordingPage<EventMenu: View, Warnings: View>: View {
                 }
                 Spacer(minLength: 0)
             }
-            // The buttons wrap under each other in a narrow pane, next to
-            // a call window.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { controls }
-                VStack(alignment: .leading, spacing: 8) { controls }
-            }
+            // No Pause or Stop here: the window's top bar has them (Egor,
+            // 28.12.2026).
             warnings()
         }
-    }
-
-    @ViewBuilder
-    private var controls: some View {
-        switch status {
-        case .recording:
-            Button {
-                onPause()
-            } label: { Label("Pause", systemImage: "pause.fill") }
-        case .paused:
-            Button {
-                onResume()
-            } label: { Label("Resume", systemImage: "play.fill") }
-        default:
-            EmptyView()
-        }
-        Button {
-            onStop()
-        } label: { Label("Stop & save", systemImage: "stop.fill") }
-            .disabled(!(status == .recording || status == .paused))
-            .help("Finish the recording: run the final transcribe, save markdown, and (if enabled) summarize.")
     }
 
     // MARK: Transcript
