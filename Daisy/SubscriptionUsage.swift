@@ -265,12 +265,37 @@ struct SubscriptionUsageRows: View {
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
-            ProgressView(value: min(1, max(0, fraction)), total: 1)
-                .progressViewStyle(.linear)
-                .controlSize(.small)
-                .tint(fraction >= 0.9 ? Color.daisyWarning : Color.accentColor)
+            SubscriptionUsageBar(fraction: min(1, max(0, fraction)))
+                .accessibilityElement()
                 .accessibilityLabel(title ?? value)
                 .accessibilityValue(value)
         }
+    }
+}
+
+/// The bar under a count. Drawn by hand: the system bar fills with the
+/// app's accent colour, and Daisy's accent (Assets → AccentColor) is a
+/// near-white grey, so the filled part was lighter than its own track and
+/// nobody could see it (Egor 28.12). Same story as `UpdateProgressBar`.
+/// The fill is the text colour, dark on light and light on dark, like the
+/// primary buttons; the track is a faint wash of it.
+private struct SubscriptionUsageBar: View {
+    /// 0...1
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.12))
+                if fraction > 0 {
+                    Capsule()
+                        .fill(fraction >= 0.9 ? Color.daisyWarning : Color.daisyTextPrimary)
+                        // Never thinner than the bar is tall: a few minutes
+                        // out of twenty hours still shows as a dot.
+                        .frame(width: max(geo.size.height, geo.size.width * fraction))
+                }
+            }
+        }
+        .frame(height: 6)
     }
 }
