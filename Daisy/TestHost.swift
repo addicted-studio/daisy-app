@@ -16,4 +16,8 @@ import Foundation
 
 nonisolated enum TestHost {
     static let isActive = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    /// A test run that writes pictures of views (`DAISY_LOOK_DIR`). A
+    /// view's bitmap cannot hold AppKit glass: one glass view in it leaves
+    /// the whole picture blank, so glass is drawn as its plain stand-in.
+    static let drawsPictures = isActive && ProcessInfo.processInfo.environment["DAISY_LOOK_DIR"] != nil
 }
