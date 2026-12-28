@@ -271,6 +271,9 @@ final class FloatingPanelController {
 
         override func sendEvent(_ event: NSEvent) {
             if event.type == .leftMouseDown { onLeftMouseDown?() }
+            if event.type == .leftMouseDown || event.type == .rightMouseDown {
+                WidgetClickLog.shared.buttonDown(event, panelFrame: frame, panelVisible: isVisible)
+            }
             super.sendEvent(event)
         }
     }

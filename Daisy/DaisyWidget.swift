@@ -773,6 +773,7 @@ struct DaisyWidget: View {
     // MARK: - Actions
 
     private func togglePrimary() {
+        WidgetClickLog.shared.tapped(in: session.status)
         switch session.status {
         case .recording:
             Task { await session.pause() }
