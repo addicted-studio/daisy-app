@@ -361,7 +361,7 @@ final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
         alert.alertStyle = .warning
         if copying {
             alert.messageText = String(localized: "Daisy is still importing")
-            alert.informativeText = String(localized: "If you quit now, the files not copied yet aren't imported, and the ones already in the Library stay there as audio, not transcribed.")
+            alert.informativeText = String(localized: "If you quit now, the files not copied yet aren't imported, and the ones already in Recordings stay there as audio, not transcribed.")
         } else {
             alert.messageText = String(localized: "Daisy is still transcribing")
             // Queued jobs and the iPhone's pending recordings are both

@@ -237,7 +237,7 @@ struct AudioImportSheet: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("Each file becomes its own recording in the Library. The date comes from the file, not from today.")
+                    Text("Each file becomes its own recording. The date comes from the file, not from today.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -284,7 +284,7 @@ struct AudioImportSheet: View {
                 // copied in and deleted.
                 if batch.link == nil {
                     Picker("Files", selection: $mode) {
-                        Text("Copy into Daisy's library").tag(ImportMarker.Mode.copy)
+                        Text("Copy into Daisy").tag(ImportMarker.Mode.copy)
                         Text("Move (originals go to the Trash after import)").tag(ImportMarker.Mode.move)
                     }
                     .pickerStyle(.radioGroup)
@@ -298,7 +298,7 @@ struct AudioImportSheet: View {
                 Picker("Transcribe", selection: $transcription) {
                     Text("Now").tag(AudioImportRunner.Transcription.now)
                     Text("Tonight").tag(AudioImportRunner.Transcription.tonight)
-                    Text("Later — keep in the Library as audio").tag(AudioImportRunner.Transcription.later)
+                    Text("Later — keep as audio").tag(AudioImportRunner.Transcription.later)
                 }
                 .pickerStyle(.radioGroup)
 
@@ -340,7 +340,7 @@ struct AudioImportSheet: View {
                                 Spacer()
                                 if candidate.problem == nil, let existing = duplicates[candidate.url] {
                                     VStack(alignment: .trailing, spacing: 2) {
-                                        Text("Already in the Library: “\(existing)”")
+                                        Text("Already in Recordings: “\(existing)”")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                             .lineLimit(1)

@@ -466,7 +466,7 @@ final class SessionStore {
 
     /// A marker-less `.caf` must reach this size before Daisy assumes an
     /// interrupted recording and starts automatic recovery. Smaller
-    /// audio-only folders still remain visible in the Library.
+    /// audio-only folders still remain visible in Recordings.
     nonisolated static let minRecoverableAudioBytes: Int64 = 256 * 1024
 
     nonisolated enum ParseResult {

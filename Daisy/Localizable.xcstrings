@@ -2531,12 +2531,12 @@
         }
       }
     },
-    "Already in the Library: “%@”" : {
+    "Already in Recordings: “%@”" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уже в библиотеке: «%@»"
+            "value" : "Уже в «Записях»: «%@»"
           }
         }
       }
@@ -2811,12 +2811,12 @@
         }
       }
     },
-    "If you quit now, the files not copied yet aren't imported, and the ones already in the Library stay there as audio, not transcribed." : {
+    "If you quit now, the files not copied yet aren't imported, and the ones already in Recordings stay there as audio, not transcribed." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если выйти сейчас, ещё не скопированные файлы не попадут в библиотеку, а уже попавшие останутся в ней без расшифровки."
+            "value" : "Если выйти сейчас, ещё не скопированные файлы не попадут в «Записи», а уже попавшие останутся там без расшифровки."
           }
         }
       }
@@ -7240,13 +7240,13 @@
         }
       }
     },
-    "%lld recording folders could not be processed. They remain in the previous location and are still visible in the Library." : {
+    "%lld recording folders could not be processed. They remain in the previous location and are still visible in Recordings." : {
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось обработать папки записей: %lld. Они остались в прежнем месте и по-прежнему видны в библиотеке."
+            "value" : "Не удалось обработать папки записей: %lld. Они остались в прежнем месте и по-прежнему видны в «Записях»."
           }
         }
       }
@@ -9665,12 +9665,12 @@
         }
       }
     },
-    "Auto-send to Notion failed — retry from Library" : {
+    "Auto-send to Notion failed — retry from Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Автоотправка в Notion не удалась — повтори из «Библиотеки»"
+            "value" : "Автоотправка в Notion не удалась — повтори из «Записей»"
           }
         }
       }
@@ -11238,12 +11238,12 @@
         }
       }
     },
-    "Copy into Daisy's library" : {
+    "Copy into Daisy" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать в библиотеку Daisy"
+            "value" : "Скопировать в Daisy"
           }
         }
       }
@@ -11783,12 +11783,12 @@
         }
       }
     },
-    "Couldn't transcribe “%@”: %@. It stays in the Library as audio." : {
+    "Couldn't transcribe “%@”: %@. It stays in Recordings as audio." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось расшифровать «%1$@»: %2$@. Запись остаётся в библиотеке как аудио."
+            "value" : "Не удалось расшифровать «%1$@»: %2$@. Аудио остаётся в «Записях»."
           }
         }
       }
@@ -12239,12 +12239,12 @@
         }
       }
     },
-    "Daisy can push finished recordings to Notion, Linear, Slack, or any MCP server — automatically or via the kebab menu in Library." : {
+    "Daisy can push finished recordings to Notion, Linear, Slack, or any MCP server — automatically or via the kebab menu in Recordings." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daisy может отправлять готовые записи в Notion, Linear, Slack или любой MCP-сервер — автоматически или через меню «…» в «Библиотеке»."
+            "value" : "Daisy может отправлять готовые записи в Notion, Linear, Slack или любой MCP-сервер — автоматически или через меню «…» в «Записях»."
           }
         }
       }
@@ -12587,24 +12587,24 @@
         }
       }
     },
-    "Daisy found %lld recording folders in the current location. Old folders left in place will remain visible in the Library, while new recordings will use the new location." : {
+    "Daisy found %lld recording folders in the current location. Old folders left in place will remain visible in Recordings, while new recordings will use the new location." : {
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В текущем месте найдено папок записей: %lld. Если оставить их там, они продолжат отображаться в библиотеке, а новые записи будут сохраняться в новую папку."
+            "value" : "В текущем месте найдено папок записей: %lld. Если оставить их там, они продолжат отображаться в «Записях», а новые записи будут сохраняться в новую папку."
           }
         }
       }
     },
-    "Daisy found %lld recording folders in the current location. Old folders left in place will remain visible in the Library, while new recordings will use the new location.\n\nNote: the new folder is synced with iCloud. With “Optimize Mac Storage” enabled, macOS can move recordings to the cloud when disk space runs low — they will show as “Stored in iCloud” until downloaded again. A folder outside iCloud is safer for recordings." : {
+    "Daisy found %lld recording folders in the current location. Old folders left in place will remain visible in Recordings, while new recordings will use the new location.\n\nNote: the new folder is synced with iCloud. With “Optimize Mac Storage” enabled, macOS can move recordings to the cloud when disk space runs low — they will show as “Stored in iCloud” until downloaded again. A folder outside iCloud is safer for recordings." : {
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В текущем месте найдено папок записей: %lld. Если оставить их там, они продолжат отображаться в библиотеке, а новые записи будут сохраняться в новую папку.\n\nВнимание: новая папка синхронизируется с iCloud. При включённой «Оптимизации хранилища Mac» macOS может выгружать записи в облако при нехватке места — они будут показываться как «Хранится в iCloud», пока не будут скачаны снова. Для записей безопаснее папка вне iCloud."
+            "value" : "В текущем месте найдено папок записей: %lld. Если оставить их там, они продолжат отображаться в «Записях», а новые записи будут сохраняться в новую папку.\n\nВнимание: новая папка синхронизируется с iCloud. При включённой «Оптимизации хранилища Mac» macOS может выгружать записи в облако при нехватке места — они будут показываться как «Хранится в iCloud», пока не будут скачаны снова. Для записей безопаснее папка вне iCloud."
           }
         }
       }
@@ -12673,12 +12673,12 @@
         }
       }
     },
-    "Daisy has a name for %lld speakers · review in Library" : {
+    "Daisy has a name for %lld speakers · review in Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daisy подобрала имена для %lld спикеров · проверь в «Библиотеке»"
+            "value" : "Daisy подобрала имена для %lld спикеров · проверь в «Записях»"
           }
         }
       }
@@ -13015,12 +13015,12 @@
         }
       }
     },
-    "Daisy recognized %lld speakers · review in Library" : {
+    "Daisy recognized %lld speakers · review in Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daisy распознала %lld спикеров · проверь в «Библиотеке»"
+            "value" : "Daisy распознала %lld спикеров · проверь в «Записях»"
           }
         }
       }
@@ -13920,6 +13920,16 @@
         }
       }
     },
+    "Dictations" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовки"
+          }
+        }
+      }
+    },
     "Dictionary" : {
       "localizations" : {
         "ru" : {
@@ -14341,12 +14351,12 @@
         }
       }
     },
-    "Each file becomes its own recording in the Library. The date comes from the file, not from today." : {
+    "Each file becomes its own recording. The date comes from the file, not from today." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Каждый файл станет отдельной записью в библиотеке. Дата берётся из файла, а не сегодняшняя."
+            "value" : "Каждый файл станет отдельной записью. Дата берётся из файла, а не сегодняшняя."
           }
         }
       }
@@ -14603,13 +14613,13 @@
         }
       }
     },
-    "Existing recordings will stay where they are and remain visible in the Library." : {
+    "Existing recordings will stay where they are and remain visible in Recordings." : {
       "extractionState" : "manual",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Текущие записи останутся на прежнем месте и будут видны в библиотеке."
+            "value" : "Текущие записи останутся на прежнем месте и будут видны в «Записях»."
           }
         }
       }
@@ -16628,12 +16638,12 @@
         }
       }
     },
-    "Later — keep in the Library as audio" : {
+    "Later — keep as audio" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позже — оставить в библиотеке как аудио"
+            "value" : "Позже — оставить как аудио"
           }
         }
       }
@@ -19498,22 +19508,22 @@
         }
       }
     },
-    "Open Library" : {
+    "Open Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть Библиотеку"
+            "value" : "Открыть записи"
           }
         }
       }
     },
-    "Open Library…" : {
+    "Open Recordings…" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть библиотеку…"
+            "value" : "Открыть записи…"
           }
         }
       }
@@ -26584,13 +26594,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Library"
+            "value" : "Recordings"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Библиотека"
+            "value" : "Записи"
           }
         }
       }
@@ -28859,13 +28869,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recording shows up in the Library from its first second.\nOpen it and read along while the meeting runs"
+            "value" : "A recording shows up in Recordings from its first second.\nOpen it and read along while the meeting runs"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запись появляется в библиотеке с первой секунды.\nОткрой её и читай, пока встреча идёт"
+            "value" : "Запись появляется в списке с первой секунды.\nОткрой её и читай, пока встреча идёт"
           }
         }
       }
@@ -28893,13 +28903,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It shows up in the Library from its first second.\nThe transcript is ready after the meeting"
+            "value" : "It shows up in Recordings from its first second.\nThe transcript is ready after the meeting"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Она появляется в библиотеке с первой секунды.\nТранскрипт будет готов после встречи"
+            "value" : "Она появляется в списке с первой секунды.\nТранскрипт будет готов после встречи"
           }
         }
       }
@@ -29584,22 +29594,22 @@
         }
       }
     },
-    "Links with a login or password in them aren't supported. Download the file and drag it into the Library" : {
+    "Links with a login or password in them aren't supported. Download the file and drag it into Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылки с логином или паролем внутри не поддерживаются. Скачай файл и перетащи его в Библиотеку"
+            "value" : "Ссылки с логином или паролем внутри не поддерживаются. Скачай файл и перетащи его в «Записи»"
           }
         }
       }
     },
-    "Daisy doesn't download from video sites such as %@. If you have the file, drag it into the Library" : {
+    "Daisy doesn't download from video sites such as %@. If you have the file, drag it into Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daisy не скачивает с видеосайтов вроде %@. Если у тебя есть файл, перетащи его в Библиотеку"
+            "value" : "Daisy не скачивает с видеосайтов вроде %@. Если у тебя есть файл, перетащи его в «Записи»"
           }
         }
       }
@@ -29614,12 +29624,12 @@
         }
       }
     },
-    "%@ didn't give the file. Turn on access for anyone with the link, or download the file and drag it into the Library" : {
+    "%@ didn't give the file. Turn on access for anyone with the link, or download the file and drag it into Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ не отдаёт файл. Открой доступ всем, у кого есть ссылка, или скачай файл и перетащи его в Библиотеку"
+            "value" : "%@ не отдаёт файл. Открой доступ всем, у кого есть ссылка, или скачай файл и перетащи его в «Записи»"
           }
         }
       }
@@ -29644,22 +29654,22 @@
         }
       }
     },
-    "This link opens a web page, not a file. Copy a direct link to the file, or download it and drag it into the Library" : {
+    "This link opens a web page, not a file. Copy a direct link to the file, or download it and drag it into Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка открывает веб-страницу, а не файл. Скопируй прямую ссылку на файл или скачай его и перетащи в Библиотеку"
+            "value" : "Ссылка открывает веб-страницу, а не файл. Скопируй прямую ссылку на файл или скачай его и перетащи в «Записи»"
           }
         }
       }
     },
-    "%@ isn't giving this file right now, often because it was downloaded many times. Try again later, or download it and drag it into the Library" : {
+    "%@ isn't giving this file right now, often because it was downloaded many times. Try again later, or download it and drag it into Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ сейчас не отдаёт этот файл — обычно потому, что его скачивали слишком часто. Попробуй позже или скачай файл и перетащи его в Библиотеку"
+            "value" : "%@ сейчас не отдаёт этот файл — обычно потому, что его скачивали слишком часто. Попробуй позже или скачай файл и перетащи его в «Записи»"
           }
         }
       }
@@ -29674,12 +29684,12 @@
         }
       }
     },
-    "The file is larger than %@. Download it and drag it into the Library" : {
+    "The file is larger than %@. Download it and drag it into Recordings" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл больше %@. Скачай его и перетащи в Библиотеку"
+            "value" : "Файл больше %@. Скачай его и перетащи в «Записи»"
           }
         }
       }

@@ -48,7 +48,8 @@ enum LibraryScope: String, Equatable, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .all:        String(localized: "All")
-        case .recordings: String(localized: "Recordings")
+        // «Meetings», since the section itself is «Recordings» (29.12.2026).
+        case .recordings: String(localized: "Meetings")
         case .notes:      String(localized: "Notes")
         }
     }

@@ -569,7 +569,7 @@ final class ImportTranscriptionQueue {
                 let title = jobs[index].title
                 jobs.remove(at: index)
                 ToastCenter.shared.show(
-                    String(localized: "Couldn't transcribe “\(title)”: \(error.localizedDescription). It stays in the Library as audio."),
+                    String(localized: "Couldn't transcribe “\(title)”: \(error.localizedDescription). It stays in Recordings as audio."),
                     style: .warning,
                     duration: .seconds(8)
                 )

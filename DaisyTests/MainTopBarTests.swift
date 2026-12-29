@@ -126,4 +126,17 @@ struct MainTopBarTests {
         }
         #expect(Set(MainSection.allCases.map { "\($0.hoverMotion)" }).count == MainSection.allCases.count)
     }
+
+    /// The sections since 29.12.2026: the same four cases under the
+    /// names saved and linked to, «Recordings» and «Dictations» on
+    /// screen, and the vocabulary as the first part of My style.
+    @Test func theMenuNamesRecordingsAndDictations() {
+        #expect(MainSection.primaryCases.map(\.rawValue) == ["home", "library", "dictation", "voice"])
+        #expect(MainSection.library.title == String(localized: "Recordings"))
+        #expect(MainSection.dictation.title == String(localized: "Dictations"))
+        #expect(LibraryScope.recordings.title == String(localized: "Meetings"))
+        #expect(LibraryScope.recordings.title != MainSection.library.title)
+        #expect(MyStyleTab.allCases.first == .vocabulary)
+        #expect(SettingsTab(rawValue: "library") == .library)
+    }
 }

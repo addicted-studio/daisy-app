@@ -38,8 +38,12 @@ enum MainSection: String, Hashable, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .home:        String(localized: "Home")
-        case .library:     String(localized: "Library")
-        case .dictation:   String(localized: "Dictation")
+        // Visible names since 29.12.2026: «Recordings» (meetings and
+        // notes; it was «Library») and «Dictations» (the history only;
+        // the vocabulary moved into My style). The cases keep their
+        // names: they are saved and linked to.
+        case .library:     String(localized: "Recordings")
+        case .dictation:   String(localized: "Dictations")
         case .voice:       String(localized: "My style")
         }
     }
@@ -125,7 +129,7 @@ enum SettingsTab: String, Hashable, Sendable, CaseIterable {
         case .meetings: String(localized: "settings.tab.meetings", defaultValue: "Meetings")
         case .dictation: String(localized: "settings.tab.dictation", defaultValue: "Dictation")
         case .ai: String(localized: "settings.tab.ai", defaultValue: "AI")
-        case .library: String(localized: "settings.tab.library", defaultValue: "Library")
+        case .library: String(localized: "settings.tab.library", defaultValue: "Recordings")
         case .connections: String(localized: "settings.tab.connections", defaultValue: "Connections")
         case .privacy: String(localized: "settings.tab.privacy", defaultValue: "Privacy")
         }

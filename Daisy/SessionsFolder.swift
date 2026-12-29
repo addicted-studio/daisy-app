@@ -100,7 +100,7 @@ enum SessionsFolder {
         UserDefaults.standard.data(forKey: bookmarkKey) != nil
     }
 
-    /// All former custom roots that should remain visible in the Library.
+    /// All former custom roots that should remain visible in Recordings.
     /// Invalid bookmarks are retained: a temporarily-unmounted disk should
     /// reappear automatically rather than being forgotten forever.
     static func resolveLegacyFolders() -> [URL] {

@@ -235,9 +235,9 @@ struct MainTopBarLookTests {
         notes.append("key window: \(NSApp.keyWindow.map { "\(type(of: $0)) «\($0.title)»" } ?? "none"); windows: \(NSApp.windows.filter(\.isVisible).map { "\(type(of: $0)) \(Int($0.frame.width))×\(Int($0.frame.height))" }.joined(separator: ", ")); main can become key: \(window.canBecomeKey)")
         notes.append("window is key: \(window.isKeyWindow), app is active: \(NSApp.isActive)")
         // The control: the same kind of click on a button of the page
-        // («Open Library» on Home), to know that such clicks work at all.
+        // («Open Recordings» on Home), to know that such clicks work at all.
         try await click(NSPoint(x: 558, y: window.frame.height - 484))
-        notes.append("control click on the page's «Open Library»: section is \(nav.section)")
+        notes.append("control click on the page's «Open Recordings»: section is \(nav.section)")
         let controlWorked = nav.section == .library
         nav.section = .home
         try await Task.sleep(for: .seconds(1))

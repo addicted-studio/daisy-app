@@ -531,7 +531,7 @@ private struct CompactMenuItems: View {
             AppNavigation.shared.section = .library
             openWindow(id: "main")
             NSApp.activate(ignoringOtherApps: true)
-        } label: { Label("Open Library…", systemImage: "books.vertical") }
+        } label: { Label("Open Recordings…", systemImage: "books.vertical") }
         Button {
             // This menu's own openWindow: it may be the first thing used
             // after launch, before any window lent one.
