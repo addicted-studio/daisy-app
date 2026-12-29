@@ -224,7 +224,7 @@ struct WhatsNewTests {
         // A subscriber the server offers no cloud: nothing to turn on.
         #expect(WhatsNewAudience(sections: false, cloudMeetings: false, cloudDictation: false).pages == [.menu, .transcript, .bloom])
         // Without the subscription the cloud is what the subscription has.
-        let outside = WhatsNewAudience(subscribed: false, cloudMeetings: false, cloudDictation: false)
+        let outside = WhatsNewAudience(sections: false, subscribed: false, cloudMeetings: false, cloudDictation: false)
         #expect(outside.pages.last == .cloud)
         #expect(WhatsNewPagesCopy.cloudLine(for: outside) == .cloudSubscriptionLine)
         // Dictation is in the words only for a subscriber who is offered it.
