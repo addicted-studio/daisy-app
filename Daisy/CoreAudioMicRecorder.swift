@@ -706,10 +706,13 @@ final class CoreAudioMicRecorder {
         stopDisplayTimer()
         levelSpectrum.reset()
         audioFile = nil  // closes the file (flushes header + frames)
+        // Before the reset: what the petals had to go by, so a «the flower
+        // barely moved» report can be read off the log (29.12.2026).
+        let petalScale = analyzer.scaleDescription
         analyzer.reset()
         spectrumBands = Array(repeating: 0, count: SpectrumAnalyzer.bandCount)
         state = .stopped
-        log.info("CoreAudioMicRecorder stopped after \(self.elapsed, privacy: .public)s")
+        log.info("CoreAudioMicRecorder stopped after \(self.elapsed, privacy: .public)s — petals: \(petalScale, privacy: .public)")
 
         // Surface render-thread write failures (identical UX to
         // AudioRecorder.stop()).
@@ -2242,6 +2245,14 @@ private final class RenderContext: @unchecked Sendable {
         // can never be lost: teardown flushes BEFORE it finishes.)
         continuation?.yield(chunk)
 
+        // Every buffer goes into the analyzer's rolling window, so the
+        // spectrum below is of one unbroken stretch of sound; the FFT
+        // itself still runs at the publish cadence only.
+        let spectrumChannel = pcm.floatChannelData?[0]
+        if let spectrumChannel {
+            analyzer.append(UnsafeBufferPointer(start: spectrumChannel, count: Int(pcm.frameLength)))
+        }
+
         // Rate-limited spectrum + level (≤30 Hz). Same cadence + the same
         // result-into-a-lock-box / MainActor-displayTimer-pull design as
         // before (commit c2b9b2b) — the only change is that the FFT and
@@ -2259,11 +2270,8 @@ private final class RenderContext: @unchecked Sendable {
                 floor: CoreAudioMicRecorder.micLivenessFloorDB
             )
             var bands: [Float]? = nil
-            if let ch = pcm.floatChannelData?[0] {
-                let frames = Int(pcm.frameLength)
-                let sampleRate = pcm.format.sampleRate
-                let bufferPtr = UnsafeBufferPointer(start: ch, count: frames)
-                bands = analyzer.bands(from: bufferPtr, sampleRate: sampleRate)
+            if spectrumChannel != nil {
+                bands = analyzer.bands(sampleRate: pcm.format.sampleRate)
             }
             // Single lock-box write (uncontended OSAllocatedUnfairLock —
             // the MainActor reader only holds it for a struct copy).

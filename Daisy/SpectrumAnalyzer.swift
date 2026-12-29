@@ -9,11 +9,11 @@
 //
 //  Tuned for the daisy widget — not scientific analysis:
 //    • Voice-friendly Hz band edges (80, 160, 320, 640, 1280, 2560, 5120)
-//    • RMS within each band (smoother than peak-pick)
-//    • dB clamp (-55…-20) so conversation volume maps to 0…1 instead of
-//      flat-lining near zero with linear scaling
+//    • Power within each band, whatever its width
+//    • A scale that follows the voice: 1 is how loud this voice gets on
+//      this microphone, not a fixed number of decibels (see `Scale`)
+//    • A gate on the voice as a whole, held against the room's own noise
 //    • Asymmetric attack/decay smoothing for "petals bloom and settle"
-//    • Per-band hysteresis noise gate (no chatter on speech tails)
 //    • Pre-allocated working buffers (no allocations per call)
 //    • Lock around mutable state — `reset()` is safe to call from any
 //      thread while `bands(…)` is mid-flight on the audio render thread
@@ -58,18 +58,102 @@ final class SpectrumAnalyzer: @unchecked Sendable {
     private let attack: Float = 0.55
     private let decay:  Float = 0.32
 
-    /// dB envelope — values below floorDB read as silent (0), values at
-    /// or above ceilDB read as full (1). Tuned for typical mic input
-    /// where conversational speech peaks around -25 to -20 dBFS.
-    private let floorDB: Float = -55
-    private let ceilDB:  Float = -20
+    /// How the petals are scaled to the voice.
+    ///
+    /// Until 29.12.2026 a band read 0 at −55 dBFS and 1 at −20 dBFS, fixed,
+    /// «tuned for typical mic input where conversational speech peaks
+    /// around −25 to −20». Nothing holds a microphone to that: on Egor's
+    /// MacBook Air (built-in mic, input volume 28 of 100) every dictation
+    /// kept in his folders peaks near −36 dBFS, so the bands spent their
+    /// life in the bottom quarter of the scale — two side pairs of petals
+    /// moved 8% of their length and the other four not at all, however
+    /// loudly he spoke («лепестки фактически не двигаются»). The earlier
+    /// answers to the same complaint (24.09 a longer swing, 09.10 a gain
+    /// of 1.3) multiplied what was left of the signal and kept the fixed
+    /// scale, so it came back with the next quiet microphone.
+    ///
+    /// A band was also the mean power of its FFT bins, which costs a wide
+    /// band 10·log₁₀ of its width: the same sound read 14 dB lower at
+    /// 2.5–5 kHz than at 80–160 Hz, on top of the natural tilt of speech.
+    /// The petals of the upper bands had no chance at any volume.
+    ///
+    /// Now the scale is measured, not assumed:
+    ///   • `reference` follows the loudest the whole voice has been
+    ///     lately — up at once, down by `referenceFall` a second — and
+    ///     never sits closer to the room's noise than `referenceAboveNoise`;
+    ///   • each band keeps its own reference the same way while the voice
+    ///     sounds, within `bandBelowVoice` of the whole, so a band this
+    ///     voice is weak in still uses its petal's full length;
+    ///   • the room's noise is the quietest the input has been over the
+    ///     last few seconds;
+    ///   • nothing moves until the input stands out of that noise and is
+    ///     within reach of the voice (`gateAboveNoise`,
+    ///     `gateBelowReference`): the room alone leaves the flower at rest,
+    ///     in every band.
+    /// What the voice taught the scale outlives `reset()`, so the next
+    /// recording starts where this one ended.
+    ///
+    /// Numbers set on Egor's dictations of 25–29.12 (−42 dBFS RMS): on
+    /// speech a petal's amplitude now runs 0.5 / 0.7 / 0.85 (10th, 50th,
+    /// 90th percentile) where the fixed scale gave 0.12 / 0.12 / 0.29,
+    /// and the same recording made 14 dB louder or 10 dB quieter reads
+    /// the same.
+    private enum Scale {
+        /// A band this far under its reference reads 0.
+        static let range: Float = 20
+        /// A band has to pass its reference by this much to read 1: the
+        /// reference is where the voice peaks, and peaks should look like
+        /// peaks, not like a ceiling the petals lean on.
+        static let headroom: Float = 8
+        /// Where the references start before any voice was heard (dBFS).
+        static let startReference: Float = -36
+        static let startNoise: Float = -62
+        /// How far under the whole voice each band starts: speech on a
+        /// laptop microphone. Each band then finds its own.
+        static let startBandBelowVoice: [Float] = [8, 4, 2, 8, 9, 14]
+        static let quietestReference: Float = -58
+        static let referenceAboveNoise: Float = 18
+        /// dB a second.
+        static let referenceFall: Float = 2
+        /// Share of the way up a second: a peak is taken in ~70 ms.
+        static let referenceRise: Float = 15
+        static let bandBelowVoice: Float = 20
+        static let gateAboveNoise: Float = 8
+        static let gateBelowReference: Float = 22
+        static let gateHysteresis: Float = 4
+        /// The input level is smoothed this fast before its minimum is
+        /// taken, so one dip between two samples is not «the room».
+        static let levelFollow: Float = 15
+        /// The noise is the minimum over the last one to two of these (s).
+        static let noiseWindow: Float = 2
+        /// Under this the device gave nothing at all (padding, a muted
+        /// input): not a room to learn the noise from.
+        static let digitalSilence: Float = -90
+    }
 
-    /// Per-band hysteresis noise gate. Open above `gateOpen`, close
-    /// below `gateClose`. Prevents chatter when a single band wobbles
-    /// across one threshold.
-    private let gateOpen:  Float = 0.18
-    private let gateClose: Float = 0.08
+    private var reference: Float = Scale.startReference
+    private var bandReference: [Float] = Scale.startBandBelowVoice.map { Scale.startReference - $0 }
+    private var noise: Float = Scale.startNoise
+    private var level: Float = Scale.startNoise
+    private var windowLow: Float = Scale.startNoise
+    private var previousLow: Float = Scale.startNoise
+    private var windowAge: Float = 0
+    /// Samples appended since the last `bands` — the time that passed.
+    private var pendingSamples = 0
     private var gateIsOpen: Bool = false
+    /// What a recording's voice looked like to the scale, for the log.
+    private var heardTicks = 0
+    private var voiceTicks = 0
+
+    /// One line for the log when a recording stops: the level the voice
+    /// came in at, the room's noise, and how much of the time the petals
+    /// had a voice to follow.
+    var scaleDescription: String {
+        lock.lock()
+        defer { lock.unlock() }
+        let share = heardTicks > 0 ? Int((100 * Double(voiceTicks) / Double(heardTicks)).rounded()) : 0
+        return String(format: "voice reference %.0f dBFS, room noise %.0f dBFS, voice heard %d%% of the time", reference, noise, share)
+    }
 
     /// Locks all mutable state for safe cross-thread `reset()`.
     private let lock = OSAllocatedUnfairLock()
@@ -97,43 +181,49 @@ final class SpectrumAnalyzer: @unchecked Sendable {
         magnitudes = Array(repeating: 0, count: half)
     }
 
-    /// Compute spectrum bands from the trailing window of mono samples.
-    /// Returns `bandCount` floats in 0…1.
+    /// Take samples into the rolling window without computing anything.
+    /// Every buffer of a recording goes through here; `bands(sampleRate:)`
+    /// is then called at the widget's cadence. (Until 29.12.2026 only the
+    /// buffer that happened to arrive at that cadence was kept — one in
+    /// three — so the window was three slices cut from different moments
+    /// and glued together, and every seam rang across all the bands.)
+    func append(_ samples: UnsafeBufferPointer<Float>) {
+        lock.lock()
+        defer { lock.unlock() }
+        appendLocked(samples)
+    }
+
+    /// Spectrum bands of the window as it stands. Returns `bandCount`
+    /// floats in 0…1.
+    func bands(sampleRate: Double) -> [Float] {
+        lock.lock()
+        defer { lock.unlock() }
+        return bandsLocked(sampleRate: sampleRate)
+    }
+
+    /// `append` and `bands(sampleRate:)` in one call.
     ///
     /// **Takes `UnsafeBufferPointer<Float>` directly** so the audio
-    /// render thread doesn't allocate an intermediate Swift Array on
-    /// every tap callback (pre-1.0.3 the caller did
-    /// `Array(UnsafeBufferPointer(start: ch, count: frames))` and
-    /// re-sliced; that ~16 KB alloc per buffer at 100 Hz had a real
-    /// chance of priority-inverting against the render thread's
-    /// internal locks during malloc slow paths). The buffer's
-    /// backing memory is borrowed for the duration of this call
-    /// only — we copy what we need into our pre-allocated rolling
+    /// thread doesn't allocate an intermediate Swift Array per buffer.
+    /// The buffer's backing memory is borrowed for the duration of this
+    /// call only — we copy what we need into our pre-allocated rolling
     /// `history` window immediately.
     func bands(from samples: UnsafeBufferPointer<Float>, sampleRate: Double) -> [Float] {
         lock.lock()
         defer { lock.unlock() }
+        appendLocked(samples)
+        return bandsLocked(sampleRate: sampleRate)
+    }
 
-        // FFT setup failed at init — degrade gracefully: return the
-        // current smoothed values instead of crashing. The widget
-        // petals simply don't animate.
-        guard let fft else { return smoothed }
-
+    private func appendLocked(_ samples: UnsafeBufferPointer<Float>) {
         let n = Self.fftN
-        let half = n / 2
-
-        // 1. Append the incoming samples into the rolling history window
-        //    so the FFT runs on the most-recent `n` samples, NOT just this
-        //    one callback's buffer. CoreAudio (AUHAL) hands us small IO
-        //    slices — typically 512 frames — whereas the old AVAudioEngine
-        //    tap delivered ~n-sized buffers, so zero-padding a single
-        //    buffer USED to be fine. A lone 512-sample slice zero-padded to
-        //    2048 lands under the RISING edge of the Hann window (near-zero
-        //    weights) → magnitudes collapse below the dB floor → every band
-        //    reads 0 → the gate never opens → the widget petals sit frozen
-        //    at baseline. A rolling window fixes this for ANY IO buffer
-        //    size; a buffer ≥ n still just takes the trailing n, so the
-        //    legacy large-buffer path is unchanged.
+        // The FFT runs on the most-recent `n` samples, NOT just one
+        // callback's buffer. CoreAudio (AUHAL) hands us small IO slices —
+        // typically 512 frames. A lone 512-sample slice zero-padded to
+        // 2048 lands under the RISING edge of the Hann window (near-zero
+        // weights) → magnitudes collapse → the widget petals sit frozen
+        // at baseline. A rolling window fixes this for ANY IO buffer
+        // size; a buffer ≥ n just takes the trailing n.
         let total = samples.count
         if total >= n {
             let srcStart = total - n
@@ -146,7 +236,23 @@ final class SpectrumAnalyzer: @unchecked Sendable {
             for i in 0..<keep { history[i] = history[i + total] }
             for i in 0..<total { history[keep + i] = samples[i] }
         }
-        // total == 0 (shouldn't happen) leaves the window untouched.
+        pendingSamples += total
+    }
+
+    private func bandsLocked(sampleRate: Double) -> [Float] {
+        // FFT setup failed at init — degrade gracefully: return the
+        // current smoothed values instead of crashing. The widget
+        // petals simply don't animate.
+        guard let fft else { return smoothed }
+
+        let n = Self.fftN
+        let half = n / 2
+
+        // 1. The time since the last call, from the samples that came in.
+        //    The scale's rates are per second, whatever the caller's pace.
+        let heardSomethingNew = pendingSamples > 0
+        let dt = Float(min(0.1, max(1.0 / 120.0, Double(pendingSamples) / sampleRate)))
+        pendingSamples = 0
 
         // 2. Hann window over the rolling history.
         vDSP.multiply(history, window, result: &windowed)
@@ -204,9 +310,14 @@ final class SpectrumAnalyzer: @unchecked Sendable {
             magnitudes[i] = sqrt(r * r + im * im) * scale
         }
 
-        // 6. RMS within each voice-tuned Hz band.
+        // 6. Power within each voice-tuned Hz band, in dBFS. A Hann
+        //    window spreads one tone over three bins whose squares add up
+        //    to 1.5 of its own: divide that back out, so a full-scale
+        //    sine reads 0 dB in whichever band it falls.
         let binHz = Float(sampleRate) / Float(n)
         var raw = [Float](repeating: 0, count: Self.bandCount)
+        var db = [Float](repeating: -120, count: Self.bandCount)
+        var totalPower: Float = 0
         for b in 0..<Self.bandCount {
             let loHz = Self.bandEdgesHz[b]
             let hiHz = Self.bandEdgesHz[b + 1]
@@ -214,35 +325,63 @@ final class SpectrumAnalyzer: @unchecked Sendable {
             let hiBin = min(half - 1, Int(hiHz / binHz))
             guard hiBin >= loBin else { continue }
             var sumSq: Float = 0
-            var count = 0
             for i in loBin...hiBin {
                 let v = magnitudes[i]
                 sumSq += v * v
-                count += 1
             }
-            raw[b] = count > 0 ? sqrt(sumSq / Float(count)) : 0
+            let power = sumSq / 1.5
+            totalPower += power
+            db[b] = 10 * log10(power + 1e-12)
+        }
+        let total = 10 * log10(totalPower + 1e-12)
+        let heard = heardSomethingNew && total > Scale.digitalSilence
+
+        // 7. The room's noise and the voice's reference (see `Scale`).
+        if heard {
+            level += (total - level) * min(1, dt * Scale.levelFollow)
+            windowLow = min(windowLow, level)
+            windowAge += dt
+            if windowAge >= Scale.noiseWindow {
+                previousLow = windowLow
+                windowLow = level
+                windowAge = 0
+            }
+            noise = min(windowLow, previousLow)
+
+            if total > reference {
+                reference += (total - reference) * min(1, dt * Scale.referenceRise)
+            } else {
+                reference -= Scale.referenceFall * dt
+            }
+            reference = max(reference, Scale.quietestReference, noise + Scale.referenceAboveNoise)
         }
 
-        // 7. Convert to dB and clamp to 0…1.
-        let eps: Float = 1e-7
-        for i in 0..<Self.bandCount {
-            let db = 20.0 * log10(raw[i] + eps)
-            let norm = (db - floorDB) / (ceilDB - floorDB)
-            raw[i] = max(0, min(1, norm))
-        }
-
-        // 8. Per-band hysteresis gate. Open when any band crosses the
-        //    open threshold; close only when every band falls below
-        //    the close threshold. Once closed, force all bands to 0
-        //    so the decay envelope pulls petals back to rest.
-        let peak = raw.max() ?? 0
+        // 8. The gate, on the voice as a whole, with hysteresis so a
+        //    syllable's tail doesn't chatter. Closed, every band is 0 and
+        //    the decay envelope pulls the petals back to rest.
+        let opensAt = max(noise + Scale.gateAboveNoise, reference - Scale.gateBelowReference)
         if gateIsOpen {
-            if peak < gateClose { gateIsOpen = false }
+            if total < opensAt - Scale.gateHysteresis { gateIsOpen = false }
         } else {
-            if peak > gateOpen { gateIsOpen = true }
+            if total > opensAt { gateIsOpen = true }
         }
-        if !gateIsOpen {
-            for i in 0..<Self.bandCount { raw[i] = 0 }
+        if heard {
+            heardTicks += 1
+            if gateIsOpen { voiceTicks += 1 }
+        }
+
+        for b in 0..<Self.bandCount {
+            if gateIsOpen && heard {
+                if db[b] > bandReference[b] {
+                    bandReference[b] += (db[b] - bandReference[b]) * min(1, dt * Scale.referenceRise)
+                } else {
+                    bandReference[b] -= Scale.referenceFall * dt
+                }
+            }
+            bandReference[b] = min(reference, max(reference - Scale.bandBelowVoice, bandReference[b]))
+            guard gateIsOpen else { continue }
+            let lo = bandReference[b] - Scale.range
+            raw[b] = max(0, min(1, (db[b] - lo) / (Scale.range + Scale.headroom)))
         }
 
         // 9. Asymmetric smoothing.
@@ -255,6 +394,8 @@ final class SpectrumAnalyzer: @unchecked Sendable {
         return smoothed
     }
 
+    /// A new recording: an empty window and petals at rest. The scale
+    /// keeps what the last voice taught it (see `Scale`).
     func reset() {
         lock.lock()
         defer { lock.unlock() }
@@ -264,6 +405,9 @@ final class SpectrumAnalyzer: @unchecked Sendable {
         for i in 0..<Self.bandCount {
             smoothed[i] = 0
         }
+        pendingSamples = 0
         gateIsOpen = false
+        heardTicks = 0
+        voiceTicks = 0
     }
 }
