@@ -17477,12 +17477,12 @@
         }
       }
     },
-    "Merge with another speaker, or split a merged one" : {
+    "Meeting attendees" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Объединить с другим спикером или разделить объединённого"
+            "value" : "Участники встречи"
           }
         }
       }
@@ -20127,22 +20127,22 @@
         }
       }
     },
-    "Pick from attendees of \"%@\"" : {
+    "Pick a name, merge with another speaker or split" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать из участников «%@»"
+            "value" : "Выбрать имя, объединить с другим спикером или разделить"
           }
         }
       }
     },
-    "Pick from event attendees" : {
+    "Speaker options" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выбрать из участников события"
+            "value" : "Действия со спикером"
           }
         }
       }
