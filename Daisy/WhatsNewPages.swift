@@ -27,14 +27,26 @@ extension WhatsNew {
     /// transcript's scene with the sidebar: the one switch to flip if a
     /// release goes out without the top bar.
     nonisolated static let hasTopMenu = true
+
+    /// Library is Recordings and the dictionary is in My style (the branch
+    /// that moves them). False leaves the edition before: the one switch
+    /// to flip, with `edition` put back, if a release goes out without it.
+    nonisolated static let hasMovedSections = true
 }
 
 nonisolated enum WhatsNewPage: String, Equatable, CaseIterable {
+    /// This edition: what moved where (WhatsNewSections.swift).
+    case records, dictionary
+    /// The edition before.
     case menu, transcript, bloom, cloud
 }
 
 /// Who is looking: what decides the pages and their words.
 nonisolated struct WhatsNewAudience: Equatable {
+    /// The sections moved in this build.
+    var sections = true
+    /// They never saw the edition before this one: its pages follow.
+    var missedLast = false
     var topMenu = true
     var lowMemory = false
     var bloom = true
@@ -44,7 +56,10 @@ nonisolated struct WhatsNewAudience: Equatable {
 
     var pages: [WhatsNewPage] {
         var pages: [WhatsNewPage] = []
-        if topMenu { pages.append(.menu) }
+        if sections { pages += [.records, .dictionary] }
+        guard !sections || missedLast else { return pages }
+        // The moves' scenes show the top bar themselves.
+        if topMenu && !sections { pages.append(.menu) }
         pages.append(.transcript)
         if bloom { pages.append(.bloom) }
         if !subscribed || cloudMeetings || cloudDictation { pages.append(.cloud) }
@@ -58,6 +73,8 @@ nonisolated struct WhatsNewAudience: Equatable {
     @MainActor static var current: WhatsNewAudience {
         let store = DaisyAccountStore.shared
         return WhatsNewAudience(
+            sections: WhatsNew.hasMovedSections,
+            missedLast: WhatsNew.missedPreviousAtLaunch,
             topMenu: WhatsNew.hasTopMenu,
             lowMemory: LowMemoryMac.isActive,
             bloom: DaisyLLMClient.runsOnThisMac,
@@ -73,6 +90,21 @@ nonisolated struct WhatsNewAudience: Equatable {
 /// manual entries. The transcript's own are `WhatsNewRecordingCopy`.
 nonisolated enum WhatsNewPagesCopy {
     enum Key: String, CaseIterable {
+        case recordsTitle = "whatsNew.records.title"
+        case recordsLine = "whatsNew.records.line"
+        case recordsScene = "whatsNew.records.scene"
+        case dictionaryTitle = "whatsNew.dictionary.title"
+        case dictionaryLine = "whatsNew.dictionary.line"
+        case dictionaryScene = "whatsNew.dictionary.scene"
+        /// The sections' and tabs' names as the scenes write them: one
+        /// place to change when a name does.
+        case nameHome = "whatsNew.name.home"
+        case nameLibrary = "whatsNew.name.library"
+        case nameRecordings = "whatsNew.name.recordings"
+        case nameDictations = "whatsNew.name.dictations"
+        case nameMyStyle = "whatsNew.name.myStyle"
+        case nameDictionary = "whatsNew.name.dictionary"
+        case nameHistory = "whatsNew.name.history"
         case menuTitle = "whatsNew.menu.title"
         case menuLine = "whatsNew.menu.line"
         case menuScene = "whatsNew.menu.scene"
@@ -100,6 +132,8 @@ nonisolated enum WhatsNewPagesCopy {
 
     static func title(_ page: WhatsNewPage, for audience: WhatsNewAudience) -> String {
         switch page {
+        case .records: text(.recordsTitle)
+        case .dictionary: text(.dictionaryTitle)
         case .menu: text(.menuTitle)
         case .transcript: WhatsNewRecordingCopy.text(WhatsNewRecordingCopy.title(lowMemory: audience.lowMemory))
         case .bloom: text(.bloomTitle)
@@ -109,6 +143,8 @@ nonisolated enum WhatsNewPagesCopy {
 
     static func line(_ page: WhatsNewPage, for audience: WhatsNewAudience) -> String {
         switch page {
+        case .records: text(.recordsLine)
+        case .dictionary: text(.dictionaryLine)
         case .menu: text(.menuLine)
         case .transcript: WhatsNewRecordingCopy.text(WhatsNewRecordingCopy.line(lowMemory: audience.lowMemory))
         case .bloom: text(.bloomLine)
@@ -123,6 +159,8 @@ nonisolated enum WhatsNewPagesCopy {
 
     static func scene(_ page: WhatsNewPage) -> String {
         switch page {
+        case .records: text(.recordsScene)
+        case .dictionary: text(.dictionaryScene)
         case .menu: text(.menuScene)
         case .transcript: WhatsNewRecordingCopy.text(.scene)
         case .bloom: text(.bloomScene)
@@ -133,7 +171,7 @@ nonisolated enum WhatsNewPagesCopy {
 
 // MARK: - What the scenes share
 
-private extension View {
+extension View {
     /// The scene's panel, the same on every page.
     func whatsNewScenePanel() -> some View {
         frame(width: WhatsNewRecordingScene.size.width, height: WhatsNewRecordingScene.size.height)
@@ -151,7 +189,7 @@ private extension View {
     }
 }
 
-private func whatsNewBar(width: CGFloat, opacity: Double, height: CGFloat = 6) -> some View {
+func whatsNewBar(width: CGFloat, opacity: Double, height: CGFloat = 6) -> some View {
     Capsule().fill(Color.daisyTextPrimary.opacity(opacity)).frame(width: width, height: height)
 }
 

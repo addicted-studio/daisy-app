@@ -50,12 +50,29 @@ enum WhatsNew {
     // window, its live transcript with it (Egor 25.12): one animated scene
     // (WhatsNewRecording.swift). It sells nothing, so it opens for
     // everyone who updates, a subscriber too.
-    nonisolated static let edition = "recording-in-library-2026-12"
+    // "sections-moved-2027-01": Library is Recordings and the dictionary
+    // lives in My style (Egor 29.12: «в анбординг сделать опять вот что
+    // нового и анимации показать, что куда переехало»): two scenes
+    // (WhatsNewSections.swift). Someone who never saw the edition before
+    // it gets its pages after these.
+    nonisolated static let edition = "sections-moved-2027-01"
+    nonisolated static let previousEdition = "recording-in-library-2026-12"
     nonisolated static let seenKey = "daisy.whatsNew.seenEdition"
 
     static func shouldOpen(hasShownFirstRun: Bool, defaults: UserDefaults = .standard) -> Bool {
         hasShownFirstRun && defaults.string(forKey: seenKey) != edition
     }
+
+    /// The edition before this one never opened for this person: they
+    /// updated past it.
+    nonisolated static func missedPrevious(defaults: UserDefaults = .standard) -> Bool {
+        let seen = defaults.string(forKey: seenKey)
+        return seen != previousEdition && seen != edition
+    }
+
+    /// Read once: the window marks this edition seen as it opens, and its
+    /// pages must not change under it.
+    static let missedPreviousAtLaunch = missedPrevious()
 
     static func markSeen(defaults: UserDefaults = .standard) {
         defaults.set(edition, forKey: seenKey)
