@@ -821,6 +821,120 @@ struct SpectrumAnalyzerTests {
             #expect(value < 0.01)
         }
     }
+
+    // MARK: The scale follows the voice (29.12.2026)
+    //
+    // Egor's built-in microphone hands his voice over near −36 dBFS at its
+    // loudest; the scale was fixed at −55…−20 dBFS, so the petals barely
+    // moved however loudly he spoke. These feed the analyzer a voice-like
+    // sound (a 140 Hz buzz with all its harmonics, syllables four times a
+    // second) over a steady room noise, as 512-frame slices at the
+    // widget's cadence, and read the bands the petals use.
+
+    /// Bands 0…4 over the last `tail` seconds: the average while the
+    /// syllables sound, and the highest value from `settle` seconds after
+    /// the voice ended.
+    private func petalBands(
+        voiceDB: Float, noiseDB: Float, seconds: Double = 8, voiceUntil: Double = .infinity, settle: Double = 1.5,
+        analyzer: SpectrumAnalyzer = SpectrumAnalyzer()
+    ) -> (speaking: [Float], afterVoice: Float) {
+        let rate = 44_100.0
+        let slice = 512
+        var generator = SystemRandomNumberGenerator()
+        let voice = powf(10, voiceDB / 20)
+        let noise = powf(10, noiseDB / 20)
+        var sums = [Float](repeating: 0, count: 5)
+        var counted = 0
+        var afterVoice: Float = 0
+        var sample = 0
+        var sliceIndex = 0
+        while Double(sample) / rate < seconds {
+            var chunk = [Float](repeating: 0, count: slice)
+            for i in 0..<slice {
+                let t = Double(sample + i) / rate
+                // Syllables: 150 ms on, 100 ms off.
+                let speaking = t < voiceUntil && t.truncatingRemainder(dividingBy: 0.25) < 0.15
+                var value = Float.random(in: -1...1, using: &generator) * noise * 1.7
+                if speaking {
+                    // A sawtooth: every harmonic of 140 Hz, falling 6 dB an octave.
+                    let phase = (t * 140).truncatingRemainder(dividingBy: 1)
+                    value += Float(2 * phase - 1) * voice * 1.7
+                }
+                chunk[i] = value
+            }
+            chunk.withUnsafeBufferPointer { analyzer.append($0) }
+            sample += slice
+            sliceIndex += 1
+            guard sliceIndex % 3 == 0 else { continue }
+            let bands = analyzer.bands(sampleRate: rate)
+            let t = Double(sample) / rate
+            if t < voiceUntil, t > min(seconds, voiceUntil) - 3,
+               t.truncatingRemainder(dividingBy: 0.25) > 0.06, t.truncatingRemainder(dividingBy: 0.25) < 0.15 {
+                for b in 0..<5 { sums[b] += bands[b] }
+                counted += 1
+            }
+            if t > voiceUntil + settle {
+                afterVoice = max(afterVoice, bands.prefix(5).max() ?? 0)
+            }
+        }
+        return (sums.map { $0 / Float(max(1, counted)) }, afterVoice)
+    }
+
+    @Test("A quiet microphone moves the petals as far as a loud one")
+    func quietVoiceMovesThePetals() {
+        // −36 dBFS is Egor's MacBook Air, −14 a headset close to the mouth.
+        let quiet = petalBands(voiceDB: -36, noiseDB: -62).speaking
+        let loud = petalBands(voiceDB: -14, noiseDB: -40).speaking
+        for b in 0..<5 {
+            // The fixed scale read 0…0.25 here for the quiet one.
+            #expect(quiet[b] > 0.4, "band \(b) of a quiet voice")
+            #expect(abs(quiet[b] - loud[b]) < 0.15, "band \(b): quiet \(quiet[b]), loud \(loud[b])")
+        }
+    }
+
+    @Test("Every petal's band has its share of a voice, the wide upper ones too")
+    func upperBandsMove() {
+        let bands = petalBands(voiceDB: -30, noiseDB: -60).speaking
+        let strongest = bands.max() ?? 0
+        for b in 0..<5 {
+            #expect(bands[b] > strongest - 0.3, "band \(b): \(bands[b]) of \(strongest)")
+        }
+    }
+
+    @Test("The room alone leaves the flower at rest, also after a voice")
+    func roomNoiseStaysAtRest() {
+        // Never a voice: a steady room, quiet or loud.
+        #expect(petalBands(voiceDB: -120, noiseDB: -60, voiceUntil: 0).afterVoice < 0.05)
+        // A loud room is told from a voice by not letting up: that takes
+        // the analyzer its two noise windows, four seconds.
+        #expect(petalBands(voiceDB: -120, noiseDB: -35, seconds: 12, voiceUntil: 0, settle: 5).afterVoice < 0.05)
+        // A voice for four seconds, then eight of the room: the scale it
+        // learned must not turn the room's noise into movement.
+        #expect(petalBands(voiceDB: -36, noiseDB: -60, seconds: 12, voiceUntil: 4).afterVoice < 0.05)
+    }
+
+    @Test("A voice that drops to a third is followed within seconds")
+    func scaleComesDownWithTheVoice() {
+        let analyzer = SpectrumAnalyzer()
+        _ = petalBands(voiceDB: -20, noiseDB: -62, seconds: 4, analyzer: analyzer)
+        // Ten dB quieter — the same person leaning back from the laptop.
+        let after = petalBands(voiceDB: -30, noiseDB: -62, seconds: 10, analyzer: analyzer).speaking
+        for b in 0..<5 {
+            #expect(after[b] > 0.4, "band \(b)")
+        }
+    }
+
+    @Test("reset() keeps what the voice taught the scale")
+    func resetKeepsTheScale() {
+        let analyzer = SpectrumAnalyzer()
+        _ = petalBands(voiceDB: -44, noiseDB: -68, seconds: 8, analyzer: analyzer)
+        analyzer.reset()
+        // The first second and a half of the next recording, same voice.
+        let next = petalBands(voiceDB: -44, noiseDB: -68, seconds: 3.2, analyzer: analyzer).speaking
+        for b in 0..<5 {
+            #expect(next[b] > 0.4, "band \(b)")
+        }
+    }
 }
 
 // MARK: - Level meters (-160 dB sentinel locks)

@@ -600,10 +600,12 @@ struct DaisyWidget: View {
             // analyzer's 6 voice-tuned bands are used. Until 2026-10-09 the
             // pairs were (i, 7−i), which mirrors across an axis 22.5° off
             // vertical — the flower breathed lopsided and read as swaying
-            // left and right. The bands are already dB-normalised +
-            // noise-gated + asymmetric-smoothed upstream in SpectrumAnalyzer
-            // (fast attack / slow decay), so the petals are a faithful read
-            // of the live spectrum, not raw FFT jitter.
+            // left and right. The bands are already scaled to this voice
+            // on this microphone (since 29.12.2026 — a quiet input no
+            // longer leaves the petals still), gated against the room and
+            // asymmetric-smoothed upstream in SpectrumAnalyzer (fast attack
+            // / slow decay), so the petals are a faithful read of the live
+            // spectrum, not raw FFT jitter.
             let bandIndex = Self.bandIndex(forPetal: petalIndex, petalCount: petalCount)
             guard bandIndex < bands.count else { return 0.12 }
             // Per-mode "character" so the recording modes read as different
