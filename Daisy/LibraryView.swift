@@ -760,7 +760,7 @@ struct LibraryListColumn: View {
                         ContentUnavailableView(
                             "Nothing here yet",
                             systemImage: "tray",
-                            description: Text("Recordings and notes will appear here as you make them.")
+                            description: Text("Meetings and notes will appear here as you record them")
                         )
                     }
                 } else if filteredSessions.isEmpty && !model.query.isEmpty {
