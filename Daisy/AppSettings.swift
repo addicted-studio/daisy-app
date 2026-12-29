@@ -944,7 +944,7 @@ final class AppSettings {
     /// app runs with `.accessory` activation policy (no Dock icon, no
     /// Cmd+Tab entry). Daisy lives entirely in the menu-bar popover +
     /// the floating petal widget. The popover's "More" menu still offers
-    /// "Open Library…" / "Settings…" (which raise the main window) and
+    /// "Open Recordings…" / "Settings…" (which raise the main window) and
     /// "Quit Daisy", so the user is never stranded — and clicking a Dock
     /// re-add or any reopen flips the policy back to `.regular`.
     ///

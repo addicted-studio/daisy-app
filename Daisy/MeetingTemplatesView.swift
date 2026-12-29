@@ -15,12 +15,15 @@ import UniformTypeIdentifiers
 
 /// The tabs of «My style».
 enum MyStyleTab: String, CaseIterable, Identifiable, Sendable {
-    case voice, followUps, meetingNotes
+    /// The vocabulary comes first and is what the menu opens
+    /// (29.12.2026; it was a tab of the Dictation page).
+    case vocabulary, voice, followUps, meetingNotes
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .vocabulary: String(localized: "Vocabulary")
         case .voice: String(localized: "Voice")
         case .followUps: String(localized: "Follow-ups")
         case .meetingNotes: String(localized: "Meeting notes")

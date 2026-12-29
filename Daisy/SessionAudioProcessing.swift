@@ -748,7 +748,7 @@ final class SessionAudioProcessing {
         let added = RecordingSession.mergeSuggestions(proposed, source: "mentioned", into: directory, alsoNamed: named)
         guard added > 0 else { return }
         ToastCenter.shared.show(
-            String(localized: "Daisy has a name for \(added) speakers · review in Library"),
+            String(localized: "Daisy has a name for \(added) speakers · review in Recordings"),
             style: .info
         )
     }

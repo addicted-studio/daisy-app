@@ -1198,7 +1198,7 @@ struct ContentView: View {
                 openWindow(id: "main")
                 NSApp.activate(ignoringOtherApps: true)
             } label: {
-                Label("Open Library…", systemImage: "books.vertical")
+                Label("Open Recordings…", systemImage: "books.vertical")
             }
             .keyboardShortcut("h", modifiers: [.command, .shift])
 

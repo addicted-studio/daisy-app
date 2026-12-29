@@ -1218,7 +1218,7 @@ extension RecordingSession {
         let added = mergeSuggestions(proposed, source: "mentioned", into: directory)
         guard added > 0 else { return }
         ToastCenter.shared.show(
-            String(localized: "Daisy has a name for \(added) speakers · review in Library"),
+            String(localized: "Daisy has a name for \(added) speakers · review in Recordings"),
             style: .info
         )
     }
@@ -1645,7 +1645,7 @@ extension RecordingSession {
         writeSuggestionsSidecar(SpeakerSuggestionsFile(byLabel: byLabel, source: source), to: dir)
         let n = byLabel.count
         ToastCenter.shared.show(
-            String(localized: "Daisy recognized \(n) speakers · review in Library"),
+            String(localized: "Daisy recognized \(n) speakers · review in Recordings"),
             style: .info
         )
         log.info("Wrote \(n, privacy: .public) speaker suggestion(s) for review")

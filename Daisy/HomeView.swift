@@ -528,7 +528,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Send recordings somewhere")
                     .font(.callout.weight(.medium))
-                Text("Daisy can push finished recordings to Notion, Linear, Slack, or any MCP server — automatically or via the kebab menu in Library.")
+                Text("Daisy can push finished recordings to Notion, Linear, Slack, or any MCP server — automatically or via the kebab menu in Recordings.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1400,7 +1400,7 @@ struct HomeView: View {
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
                 Spacer()
-                Button("Open Library") {
+                Button("Open Recordings") {
                     nav.section = .library
                 }
                 .buttonStyle(.plain)

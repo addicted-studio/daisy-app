@@ -128,27 +128,27 @@ nonisolated enum LinkImportError: LocalizedError, Equatable {
         case .notSecure:
             return String(localized: "Daisy downloads only over https. Copy the link that starts with https://")
         case .credentialsInLink:
-            return String(localized: "Links with a login or password in them aren't supported. Download the file and drag it into the Library")
+            return String(localized: "Links with a login or password in them aren't supported. Download the file and drag it into Recordings")
         case .videoSite(let site):
-            return String(localized: "Daisy doesn't download from video sites such as \(site). If you have the file, drag it into the Library")
+            return String(localized: "Daisy doesn't download from video sites such as \(site). If you have the file, drag it into Recordings")
         case .folder(let service):
             return String(localized: "This is a link to a folder in \(service). Open the file itself, copy its link and paste it here")
         case .privateLink(let service):
-            return String(localized: "\(service) didn't give the file. Turn on access for anyone with the link, or download the file and drag it into the Library")
+            return String(localized: "\(service) didn't give the file. Turn on access for anyone with the link, or download the file and drag it into Recordings")
         case .unrecognizedLink(let service):
             return String(localized: "Daisy doesn't recognize this \(service) link. Copy the file's own link with Share → Copy link")
         case .documentLink(let service):
             return String(localized: "This is a \(service) document, not an audio or video file")
         case .webPage:
-            return String(localized: "This link opens a web page, not a file. Copy a direct link to the file, or download it and drag it into the Library")
+            return String(localized: "This link opens a web page, not a file. Copy a direct link to the file, or download it and drag it into Recordings")
         case .busy(let service):
-            return String(localized: "\(service) isn't giving this file right now, often because it was downloaded many times. Try again later, or download it and drag it into the Library")
+            return String(localized: "\(service) isn't giving this file right now, often because it was downloaded many times. Try again later, or download it and drag it into Recordings")
         case .notMedia:
             return String(localized: "The file at this link isn't audio or video Daisy can import")
         case .containerUnsupported(let name):
             return AudioImportError.containerUnsupported(name).errorDescription
         case .tooLarge(let limit):
-            return String(localized: "The file is larger than \(LinkDownloader.bytes(limit)). Download it and drag it into the Library")
+            return String(localized: "The file is larger than \(LinkDownloader.bytes(limit)). Download it and drag it into Recordings")
         case .notEnoughSpace(let needed?):
             return String(localized: "Not enough free space on this Mac to download the file: it needs about \(LinkDownloader.bytes(needed))")
         case .notEnoughSpace(nil):

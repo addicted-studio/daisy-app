@@ -281,7 +281,7 @@ actor NotionExporter {
     /// What a send on its own says when it fails.
     nonisolated static func autoSendFailure(_ error: Error) -> String {
         if case NotionError.incompletePage = error { return error.localizedDescription }
-        return String(localized: "Auto-send to Notion failed — retry from Library")
+        return String(localized: "Auto-send to Notion failed — retry from Recordings")
     }
 
     // MARK: - Helpers

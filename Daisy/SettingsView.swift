@@ -668,9 +668,9 @@ struct SettingsView: View {
             }
         } message: { request in
             if SessionsFolder.isCloudSynced(request.destinationBaseURL) {
-                Text("Daisy found \(request.existingFolderCount) recording folders in the current location. Old folders left in place will remain visible in the Library, while new recordings will use the new location.\n\nNote: the new folder is synced with iCloud. With “Optimize Mac Storage” enabled, macOS can move recordings to the cloud when disk space runs low — they will show as “Stored in iCloud” until downloaded again. A folder outside iCloud is safer for recordings.")
+                Text("Daisy found \(request.existingFolderCount) recording folders in the current location. Old folders left in place will remain visible in Recordings, while new recordings will use the new location.\n\nNote: the new folder is synced with iCloud. With “Optimize Mac Storage” enabled, macOS can move recordings to the cloud when disk space runs low — they will show as “Stored in iCloud” until downloaded again. A folder outside iCloud is safer for recordings.")
             } else {
-                Text("Daisy found \(request.existingFolderCount) recording folders in the current location. Old folders left in place will remain visible in the Library, while new recordings will use the new location.")
+                Text("Daisy found \(request.existingFolderCount) recording folders in the current location. Old folders left in place will remain visible in Recordings, while new recordings will use the new location.")
             }
         }
         .alert(
@@ -836,7 +836,7 @@ struct SettingsView: View {
                 audioCacheRefreshTick &+= 1
                 refreshStorageUsage()
                 if !report.isComplete, action != .keep {
-                    let format = String(localized: "%lld recording folders could not be processed. They remain in the previous location and are still visible in the Library.")
+                    let format = String(localized: "%lld recording folders could not be processed. They remain in the previous location and are still visible in Recordings.")
                     ToastCenter.shared.show(
                         String.localizedStringWithFormat(format, Int64(report.remainingCount)),
                         style: .warning,
@@ -850,7 +850,7 @@ struct SettingsView: View {
                     case .delete:
                         message = String(localized: "Existing recordings moved to the Trash.")
                     case .keep:
-                        message = String(localized: "Existing recordings will stay where they are and remain visible in the Library.")
+                        message = String(localized: "Existing recordings will stay where they are and remain visible in Recordings.")
                     }
                     ToastCenter.shared.show(message, style: .success)
                 }

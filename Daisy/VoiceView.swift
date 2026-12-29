@@ -31,7 +31,9 @@ struct VoiceView: View {
     @Bindable private var store = VoiceProfileStore.shared
     @State private var showingImport = false
     @State private var showingEdit = false
-    @State private var tab: MyStyleTab = .voice
+    /// The vocabulary first: it is what people come here for most
+    /// often, and the menu must reach it in one click (Egor, 29.12.2026).
+    @State private var tab: MyStyleTab = .vocabulary
     /// nil = "whatever the store thinks is primary" — so the screen
     /// follows the corpus until the user picks a chip themselves.
     @State private var selectedLanguage: String?
@@ -67,6 +69,7 @@ struct VoiceView: View {
                 .labelsHidden()
                 .fixedSize()
                 switch tab {
+                case .vocabulary: card { DictationDictionaryView() }
                 case .voice: voiceTab
                 case .followUps: MeetingTemplatesPane(kind: .followUp)
                 case .meetingNotes: MeetingTemplatesPane(kind: .summary)
@@ -157,7 +160,9 @@ struct VoiceView: View {
     /// exists. (Pills of the window toolbar until the top bar, 27.12.2026.)
     @ViewBuilder
     private var headerActions: some View {
-        if store.hasProfile, tab == .voice {
+        if tab == .vocabulary {
+            VocabularyActions()
+        } else if store.hasProfile, tab == .voice {
             HStack(spacing: 8) {
                 Button {
                     showingEdit = true
@@ -189,10 +194,12 @@ struct VoiceView: View {
                 .font(.daisyLargeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(.primary)
-            Text(tab == .voice ? String(localized: "A profile of how you write, built from your dictations")
-                               : String(localized: "Your voice, and the templates your letters and notes follow"))
-                .font(.callout)
-                .foregroundStyle(.secondary)
+            // The vocabulary's card says what it is for itself.
+            if let subtitle {
+                Text(subtitle)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             // "Built from N words · date" moved up here, under the title.
             if tab == .voice, let profile = shownProfile {
                 Text("Built from \(profile.sampleWords.formatted(.number)) words · \(profile.generatedAt.formatted(date: .abbreviated, time: .shortened))")
@@ -200,6 +207,14 @@ struct VoiceView: View {
                     .foregroundStyle(.tertiary)
                     .padding(.top, 2)
             }
+        }
+    }
+
+    private var subtitle: String? {
+        switch tab {
+        case .vocabulary: nil
+        case .voice: String(localized: "A profile of how you write, built from your dictations")
+        case .followUps, .meetingNotes: String(localized: "Your voice, and the templates your letters and notes follow")
         }
     }
 
