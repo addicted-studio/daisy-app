@@ -63,26 +63,31 @@ struct SessionBlocksLookTests {
             systemAudioStatus: "off", kindKnown: true)
     }
 
+    private func draw(_ session: StoredSession, tab: SessionBlockTab, height: CGFloat, name: String) throws {
+        UserDefaults.standard.set(tab.rawValue, forKey: "daisy.session.detail.tab")
+        try write(SessionDetailView(initialSession: session), size: CGSize(width: 900, height: height), name: name)
+    }
+
     @Test func drawTheBlocks() throws {
         guard outputDirectory != nil else { return }
-        for key in ["summaryExpanded", "followUpExpanded", "transcriptExpanded"] {
-            UserDefaults.standard.set(true, forKey: "daisy.session.detail.\(key)")
-        }
+        let stored = UserDefaults.standard.string(forKey: "daisy.session.detail.tab")
+        defer { UserDefaults.standard.set(stored, forKey: "daisy.session.detail.tab") }
         let short = (1...6).map { "**[0:\(10 + $0 * 2) · You]** Line number \($0) of a short talk." }.joined(separator: "\n\n")
-        try write(SessionDetailView(initialSession: session(id: "short", transcript: short, attendees: [], followUp: "")),
-                  size: CGSize(width: 900, height: 1_000), name: "1-short-transcript-no-follow-up")
+        let first = try session(id: "short", transcript: short, attendees: [], followUp: "")
+        try draw(first, tab: .summary, height: 600, name: "1-summary")
+        try draw(first, tab: .followUp, height: 600, name: "2-no-follow-up")
+        try draw(first, tab: .transcript, height: 600, name: "3-short-transcript")
+        try draw(first, tab: .audio, height: 600, name: "4-audio")
 
         let speakers = (1...8).map { "**[0:\(10 + $0 * 3) · Remote \(["A", "B", "C"][$0 % 3])]** What speaker said, line \($0)." }
             .joined(separator: "\n\n")
-        try write(SessionDetailView(initialSession: session(id: "speakers", transcript: speakers,
-                                                            attendees: ["Kostya", "Liza"], followUp: "Hi, here is what we agreed.")),
-                  size: CGSize(width: 900, height: 1_300), name: "2-speakers")
+        try draw(session(id: "speakers", transcript: speakers, attendees: ["Kostya", "Liza"], followUp: "Hi, here is what we agreed."),
+                 tab: .transcript, height: 900, name: "5-speakers")
 
         let long = (1...120).map { "**[\($0 / 6):\(String(format: "%02d", $0 % 6 * 10)) · You]** A longer talk, line \($0)." }
             .joined(separator: "\n\n")
-        try write(SessionDetailView(initialSession: session(id: "long", transcript: long, attendees: [], followUp: "Hi.")),
-                  size: CGSize(width: 900, height: 1_300), name: "3-long-transcript")
-        try write(SessionDetailView(initialSession: session(id: "silent", transcript: "_No speech detected._\n", attendees: [], followUp: "Hi.")),
-                  size: CGSize(width: 900, height: 700), name: "4-no-speech")
+        try draw(session(id: "long", transcript: long, attendees: [], followUp: "Hi."), tab: .transcript, height: 1_000, name: "6-long-transcript")
+        try draw(session(id: "silent", transcript: "_No speech detected._\n", attendees: [], followUp: "Hi."),
+                 tab: .transcript, height: 500, name: "7-no-speech")
     }
 }

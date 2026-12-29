@@ -21188,6 +21188,16 @@
         }
       }
     },
+    "Recording sections" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разделы записи"
+          }
+        }
+      }
+    },
     "Recording started" : {
       "localizations" : {
         "ru" : {
