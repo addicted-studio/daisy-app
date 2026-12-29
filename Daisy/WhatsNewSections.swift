@@ -139,6 +139,7 @@ struct WhatsNewDictionaryScene: View {
                                   style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     .frame(width: Self.chip.width, height: Self.chip.height)
                     .matchedGeometryEffect(id: false, in: space)
+                    .padding(.trailing, 6)
                 tab(name(.nameHistory))
             }
             Image(systemName: "arrow.right")
@@ -148,10 +149,11 @@ struct WhatsNewDictionaryScene: View {
             section(name(.nameMyStyle), lines: [168, 140, 156]) {
                 // Room opens at the front for it.
                 Color.clear
-                    .frame(width: isMoved ? Self.chip.width : 0, height: Self.chip.height)
+                    .frame(width: Self.chip.width, height: Self.chip.height)
                     .matchedGeometryEffect(id: true, in: space)
-                    .padding(.trailing, isMoved ? 0 : -6)
+                    .frame(width: isMoved ? Self.chip.width + 6 : 0, alignment: .leading)
                 blankTab(width: 48)
+                    .padding(.trailing, 6)
                 blankTab(width: 60)
             }
         }
@@ -190,7 +192,7 @@ struct WhatsNewDictionaryScene: View {
                 .padding(.horizontal, 10)
                 .frame(height: 18)
                 .background(Capsule().fill(Color.daisyTextPrimary.opacity(0.85)))
-            HStack(spacing: 6) { tabs() }
+            HStack(spacing: 0) { tabs() }
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(lines.indices, id: \.self) { whatsNewBar(width: lines[$0], opacity: 0.18) }
             }
