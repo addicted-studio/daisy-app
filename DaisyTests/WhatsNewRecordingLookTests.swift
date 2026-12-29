@@ -47,8 +47,10 @@ struct WhatsNewRecordingLookTests {
     @Test("every page is the same size and fits a 13-inch MacBook Air, in this run's language")
     func theSheetFits() throws {
         var heights: Set<CGFloat> = []
-        let people = [WhatsNewAudience(), WhatsNewAudience(lowMemory: true), WhatsNewAudience(subscribed: false),
-                      WhatsNewAudience(cloudDictation: false)]
+        let people = [WhatsNewAudience(), WhatsNewAudience(missedLast: true),
+                      WhatsNewAudience(sections: false), WhatsNewAudience(sections: false, lowMemory: true),
+                      WhatsNewAudience(sections: false, subscribed: false),
+                      WhatsNewAudience(sections: false, cloudDictation: false)]
         for audience in people {
             for page in audience.pages {
                 let size = NSHostingView(rootView: sheet(audience, page)).fittingSize
@@ -65,17 +67,21 @@ struct WhatsNewRecordingLookTests {
         guard let directory = outputDirectory else { return }
         let language = Locale.current.language.languageCode?.identifier ?? "en"
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let everyone = WhatsNewAudience()
+        let everyone = WhatsNewAudience(sections: false)
         let moments: [(String, WhatsNewRecordingSheet)] = [
+            ("0-records-before", sheet(WhatsNewAudience(), .records, .window)),
+            ("0-records", sheet(WhatsNewAudience(), .records)),
+            ("0-dictionary-before", sheet(WhatsNewAudience(), .dictionary, .window)),
+            ("0-dictionary", sheet(WhatsNewAudience(), .dictionary)),
             ("1-menu", sheet(everyone, .menu)),
             ("2-transcript-window", sheet(everyone, .transcript, .window)),
             ("2-transcript-live", sheet(everyone, .transcript, .live)),
-            ("2-transcript-sidebar", sheet(WhatsNewAudience(topMenu: false), .transcript, .live)),
-            ("2-transcript-light-mode", sheet(WhatsNewAudience(lowMemory: true), .transcript, .live)),
+            ("2-transcript-sidebar", sheet(WhatsNewAudience(sections: false, topMenu: false), .transcript, .live)),
+            ("2-transcript-light-mode", sheet(WhatsNewAudience(sections: false, lowMemory: true), .transcript, .live)),
             ("3-bloom", sheet(everyone, .bloom)),
             ("4-cloud", sheet(everyone, .cloud)),
-            ("4-cloud-meetings", sheet(WhatsNewAudience(cloudDictation: false), .cloud)),
-            ("4-cloud-no-subscription", sheet(WhatsNewAudience(subscribed: false), .cloud)),
+            ("4-cloud-meetings", sheet(WhatsNewAudience(sections: false, cloudDictation: false), .cloud)),
+            ("4-cloud-no-subscription", sheet(WhatsNewAudience(sections: false, subscribed: false), .cloud)),
         ]
         for (name, view) in moments {
             for scheme in [ColorScheme.light, .dark] {

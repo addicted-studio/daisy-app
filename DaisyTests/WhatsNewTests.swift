@@ -153,7 +153,7 @@ struct WhatsNewTests {
     @Test("the recording's edition opens for someone who saw the subscription's, a subscriber too")
     func theEditionIsNew() throws {
         let d = scratch.make()
-        #expect(WhatsNew.edition == "recording-in-library-2026-12")
+        #expect(WhatsNew.edition == "sections-moved-2027-01")
         d.set("subscription-2026-11", forKey: WhatsNew.seenKey)
         #expect(WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: d))
         // It sells nothing: whether it opens no longer asks the account.
@@ -199,14 +199,30 @@ struct WhatsNewTests {
 
     @Test("a page is shown only to someone it is true for")
     func thePagesFollowThePerson() {
-        // Everything on: the four pages, the menu first.
-        #expect(WhatsNewAudience().pages == [.menu, .transcript, .bloom, .cloud])
+        // Someone who saw the edition before: the two moves and no more.
+        #expect(WhatsNewAudience().pages == [.records, .dictionary])
+        // Someone who updated past it: its pages follow, without the
+        // menu's, whose bar the moves have shown.
+        #expect(WhatsNewAudience(missedLast: true).pages == [.records, .dictionary, .transcript, .bloom, .cloud])
+        // A build where nothing moved is the edition before, as it was.
+        #expect(WhatsNewAudience(sections: false).pages == [.menu, .transcript, .bloom, .cloud])
+        // Seen is this edition or the one before it; anything else missed it.
+        let suite = "WhatsNewTests.missed.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(WhatsNew.missedPrevious(defaults: defaults))
+        defaults.set("subscription-2026-11", forKey: WhatsNew.seenKey)
+        #expect(WhatsNew.missedPrevious(defaults: defaults))
+        defaults.set(WhatsNew.previousEdition, forKey: WhatsNew.seenKey)
+        #expect(!WhatsNew.missedPrevious(defaults: defaults))
+        defaults.set(WhatsNew.edition, forKey: WhatsNew.seenKey)
+        #expect(!WhatsNew.missedPrevious(defaults: defaults))
         // A release without the top bar: the page about it is out.
-        #expect(WhatsNewAudience(topMenu: false).pages == [.transcript, .bloom, .cloud])
+        #expect(WhatsNewAudience(sections: false, topMenu: false).pages == [.transcript, .bloom, .cloud])
         // A Mac where Bloom doesn't run.
-        #expect(WhatsNewAudience(bloom: false).pages == [.menu, .transcript, .cloud])
+        #expect(WhatsNewAudience(sections: false, bloom: false).pages == [.menu, .transcript, .cloud])
         // A subscriber the server offers no cloud: nothing to turn on.
-        #expect(WhatsNewAudience(cloudMeetings: false, cloudDictation: false).pages == [.menu, .transcript, .bloom])
+        #expect(WhatsNewAudience(sections: false, cloudMeetings: false, cloudDictation: false).pages == [.menu, .transcript, .bloom])
         // Without the subscription the cloud is what the subscription has.
         let outside = WhatsNewAudience(subscribed: false, cloudMeetings: false, cloudDictation: false)
         #expect(outside.pages.last == .cloud)

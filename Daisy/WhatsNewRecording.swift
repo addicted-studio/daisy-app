@@ -77,7 +77,7 @@ struct WhatsNewRecordingSheet: View {
         _index = State(initialValue: start.flatMap { audience.pages.firstIndex(of: $0) } ?? 0)
     }
 
-    private var page: WhatsNewPage { pages[index] }
+    private var page: WhatsNewPage { pages[min(index, pages.count - 1)] }
     private var isLast: Bool { index == pages.count - 1 }
 
     var body: some View {
@@ -122,6 +122,8 @@ struct WhatsNewRecordingSheet: View {
 
     @ViewBuilder private var scene: some View {
         switch page {
+        case .records: WhatsNewRecordsScene(plays: still == nil, stillMoved: still != .window)
+        case .dictionary: WhatsNewDictionaryScene(plays: still == nil, stillMoved: still != .window)
         case .menu: WhatsNewMenuScene(plays: still == nil)
         case .transcript:
             WhatsNewRecordingScene(still: still, showsTranscript: !audience.lowMemory, topMenu: audience.topMenu)
