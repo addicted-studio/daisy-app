@@ -64,6 +64,51 @@ struct SessionDetailView: View {
         return processingPlan == nil || finalizeStage == .summarizing
     }
 
+    /// The tabs this recording has, in the order they stand: what was
+    /// decided, what to send, the words, the pictures, the sound. Each is
+    /// here on the terms its accordion was shown on.
+    private var availableTabs: [SessionBlockTab] {
+        var tabs: [SessionBlockTab] = []
+        if session.summary != nil || isSummaryGenerating || isResummarizing { tabs.append(.summary) }
+        if let summary = session.summary, showFollowUpBlock(summary) { tabs.append(.followUp) }
+        let hasTranscript = session.transcriptURL != nil && session.contentState != .inCloud
+        if hasTranscript { tabs.append(.transcript) }
+        if session.hasScreenshots { tabs.append(.screenshots) }
+        if retainedAudioFiles.hasAny || session.transcriptURL != nil { tabs.append(.audio) }
+        return tabs
+    }
+
+    /// The stored tab when this recording has it, else its first.
+    private var shownTab: SessionBlockTab? {
+        let tabs = availableTabs
+        if let stored = SessionBlockTab(rawValue: storedTab), tabs.contains(stored) { return stored }
+        return tabs.first
+    }
+
+    private func tabTitle(_ tab: SessionBlockTab) -> String {
+        switch tab {
+        case .summary: String(localized: "Summary")
+        case .followUp: String(localized: "Follow-up")
+        case .transcript: String(localized: "Transcript")
+        case .screenshots: String(localized: "Screenshots (\(session.screenshotURLs.count))")
+        case .audio: String(localized: "Audio")
+        }
+    }
+
+    /// Tabs in place of the accordions, as on iPhone: four open blocks
+    /// one under another sent the lower ones far down the page (Egor
+    /// 29.12).
+    private var tabStrip: AnyView {
+        AnyView(GlassSegmentedControl(
+            selection: Binding(
+                get: { shownTab ?? .summary },
+                set: { storedTab = $0.rawValue }
+            ),
+            segments: availableTabs.map { .init(value: $0, title: tabTitle($0)) }
+        )
+        .accessibilityLabel(Text("Recording sections")))
+    }
+
     /// At least one spoken line — not just screenshot links and headings.
     private var transcriptHasSpeech: Bool {
         TranscriptSpeech.hasSpeech(session.transcriptText)
@@ -100,6 +145,9 @@ struct SessionDetailView: View {
     @State private var shareAnchor = SharePickerAnchor()
     /// The follow-up being edited in place; nil when it isn't.
     @State private var followUpDraft: String?
+    /// The tab the person last looked at, on any recording: someone who
+    /// lives in transcripts opens the next one on its transcript.
+    @AppStorage("daisy.session.detail.tab") private var storedTab = SessionBlockTab.summary.rawValue
     @State private var confirmDelete = false
     @State private var confirmDeleteAudio = false
     @State private var showRetranscriptionSheet = false
@@ -231,7 +279,9 @@ struct SessionDetailView: View {
                 // transcript" affordance — users had to walk every card
                 // with manual selection, which itself was broken for
                 // long transcripts (see SelectableTextView header).
-                // Now: outer CollapsibleBlock groups the LLM-derived
+                // 29.12 — tabs in place of those accordions (see
+                // `SessionTabBlock`); what each holds is unchanged.
+                // Then: outer CollapsibleBlock groups the LLM-derived
                 // content (Meeting / sections / Next actions / Follow-up
                 // / screenshots) under "Summary"; raw verbatim audio
                 // transcript stays in its own "Transcript" block. Each
@@ -247,9 +297,9 @@ struct SessionDetailView: View {
                 // screenshots arm used to hold the block open by accident;
                 // now the progress state says so itself.
                 if hasSummary || isResummarizing {
-                    CollapsibleBlock(
+                    SessionTabBlock(
+                        tab: .summary, shown: shownTab, tabs: tabStrip,
                         title: summaryBlockTitle,
-                        storageKey: "daisy.session.detail.summaryExpanded",
                         copyLabel: String(localized: "Copy summary"),
                         copyText: summaryCopyText,
                         showsCopy: session.summary != nil,
@@ -303,9 +353,9 @@ struct SessionDetailView: View {
                 // stepper stay as NAVIGATION into it. Absent, not empty, when
                 // there are no frames.
                 if session.hasScreenshots {
-                    CollapsibleBlock(
+                    SessionTabBlock(
+                        tab: .screenshots, shown: shownTab, tabs: tabStrip,
                         title: String(localized: "Screenshots (\(session.screenshotURLs.count))"),
-                        storageKey: "daisy.session.detail.screenshotsExpanded",
                         copyLabel: "",
                         copyText: { "" },
                         showsCopy: false
@@ -320,9 +370,9 @@ struct SessionDetailView: View {
                 if let summary = session.summary, showFollowUpBlock(summary) {
                     // Copy is the accessory's own here, so it can ask while
                     // the letter still has a [?] in it (backlog 35).
-                    CollapsibleBlock(
+                    SessionTabBlock(
+                        tab: .followUp, shown: shownTab, tabs: tabStrip,
                         title: String(localized: "Follow-up"),
-                        storageKey: "daisy.session.detail.followUpExpanded",
                         copyLabel: String(localized: "Copy follow-up"),
                         copyText: { session.summary?.clientFollowUp ?? "" },
                         showsCopy: false,
@@ -349,13 +399,16 @@ struct SessionDetailView: View {
                         Text("Daisy couldn’t tell what goes there from the meeting. Fill them in before sending.")
                     }
                 }
-                if !(session.meetingPreparation?.planItems.isEmpty ?? true) {
+                // The plan's analysis belongs with the summary: under the
+                // first tab, whichever that is for this recording.
+                if !(session.meetingPreparation?.planItems.isEmpty ?? true),
+                   shownTab == availableTabs.first {
                     MeetingPlanAnalysisView(session: session)
                 }
                 if session.transcriptURL != nil, session.contentState != .inCloud {
-                    CollapsibleBlock(
+                    SessionTabBlock(
+                        tab: .transcript, shown: shownTab, tabs: tabStrip,
                         title: String(localized: "Transcript"),
-                        storageKey: "daisy.session.detail.transcriptExpanded",
                         copyLabel: "Copy transcript",
                         copyText: { mappedTranscriptText },
                         accessory: { screenStepper }
@@ -474,6 +527,7 @@ struct SessionDetailView: View {
         let frame = frames[next]
         stripTarget = frame
         guard let seconds = session.offset(of: frame) else { return }
+        storedTab = SessionBlockTab.transcript.rawValue
         // A fresh id every time, so tapping through frames that share a
         // transcript line still counts as a new request.
         transcriptScroll = ScrollableTextView.ScrollRequest(
@@ -2702,9 +2756,9 @@ struct SessionDetailView: View {
     @ViewBuilder
     private var audioPlaybackBlock: some View {
         let audio = retainedAudioFiles
-        CollapsibleBlock(
+        SessionTabBlock(
+            tab: .audio, shown: shownTab, tabs: tabStrip,
             title: String(localized: "Audio"),
-            storageKey: "daisy.session.detail.audioExpanded",
             copyLabel: "",
             copyText: { "" },
             showsCopy: false,
@@ -3335,301 +3389,110 @@ struct SessionDetailView: View {
 
 // MARK: - Collapsible block (Summary / Transcript)
 //
-// Outer container for the two-block layout SessionDetailView ships
-// in 1.0.7.1. Header is a row with chevron + title (whole row is
-// the tap target for collapse) and a copy-to-clipboard button on
-// the trailing edge. Body is rendered only when expanded — this is
-// what makes long transcripts cheap to keep collapsed by default
-// on next open.
-//
-// Expanded state persists via @AppStorage with a caller-supplied
-// key, so the user's "I always keep Transcript collapsed" or
-// "I always start with Summary closed" preference survives across
-// sessions and app restarts. Keys live under daisy.session.detail.*
-// in UserDefaults.
-//
-// Copy: caller passes a `() -> String` closure (lazy — we don't pay
-// for the full summary/transcript flatten unless the user actually
-// presses the button). Toast feedback fires after the clipboard write.
-//
-// Visual style mirrors `mdSection` (rounded rect, daisyBgSidebar fill,
-// daisyDivider stroke, 10 pt radius) so the new outer container
-// matches the existing inner cards visually — the user reads the
-// nesting as "this card holds N cards" rather than "two different
-// component families coexisting".
+// One tab of a stored recording's page: the tab strip on the left of
+// its top row, this tab's own controls and its copy button on the right,
+// its content under them. Only the shown tab draws anything, so the row
+// appears once. These were accordions stacked down the page until
+// 29.12 (Egor: the lower ones «fly off to the end of the world»).
 
-/// Wrapper so a frame URL can drive `.sheet(item:)` and `.alert(presenting:)`.
-/// A retroactive `URL: Identifiable` would be visible to the whole module
-/// for the sake of two modifiers.
-private struct FrameRef: Identifiable {
-    let url: URL
-    var id: String { url.path }
+enum SessionBlockTab: String, Hashable {
+    case summary, followUp, transcript, screenshots, audio
 }
 
-/// One frame in the Screenshots grid.
-///
-/// Its own view for one reason: hover state. A `@State` per tile keeps the
-/// trash affordance local — a single hover flag on the parent would light
-/// every thumbnail at once, and re-render the whole grid on every mouse
-/// move across it.
-///
-/// Delete is offered twice on purpose, matching how the rest of the app
-/// deletes: a hover control for the mouse already on the picture, and a
-/// context-menu item for anyone who reaches for right-click first (the same
-/// menu that has always carried Open / Reveal). Both go through the parent's
-/// confirmation — neither deletes on the click itself.
-///
-/// A tap opens the frame; Preview.app lives in the context menu.
-private struct ScreenshotTile: View {
-    let url: URL
-    let timecode: String?
-    /// True when the stepper or a transcript timecode is pointing here.
-    let isHighlighted: Bool
-    let onOpen: () -> Void
-    let onDelete: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            AsyncImage(url: url) { image in
-                image.resizable().scaledToFill()
-            } placeholder: {
-                Color.gray.opacity(0.2)
-            }
-            .frame(height: 100)
-            .frame(maxWidth: .infinity)
-            .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(
-                        isHighlighted ? Color.daisyHomeAccent : .clear,
-                        lineWidth: 2
-                    )
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            // ONE tap gesture, deliberately. The strip carried a
-            // count-2 "open in Preview.app" under a count-1; now that the
-            // single tap opens the in-app preview, a double-click that
-            // fires both — which SwiftUI's arbitration does on some macOS
-            // builds — would open the sheet AND hand the file to another
-            // app. Preview.app stays reachable from the context menu.
-            .onTapGesture(perform: onOpen)
-            // ORDER MATTERS: the trash goes on AFTER the taps above, so it
-            // sits over the surface that carries them and wins the click.
-            // Overlaid before them, a click on the trash would be a click
-            // on the picture — which opens it, and the one control whose
-            // whole job is destructive would be dead.
-            .overlay(alignment: .topTrailing) {
-                if hovering {
-                    Button(action: onDelete) {
-                        Image(systemName: "trash")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.daisyError)
-                            .padding(5)
-                            .background(
-                                Circle().fill(Color.daisyBgElevated.opacity(0.92))
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .help(String(localized: "Delete Screenshot"))
-                    .padding(6)
-                    .transition(.opacity)
-                }
-            }
-            if let timecode {
-                Text(timecode)
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
-        }
-        // Hit area for the hover + the context menu covers the caption too,
-        // so a right-click just under the picture still finds the menu.
-        // Carries no gesture of its own, so the taps above keep priority.
-        .contentShape(Rectangle())
-        .onHover { hovering = $0 }
-        .animation(.easeInOut(duration: 0.12), value: hovering)
-        .contextMenu {
-            Button("Open Screenshot") { NSWorkspace.shared.open(url) }
-            Button("Reveal in Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([url])
-            }
-            Divider()
-            Button("Delete Screenshot", role: .destructive, action: onDelete)
-        }
-    }
-}
-
-private struct CollapsibleBlock<Accessory: View, Content: View>: View {
+private struct SessionTabBlock<Accessory: View, Content: View>: View {
+    let tab: SessionBlockTab
+    let shown: SessionBlockTab?
+    let tabs: AnyView
     let title: String
-    let storageKey: String
     let copyLabel: String
     let copyText: () -> String
-    /// When false the header copy button is hidden — used by the Summary
-    /// block, whose copy is served by the toolbar + the follow-up button,
-    /// so the block doesn't show a second redundant copy control (Egor).
+    /// When false there is no copy button: the block has nothing to copy,
+    /// or serves its copy from its own accessory.
     let showsCopy: Bool
-    /// Extra control in the header, left of the copy button. Empty for
-    /// every block but the transcript, which puts the screen-stepper
-    /// there.
+    /// This tab's own controls, left of the copy button.
     let accessory: () -> Accessory
     let content: () -> Content
 
-    @AppStorage private var isExpanded: Bool
-    /// Pointer is anywhere over the header. Drives the tint that says
-    /// "click to open me" — worth a little more ink while the card is
-    /// collapsed, since that's when the invitation matters.
-    ///
-    /// Hand-rolled rather than `daisyHover` only because the bleed here
-    /// is asymmetric (6pt sideways, 4pt vertically) and the shared
-    /// modifier insets evenly; the strengths and the 0.12s curve are
-    /// deliberately the same as the shared one, and so is the
-    /// `onDisappear` reset it documents.
-    @State private var headerHovering = false
-
     init(
+        tab: SessionBlockTab,
+        shown: SessionBlockTab?,
+        tabs: AnyView,
         title: String,
-        storageKey: String,
         copyLabel: String,
         copyText: @escaping () -> String,
         showsCopy: Bool = true,
         @ViewBuilder accessory: @escaping () -> Accessory,
         @ViewBuilder content: @escaping () -> Content
     ) {
+        self.tab = tab
+        self.shown = shown
+        self.tabs = tabs
         self.title = title
-        self.storageKey = storageKey
         self.copyLabel = copyLabel
         self.copyText = copyText
         self.showsCopy = showsCopy
         self.accessory = accessory
         self.content = content
-        // @AppStorage with a dynamic key: have to use the underlying
-        // wrapper init directly. Default to expanded — first-run users
-        // want to see content, not have to hunt for the chevron.
-        self._isExpanded = AppStorage(wrappedValue: true, storageKey)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-                // Highlight bleeds a few points past the header so the
-                // tint looks like a hovered row, not a box drawn tight
-                // around the words.
-                .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(Color.primary.opacity(headerHovering ? (isExpanded ? 0.04 : 0.07) : 0))
-                        .padding(.horizontal, -6)
-                        .padding(.vertical, -4)
-                )
-                .animation(.easeInOut(duration: 0.12), value: headerHovering)
-                // A card scrolled out from under a stationary cursor
-                // never gets the exit event and would stay lit.
-                .onDisappear { headerHovering = false }
-            if isExpanded {
+        if tab == shown {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(spacing: 10) {
+                    tabs
+                    Spacer(minLength: 8)
+                    accessory()
+                    if showsCopy { copyButton }
+                }
                 content()
-                    .padding(.top, 14)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.daisyBgSidebar)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Color.daisyDivider, lineWidth: 0.5)
-        )
     }
 
-    private var header: some View {
-        HStack(spacing: 10) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    isExpanded.toggle()
-                }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        // Fixed width so the title doesn't shift when
-                        // the chevron rotates between states.
-                        .frame(width: 12, alignment: .center)
-                    Text(title)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    // The Spacer lives INSIDE the button label, so the
-                    // whole strip left of the header's own buttons
-                    // toggles the block — aiming at a 12-point glyph to
-                    // reopen a collapsed card was precision nobody
-                    // should owe a disclosure triangle (Egor
-                    // 2026-09-10). Still a Button, so VoiceOver and Full
-                    // Keyboard Access keep the control they had; the
-                    // accessory and copy buttons sit outside the label
-                    // and keep their own clicks.
-                    Spacer(minLength: 8)
-                }
-                .contentShape(Rectangle())
+    private var copyButton: some View {
+        Button {
+            let text = copyText()
+            guard !text.isEmpty else {
+                ToastCenter.shared.show(String(localized: "Nothing to copy yet"), style: .warning)
+                return
             }
-            .buttonStyle(.plain)
-            .onHover { headerHovering = $0 }
-            .help(isExpanded ? String(localized: "Collapse") : String(localized: "Expand"))
-
-            accessory()
-
-            if showsCopy {
-                Button {
-                    let text = copyText()
-                    guard !text.isEmpty else {
-                        ToastCenter.shared.show(String(localized: "Nothing to copy yet"), style: .warning)
-                        return
-                    }
-                    // Two-flavor write (MarkdownClipboard.swift) — the
-                    // closures hand us markdown; rich paste targets read
-                    // the semantic-HTML render, plain ones the markdown.
-                    RichClipboard.copy(markdown: text)
-                    ToastCenter.shared.show(String(localized: "\(title) copied"), style: .success)
-                } label: {
-                    Image(systemName: "doc.on.doc")
-                        .font(.callout)
-                        .padding(4)
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                // Bare glyph, no fill of its own: paint under it, or 5%
-                // ink lands on the symbol and greys it out.
-                .daisyHover(
-                    RoundedRectangle(cornerRadius: 5, style: .continuous),
-                    overContent: false
-                )
-                .help(copyLabel)
-            }
+            // Two-flavor write (MarkdownClipboard.swift) — the
+            // closures hand us markdown; rich paste targets read
+            // the semantic-HTML render, plain ones the markdown.
+            RichClipboard.copy(markdown: text)
+            ToastCenter.shared.show(String(localized: "\(title) copied"), style: .success)
+        } label: {
+            Image(systemName: "doc.on.doc")
+                .font(.callout)
+                .padding(4)
         }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+        // Bare glyph, no fill of its own: paint under it, or 5%
+        // ink lands on the symbol and greys it out.
+        .daisyHover(
+            RoundedRectangle(cornerRadius: 5, style: .continuous),
+            overContent: false
+        )
+        .help(copyLabel)
     }
 }
 
-extension CollapsibleBlock where Accessory == EmptyView {
-    /// The common case: no extra header control.
+extension SessionTabBlock where Accessory == EmptyView {
+    /// The common case: no controls of its own.
     init(
+        tab: SessionBlockTab,
+        shown: SessionBlockTab?,
+        tabs: AnyView,
         title: String,
-        storageKey: String,
         copyLabel: String,
         copyText: @escaping () -> String,
         showsCopy: Bool = true,
         @ViewBuilder content: @escaping () -> Content
     ) {
-        self.init(
-            title: title,
-            storageKey: storageKey,
-            copyLabel: copyLabel,
-            copyText: copyText,
-            showsCopy: showsCopy,
-            accessory: { EmptyView() },
-            content: content
-        )
+        self.init(tab: tab, shown: shown, tabs: tabs, title: title, copyLabel: copyLabel, copyText: copyText,
+                  showsCopy: showsCopy, accessory: { EmptyView() }, content: content)
     }
 }
 
