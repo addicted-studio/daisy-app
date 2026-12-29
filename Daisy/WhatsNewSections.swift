@@ -117,8 +117,8 @@ struct WhatsNewRecordsScene: View {
 
 // MARK: - The dictionary is in My style
 
-/// Two sections side by side: the dictionary's tab leaves Dictations,
-/// where the history stays, and lands first in My style.
+/// Two sections side by side: the vocabulary's tab leaves Dictations,
+/// where the recent dictations stay, and lands first in My style.
 struct WhatsNewDictionaryScene: View {
     let plays: Bool
     var stillMoved = true
@@ -132,15 +132,20 @@ struct WhatsNewDictionaryScene: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            section(name(.nameDictations), lines: [150, 172, 120]) {
-                // Where the dictionary was: its outline stays behind.
+            // Dictations had two tabs; now it is the one list, under
+            // the heading the page gives it.
+            section(name(.nameDictations), lines: [150, 172]) {
+                // Where the vocabulary was: its outline stays behind.
                 Capsule()
                     .strokeBorder(Color.daisyTextSecondary.opacity(isMoved ? 0.6 : 0),
                                   style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     .frame(width: Self.chip.width, height: Self.chip.height)
                     .matchedGeometryEffect(id: false, in: space)
-                    .padding(.trailing, 6)
-                tab(name(.nameHistory))
+            } heading: {
+                Text(name(.nameRecent))
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(Color.daisyTextSecondary)
+                    .fixedSize()
             }
             Image(systemName: "arrow.right")
                 .font(.system(size: 15, weight: .medium))
@@ -152,9 +157,11 @@ struct WhatsNewDictionaryScene: View {
                     .frame(width: Self.chip.width, height: Self.chip.height)
                     .matchedGeometryEffect(id: true, in: space)
                     .frame(width: isMoved ? Self.chip.width + 6 : 0, alignment: .leading)
-                blankTab(width: 48)
+                tab(name(.nameVoice))
                     .padding(.trailing, 6)
-                blankTab(width: 60)
+                blankTab(width: 52)
+            } heading: {
+                EmptyView()
             }
         }
         .whatsNewScenePanel()
@@ -182,8 +189,8 @@ struct WhatsNewDictionaryScene: View {
         }
     }
 
-    private func section(_ title: String, lines: [CGFloat],
-                         @ViewBuilder tabs: () -> some View) -> some View {
+    private func section(_ title: String, lines: [CGFloat], @ViewBuilder tabs: () -> some View,
+                         @ViewBuilder heading: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title)
                 .font(.system(size: 10, weight: .semibold))
@@ -193,6 +200,7 @@ struct WhatsNewDictionaryScene: View {
                 .frame(height: 18)
                 .background(Capsule().fill(Color.daisyTextPrimary.opacity(0.85)))
             HStack(spacing: 0) { tabs() }
+            heading()
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(lines.indices, id: \.self) { whatsNewBar(width: lines[$0], opacity: 0.18) }
             }
