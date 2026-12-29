@@ -1208,17 +1208,7 @@ struct SessionDetailView: View {
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.daisyBgElevated)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color.daisyDivider, lineWidth: 0.5)
-        )
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
@@ -1522,56 +1512,46 @@ struct SessionDetailView: View {
     /// surfaces the decision (instead of silently dropping the
     /// section) and offers a Re-summarize CTA so the user can re-roll
     /// if they think the model misread the context.
+    /// One line of a block that has nothing to show yet, in every block
+    /// the same: no panel of its own inside the block, no icon (Egor
+    /// 29.12).
+    private func blockNote(_ text: String) -> some View {
+        Text(text)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @ViewBuilder
     private var followUpEmptyStatePlaque: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "envelope.badge.shield.half.filled")
-                .font(.body)
-                .foregroundStyle(.tertiary)
-                .frame(width: 18)
-            VStack(alignment: .leading, spacing: 8) {
-                // No next steps: no letter is the answer, not an empty
-                // draft (research 21.10).
-                Text(session.summary?.actionItems.isEmpty == true
-                     ? String(localized: "No email needed — no next steps came up in this meeting.")
-                     : String(localized: "No follow-up was drafted — the model treated this conversation as internal (no external party identified)."))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                // 2026-05-26 — button used to call attemptReSummarize()
-                // (a full summary regenerate), which Egor flagged as
-                // too heavy for one missing field — would also blow
-                // away any manual edits the user made to the rest of
-                // the summary. attemptDraftFollowUp() runs the same
-                // LLM call but only merges the new `clientFollowUp`
-                // into the existing summary; the lede, sections, and
-                // actionItems stay untouched. Toast feedback
-                // explicitly tells the user when the model still
-                // judged the conversation as internal on the second
-                // pass, so the empty result reads as a deliberate
-                // model decision rather than a silent no-op.
-                Button(session.summary?.actionItems.isEmpty == true
-                       ? String(localized: "Draft one anyway") : String(localized: "Draft follow-up")) {
-                    attemptDraftFollowUp()
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .tint(Color.daisyTextPrimary)
-                .disabled(isSummaryGenerating || summarizeBlockedReason != nil)
+        VStack(alignment: .leading, spacing: 10) {
+            // No next steps: no letter is the answer, not an empty
+            // draft (research 21.10).
+            blockNote(session.summary?.actionItems.isEmpty == true
+                      ? String(localized: "No email needed — no next steps came up in this meeting.")
+                      : String(localized: "No follow-up was drafted — the model treated this conversation as internal (no external party identified)."))
+            // 2026-05-26 — button used to call attemptReSummarize()
+            // (a full summary regenerate), which Egor flagged as
+            // too heavy for one missing field — would also blow
+            // away any manual edits the user made to the rest of
+            // the summary. attemptDraftFollowUp() runs the same
+            // LLM call but only merges the new `clientFollowUp`
+            // into the existing summary; the lede, sections, and
+            // actionItems stay untouched. Toast feedback
+            // explicitly tells the user when the model still
+            // judged the conversation as internal on the second
+            // pass, so the empty result reads as a deliberate
+            // model decision rather than a silent no-op.
+            Button(session.summary?.actionItems.isEmpty == true
+                   ? String(localized: "Draft one anyway") : String(localized: "Draft follow-up")) {
+                attemptDraftFollowUp()
             }
-            Spacer(minLength: 0)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .tint(Color.daisyTextPrimary)
+            .disabled(isSummaryGenerating || summarizeBlockedReason != nil)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.daisyBgElevated)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder(Color.daisyDivider, lineWidth: 0.5)
-        )
     }
 
     /// Detect the summary's output language from its own content so
@@ -2129,31 +2109,28 @@ struct SessionDetailView: View {
                 // transcribed» is what Egor read through a 70-minute
                 // meeting's pass (01.12).
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("The transcript will appear here when it’s ready")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
+                    blockNote(String(localized: "The transcript will appear here when it’s ready"))
                     Text(status)
                         .font(.callout)
                         .monospacedDigit()
                         .foregroundStyle(.tertiary)
                 }
             } else if mappedTranscriptText.isEmpty {
-                Text("Empty recording — nothing was transcribed")
-                    .font(.body)
-                    .foregroundStyle(.tertiary)
+                blockNote(String(localized: "Empty recording — nothing was transcribed"))
             } else if let notice = TranscriptSpeech.soleNotice(in: mappedTranscriptText) {
                 // «No speech detected» alone: a line, not a pane.
-                Text(notice)
-                    .font(.body)
-                    .foregroundStyle(.tertiary)
+                blockNote(notice)
             } else {
                 // A 50-min transcript in one intrinsic-height NSTextView hits
                 // AppKit's max view height and clips the bottom unscrollably
                 // (Egor 2026-06-16). ScrollableTextView scrolls internally,
-                // so give it a bounded pane height. (600pt is a tunable
-                // default — can be made window-relative later.)
+                // so cap the pane's height. (600pt is a tunable default —
+                // can be made window-relative later.)
                 ScrollableTextView(
                     mappedTranscriptText,
+                    // As tall as its text, up to 600 points: six lines
+                    // stood in a 600-point pane (Egor 29.12).
+                    maxHeight: 600,
                     // nil ⇒ no links rendered at all. A session with no
                     // frames, or one recorded before the timeline index
                     // existed, gets a plain transcript rather than
@@ -2169,7 +2146,6 @@ struct SessionDetailView: View {
                     onQuote: { selection in quoteSelection = QuoteRequest(text: selection) }
                 )
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: 600)
                     .clipped()
             }
         }
@@ -2211,8 +2187,6 @@ struct SessionDetailView: View {
         if !detectedSpeakerInfo.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    Image(systemName: "person.2.fill")
-                        .foregroundStyle(Color.daisyAccent)
                     Text("Name the speakers")
                         .font(.subheadline.weight(.semibold))
                     Spacer()
@@ -2263,22 +2237,10 @@ struct SessionDetailView: View {
                     )
                 }
             }
-            // 2026-05-25 — promoted to section-card spec (radius 10,
-            // daisyBgSidebar fill, daisyDivider border) per the shape
-            // audit. Pre-fix this used the radius-8 banner family with
-            // a cinnamon-tinted fill — visual conflation with the
-            // acoustic-loopback banner above. This is a containing
-            // card holding speaker rows, not an info chip; matching
-            // AboutView's three section cards.
-            .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.daisyBgSidebar)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(Color.daisyDivider, lineWidth: 0.5)
-            )
+            // No card of its own inside the Transcript block and no icon
+            // in its heading (Egor 29.12); a line parts it from the text.
+            .padding(.bottom, 4)
+            Divider()
         }
     }
 
@@ -3780,77 +3742,68 @@ private struct SpeakerNameRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 speakerField
-                // Suggestions menu — present only when the session has
-                // calendar attendees. Quick-fill from the bound event,
-                // still allows free-text in the field next to it.
-                // 2026-05-26 — top of menu shows the source event title
-                // (disabled header item) so the user can visually verify
-                // "these are attendees from THIS event". Tester saw what
-                // looked like emails from a different meeting; root
-                // cause was the wrong event bound at session-start with
-                // no on-screen indicator.
-                if !attendeeSuggestions.isEmpty {
-                    Menu {
-                        if let eventTitle = attendeeSourceEventTitle,
-                           !eventTitle.isEmpty {
-                            Section("From: \(eventTitle)") {
-                                ForEach(attendeeSuggestions, id: \.self) { name in
-                                    Button(name) {
-                                        draft = name
-                                        commit()
-                                    }
-                                }
-                            }
-                        } else {
-                            ForEach(attendeeSuggestions, id: \.self) { name in
-                                Button(name) {
-                                    draft = name
-                                    commit()
-                                }
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "chevron.down")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
-                    .help(
-                        attendeeSourceEventTitle
-                            .map { String(localized: "Pick from attendees of \"\($0)\"") }
-                            ?? String(localized: "Pick from event attendees")
-                    )
-                }
-                // Merge / split. Diarization splitting one person into
-                // two labels is the common failure; folding the rows is
-                // the fix, and it is reversible.
-                if !mergeTargets.isEmpty || speakerIDs.count > 1 {
-                    Menu {
-                        if !mergeTargets.isEmpty {
-                            Section("Same person as…") {
-                                ForEach(mergeTargets, id: \.ids) { target in
-                                    Button(target.label) { onMerge(target.ids) }
-                                }
-                            }
-                        }
-                        if speakerIDs.count > 1 {
-                            Button("Split into separate speakers") { onSplit() }
-                        }
-                    } label: {
-                        Image(systemName: "person.2")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
-                    .help("Merge with another speaker, or split a merged one")
-                }
+                rowMenu
             }
             suggestionChip
         }
+    }
+
+    /// Everything a row can be made into, behind one arrow: a name from
+    /// the meeting's attendees, the same person as another row, or the
+    /// separate speakers a merged row was. There were two icons, an arrow
+    /// and a pair of people, each with half of this (Egor 29.12).
+    ///
+    /// The attendees stand under the title of the event they came from:
+    /// a tester saw emails that looked like another meeting's (26.05),
+    /// and the cause, the wrong event bound at the start, had no sign on
+    /// screen.
+    @ViewBuilder
+    private var rowMenu: some View {
+        if !attendeeSuggestions.isEmpty || !mergeTargets.isEmpty || speakerIDs.count > 1 {
+            Menu {
+                if !attendeeSuggestions.isEmpty {
+                    Section(attendeesHeading) {
+                        ForEach(attendeeSuggestions, id: \.self) { name in
+                            Button(name) {
+                                draft = name
+                                commit()
+                            }
+                        }
+                    }
+                }
+                // Diarization splitting one person into two labels is the
+                // common failure; folding the rows is the fix, and it is
+                // reversible.
+                if !mergeTargets.isEmpty {
+                    Section("Same person as…") {
+                        ForEach(mergeTargets, id: \.ids) { target in
+                            Button(target.label) { onMerge(target.ids) }
+                        }
+                    }
+                }
+                if speakerIDs.count > 1 {
+                    Button("Split into separate speakers") { onSplit() }
+                }
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 22, height: 22)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Pick a name, merge with another speaker or split")
+            .accessibilityLabel(Text("Speaker options"))
+        }
+    }
+
+    private var attendeesHeading: String {
+        if let title = attendeeSourceEventTitle, !title.isEmpty {
+            return String(localized: "From: \(title)")
+        }
+        return String(localized: "Meeting attendees")
     }
 
     /// Suggest-mode confirm affordance. Renders only when Daisy
