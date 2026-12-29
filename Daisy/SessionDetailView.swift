@@ -3389,6 +3389,109 @@ struct SessionDetailView: View {
 
 // MARK: - Collapsible block (Summary / Transcript)
 //
+/// Wrapper so a frame URL can drive `.sheet(item:)` and `.alert(presenting:)`.
+/// A retroactive `URL: Identifiable` would be visible to the whole module
+/// for the sake of two modifiers.
+private struct FrameRef: Identifiable {
+    let url: URL
+    var id: String { url.path }
+}
+
+/// One frame in the Screenshots grid.
+///
+/// Its own view for one reason: hover state. A `@State` per tile keeps the
+/// trash affordance local — a single hover flag on the parent would light
+/// every thumbnail at once, and re-render the whole grid on every mouse
+/// move across it.
+///
+/// Delete is offered twice on purpose, matching how the rest of the app
+/// deletes: a hover control for the mouse already on the picture, and a
+/// context-menu item for anyone who reaches for right-click first (the same
+/// menu that has always carried Open / Reveal). Both go through the parent's
+/// confirmation — neither deletes on the click itself.
+///
+/// A tap opens the frame; Preview.app lives in the context menu.
+private struct ScreenshotTile: View {
+    let url: URL
+    let timecode: String?
+    /// True when the stepper or a transcript timecode is pointing here.
+    let isHighlighted: Bool
+    let onOpen: () -> Void
+    let onDelete: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            AsyncImage(url: url) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                Color.gray.opacity(0.2)
+            }
+            .frame(height: 100)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .strokeBorder(
+                        isHighlighted ? Color.daisyHomeAccent : .clear,
+                        lineWidth: 2
+                    )
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            // ONE tap gesture, deliberately. The strip carried a
+            // count-2 "open in Preview.app" under a count-1; now that the
+            // single tap opens the in-app preview, a double-click that
+            // fires both — which SwiftUI's arbitration does on some macOS
+            // builds — would open the sheet AND hand the file to another
+            // app. Preview.app stays reachable from the context menu.
+            .onTapGesture(perform: onOpen)
+            // ORDER MATTERS: the trash goes on AFTER the taps above, so it
+            // sits over the surface that carries them and wins the click.
+            // Overlaid before them, a click on the trash would be a click
+            // on the picture — which opens it, and the one control whose
+            // whole job is destructive would be dead.
+            .overlay(alignment: .topTrailing) {
+                if hovering {
+                    Button(action: onDelete) {
+                        Image(systemName: "trash")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.daisyError)
+                            .padding(5)
+                            .background(
+                                Circle().fill(Color.daisyBgElevated.opacity(0.92))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .help(String(localized: "Delete Screenshot"))
+                    .padding(6)
+                    .transition(.opacity)
+                }
+            }
+            if let timecode {
+                Text(timecode)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        // Hit area for the hover + the context menu covers the caption too,
+        // so a right-click just under the picture still finds the menu.
+        // Carries no gesture of its own, so the taps above keep priority.
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .animation(.easeInOut(duration: 0.12), value: hovering)
+        .contextMenu {
+            Button("Open Screenshot") { NSWorkspace.shared.open(url) }
+            Button("Reveal in Finder") {
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            }
+            Divider()
+            Button("Delete Screenshot", role: .destructive, action: onDelete)
+        }
+    }
+}
+
 // One tab of a stored recording's page: the tab strip on the left of
 // its top row, this tab's own controls and its copy button on the right,
 // its content under them. Only the shown tab draws anything, so the row
