@@ -21258,12 +21258,12 @@
         }
       }
     },
-    "Recordings and notes will appear here as you make them." : {
+    "Meetings and notes will appear here as you record them" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записи и заметки появятся здесь по мере того, как ты их делаешь."
+            "value" : "Встречи и заметки появятся здесь, когда ты их запишешь"
           }
         }
       }
