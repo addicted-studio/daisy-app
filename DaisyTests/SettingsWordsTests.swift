@@ -141,7 +141,7 @@ struct SettingsWordsTests {
 
     @Test func aPathIsTheTabAndTheRow() {
         #expect(SettingsRow.summaryProvider.path == "Settings → AI → Summary provider")
-        #expect(SettingsRow.audioStorage.path == "Settings → Library → Audio storage")
+        #expect(SettingsRow.audioStorage.path == "Settings → Recordings → Audio storage")
         #expect(SettingsRow.layoutFixer.path == "Settings → Dictation → Layout fixer")
         #expect(SettingsRow.meetingModel.path == "Settings → Meetings → Model: meetings")
         #expect(SettingsTab.shortcuts.path == "Settings → Shortcuts")
