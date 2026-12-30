@@ -879,6 +879,12 @@ struct LibraryListColumn: View {
     }
 
     private func sessionsForRowAction(_ session: StoredSession) -> [StoredSession] {
+        // Every row's context menu asks this on each render. A row that
+        // is not part of a multiple selection acts on itself, and that
+        // needs no pass over the filtered list.
+        guard model.selectedIDs.count > 1, model.selectedIDs.contains(session.id) else {
+            return [session]
+        }
         let selected = selectedSessions
         if selected.count > 1, model.selectedIDs.contains(session.id) {
             return selected

@@ -158,9 +158,34 @@ final class SessionStore {
     private var searchTokenCache: [String: (stamp: Int, tokens: Set<String>)] = [:]
     /// Set whenever `sessions` is mutated; the next search reconciles.
     @ObservationIgnored
-    private var searchIndexDirty = true
+    private var searchIndexDirty = true {
+        didSet { if searchIndexDirty { searchRevision &+= 1 } }
+    }
+    /// Counts the changes of `sessions`, so an answer kept for one
+    /// state of the store is never given for another.
+    @ObservationIgnored
+    private var searchRevision = 0
+    /// The last search and its answer. One render of the Library asks
+    /// the same question many times over (the list, the empty state,
+    /// the selection bar, every row's context menu); only the first
+    /// one scans the transcripts. Without this a letter typed into the
+    /// search field cost two full scans per visible row and the window
+    /// stopped answering for seconds (Egor 30.12.2026).
+    @ObservationIgnored
+    private var lastSearch: (query: String, revision: Int, poolIDs: [String], results: [StoredSession])?
 
     private init() {}
+
+    /// Tests only: a store of its own, filled without the disk.
+    init(sessionsForTesting sessions: [StoredSession]) {
+        self.sessions = sessions
+    }
+
+    /// Tests only: replaces the list the way `refresh()` does.
+    func setSessionsForTesting(_ sessions: [StoredSession]) {
+        self.sessions = sessions
+        searchIndexDirty = true
+    }
 
     /// Re-scan the sessions folder. Cheap — typically <100 ms even for
     /// hundreds of sessions because we only read each transcript's
@@ -1054,6 +1079,13 @@ final class SessionStore {
     func sessionsMatching(_ query: String, in pool: [StoredSession]) -> [StoredSession] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return pool }
+        // `pool` is always a slice of `sessions`, so the same ids at the
+        // same revision are the same sessions.
+        let poolIDs = pool.map(\.id)
+        if let last = lastSearch, last.revision == searchRevision,
+           last.query == trimmed, last.poolIDs == poolIDs {
+            return last.results
+        }
         let t0 = DispatchTime.now().uptimeNanoseconds
         let queryTokens = Self.searchTokens(in: trimmed)
         var candidates = pool
@@ -1068,6 +1100,7 @@ final class SessionStore {
         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1_000_000
         // Privacy-safe: counts and timing only, never the query text.
         log.debug("Search: \(ms, format: .fixed(precision: 2), privacy: .public) ms, pool \(pool.count, privacy: .public), candidates \(candidates.count, privacy: .public), results \(results.count, privacy: .public), index \(usedIndex ? "on" : "off", privacy: .public)")
+        lastSearch = (trimmed, searchRevision, poolIDs, results)
         return results
     }
 
