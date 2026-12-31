@@ -1439,6 +1439,16 @@ final class WhisperEngine {
         )
     }
 
+    /// Which language the loaded model hears in `samples`, and how sure it
+    /// is (0…1). Nil when Whisper isn't loaded (it is not loaded for
+    /// this) or couldn't say. Goes ahead in the line, as a dictation does.
+    func heardLanguage(samples: [Float]) async -> (language: String, share: Float)? {
+        guard Self.runsOnThisMac, isReady, let box = kitBox else { return nil }
+        guard (try? await acquireSlot(priority: true)) != nil else { return nil }
+        defer { releaseSlot() }
+        return try? await box.language(of: samples)
+    }
+
     /// Batch transcription with a model chosen for this job only. This
     /// does not mutate `modelID`, does not write UserDefaults, and does not
     /// reload the meeting engine. Calls remain serialized with live and
@@ -2370,6 +2380,13 @@ nonisolated final class WhisperKitBox: @unchecked Sendable {
 
     /// For the vocabulary prompt — a light encode, fine on the main actor.
     var tokenizer: (any WhisperTokenizer)? { kit.tokenizer }
+
+    /// The language Whisper names for the clip's first 30 seconds and
+    /// its share among all languages (0…1).
+    func language(of audio: [Float]) async throws -> (language: String, share: Float) {
+        let heard = try await kit.detectLangauge(audioArray: audio)
+        return (heard.language, heard.langProbs[heard.language].map { exp($0) } ?? 0)
+    }
 
     /// The decode for this model. Every pass goes through here, never
     /// `kit.transcribe` straight from the engine.

@@ -83,6 +83,9 @@ extension RecordingSession {
         // Silero heard no speech in the whole hold (Parakeet's silence
         // trim): an empty dictation without asking any engine.
         var vadHeardNoSpeech = false
+        // Light ran and returned no words: what Whisper is asked next
+        // depends on it (`DictationFallbackLanguage`).
+        var lightHeardNothing = false
         // A clip too short to be speech: Parakeet throws on anything under
         // ~0.3 s (FluidAudio's floor), and a tap is not a failure to report.
         let longEnoughToBeSpeech = samples.count >= 4_800
@@ -131,6 +134,7 @@ extension RecordingSession {
                         samples: samples, language: language,
                         phrases: DictationDictionary.shared.biasTerms())
                     if fastText?.isEmpty != false {
+                        lightHeardNothing = true
                         log.info("Dictation fast-engine miss: Light returned empty — Whisper fallback")
                     }
                 } catch {
@@ -246,51 +250,74 @@ extension RecordingSession {
                 let dictFinalState = signposter.beginInterval("dictation_final_pass", id: signposter.makeSignpostID())
                 let t_dictFinal = Date()
                 let biasTerms = DictationDictionary.shared.biasTerms()
-                // The pass reports a failure only through `lastError`
-                // (CoreML/ANE error, or `notReady` from a model reload
-                // between `isReady` and the slot) and leaves an empty
-                // transcript behind — which must not read as silence.
-                micTranscriber.clearLastError()
-                await micTranscriber.runFinalPass(profile: .dictationFinal, biasTerms: biasTerms)
-                signposter.endInterval("dictation_final_pass", dictFinalState)
-                log.info("post-stop dictation_final_pass: \(ms(t_dictFinal), privacy: .public)ms")
-                var verdict = DictationFallbackVerdict.afterPass(
-                    failed: micTranscriber.lastError != nil,
-                    sampleCount: samples.count,
-                    isDaisyHold: isDaisyHold
-                )
-                // After a failed pass this is what a streaming caption
-                // engine (Apple, the Nemotron preview) put on screen.
-                var text = fullTranscriptText
-                // The session was cancelled during the retry: no words and
-                // no pill — it's not a failure the person needs told about.
-                var retryCancelled = false
-                if verdict == .retry {
-                    log.warning("Dictation Whisper pass failed (\(self.micTranscriber.lastError ?? "", privacy: .public)) — one retry on the captured audio")
-                    do {
-                        let segments = try await WhisperEngine.shared.transcribe(
-                            samples: samples,
-                            language: micTranscriber.languageHint,
-                            profile: .dictationFinal,
-                            biasTerms: biasTerms
-                        )
-                        text = segments.map(\.text).joined(separator: " ")
-                        verdict = DictationFallbackVerdict.afterRetry(failed: false, hasCaptionText: false)
-                    } catch is CancellationError {
-                        retryCancelled = true
-                        verdict = .couldNotTranscribe
-                    } catch {
-                        let hasCaptionText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        log.error("Dictation Whisper retry failed too: \(error.localizedDescription, privacy: .public)\(hasCaptionText ? " — pasting the live caption's text" : "", privacy: .public)")
-                        verdict = DictationFallbackVerdict.afterRetry(failed: true, hasCaptionText: hasCaptionText)
+                // A language is pinned and Light heard nothing in it. Whisper
+                // told to write Russian writes English speech in Russian
+                // («Thank you» → «Спасибо.», 31.12.2026), so it is first
+                // asked which language this is, and English it is sure of
+                // is written as English. Anything else goes on as before.
+                var englishText: String?
+                if lightHeardNothing,
+                   let pinned = micTranscriber.languageHint, pinned != "en",
+                   let heard = await WhisperEngine.shared.heardLanguage(samples: samples) {
+                    let english = DictationFallbackLanguage.isEnglish(pinned: pinned, heard: heard.language, share: heard.share)
+                    log.notice("Whisper hears \(heard.language, privacy: .public) (\(String(format: "%.2f", heard.share), privacy: .public)), pinned \(pinned, privacy: .public)\(english ? ": written as English" : "", privacy: .public)")
+                    if english, let segments = try? await WhisperEngine.shared.transcribe(
+                        samples: samples, language: "en", profile: .dictationFinal, biasTerms: biasTerms) {
+                        let text = segments.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !text.isEmpty { englishText = text }
                     }
                 }
-                if verdict == .couldNotTranscribe {
-                    couldNotTranscribe = true
-                    if !retryCancelled { presentCouldNotTranscribePill() }
-                    transcriptText = ""
+                if let englishText {
+                    signposter.endInterval("dictation_final_pass", dictFinalState)
+                    log.info("post-stop dictation_final_pass: \(ms(t_dictFinal), privacy: .public)ms")
+                    transcriptText = englishText
                 } else {
-                    transcriptText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    // The pass reports a failure only through `lastError`
+                    // (CoreML/ANE error, or `notReady` from a model reload
+                    // between `isReady` and the slot) and leaves an empty
+                    // transcript behind — which must not read as silence.
+                    micTranscriber.clearLastError()
+                    await micTranscriber.runFinalPass(profile: .dictationFinal, biasTerms: biasTerms)
+                    signposter.endInterval("dictation_final_pass", dictFinalState)
+                    log.info("post-stop dictation_final_pass: \(ms(t_dictFinal), privacy: .public)ms")
+                    var verdict = DictationFallbackVerdict.afterPass(
+                        failed: micTranscriber.lastError != nil,
+                        sampleCount: samples.count,
+                        isDaisyHold: isDaisyHold
+                    )
+                    // After a failed pass this is what a streaming caption
+                    // engine (Apple, the Nemotron preview) put on screen.
+                    var text = fullTranscriptText
+                    // The session was cancelled during the retry: no words and
+                    // no pill — it's not a failure the person needs told about.
+                    var retryCancelled = false
+                    if verdict == .retry {
+                        log.warning("Dictation Whisper pass failed (\(self.micTranscriber.lastError ?? "", privacy: .public)) — one retry on the captured audio")
+                        do {
+                            let segments = try await WhisperEngine.shared.transcribe(
+                                samples: samples,
+                                language: micTranscriber.languageHint,
+                                profile: .dictationFinal,
+                                biasTerms: biasTerms
+                            )
+                            text = segments.map(\.text).joined(separator: " ")
+                            verdict = DictationFallbackVerdict.afterRetry(failed: false, hasCaptionText: false)
+                        } catch is CancellationError {
+                            retryCancelled = true
+                            verdict = .couldNotTranscribe
+                        } catch {
+                            let hasCaptionText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            log.error("Dictation Whisper retry failed too: \(error.localizedDescription, privacy: .public)\(hasCaptionText ? " — pasting the live caption's text" : "", privacy: .public)")
+                            verdict = DictationFallbackVerdict.afterRetry(failed: true, hasCaptionText: hasCaptionText)
+                        }
+                    }
+                    if verdict == .couldNotTranscribe {
+                        couldNotTranscribe = true
+                        if !retryCancelled { presentCouldNotTranscribePill() }
+                        transcriptText = ""
+                    } else {
+                        transcriptText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    }
                 }
             } else {
                 log.info("Dictation fallback skipped: Whisper isn't loaded (\(routedPastParakeet ? "the dictation's language isn't Parakeet's" : fastEngineFailed ? "fast engine failed" : "fast engine heard nothing", privacy: .public))")
@@ -487,6 +514,24 @@ extension RecordingSession {
     func presentCouldNotTranscribePill() {
         let text = String(localized: "Couldn’t transcribe, say it again")
         WidgetBubbleCenter.shared.present(WidgetBubbleContent(text: text), notificationTitle: "Daisy")
+    }
+}
+
+/// Which language the Whisper fallback writes after Light heard nothing in
+/// the pinned one.
+nonisolated enum DictationFallbackLanguage {
+    /// How sure Whisper must be that it hears English. 31.12.2026, Whisper
+    /// large-v3-turbo (MLX): of 120 short English phrases 111 are named
+    /// English this surely; of 40 short Russian phrases and 50 live ones
+    /// none is (0.21 at most). Scraps cut from inside Russian words are
+    /// named English one time in four, this surely one time in 103.
+    static let sureShare: Float = 0.9
+
+    /// English is written as English only when the pinned language is
+    /// another one and Whisper names English with `sureShare` or more.
+    static func isEnglish(pinned: String, heard: String, share: Float) -> Bool {
+        let pinned = pinned.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? ""
+        return !pinned.isEmpty && pinned != "auto" && pinned != "en" && heard == "en" && share >= sureShare
     }
 }
 

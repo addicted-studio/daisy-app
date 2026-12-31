@@ -186,6 +186,44 @@ struct DictationFallbackVerdictTests {
     }
 }
 
+/// After Light heard nothing in the pinned language, Whisper writes
+/// English only where it is sure it hears English (31.12.2026: «Thank
+/// you» under pinned Russian came out as «Спасибо.»).
+@Suite("Dictation fallback language")
+struct DictationFallbackLanguageTests {
+    typealias Language = DictationFallbackLanguage
+
+    @Test("Sure English under another pinned language is written as English")
+    func sureEnglish() {
+        #expect(Language.isEnglish(pinned: "ru", heard: "en", share: 0.99))
+        #expect(Language.isEnglish(pinned: "ru-RU", heard: "en", share: 0.9))
+        #expect(Language.isEnglish(pinned: "fr", heard: "en", share: 0.95))
+    }
+
+    @Test("English Whisper is not sure of stays in the pinned language")
+    func unsureEnglish() {
+        // Scraps of Russian words were named English with shares like these.
+        #expect(!Language.isEnglish(pinned: "ru", heard: "en", share: 0.67))
+        #expect(!Language.isEnglish(pinned: "ru", heard: "en", share: 0.42))
+        #expect(!Language.isEnglish(pinned: "ru", heard: "en", share: 0))
+    }
+
+    @Test("Any other language heard changes nothing")
+    func otherLanguages() {
+        #expect(!Language.isEnglish(pinned: "ru", heard: "ru", share: 0.99))
+        #expect(!Language.isEnglish(pinned: "ru", heard: "uk", share: 0.99))
+        #expect(!Language.isEnglish(pinned: "ru", heard: "ja", share: 0.99))
+    }
+
+    @Test("Pinned English and Auto have nothing to correct")
+    func nothingPinnedToCorrect() {
+        #expect(!Language.isEnglish(pinned: "en", heard: "en", share: 0.99))
+        #expect(!Language.isEnglish(pinned: "en-GB", heard: "en", share: 0.99))
+        #expect(!Language.isEnglish(pinned: "auto", heard: "en", share: 0.99))
+        #expect(!Language.isEnglish(pinned: "", heard: "en", share: 0.99))
+    }
+}
+
 /// Item 4: a dictation runs no live Whisper unless a streaming engine
 /// drives its caption.
 @MainActor
