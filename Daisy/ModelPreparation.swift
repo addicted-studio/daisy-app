@@ -138,6 +138,7 @@ final class ModelPreparation {
             if case .failed = ParakeetEngine.shared.state { return true }
             if !ParakeetEngine.hasCompleteModel() { return true }
         }
+        if dictationEngine == .tinyasr, case .failed = TinyASREngine.shared.state { return true }
         if usesNemotronLive {
             if case .failed = NemotronLiveEngine.shared.state { return true }
             if !NemotronLiveEngine.hasCachedModel() { return true }
@@ -226,6 +227,23 @@ final class ModelPreparation {
                 if case .failed(let reason) = ParakeetEngine.shared.state { error = reason }
                 else { error = String(localized: "Couldn’t prepare fast dictation. Try again.") }
                 return
+            }
+        }
+        if settings.dictationEngine == .tinyasr {
+            // Light's pack for the language in use. Where Whisper runs it
+            // is the fallback, so a miss is a notice; on an Intel Mac
+            // Light is then the dictation engine itself.
+            stage = String(localized: "Preparing light dictation…")
+            let language = TinyASREngine.language(for: settings)
+            await TinyASREngine.shared.prepare(language: language)
+            if !TinyASREngine.shared.isInstalled(for: language) {
+                let reason: String? = { if case .failed(let reason) = TinyASREngine.shared.state { return reason }; return nil }()
+                if whisperRunsHere {
+                    if notice == nil { notice = reason }
+                } else {
+                    error = reason ?? String(localized: "The speech model is not ready. Try again.")
+                    return
+                }
             }
         }
         if steppedAside { noteSteppedAside(); return }
@@ -349,6 +367,7 @@ struct ModelPreparationView: View {
         var lines: [String] = []
         if preparation.error == nil, case .failed(let reason) = whisper.state { lines.append(reason) }
         if settings.dictationEngine == .parakeet, case .failed(let reason) = parakeet.state { lines.append(reason) }
+        if settings.dictationEngine == .tinyasr, case .failed(let reason) = TinyASREngine.shared.state { lines.append(reason) }
         lines.append(contentsOf: loadGuard.heldMessages)
         var seen: Set<String> = preparation.error.map { [$0] } ?? []
         return lines.filter { seen.insert($0).inserted }

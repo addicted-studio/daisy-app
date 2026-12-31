@@ -11,6 +11,7 @@
 		B9A6E3000000000000000004 /* NOTICE.md in Resources */ = {isa = PBXBuildFile; fileRef = B9A6E3000000000000000002 /* NOTICE.md */; };
 		B9AA0000000000000000000B /* DaisyLLMEngine in Frameworks */ = {isa = PBXBuildFile; productRef = B9AA0000000000000000000C /* DaisyLLMEngine */; };
 		B9AA0000000000000000000F /* DaisyLLMKit in Frameworks */ = {isa = PBXBuildFile; productRef = B9AA0000000000000000000E /* DaisyLLMKit */; };
+		B97A5A000000000000000003 /* DaisyTinyASR in Frameworks */ = {isa = PBXBuildFile; productRef = B97A5A000000000000000002 /* DaisyTinyASR */; };
 		B9AA00000000000000000011 /* DaisyLLM.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = B9AA00000000000000000001 /* DaisyLLM.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B9AA00000000000000000015 /* DaisyLLMKit in Frameworks */ = {isa = PBXBuildFile; productRef = B9AA00000000000000000014 /* DaisyLLMKit */; };
 		B9895A7E2FBC19FC0028BF24 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B9895A7D2FBC19FC0028BF24 /* Sparkle */; };
@@ -112,6 +113,7 @@
 				B9D5000000000000000000D3 /* DaisyDesign in Frameworks */,
 				B9D5000000000000000000D5 /* DaisyCore in Frameworks */,
 				B9AA0000000000000000000F /* DaisyLLMKit in Frameworks */,
+				B97A5A000000000000000003 /* DaisyTinyASR in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -201,6 +203,7 @@
 				B9D5000000000000000000D2 /* DaisyDesign */,
 				B9D5000000000000000000D4 /* DaisyCore */,
 				B9AA0000000000000000000E /* DaisyLLMKit */,
+				B97A5A000000000000000002 /* DaisyTinyASR */,
 			);
 			productName = Daisy;
 			productReference = B9F5F11C2FB74D9F00E26A7A /* Daisy.app */;
@@ -268,6 +271,7 @@
 				B9E5E2000000000000000001 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 				B9D5000000000000000000D1 /* XCLocalSwiftPackageReference "Packages/DaisyCore" */,
 				B9AA0000000000000000000D /* XCLocalSwiftPackageReference "Packages/DaisyLLM" */,
+				B97A5A000000000000000001 /* XCLocalSwiftPackageReference "Packages/DaisyTinyASR" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B9F5F11D2FB74D9F00E26A7A /* Products */;
@@ -708,6 +712,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		B97A5A000000000000000001 /* XCLocalSwiftPackageReference "Packages/DaisyTinyASR" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DaisyTinyASR;
+		};
 		B9AA0000000000000000000D /* XCLocalSwiftPackageReference "Packages/DaisyLLM" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/DaisyLLM;
@@ -761,6 +769,10 @@
 		B9AA0000000000000000000E /* DaisyLLMKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DaisyLLMKit;
+		};
+		B97A5A000000000000000002 /* DaisyTinyASR */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DaisyTinyASR;
 		};
 		B9AA00000000000000000014 /* DaisyLLMKit */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -58,6 +58,24 @@ struct AcknowledgementsTests {
         }
     }
 
+    /// Light (TinyASR) is named at the library's commit and the models' revision.
+    @Test func itNamesTinyASRAtItsRevisions() throws {
+        let text = try shipped()
+        #expect(text.contains("TinyASR — Telegram, Apache License 2.0"))
+        #expect(text.contains("YODAS v3"))
+        let models = Set(try MacModelHosting.catalog().filter { $0.repo == TinyASRStore.repo }.map(\.revision))
+        #expect(models.count == 1)
+        for revision in models {
+            #expect(text.contains(revision), "TinyASR models \(revision) — run scripts/acknowledgements.py")
+        }
+        let commit = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Packages/DaisyTinyASR/Frameworks/TinyASR-COMMIT.txt")
+        let pinned = try String(contentsOf: commit, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(pinned.count == 40)
+        #expect(text.contains("TinyASR — Apache 2.0 (commit \(pinned))"), "run scripts/acknowledgements.py")
+    }
+
     /// The speaker models' NOTICE and LICENSE are copied in at a revision.
     @Test func itNamesTheSpeakerModelsRevision() throws {
         let text = try shipped()

@@ -29,6 +29,7 @@ struct SettingsView: View {
     @Bindable var settings: AppSettings
     @Bindable var whisper = WhisperEngine.shared
     @Bindable var parakeet = ParakeetEngine.shared
+    private var light: TinyASREngine { TinyASREngine.shared }
     @Bindable var nemotron = NemotronLiveEngine.shared
     @Bindable var summarizer = Summarizer.shared
     @Bindable private var openAIAccount = OpenAIAccountManager.shared
@@ -1816,6 +1817,7 @@ struct SettingsView: View {
                         Text(DictationEngine.whisper.displayName).tag(DictationEngine.whisper)
                     }
                     Text(DictationEngine.parakeet.displayName).tag(DictationEngine.parakeet)
+                    Text(DictationEngine.tinyasr.displayName).tag(DictationEngine.tinyasr)
                 } label: {
                     transcriptionRowLabel(
                         "Model: dictation",
@@ -1831,6 +1833,7 @@ struct SettingsView: View {
                 // download indicator.
                 .onChange(of: settings.dictationEngine) { _, engine in
                     if engine == .parakeet { Task { await ParakeetEngine.shared.ensureLoaded() } }
+                    if engine == .tinyasr { prepareLightDictation() }
                     // Re-scan models on disk now so the "Models" row and
                     // "Remove unused" reflect the new engine immediately.
                     cacheRefreshTick &+= 1
@@ -1846,6 +1849,28 @@ struct SettingsView: View {
                     if settings.dictationEngine == .parakeet, !parakeet.isReady {
                         Task { await ParakeetEngine.shared.ensureLoaded() }
                     }
+                    if settings.dictationEngine == .tinyasr { prepareLightDictation() }
+                }
+                // Light hears one language: a new one is a new pack.
+                .onChange(of: settings.defaultTranscriptionLocale) { _, _ in
+                    if settings.dictationEngine == .tinyasr { prepareLightDictation() }
+                }
+                .onChange(of: settings.dictationLocale) { _, _ in
+                    if settings.dictationEngine == .tinyasr { prepareLightDictation() }
+                }
+                .onChange(of: light.diskRevision) { _, _ in
+                    cacheRefreshTick &+= 1
+                    refreshStorageUsage()
+                }
+                // What Light is, said where it is chosen (31.12.2026):
+                // the one thing it does worse, and the language it hears.
+                if settings.dictationEngine == .tinyasr {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Faster is more accurate for English with product names")
+                        Text(lightLanguageCaption)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
                 // Built-in brand layer (Egor 2026-07-25) — the only way
                 // the Faster engine (no vocabulary biasing) gets product
@@ -2162,9 +2187,13 @@ struct SettingsView: View {
             let p = await Task.detached {
                 (ParakeetEngine.cachedModelCount(), ParakeetEngine.cachedModelBytes())
             }.value
-            cachedModelsCount = w.0 + p.0
-            cachedModelsBytes = w.1 + p.1
+            let l = await Task.detached {
+                (TinyASRStore.installedPackages.count, TinyASRStore.bytesOnDisk())
+            }.value
+            cachedModelsCount = w.0 + p.0 + l.0
+            cachedModelsBytes = w.1 + p.1 + l.1
             hasUnusedModels = (w.0 > 1) || (p.0 > 0 && !settings.dictationUseParakeet)
+                || (l.0 > 0 && settings.dictationEngine != .tinyasr)
         }
     }
 
@@ -2173,6 +2202,7 @@ struct SettingsView: View {
     private var isDownloadingModel: Bool {
         if case .downloading = whisper.state { return true }
         if case .downloading = parakeet.state { return true }
+        if light.isDownloading { return true }
         return false
     }
 
@@ -2189,6 +2219,7 @@ struct SettingsView: View {
             Button("Stop") {
                 whisper.cancelDownload()
                 parakeet.cancelDownload()
+                light.cancelDownload()
                 cacheRefreshTick &+= 1
             }
             .buttonStyle(.bordered)
@@ -2264,6 +2295,8 @@ struct SettingsView: View {
             break  // covered by the Whisper load above
         case .parakeet:
             await ParakeetEngine.shared.ensureLoaded()
+        case .tinyasr:
+            await TinyASREngine.shared.prepare(language: TinyASREngine.language(for: settings))
         }
         await DiarizationEngine.shared.ensureLoaded()
         cacheRefreshTick &+= 1
@@ -2277,6 +2310,9 @@ struct SettingsView: View {
         if !whisper.isReady { missing.append(String(localized: "meeting transcription")) }
         if settings.dictationEngine == .parakeet, !parakeet.isReady {
             missing.append(String(localized: "fast dictation"))
+        }
+        if settings.dictationEngine == .tinyasr, !light.isInstalled(for: TinyASREngine.language(for: settings)) {
+            missing.append(String(localized: "light dictation"))
         }
         // `isAvailable` is also false in a build without FluidAudio, where
         // there is nothing to download and complaining would be noise.
@@ -2313,6 +2349,9 @@ struct SettingsView: View {
                     // set to it — free it too.
                     if !settings.dictationUseParakeet {
                         freed += await ParakeetEngine.removeCachedModel()
+                    }
+                    if settings.dictationEngine != .tinyasr {
+                        freed += await TinyASREngine.removeCachedModels()
                     }
                     cacheRefreshTick &+= 1
                     refreshStorageUsage()
@@ -2520,6 +2559,12 @@ struct SettingsView: View {
         switch settings.dictationEngine {
         case .parakeet:    return parakeetBadgeState
         case .whisper:     return whisperBadgeState
+        case .tinyasr:
+            switch light.state {
+            case .downloading: return .busy
+            case .failed:      return .err
+            case .idle:        return light.isInstalled(for: TinyASREngine.language(for: settings)) ? .ok : .idle
+            }
         }
     }
 
@@ -2527,7 +2572,30 @@ struct SettingsView: View {
         switch settings.dictationEngine {
         case .parakeet:    return parakeetShortStatus
         case .whisper:     return whisperShortStatus
+        case .tinyasr:
+            switch light.state {
+            case .downloading(let p): return "\(Int(p * 100))%"
+            case .failed: return "Failed"
+            case .idle: return nil
+            }
         }
+    }
+
+    /// Light's pack for the language the settings give, downloaded if it
+    /// isn't on disk: the row's badge is the progress.
+    private func prepareLightDictation() {
+        let language = TinyASREngine.language(for: settings)
+        Task { await TinyASREngine.shared.prepare(language: language) }
+    }
+
+    /// Which language Light hears now, and where to change it.
+    private var lightLanguageCaption: String {
+        let code = TinyASREngine.language(for: settings)
+        let name = Locale.current.localizedString(forLanguageCode: code) ?? code
+        if TinyASREngine.usesMacLanguage(for: settings) {
+            return String(localized: "Hears one language at a time. Now it’s \(name), as on this Mac. Pick another in «\(SettingsRow.transcriptionLanguage.title)»")
+        }
+        return String(localized: "Hears one language at a time. Now it’s \(name)")
     }
 
     /// Streaming dictation preview (Nemotron). Badge mirrors the engine's

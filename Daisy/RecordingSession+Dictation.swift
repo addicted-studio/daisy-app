@@ -109,6 +109,37 @@ extension RecordingSession {
             break
         case .whisper:
             break
+        case .tinyasr:
+            // Light: one language, told to it; the person's dictionary as
+            // phrases to lean toward. Its own VAD finds the speech, so the
+            // samples go whole. A pack not on disk yet (chosen a moment
+            // ago, another language) leaves this one to Whisper while it
+            // downloads — except on an Intel Mac, where Whisper doesn't
+            // run and 35 MB are waited for.
+            let language = TinyASREngine.language(for: settings)
+            let light = TinyASREngine.shared
+            if !light.isInstalled(for: language), !WhisperEngine.runsOnThisMac {
+                await light.prepare(language: language)
+            }
+            if !light.isInstalled(for: language) {
+                log.info("Dictation fast-engine miss: Light's \(language, privacy: .public) pack isn't on disk — Whisper fallback")
+                Task { await light.prepare(language: language) }
+            } else if longEnoughToBeSpeech {
+                let started = Date()
+                do {
+                    fastText = try await light.transcribe(
+                        samples: samples, language: language,
+                        phrases: DictationDictionary.shared.biasTerms())
+                    if fastText?.isEmpty != false {
+                        log.info("Dictation fast-engine miss: Light returned empty — Whisper fallback")
+                    }
+                } catch {
+                    fastEngineFailed = true
+                    log.warning("Dictation fast-engine miss: Light error \(error.localizedDescription, privacy: .public) — Whisper fallback")
+                }
+                let audioSec = String(format: "%.1f", Double(samples.count) / 16_000)
+                log.notice("Light \(ms(started), privacy: .public) ms (audio \(audioSec, privacy: .public) s, \(language, privacy: .public))")
+            }
         case .parakeet where route.skipsParakeet && WhisperEngine.runsOnThisMac:
             routedPastParakeet = true
             log.notice("Parakeet skipped — dictation language \(route.language ?? "", privacy: .public) (\(route.source?.rawValue ?? "", privacy: .public)) is not one of its 25: Whisper")

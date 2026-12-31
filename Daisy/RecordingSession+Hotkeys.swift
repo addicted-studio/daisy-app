@@ -325,6 +325,15 @@ extension RecordingSession {
             switch settings.dictationEngine {
             case .whisper:
                 break
+            case .tinyasr:
+                // Light's pack: into memory if it is on disk, downloading
+                // if it isn't (35 MB; Whisper takes this dictation).
+                let language = TinyASREngine.language(for: settings)
+                if TinyASREngine.shared.isInstalled(for: language) {
+                    TinyASREngine.shared.warm(language: language)
+                } else {
+                    Task { await TinyASREngine.shared.prepare(language: language) }
+                }
             case .parakeet where purpose == .paste && CloudDictation.shared.leavesLocalModelOut:
                 // Cloud dictation takes this one and the Mac is short of
                 // memory: Parakeet loads only if the stream fails.

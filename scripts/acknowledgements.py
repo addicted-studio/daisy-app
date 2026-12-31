@@ -138,11 +138,22 @@ both fail, the speech libraries' own Hugging Face download is the last resort:
   {qwen}.
   The built-in local summary model, downloaded only when you choose it; the
   Apache 2.0 text is in the FluidAudio section below.
+- TinyASR — Telegram, Apache License 2.0 (github.com/dkaraush/tinyasr, commit
+  {tinyasr}), the library and its models
+  (TelegramMessenger/TinyASR, revision
+  {tinyasr_models}). The models were trained
+  mostly on YODAS v3 (ESPnet, CC BY 3.0,
+  https://creativecommons.org/licenses/by/3.0/). Modified: Daisy adds one
+  function to the library's C interface (scripts/tinyasr/phrases.patch). The
+  «Light» dictation model, downloaded only when you choose it, with the
+  Silero VAD it reads; until Daisy's mirror has them, from Hugging Face.
 
 Each license's warranty disclaimer applies as written in it."""
 
 qwen = next(f["revision"] for f in json.loads(MANIFEST.read_text())["files"] if f["repo"] == "mlx-community/Qwen3.5-4B-MLX-4bit")
-parts = [INTRO.replace("{qwen}", qwen)]
+tinyasr = (ROOT / "Packages/DaisyTinyASR/Frameworks/TinyASR-COMMIT.txt").read_text().strip()
+tinyasr_models = next(f["revision"] for f in json.loads(MANIFEST.read_text())["files"] if f["repo"] == "TelegramMessenger/TinyASR")
+parts = [INTRO.replace("{qwen}", qwen).replace("{tinyasr_models}", tinyasr_models).replace("{tinyasr}", tinyasr)]
 parts.append(section(f"WhisperKit / Argmax OSS — MIT (revision {pinned('argmax-oss-swift')})", read("argmax-oss-swift", "LICENSE")))
 parts.append(section("Argmax third-party notices, including Hugging Face swift-transformers", read("argmax-oss-swift", "NOTICES")))
 parts.append(section(f"FluidAudio — Apache 2.0 (revision {pinned('fluidaudio')})", read("FluidAudio", "LICENSE")))
@@ -161,6 +172,9 @@ license_text, _ = mirror_file("FluidInference/speaker-diarization-coreml", "LICE
 parts.append(section(f"Fluid Inference speaker models — LICENSE (revision {revision})", license_text))
 parts.append(section("OpenAI Whisper — MIT", MIT_OPENAI))
 parts.append(section("Silero VAD — MIT", MIT_SILERO))
+# Linked into Daisy.app as a static library (Packages/DaisyTinyASR).
+parts.append(section(f"TinyASR — Apache 2.0 (commit {tinyasr})",
+                     (ROOT / "Packages/DaisyTinyASR/Frameworks/TinyASR-LICENSE.txt").read_text(encoding="utf-8").strip("\n").rstrip()))
 
 # The local summary model runs in Daisy's helper DaisyLLM.xpc, which links
 # MLX and the tokenizer; Daisy itself links neither. swift-syntax is

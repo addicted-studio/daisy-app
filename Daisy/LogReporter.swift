@@ -523,7 +523,7 @@ enum LogReporter {
         Audio:      captureSystemAudio=\(settings.captureSystemAudio) liveTier=\(settings.liveTranscriptionTier) dictationEngine=\(settings.dictationEngine.rawValue) nemotronLivePreview=\(settings.dictationUseNemotronLive)
         Disk:       \(diskLine())
         Memory:     \(MemoryDiagnostics.line())
-        Models:     whisper=\(WhisperEngine.shared.state) model=\(WhisperEngine.shared.modelID) lastLoad=\(WhisperEngine.lastLoadSummary ?? "none") parakeet=\(ParakeetEngine.shared.state)
+        Models:     whisper=\(WhisperEngine.shared.state) model=\(WhisperEngine.shared.modelID) lastLoad=\(WhisperEngine.lastLoadSummary ?? "none") parakeet=\(ParakeetEngine.shared.state) light=\(TinyASREngine.shared.state) lightPacks=\(TinyASRStore.installedNames)
         ScreenRec:  \(ScreenRecordingPermission.diagnosticsLine())
         Locale:     ui=\(Bundle.main.preferredLocalizations.first ?? "?") summaryLanguage=\(settings.summaryLanguage.isEmpty ? "auto" : settings.summaryLanguage)
         Summary:    provider=\(Summarizer.shared.providerKind.rawValue) local=\(Summarizer.shared.providerIsEffectivelyLocal)

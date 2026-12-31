@@ -45,11 +45,20 @@ enum DictationModelGate {
     /// with its progress on the widget — so the key's release finds it
     /// ready instead of nothing to fall back to. Not on an Intel Mac,
     /// where Parakeet is the only engine there is.
+    ///
+    /// `lightOnDisk`: Light's pack for this dictation's language is
+    /// unpacked (`TinyASREngine`). It loads in a fraction of a second at
+    /// the key's release, so nothing is waited for; without the pack
+    /// Whisper takes this one while the pack downloads. On an Intel Mac
+    /// there is no Whisper to take it: the release waits for the pack.
     static func plan(engine: DictationEngine, parakeet: Parakeet,
-                     whisperRunsHere: Bool = true, languageSkipsParakeet: Bool = false) -> Plan {
+                     whisperRunsHere: Bool = true, languageSkipsParakeet: Bool = false,
+                     lightOnDisk: Bool = false) -> Plan {
         switch engine {
         case .whisper:
             return .whisper
+        case .tinyasr:
+            return lightOnDisk || !whisperRunsHere ? .none : .whisper
         case .parakeet:
             if languageSkipsParakeet && whisperRunsHere { return .whisper }
             if parakeet.isReady { return .none }

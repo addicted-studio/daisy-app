@@ -172,3 +172,19 @@ License: MIT (multilingual-e5-small, Microsoft); fine-tune by addicted. Revision
 | `model.safetensors` | 77283867 | `3b7b08cbcace798b978062c90da7ab0b324be774a0a4a7df5bde5b8eec2dff8b` | yes |
 | `tokenizer.json` | 17082986 | `9e8dd36038a895928144cf152bbc38237ed661ce6fd1a81df4a5bcf4ba6dedea` | yes |
 | `tokenizer_config.json` | 597 | `aa2c374e1813b5495d1a661b171fd45062b2b2ed58e368b9fc4cd747d245d207` | yes |
+
+## TelegramMessenger/TinyASR
+
+Purpose: TinyASR — the light dictation model: seven language packs for Daisy's 12 languages and its Silero VAD, gzipped, unpacked after the check (Mac). Not on the mirror yet (31.12.2026): fetched from Hugging Face at the pinned commit. Authors: Telegram; ESPnet (YODAS); Silero Team.
+License: Apache-2.0 (Telegram); trained mostly on YODAS v3 (ESPnet, CC BY 3.0); Silero VAD MIT. Revision: `0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239`.
+
+| File | Bytes | SHA-256 | Runtime |
+|---|---:|---|---|
+| `models/en-es-it-pt.tzf.gz` | 32201841 | `7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20` | yes |
+| `models/en-ru-uk.tzf.gz` | 33400935 | `5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53` | yes |
+| `models/fr-de.tzf.gz` | 32274593 | `bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226` | yes |
+| `models/ja.tzf.gz` | 38764152 | `a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7` | yes |
+| `models/ko.tzf.gz` | 37771646 | `90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0` | yes |
+| `models/pl-cs-sk.tzf.gz` | 31813763 | `66ecf9a7b787e9dc77e8b1eb56357e38f309101ea8c531825b34961f8da891fd` | yes |
+| `models/silero_vad.onnx.gz` | 1936861 | `4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13` | yes |
+| `models/zh.tzf.gz` | 37248428 | `533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59` | yes |

@@ -30962,6 +30962,16 @@
         }
       }
     },
+    "Faster is more accurate for English with product names" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Английский с названиями продуктов точнее пишет «Быстрее»"
+          }
+        }
+      }
+    },
     "Recording linked to “%@”" : {
       "localizations" : {
         "en" : {
@@ -30984,6 +30994,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Исправлять названия и сокращения"
+          }
+        }
+      }
+    },
+    "Hears one language at a time. Now it’s %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слышит один язык за раз. Сейчас это %@"
+          }
+        }
+      }
+    },
+    "Hears one language at a time. Now it’s %@, as on this Mac. Pick another in «%@»" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слышит один язык за раз. Сейчас это %1$@, как на этом Mac. Другой выбери в «%2$@»"
+          }
+        }
+      }
+    },
+    "light dictation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лёгкой диктовки"
+          }
+        }
+      }
+    },
+    "Light · 40 MB" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкая · 40 МБ"
           }
         }
       }
@@ -31024,6 +31074,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть запись"
+          }
+        }
+      }
+    },
+    "Preparing light dictation…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготавливаем лёгкую диктовку…"
           }
         }
       }

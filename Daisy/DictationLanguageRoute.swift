@@ -201,10 +201,11 @@ nonisolated struct DictationLanguageMemory: @unchecked Sendable {
     var last: String? { defaults.string(forKey: Self.key) }
 
     /// After a dictation: `engine` is what transcribed it ("whisper",
-    /// "parakeet"). Parakeet's text is not evidence, and a
+    /// "parakeet"). Parakeet's text is not evidence, nor is Light's, which
+    /// writes in the one language it was told; and a
     /// text whose language can't be told leaves the last one standing.
     func record(text: String, engine: String) {
-        guard engine != DictationEngine.parakeet.rawValue,
+        guard engine != DictationEngine.parakeet.rawValue, engine != DictationEngine.tinyasr.rawValue,
               let language = DictationLanguageRoute.language(ofText: text) else { return }
         if last != language { defaults.set(language, forKey: Self.key) }
     }

@@ -1,0 +1,39 @@
+diff --git a/include/tinyasr.h b/include/tinyasr.h
+index 2e97db7..a92ed4f 100644
+--- a/include/tinyasr.h
++++ b/include/tinyasr.h
+@@ -160,6 +160,9 @@ void tinyasr_session_free(tinyasr_session *s);
+ tinyasr_file *tinyasr_file_new(const tinyasr_models *m, const char *lang, uint32_t beam, char *err, size_t err_len);
+ void tinyasr_file_set_context(tinyasr_file *f, const char *title, const char *description,
+                               const char *caption, float score);
++/* Daisy patch: bias toward an exact list of phrases. phrases is UTF-8, one phrase per line; score <= 0: the default;
++ * NULL or no phrases clears biasing. */
++void tinyasr_file_set_phrases(tinyasr_file *f, const char *phrases, float score);
+ void tinyasr_file_push(tinyasr_file *f, const float *pcm, size_t n);
+ void tinyasr_file_finish(tinyasr_file *f);
+ const char *tinyasr_file_lang(const tinyasr_file *f);
+diff --git a/src/ffi.rs b/src/ffi.rs
+index 4d4f8cc..f761fe4 100644
+--- a/src/ffi.rs
++++ b/src/ffi.rs
+@@ -534,6 +534,20 @@ pub unsafe extern "C" fn tinyasr_file_set_context(
+     f.f.set_context(&sources, score);
+ }
+ 
++/// Bias a file transcription toward an exact list of phrases (Daisy patch: upstream has this only in Rust,
++/// as `Transcription::set_context_phrases`). `phrases` is UTF-8 text, one phrase per line; blank lines are skipped.
++/// `score <= 0` uses the default. NULL or no phrases clears biasing.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn tinyasr_file_set_phrases(f: *mut CFile, phrases: *const c_char, score: f32) {
++    // SAFETY: f is null or came from tinyasr_file_new; phrases is null or NUL-terminated UTF-8.
++    let Some(f) = (unsafe { f.as_mut() }) else {
++        return;
++    };
++    let all = unsafe { text(phrases) };
++    let list: Vec<&str> = all.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
++    f.f.set_context_phrases(&list, score);
++}
++
+ /// Append `n` samples (16 kHz mono float) to the file transcription.
+ #[unsafe(no_mangle)]
+ pub unsafe extern "C" fn tinyasr_file_push(f: *mut CFile, pcm: *const f32, n: usize) {

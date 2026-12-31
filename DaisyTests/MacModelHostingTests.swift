@@ -10,6 +10,7 @@
 
 import CryptoKit
 import Foundation
+import DaisyTinyASR
 import Testing
 @testable import Daisy
 
@@ -41,6 +42,22 @@ struct MacModelHostingTests {
         let speakers = try MacModelHosting.entries(for: .diarizer, in: files)
         #expect(speakers.contains { $0.localPath.hasPrefix("pyannote_segmentation.mlmodelc/") })
         #expect(speakers.contains { $0.localPath.hasPrefix("wespeaker_v2.mlmodelc/") })
+    }
+
+    /// Light's packs (31.12.2026): each with the VAD, at one pinned revision.
+    @Test func everyLightPackIsInTheManifestWithItsVAD() throws {
+        let files = try manifest()
+        var revisions = Set<String>()
+        for package in TinyASRPackage.allCases {
+            let entries = try MacModelHosting.entries(for: .tinyASR(package), in: files)
+            #expect(entries.map(\.localPath).sorted() == [package.archivePath, TinyASRPackage.vadArchivePath].sorted(), "\(package.rawValue)")
+            #expect(entries.allSatisfy { $0.file.repo == TinyASRStore.repo && $0.file.mirrorOnly != true })
+            revisions.formUnion(entries.map(\.file.revision))
+            // Hugging Face is asked for the pinned commit, never `main`.
+            let url = try MacModelHosting.url(for: entries[0].file, source: .huggingFace)
+            #expect(url.absoluteString.hasPrefix("https://huggingface.co/TelegramMessenger/TinyASR/resolve/\(entries[0].file.revision)/models/"))
+        }
+        #expect(revisions.count == 1)
     }
 
     @Test func everyFileHasAPlaceOfItsOwn() throws {

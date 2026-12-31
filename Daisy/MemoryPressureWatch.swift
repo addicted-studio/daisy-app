@@ -75,6 +75,7 @@ enum MemoryPressureWatch {
                 WhisperEngine.shared.releaseModelsUnderMemoryPressure()
                 DiarizationEngine.shared.releaseUnderMemoryPressure()
                 ParakeetEngine.shared.releaseUnderMemoryPressure()
+                TinyASREngine.shared.releaseUnderMemoryPressure()
                 // The local summary model's 4–7 GB first of all: unlike
                 // Whisper it lives in its own process, which can just go.
                 DaisyLLMClient.shared.releaseUnderMemoryPressure()

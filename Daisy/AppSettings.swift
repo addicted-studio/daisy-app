@@ -2350,6 +2350,9 @@ enum LiveTranscriptionTier: String, CaseIterable, Identifiable, Sendable {
 enum DictationEngine: String, CaseIterable, Identifiable, Sendable {
     case whisper
     case parakeet
+    /// «Light» (31.12.2026): TinyASR, a 32–39 MB pack per language on the
+    /// processor alone (`TinyASREngine`). Chosen by hand only.
+    case tinyasr
 
     nonisolated var id: String { rawValue }
 
@@ -2357,6 +2360,7 @@ enum DictationEngine: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .whisper:     return String(localized: "Standard")
         case .parakeet:    return String(localized: "Faster · 600 MB")
+        case .tinyasr:     return String(localized: "Light · 40 MB")
         }
     }
 

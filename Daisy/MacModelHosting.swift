@@ -34,6 +34,7 @@
 //
 
 import CryptoKit
+import DaisyTinyASR
 import FluidAudio
 import Foundation
 import os
@@ -61,6 +62,12 @@ nonisolated enum MacModelHosting {
         /// Bloom's classifier (13.12.2026): the terms misheard in a
         /// dictation, on Apple silicon.
         case bloomClassifier
+        /// One TinyASR language pack with its Silero VAD (31.12.2026), the
+        /// «Light» dictation model. Gzipped as upstream ships them;
+        /// `TinyASRStore` unpacks them once they are verified. Not on the
+        /// mirror yet: its 404 sends each file to Hugging Face at the
+        /// pinned commit.
+        case tinyASR(TinyASRPackage)
 
         var name: String {
             switch self {
@@ -71,6 +78,7 @@ nonisolated enum MacModelHosting {
             case .summaryLLM: "local summary model"
             case .polishAdapter: "local polish adapter"
             case .bloomClassifier: "Bloom classifier"
+            case .tinyASR(let package): "TinyASR \(package.rawValue)"
             }
         }
     }
@@ -197,6 +205,8 @@ nonisolated enum MacModelHosting {
             return try bundle(LocalPolishAdapter.repo, LocalPolishAdapter.files)
         case .bloomClassifier:
             return try bundle(DictationBloom.repo, DictationBloom.files)
+        case .tinyASR(let package):
+            return try bundle(TinyASRStore.repo, [package.archivePath, TinyASRPackage.vadArchivePath])
         }
     }
 
@@ -210,6 +220,7 @@ nonisolated enum MacModelHosting {
         case .summaryLLM: LocalSummaryModel.directory
         case .polishAdapter: LocalPolishAdapter.directory
         case .bloomClassifier: DictationBloom.directory
+        case .tinyASR: TinyASRStore.directory
         }
     }
 

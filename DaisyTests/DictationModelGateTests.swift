@@ -35,6 +35,20 @@ struct DictationModelGateTests {
         #expect(Gate.plan(engine: .parakeet, parakeet: parakeet()) == .whisper)
     }
 
+    @Test("Light with its pack on disk waits for nothing; without it Whisper takes the dictation")
+    func lightNeedsItsPackOrWhisper() {
+        #expect(Gate.plan(engine: .tinyasr, parakeet: parakeet(), lightOnDisk: true) == .none)
+        #expect(Gate.plan(engine: .tinyasr, parakeet: parakeet(ready: true), lightOnDisk: false) == .whisper)
+        // An Intel Mac has no Whisper to take it: the release waits for the pack.
+        #expect(Gate.plan(engine: .tinyasr, parakeet: parakeet(), whisperRunsHere: false, lightOnDisk: false) == .none)
+    }
+
+    @Test("Launch loads nothing for Light but Whisper, its fallback")
+    func lightIsNotPreloaded() {
+        #expect(!Gate.preloadsParakeetAtLaunch(engine: .tinyasr, hasCompleteModel: true))
+        #expect(Gate.launchPreload(engine: .tinyasr, hasCompleteParakeet: true, skip: false, held: []) == [.whisper])
+    }
+
     @Test("The Whisper engine always waits for Whisper")
     func whisperEngineWaits() {
         #expect(Gate.plan(engine: .whisper, parakeet: parakeet(ready: true)) == .whisper)
@@ -241,6 +255,6 @@ struct DictationEngineMigrationTests {
         #expect(DictationEngine.stored("parakeet") == .parakeet)
         #expect(DictationEngine.stored("whisper") == .whisper)
         #expect(DictationEngine.stored("something new") == nil)
-        #expect(DictationEngine.allCases == [.whisper, .parakeet])
+        #expect(DictationEngine.allCases == [.whisper, .parakeet, .tinyasr])
     }
 }

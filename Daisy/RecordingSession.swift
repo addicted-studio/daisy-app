@@ -4478,7 +4478,9 @@ final class RecordingSession {
                             hasCompleteModel: needsDiskCheck && !skipsParakeet && ParakeetEngine.hasCompleteModel(),
                             failedRecently: failedRecently),
             whisperRunsHere: WhisperEngine.runsOnThisMac,
-            languageSkipsParakeet: skipsParakeet
+            languageSkipsParakeet: skipsParakeet,
+            lightOnDisk: engine == .tinyasr
+                && TinyASREngine.shared.isInstalled(for: TinyASREngine.language(for: settings))
         )
     }
 
