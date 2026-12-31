@@ -70,6 +70,39 @@ struct TinyASRWordTests {
     }
 }
 
+struct TinyASRSecondPassTests {
+    @Test func wordsAtOnceAreNotHeardAgain() {
+        var leads: [Int] = []
+        let text = TinyASRModel.heard { lead in
+            leads.append(lead)
+            return "Спасибо."
+        }
+        #expect(text == "Спасибо.")
+        #expect(leads == [0])
+    }
+
+    @Test func anEmptyAnswerIsHeardOnceMoreBehindSilence() {
+        var leads: [Int] = []
+        let text = TinyASRModel.heard { lead in
+            leads.append(lead)
+            return lead == 0 ? "" : "Thank you."
+        }
+        #expect(text == "Thank you.")
+        #expect(leads == [0, TinyASRModel.leadSilence])
+        #expect(TinyASRModel.leadSilence == 16_000 * 3 / 10)
+    }
+
+    @Test func silenceStaysEmptyAfterTwoPasses() {
+        var passes = 0
+        let text = TinyASRModel.heard { _ in
+            passes += 1
+            return ""
+        }
+        #expect(text.isEmpty)
+        #expect(passes == 2)
+    }
+}
+
 struct GunzipTests {
     private func folder() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("tinyasr-gunzip-" + UUID().uuidString)
@@ -155,6 +188,24 @@ struct TinyASRRealModelTests {
         // The same clip with a list of phrases still comes back as text.
         #expect(try !model.transcribe(samples, language: "ru", phrases: ["Daisy", "Karto"]).isEmpty)
         #expect(throws: TinyASRError.language("tr")) { try model.transcribe(samples, language: "tr") }
+    }
+
+    /// `TINYASR_TEST_HOT_WAV`: a short Russian word that starts at the
+    /// clip's first sample (macOS `say`, the header cut to 44 bytes) — the
+    /// library alone returns nothing for it.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["TINYASR_TEST_MODELS"] != nil
+                   && ProcessInfo.processInfo.environment["TINYASR_TEST_HOT_WAV"] != nil))
+    func aWordFromTheFirstSampleIsHeard() throws {
+        let environment = ProcessInfo.processInfo.environment
+        let folder = URL(fileURLWithPath: try #require(environment["TINYASR_TEST_MODELS"]))
+        let model = try TinyASRModel(model: folder.appendingPathComponent("en-ru-uk.tzf"),
+                                     vad: folder.appendingPathComponent("silero_vad.onnx"), threads: 4)
+        let wav = try Data(contentsOf: URL(fileURLWithPath: try #require(environment["TINYASR_TEST_HOT_WAV"])))
+        let samples: [Float] = wav.dropFirst(44).withUnsafeBytes { raw in
+            raw.bindMemory(to: Int16.self).map { Float(Int16(littleEndian: $0)) / 32768 }
+        }
+        let text = try model.transcribe(samples, language: "ru")
+        #expect(text.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }, "\(text)")
     }
 
     @Test func aMissingModelSaysWhy() {
