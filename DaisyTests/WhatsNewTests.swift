@@ -153,7 +153,7 @@ struct WhatsNewTests {
     @Test("the recording's edition opens for someone who saw the subscription's, a subscriber too")
     func theEditionIsNew() throws {
         let d = scratch.make()
-        #expect(WhatsNew.edition == "light-model-2027-01")
+        #expect(WhatsNew.edition == "light-model-2027-01-b")
         d.set("subscription-2026-11", forKey: WhatsNew.seenKey)
         #expect(WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: d))
         // It sells nothing: whether it opens no longer asks the account.
@@ -268,23 +268,43 @@ struct WhatsNewTests {
         #expect(LightModelOffer.megabytes(for: "ru", catalog: catalog) == 35)
         #expect(LightModelOffer.megabytes(for: "zh", catalog: catalog) == 39)
         #expect(LightModelOffer.megabytes(for: "xx", catalog: catalog) == 35)
-        // Russian is told how it writes; the others only what it hears.
-        let russian = WhatsNewPagesCopy.line(.light, for: WhatsNewAudience(light: true, lightLanguage: "ru", lightMegabytes: 35))
-        #expect(russian.contains("35"))
-        let french = WhatsNewPagesCopy.line(.light, for: WhatsNewAudience(light: true, lightLanguage: "fr", lightMegabytes: 34))
-        #expect(french.contains("34") && french != russian)
+        // The title is the size of this person's download.
+        let russianAudience = WhatsNewAudience(light: true, lightLanguage: "ru", lightMegabytes: 35)
+        let frenchAudience = WhatsNewAudience(light: true, lightLanguage: "fr", lightMegabytes: 34)
+        #expect(WhatsNewPagesCopy.title(.light, for: russianAudience).contains("35"))
+        #expect(WhatsNewPagesCopy.title(.light, for: frenchAudience).contains("34"))
+        // Russian is told how it writes; the others which language it writes.
+        let russian = WhatsNewPagesCopy.line(.light, for: russianAudience)
+        let french = WhatsNewPagesCopy.line(.light, for: frenchAudience)
+        #expect(french != russian && !french.contains("%") && !russian.contains("%"))
         // Ukrainian is offered with the other languages' words.
         let ukrainian = WhatsNewPagesCopy.line(.light, for: WhatsNewAudience(light: true, lightLanguage: "uk", lightMegabytes: 35))
-        #expect(ukrainian.contains("35") && ukrainian != russian)
-        // Russian is no longer sent to another model for English.
+        #expect(ukrainian != russian && ukrainian != french)
+        // The page says only what is good: no «but», nothing sent elsewhere.
         let strings = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: Self.repositoryRoot.appendingPathComponent("Daisy/Localizable.xcstrings"))) as? [String: Any])
         let entries = try #require(strings["strings"] as? [String: [String: Any]])
         let line = try #require(entries["whatsNew.light.line.russian"]?["localizations"] as? [String: [String: Any]])
+        let other = try #require(entries["whatsNew.light.line"]?["localizations"] as? [String: [String: Any]])
         for language in ["en", "ru"] {
-            let value = try #require((line[language]?["stringUnit"] as? [String: Any])?["value"] as? String)
-            #expect(!value.contains("one language") && !value.contains("один язык"), "\(value)")
-            #expect(!value.hasSuffix("."), "\(value)")
+            for entry in [line, other] {
+                let value = try #require((entry[language]?["stringUnit"] as? [String: Any])?["value"] as? String)
+                for bad in ["one language", "один язык", " but ", " но ", "Faster", "Быстрее", "keep", "оставь"] {
+                    #expect(!value.contains(bad), "\(value)")
+                }
+                #expect(!value.hasSuffix("."), "\(value)")
+            }
         }
+    }
+
+    @Test("Whoever saw the first Light page sees the redrawn one once, without the moves again")
+    func theRedrawnLightPageOpensOnceMore() {
+        let defaults = scratch.make()
+        defaults.set(WhatsNew.firstLightEdition, forKey: WhatsNew.seenKey)
+        #expect(WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: defaults))
+        #expect(!WhatsNew.missedSections(defaults: defaults))
+        #expect(!WhatsNew.missedPrevious(defaults: defaults))
+        WhatsNew.markSeen(defaults: defaults)
+        #expect(!WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: defaults))
     }
 
     @Test("the Daisy key's bubble waits while the window is on its way or up, and no longer")

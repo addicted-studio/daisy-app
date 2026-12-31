@@ -31108,19 +31108,87 @@
         }
       }
     },
+    "whatsNew.light.name.faster" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faster"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрее"
+          }
+        }
+      }
+    },
+    "whatsNew.light.name.light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкая"
+          }
+        }
+      }
+    },
+    "whatsNew.light.name.standard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стандартная"
+          }
+        }
+      }
+    },
+    "whatsNew.light.size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld МБ"
+          }
+        }
+      }
+    },
     "whatsNew.light.line" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A %1$lld MB download that runs on this Mac. It hears one language at a time, now %2$@. You can go back in Settings"
+            "value" : "A new model that downloads in seconds and runs on this Mac. Dictation language: %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld МБ, работает на этом Mac. Слышит один язык за раз, сейчас это %2$@. Вернуть прежнюю можно в настройках"
+            "value" : "Новая модель скачивается за секунды и работает на этом Mac. Язык диктовки: %@"
           }
         }
       }
@@ -31131,13 +31199,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A %lld MB download that runs on this Mac. Russian comes out as well as now, and English phrases are written too. English names come out better with Faster"
+            "value" : "A new model that downloads in seconds and runs on this Mac. Russian comes out as well as now"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld МБ, работает на этом Mac. Русский пишет наравне с нынешней, английские фразы тоже. Английские названия точнее у «Быстрее»"
+            "value" : "Новая модель скачивается за секунды и работает на этом Mac. Русский пишет наравне с нынешней"
           }
         }
       }
@@ -31148,13 +31216,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Three dictation models as bars: two long ones and a short one, the new light model"
+            "value" : "Three dictation models by size: Standard 626 MB, Faster 600 MB and the new Light one, many times smaller"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Три модели диктовки полосами: две длинные и одна короткая, новая лёгкая"
+            "value" : "Три модели диктовки по размеру: Стандартная 626 МБ, Быстрее 600 МБ и новая Лёгкая, во много раз меньше"
           }
         }
       }
@@ -31182,13 +31250,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A light model for dictation"
+            "value" : "Dictation in %lld MB"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Лёгкая модель для диктовки"
+            "value" : "Диктовка в %lld МБ"
           }
         }
       }

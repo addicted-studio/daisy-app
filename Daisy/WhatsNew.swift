@@ -61,7 +61,12 @@ enum WhatsNew {
     // one page with «Try it» and «Skip» (`LightModelOffer`), to those whose
     // dictation language it suits. For anyone else this edition has
     // nothing to say and opens only with the moves they missed.
-    nonisolated static let edition = "light-model-2027-01"
+    // "-b": the page redrawn the day it came out (Egor 31.12: «не понятно,
+    // что это»): whoever saw the first one in beta 1.0.8.96 and still has
+    // another model is offered Light once more. They saw the moves, so
+    // those pages don't come back with it.
+    nonisolated static let edition = "light-model-2027-01-b"
+    nonisolated static let firstLightEdition = "light-model-2027-01"
     nonisolated static let sectionsEdition = "sections-moved-2027-01"
     nonisolated static let previousEdition = "recording-in-library-2026-12"
     nonisolated static let seenKey = "daisy.whatsNew.seenEdition"
@@ -74,13 +79,13 @@ enum WhatsNew {
     /// past it.
     nonisolated static func missedPrevious(defaults: UserDefaults = .standard) -> Bool {
         let seen = defaults.string(forKey: seenKey)
-        return seen != previousEdition && seen != sectionsEdition && seen != edition
+        return seen != previousEdition && seen != sectionsEdition && seen != firstLightEdition && seen != edition
     }
 
     /// The sections' edition never opened for this person.
     nonisolated static func missedSections(defaults: UserDefaults = .standard) -> Bool {
         let seen = defaults.string(forKey: seenKey)
-        return seen != sectionsEdition && seen != edition
+        return seen != sectionsEdition && seen != firstLightEdition && seen != edition
     }
 
     /// Read once: the window marks this edition seen as it opens, and its

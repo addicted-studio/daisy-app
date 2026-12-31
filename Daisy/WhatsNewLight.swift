@@ -25,6 +25,12 @@
 //  worse dictation; the model is still in Settings for them. The tour of a new install doesn't offer
 //  it either: its default stays as it was.
 //
+//  Redrawn the same day (Egor: «там не понятно, что это, анимация… никак
+//  не связана с новой упрощённой моделью. И текст… надо сделать хорошее,
+//  сказать, не надо про плохое говорить»): the title is the size, the
+//  picture is the three models by size with their names, and the line
+//  keeps only what is good and measured.
+//
 
 import DaisyTinyASR
 import SwiftUI
@@ -79,27 +85,50 @@ nonisolated enum LightModelOffer {
 
 // MARK: - The scene
 
-/// Three models side by side as what they weigh on disk: two wide bars
-/// and a short one, which is the new one.
+/// The three dictation models by what they weigh on disk, each with its
+/// name and its megabytes: two long bars and the new one, many times
+/// shorter (Egor 31.12, of the bars without a word on them: «не понятно,
+/// что это… никак не связана с новой упрощённой моделью»).
 struct WhatsNewLightScene: View {
     /// False: it stands still (the tests' pictures, Reduce Motion).
     let plays: Bool
+    /// Light's download for the person's language.
+    var megabytes = 35
     @State private var grown = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var moves: Bool { plays && !reduceMotion }
-    /// 626, 600 and 35 MB to the same scale.
-    private static let widths: [CGFloat] = [330, 316, 20]
+    /// The longest bar, Standard's 626 MB; the others to its scale.
+    private static let longest: CGFloat = 236
+
+    private struct Row: Identifiable {
+        let id: Int
+        let name: String
+        let megabytes: Int
+        var isLight: Bool { id == 2 }
+    }
+
+    private var rows: [Row] {
+        [Row(id: 0, name: WhatsNewPagesCopy.text(.lightNameStandard), megabytes: 626),
+         Row(id: 1, name: WhatsNewPagesCopy.text(.lightNameFaster), megabytes: 600),
+         Row(id: 2, name: WhatsNewPagesCopy.text(.lightNameLight), megabytes: megabytes)]
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            ForEach(Self.widths.indices, id: \.self) { row in
-                HStack(spacing: 14) {
-                    whatsNewBar(width: [64, 56, 48][row], opacity: row == 2 ? 0.5 : 0.22, height: 7)
-                        .frame(width: 70, alignment: .leading)
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(rows) { row in
+                HStack(spacing: 12) {
+                    Text(row.name)
+                        .font(.system(size: 13, weight: row.isLight ? .semibold : .regular))
+                        .foregroundStyle(row.isLight ? Color.daisyTextPrimary : Color.daisyTextSecondary)
+                        .frame(width: 100, alignment: .leading)
                     Capsule()
-                        .fill(row == 2 ? Color.daisyAccent : Color.daisyTextPrimary.opacity(0.16))
-                        .frame(width: row == 2 ? (moves && !grown ? 0 : Self.widths[row]) : Self.widths[row], height: 14)
+                        .fill(row.isLight ? Color.daisyAccent : Color.daisyTextPrimary.opacity(0.16))
+                        .frame(width: width(row), height: 14)
+                    Text(String(format: WhatsNewPagesCopy.text(.lightSize), row.megabytes))
+                        .font(.system(size: 13, weight: row.isLight ? .semibold : .regular).monospacedDigit())
+                        .foregroundStyle(row.isLight ? Color.daisyTextPrimary : Color.daisyTextSecondary)
+                        .fixedSize()
                     Spacer(minLength: 0)
                 }
             }
@@ -117,5 +146,10 @@ struct WhatsNewLightScene: View {
                 try? await Task.sleep(for: .seconds(3.0))
             }
         }
+    }
+
+    private func width(_ row: Row) -> CGFloat {
+        if row.isLight, moves, !grown { return 0 }
+        return max(14, Self.longest * CGFloat(row.megabytes) / 626)
     }
 }

@@ -126,7 +126,7 @@ struct WhatsNewRecordingSheet: View {
 
     @ViewBuilder private var scene: some View {
         switch page {
-        case .light: WhatsNewLightScene(plays: still == nil)
+        case .light: WhatsNewLightScene(plays: still == nil, megabytes: audience.lightMegabytes)
         case .records: WhatsNewRecordsScene(plays: still == nil, stillMoved: still != .window)
         case .dictionary: WhatsNewDictionaryScene(plays: still == nil, stillMoved: still != .window)
         case .menu: WhatsNewMenuScene(plays: still == nil)

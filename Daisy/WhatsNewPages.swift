@@ -111,13 +111,17 @@ nonisolated struct WhatsNewAudience: Equatable {
 /// manual entries. The transcript's own are `WhatsNewRecordingCopy`.
 nonisolated enum WhatsNewPagesCopy {
     enum Key: String, CaseIterable {
+        /// With the megabytes of the download.
         case lightTitle = "whatsNew.light.title"
         /// Russian: measured on a real voice, level with the other models.
-        /// English phrases are written under Russian too (the pack is
-        /// shared), English names less surely than Parakeet writes them.
         case lightLineRussian = "whatsNew.light.line.russian"
         /// The other languages it is offered for: no claim about accuracy.
         case lightLine = "whatsNew.light.line"
+        /// The scene's own words: the three models' names and a size.
+        case lightNameStandard = "whatsNew.light.name.standard"
+        case lightNameFaster = "whatsNew.light.name.faster"
+        case lightNameLight = "whatsNew.light.name.light"
+        case lightSize = "whatsNew.light.size"
         case lightScene = "whatsNew.light.scene"
         case lightTry = "whatsNew.light.try"
         case lightSkip = "whatsNew.light.skip"
@@ -164,7 +168,7 @@ nonisolated enum WhatsNewPagesCopy {
 
     static func title(_ page: WhatsNewPage, for audience: WhatsNewAudience) -> String {
         switch page {
-        case .light: text(.lightTitle)
+        case .light: String(format: text(.lightTitle), audience.lightMegabytes)
         case .records: text(.recordsTitle)
         case .dictionary: text(.dictionaryTitle)
         case .menu: text(.menuTitle)
@@ -186,15 +190,14 @@ nonisolated enum WhatsNewPagesCopy {
         }
     }
 
-    /// Light's line: the size of the download, then what is known about
-    /// the language — for Russian that it writes as well as the model in
-    /// use, for the others only which language it will hear.
+    /// Light's line says only what is good and measured (Egor 31.12: «надо
+    /// сделать хорошее, сказать, не надо про плохое говорить»): it downloads
+    /// in seconds and runs on this Mac; for Russian, that it writes as well
+    /// as the model in use; for the others, the language it will write.
     static func lightLine(for audience: WhatsNewAudience) -> String {
-        if audience.lightLanguage == "ru" {
-            return String(format: text(.lightLineRussian), audience.lightMegabytes)
-        }
+        if audience.lightLanguage == "ru" { return text(.lightLineRussian) }
         let name = Locale.current.localizedString(forLanguageCode: audience.lightLanguage) ?? audience.lightLanguage
-        return String(format: text(.lightLine), audience.lightMegabytes, name)
+        return String(format: text(.lightLine), name)
     }
 
     static func cloudLine(for audience: WhatsNewAudience) -> Key {
