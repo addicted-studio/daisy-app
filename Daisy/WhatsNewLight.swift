@@ -16,11 +16,13 @@
 //  writes at least as well as what they have (31.12,
 //  ~/Develop/.daisy-bench-tinyasr). Russian, on Egor's own 50 phrases
 //  after the rules and Bloom: 11.5% word errors against Parakeet's 13.3%.
-//  French, German, Korean and Chinese, on synthesized voices: level with
-//  Parakeet or Whisper. English, Ukrainian, Spanish, Italian, Portuguese
-//  and Polish come out worse than Parakeet's, Japanese worse than
-//  Whisper's — nobody is invited to a worse dictation; the model is
-//  still in Settings for them. The tour of a new install doesn't offer
+//  Ukrainian, French, German, Korean and Chinese, on synthesized voices:
+//  level with Parakeet or Whisper, or better (Ukrainian joined after the
+//  second measure the same day, with a pause before the speech as a
+//  microphone gives: 9.9% against Parakeet's 13.9%). English, Spanish and
+//  Italian come out worse than Parakeet's, Portuguese and Polish too
+//  close to call, Japanese worse than Whisper's — nobody is invited to a
+//  worse dictation; the model is still in Settings for them. The tour of a new install doesn't offer
 //  it either: its default stays as it was.
 //
 
@@ -29,7 +31,7 @@ import SwiftUI
 
 nonisolated enum LightModelOffer {
     /// The dictation languages the page is shown for (two letters).
-    static let languages: Set<String> = ["ru", "fr", "de", "ko", "zh"]
+    static let languages: Set<String> = ["ru", "uk", "fr", "de", "ko", "zh"]
 
     struct Offer: Equatable {
         /// Two letters: what the page names.

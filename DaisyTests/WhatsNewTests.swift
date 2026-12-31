@@ -254,13 +254,13 @@ struct WhatsNewTests {
 
     @Test("Light is offered only where it writes no worse, and never to someone who has it")
     func lightIsOfferedWhereItIsNoWorse() throws {
-        for language in ["ru", "ru-RU", "fr", "de-DE", "ko", "zh-Hans", "zh_TW"] {
+        for language in ["ru", "ru-RU", "uk", "uk-UA", "fr", "de-DE", "ko", "zh-Hans", "zh_TW"] {
             #expect(LightModelOffer.offers(engine: .parakeet, language: language), "\(language)")
             #expect(LightModelOffer.offers(engine: .whisper, language: language), "\(language)")
             #expect(!LightModelOffer.offers(engine: .tinyasr, language: language), "\(language)")
         }
-        // Measured worse than what they have (31.12).
-        for language in ["en", "en-US", "uk", "es", "it", "pt-BR", "pl", "ja", "", "auto"] {
+        // Measured worse than what they have, or too close to call (31.12).
+        for language in ["en", "en-US", "es", "it", "pt-BR", "pl", "ja", "", "auto"] {
             #expect(!LightModelOffer.offers(engine: .parakeet, language: language), "\(language)")
         }
         // The size on the page is the manifest's: the pack and its VAD.
@@ -273,6 +273,18 @@ struct WhatsNewTests {
         #expect(russian.contains("35"))
         let french = WhatsNewPagesCopy.line(.light, for: WhatsNewAudience(light: true, lightLanguage: "fr", lightMegabytes: 34))
         #expect(french.contains("34") && french != russian)
+        // Ukrainian is offered with the other languages' words.
+        let ukrainian = WhatsNewPagesCopy.line(.light, for: WhatsNewAudience(light: true, lightLanguage: "uk", lightMegabytes: 35))
+        #expect(ukrainian.contains("35") && ukrainian != russian)
+        // Russian is no longer sent to another model for English.
+        let strings = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: Self.repositoryRoot.appendingPathComponent("Daisy/Localizable.xcstrings"))) as? [String: Any])
+        let entries = try #require(strings["strings"] as? [String: [String: Any]])
+        let line = try #require(entries["whatsNew.light.line.russian"]?["localizations"] as? [String: [String: Any]])
+        for language in ["en", "ru"] {
+            let value = try #require((line[language]?["stringUnit"] as? [String: Any])?["value"] as? String)
+            #expect(!value.contains("one language") && !value.contains("один язык"), "\(value)")
+            #expect(!value.hasSuffix("."), "\(value)")
+        }
     }
 
     @Test("the Daisy key's bubble waits while the window is on its way or up, and no longer")

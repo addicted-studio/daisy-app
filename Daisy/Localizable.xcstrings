@@ -31131,13 +31131,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A %lld MB download that runs on this Mac. Russian comes out as well as now, but it hears one language at a time: for English keep Faster"
+            "value" : "A %lld MB download that runs on this Mac. Russian comes out as well as now, and English phrases are written too. English names come out better with Faster"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld МБ, работает на этом Mac. Русский пишет наравне с нынешней, но слышит один язык за раз: для английского оставь «Быстрее»"
+            "value" : "%lld МБ, работает на этом Mac. Русский пишет наравне с нынешней, английские фразы тоже. Английские названия точнее у «Быстрее»"
           }
         }
       }

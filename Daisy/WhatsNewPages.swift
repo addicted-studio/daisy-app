@@ -113,6 +113,8 @@ nonisolated enum WhatsNewPagesCopy {
     enum Key: String, CaseIterable {
         case lightTitle = "whatsNew.light.title"
         /// Russian: measured on a real voice, level with the other models.
+        /// English phrases are written under Russian too (the pack is
+        /// shared), English names less surely than Parakeet writes them.
         case lightLineRussian = "whatsNew.light.line.russian"
         /// The other languages it is offered for: no claim about accuracy.
         case lightLine = "whatsNew.light.line"
