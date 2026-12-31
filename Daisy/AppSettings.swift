@@ -2360,7 +2360,7 @@ enum DictationEngine: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .whisper:     return String(localized: "Standard")
         case .parakeet:    return String(localized: "Faster · 600 MB")
-        case .tinyasr:     return String(localized: "Light · 40 MB")
+        case .tinyasr:     return String(localized: "Light · 35 MB")
         }
     }
 

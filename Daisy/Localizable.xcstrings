@@ -31028,12 +31028,12 @@
         }
       }
     },
-    "Light · 40 MB" : {
+    "Light · 35 MB" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Лёгкая · 40 МБ"
+            "value" : "Лёгкая · 35 МБ"
           }
         }
       }
