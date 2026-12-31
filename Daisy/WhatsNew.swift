@@ -55,7 +55,14 @@ enum WhatsNew {
     // нового и анимации показать, что куда переехало»): two scenes
     // (WhatsNewSections.swift). Someone who never saw the edition before
     // it gets its pages after these.
-    nonisolated static let edition = "sections-moved-2027-01"
+    // "light-model-2027-01": the Light dictation model, offered once
+    // (Egor 31.12: «тем, у кого уже какие-то модели установлены, я бы не
+    // сбивал… в новой версии сделать онбординг и предложить установить её»):
+    // one page with «Try it» and «Skip» (`LightModelOffer`), to those whose
+    // dictation language it suits. For anyone else this edition has
+    // nothing to say and opens only with the moves they missed.
+    nonisolated static let edition = "light-model-2027-01"
+    nonisolated static let sectionsEdition = "sections-moved-2027-01"
     nonisolated static let previousEdition = "recording-in-library-2026-12"
     nonisolated static let seenKey = "daisy.whatsNew.seenEdition"
 
@@ -63,16 +70,23 @@ enum WhatsNew {
         hasShownFirstRun && defaults.string(forKey: seenKey) != edition
     }
 
-    /// The edition before this one never opened for this person: they
-    /// updated past it.
+    /// The recording's edition never opened for this person: they updated
+    /// past it.
     nonisolated static func missedPrevious(defaults: UserDefaults = .standard) -> Bool {
         let seen = defaults.string(forKey: seenKey)
-        return seen != previousEdition && seen != edition
+        return seen != previousEdition && seen != sectionsEdition && seen != edition
+    }
+
+    /// The sections' edition never opened for this person.
+    nonisolated static func missedSections(defaults: UserDefaults = .standard) -> Bool {
+        let seen = defaults.string(forKey: seenKey)
+        return seen != sectionsEdition && seen != edition
     }
 
     /// Read once: the window marks this edition seen as it opens, and its
     /// pages must not change under it.
     static let missedPreviousAtLaunch = missedPrevious()
+    static let missedSectionsAtLaunch = missedSections()
 
     static func markSeen(defaults: UserDefaults = .standard) {
         defaults.set(edition, forKey: seenKey)
@@ -166,7 +180,14 @@ struct WhatsNewPresenter: ViewModifier {
         if !Task.isCancelled, await SheetQueue.waitForNoPanel(),
            // Opened from Help meanwhile: seen already.
            WhatsNew.shouldOpen(hasShownFirstRun: settings.hasShownFirstRun) {
-            nav.showsWhatsNew = true
+            if WhatsNewAudience.current.hasNews {
+                nav.showsWhatsNew = true
+            } else {
+                // Nothing in this edition is for this person (Light isn't
+                // offered for their language, and they saw the moves): it
+                // is settled without a window.
+                WhatsNew.markSeen()
+            }
         }
         WhatsNew.settledThisLaunch = true
     }

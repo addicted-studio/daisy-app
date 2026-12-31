@@ -48,6 +48,7 @@ struct WhatsNewRecordingLookTests {
     func theSheetFits() throws {
         var heights: Set<CGFloat> = []
         let people = [WhatsNewAudience(), WhatsNewAudience(missedLast: true),
+                      WhatsNewAudience(light: true), WhatsNewAudience(light: true, lightLanguage: "fr", lightMegabytes: 34),
                       WhatsNewAudience(sections: false), WhatsNewAudience(sections: false, lowMemory: true),
                       WhatsNewAudience(sections: false, subscribed: false),
                       WhatsNewAudience(sections: false, cloudDictation: false)]
@@ -69,6 +70,8 @@ struct WhatsNewRecordingLookTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let everyone = WhatsNewAudience(sections: false)
         let moments: [(String, WhatsNewRecordingSheet)] = [
+            ("0-light", sheet(WhatsNewAudience(light: true), .light)),
+            ("0-light-french", sheet(WhatsNewAudience(light: true, lightLanguage: "fr", lightMegabytes: 34), .light)),
             ("0-records-before", sheet(WhatsNewAudience(), .records, .window)),
             ("0-records", sheet(WhatsNewAudience(), .records)),
             ("0-dictionary-before", sheet(WhatsNewAudience(), .dictionary, .window)),

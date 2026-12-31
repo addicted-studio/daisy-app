@@ -153,7 +153,7 @@ struct WhatsNewTests {
     @Test("the recording's edition opens for someone who saw the subscription's, a subscriber too")
     func theEditionIsNew() throws {
         let d = scratch.make()
-        #expect(WhatsNew.edition == "sections-moved-2027-01")
+        #expect(WhatsNew.edition == "light-model-2027-01")
         d.set("subscription-2026-11", forKey: WhatsNew.seenKey)
         #expect(WhatsNew.shouldOpen(hasShownFirstRun: true, defaults: d))
         // It sells nothing: whether it opens no longer asks the account.
@@ -217,6 +217,21 @@ struct WhatsNewTests {
         #expect(!WhatsNew.missedPrevious(defaults: defaults))
         defaults.set(WhatsNew.edition, forKey: WhatsNew.seenKey)
         #expect(!WhatsNew.missedPrevious(defaults: defaults))
+        // Light is offered: its page alone for someone who saw the moves,
+        // and first for someone who didn't.
+        #expect(WhatsNewAudience(light: true).pages == [.light])
+        #expect(WhatsNewAudience(light: true, missedSections: true).pages == [.light, .records, .dictionary])
+        #expect(WhatsNewAudience(light: true, missedSections: true, missedLast: true).pages
+            == [.light, .records, .dictionary, .transcript, .bloom, .cloud])
+        // Nothing new for someone who saw the moves and isn't offered
+        // Light: the window doesn't open by itself.
+        #expect(!WhatsNewAudience().hasNews)
+        #expect(WhatsNewAudience(light: true).hasNews)
+        #expect(WhatsNewAudience(missedSections: true).hasNews)
+        defaults.set(WhatsNew.sectionsEdition, forKey: WhatsNew.seenKey)
+        #expect(!WhatsNew.missedSections(defaults: defaults) && !WhatsNew.missedPrevious(defaults: defaults))
+        defaults.set(WhatsNew.previousEdition, forKey: WhatsNew.seenKey)
+        #expect(WhatsNew.missedSections(defaults: defaults))
         // A release without the top bar: the page about it is out.
         #expect(WhatsNewAudience(sections: false, topMenu: false).pages == [.transcript, .bloom, .cloud])
         // A Mac where Bloom doesn't run.
@@ -235,6 +250,29 @@ struct WhatsNewTests {
         // The transcript's page keeps the light mode's words.
         #expect(WhatsNewPagesCopy.title(.transcript, for: WhatsNewAudience(lowMemory: true))
             == WhatsNewRecordingCopy.text(.titleLowMemory))
+    }
+
+    @Test("Light is offered only where it writes no worse, and never to someone who has it")
+    func lightIsOfferedWhereItIsNoWorse() throws {
+        for language in ["ru", "ru-RU", "fr", "de-DE", "ko", "zh-Hans", "zh_TW"] {
+            #expect(LightModelOffer.offers(engine: .parakeet, language: language), "\(language)")
+            #expect(LightModelOffer.offers(engine: .whisper, language: language), "\(language)")
+            #expect(!LightModelOffer.offers(engine: .tinyasr, language: language), "\(language)")
+        }
+        // Measured worse than what they have (31.12).
+        for language in ["en", "en-US", "uk", "es", "it", "pt-BR", "pl", "ja", "", "auto"] {
+            #expect(!LightModelOffer.offers(engine: .parakeet, language: language), "\(language)")
+        }
+        // The size on the page is the manifest's: the pack and its VAD.
+        let catalog = try MacModelHosting.catalog()
+        #expect(LightModelOffer.megabytes(for: "ru", catalog: catalog) == 35)
+        #expect(LightModelOffer.megabytes(for: "zh", catalog: catalog) == 39)
+        #expect(LightModelOffer.megabytes(for: "xx", catalog: catalog) == 35)
+        // Russian is told how it writes; the others only what it hears.
+        let russian = WhatsNewPagesCopy.line(.light, for: WhatsNewAudience(light: true, lightLanguage: "ru", lightMegabytes: 35))
+        #expect(russian.contains("35"))
+        let french = WhatsNewPagesCopy.line(.light, for: WhatsNewAudience(light: true, lightLanguage: "fr", lightMegabytes: 34))
+        #expect(french.contains("34") && french != russian)
     }
 
     @Test("the Daisy key's bubble waits while the window is on its way or up, and no longer")

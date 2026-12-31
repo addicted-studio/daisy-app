@@ -31107,6 +31107,108 @@
           }
         }
       }
+    },
+    "whatsNew.light.line" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %1$lld MB download that runs on this Mac. It hears one language at a time, now %2$@. You can go back in Settings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld МБ, работает на этом Mac. Слышит один язык за раз, сейчас это %2$@. Вернуть прежнюю можно в настройках"
+          }
+        }
+      }
+    },
+    "whatsNew.light.line.russian" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %lld MB download that runs on this Mac. Russian comes out as well as now, but it hears one language at a time: for English keep Faster"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld МБ, работает на этом Mac. Русский пишет наравне с нынешней, но слышит один язык за раз: для английского оставь «Быстрее»"
+          }
+        }
+      }
+    },
+    "whatsNew.light.scene" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three dictation models as bars: two long ones and a short one, the new light model"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Три модели диктовки полосами: две длинные и одна короткая, новая лёгкая"
+          }
+        }
+      }
+    },
+    "whatsNew.light.skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить"
+          }
+        }
+      }
+    },
+    "whatsNew.light.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A light model for dictation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкая модель для диктовки"
+          }
+        }
+      }
+    },
+    "whatsNew.light.try" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробовать"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

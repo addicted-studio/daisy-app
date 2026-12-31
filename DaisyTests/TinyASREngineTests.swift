@@ -101,4 +101,28 @@ struct TinyASREngineTests {
         // The VAD's archive waits for the next try.
         #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(TinyASRPackage.vadArchivePath).path))
     }
+
+    /// Opt-in (it downloads 35 MB): the real pack from where the app
+    /// takes it, verified and unpacked, then a real clip through the
+    /// engine, then removed. `TINYASR_LIVE_WAV`: a 16 kHz mono 16-bit
+    /// Russian clip.
+    @Test @MainActor func theRealPackDownloadsAndHears() async throws {
+        guard let wav = ProcessInfo.processInfo.environment["TINYASR_LIVE_WAV"] else { return }
+        let hadPack = TinyASRStore.isInstalled(.enRuUk)
+        try await TinyASRStore.install(.enRuUk)
+        #expect(TinyASRStore.isInstalled(.enRuUk))
+        #expect(TinyASREngine.shared.isInstalled(for: "ru"))
+        let data = try Data(contentsOf: URL(fileURLWithPath: wav)).dropFirst(44)
+        let samples = data.withUnsafeBytes { raw in
+            raw.bindMemory(to: Int16.self).map { Float($0) / 32768 }
+        }
+        let text = try await TinyASREngine.shared.transcribe(samples: samples, language: "ru", phrases: ["Daisy"])
+        print("TINYASR_LIVE heard: \(text)")
+        #expect(text.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) })
+        if !hadPack {
+            let freed = await TinyASREngine.removeCachedModels()
+            #expect(freed > 30_000_000)
+            #expect(!TinyASRStore.isInstalled(.enRuUk))
+        }
+    }
 }

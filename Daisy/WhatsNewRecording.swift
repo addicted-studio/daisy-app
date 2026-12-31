@@ -57,6 +57,7 @@ struct WhatsNewRecordingSheet: View {
     private let pages: [WhatsNewPage]
     private let still: WhatsNewRecordingScene.Phase?
     private let openSettings: @MainActor () -> Void
+    private let tryLight: @MainActor () -> Void
     @State private var index: Int
     @Environment(\.dismiss) private var dismiss
 
@@ -68,12 +69,15 @@ struct WhatsNewRecordingSheet: View {
     /// `openSettings`: nil is Settings at the subscription's block, where
     /// the cloud's switches are.
     init(audience: WhatsNewAudience? = nil, start: WhatsNewPage? = nil,
-         still: WhatsNewRecordingScene.Phase? = nil, openSettings: (@MainActor () -> Void)? = nil) {
+         still: WhatsNewRecordingScene.Phase? = nil, openSettings: (@MainActor () -> Void)? = nil,
+         tryLight: (@MainActor () -> Void)? = nil) {
         let audience = audience ?? .current
         self.audience = audience
         pages = audience.pages
         self.still = still
         self.openSettings = openSettings ?? { AppNavigation.shared.openInSettings(.ai, row: .daisySubscription) }
+        // nil: Light becomes the dictation model and its pack downloads.
+        self.tryLight = tryLight ?? { LightModelOffer.accept() }
         _index = State(initialValue: start.flatMap { audience.pages.firstIndex(of: $0) } ?? 0)
     }
 
@@ -122,6 +126,7 @@ struct WhatsNewRecordingSheet: View {
 
     @ViewBuilder private var scene: some View {
         switch page {
+        case .light: WhatsNewLightScene(plays: still == nil)
         case .records: WhatsNewRecordsScene(plays: still == nil, stillMoved: still != .window)
         case .dictionary: WhatsNewDictionaryScene(plays: still == nil, stillMoved: still != .window)
         case .menu: WhatsNewMenuScene(plays: still == nil)
@@ -165,17 +170,40 @@ struct WhatsNewRecordingSheet: View {
                     .frame(width: 0, height: 0)
                     .opacity(0)
                     .disabled(index == 0)
-                Button {
-                    if isLast { dismiss() } else { go(to: index + 1) }
-                } label: {
-                    Text(WhatsNewPagesCopy.text(isLast ? .done : .next))
-                        .frame(minWidth: 72)
-                        .padding(.vertical, 3)
+                if page == .light {
+                    // An offer, so two answers: «Skip» changes nothing,
+                    // «Try it» is the yes. Both go on to the next page.
+                    Button { advance() } label: {
+                        Text(WhatsNewPagesCopy.text(.lightSkip))
+                            .frame(minWidth: 72)
+                            .padding(.vertical, 3)
+                    }
+                    .buttonStyle(.daisySecondary)
+                    Button {
+                        tryLight()
+                        advance()
+                    } label: {
+                        Text(WhatsNewPagesCopy.text(.lightTry))
+                            .frame(minWidth: 72)
+                            .padding(.vertical, 3)
+                    }
+                    .buttonStyle(.daisyPrimary)
+                    .keyboardShortcut(.defaultAction)
+                } else {
+                    Button { advance() } label: {
+                        Text(WhatsNewPagesCopy.text(isLast ? .done : .next))
+                            .frame(minWidth: 72)
+                            .padding(.vertical, 3)
+                    }
+                    .buttonStyle(.daisyPrimary)
+                    .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(.daisyPrimary)
-                .keyboardShortcut(.defaultAction)
             }
         }
+    }
+
+    private func advance() {
+        if isLast { dismiss() } else { go(to: index + 1) }
     }
 
     private func go(to target: Int) {

@@ -35,7 +35,9 @@ extension WhatsNew {
 }
 
 nonisolated enum WhatsNewPage: String, Equatable, CaseIterable {
-    /// This edition: what moved where (WhatsNewSections.swift).
+    /// This edition: the Light dictation model, offered (WhatsNewLight.swift).
+    case light
+    /// The edition before: what moved where (WhatsNewSections.swift).
     case records, dictionary
     /// The edition before.
     case menu, transcript, bloom, cloud
@@ -43,9 +45,16 @@ nonisolated enum WhatsNewPage: String, Equatable, CaseIterable {
 
 /// Who is looking: what decides the pages and their words.
 nonisolated struct WhatsNewAudience: Equatable {
+    /// Light is offered to this person (`LightModelOffer.offers`), in
+    /// `lightLanguage` (two letters), as a download of `lightMegabytes`.
+    var light = false
+    var lightLanguage = "ru"
+    var lightMegabytes = 35
     /// The sections moved in this build.
     var sections = true
-    /// They never saw the edition before this one: its pages follow.
+    /// They never saw the sections' edition: its pages follow Light's.
+    var missedSections = false
+    /// They never saw the recording's edition either: its pages follow.
     var missedLast = false
     var topMenu = true
     var lowMemory = false
@@ -56,7 +65,10 @@ nonisolated struct WhatsNewAudience: Equatable {
 
     var pages: [WhatsNewPage] {
         var pages: [WhatsNewPage] = []
-        if sections { pages += [.records, .dictionary] }
+        if light { pages.append(.light) }
+        // The moves: to someone who missed them, and when Light isn't
+        // offered (the window opened from Help is never empty).
+        if sections, missedSections || missedLast || !light { pages += [.records, .dictionary] }
         guard !sections || missedLast else { return pages }
         // The moves' scenes show the top bar themselves.
         if topMenu && !sections { pages.append(.menu) }
@@ -66,14 +78,23 @@ nonisolated struct WhatsNewAudience: Equatable {
         return pages
     }
 
+    /// There is something this person hasn't seen: the window opens by
+    /// itself after the update.
+    var hasNews: Bool { light || (sections && (missedSections || missedLast)) || !sections }
+
     /// Dictation is named beside meetings: to a subscriber only when the
     /// server offers it to them; to anyone else as part of the subscription.
     var cloudNamesDictation: Bool { !subscribed || cloudDictation }
 
     @MainActor static var current: WhatsNewAudience {
         let store = DaisyAccountStore.shared
+        let offer = LightModelOffer.current
         return WhatsNewAudience(
+            light: offer != nil,
+            lightLanguage: offer?.language ?? "ru",
+            lightMegabytes: offer?.megabytes ?? 35,
             sections: WhatsNew.hasMovedSections,
+            missedSections: WhatsNew.missedSectionsAtLaunch,
             missedLast: WhatsNew.missedPreviousAtLaunch,
             topMenu: WhatsNew.hasTopMenu,
             lowMemory: LowMemoryMac.isActive,
@@ -90,6 +111,14 @@ nonisolated struct WhatsNewAudience: Equatable {
 /// manual entries. The transcript's own are `WhatsNewRecordingCopy`.
 nonisolated enum WhatsNewPagesCopy {
     enum Key: String, CaseIterable {
+        case lightTitle = "whatsNew.light.title"
+        /// Russian: measured on a real voice, level with the other models.
+        case lightLineRussian = "whatsNew.light.line.russian"
+        /// The other languages it is offered for: no claim about accuracy.
+        case lightLine = "whatsNew.light.line"
+        case lightScene = "whatsNew.light.scene"
+        case lightTry = "whatsNew.light.try"
+        case lightSkip = "whatsNew.light.skip"
         case recordsTitle = "whatsNew.records.title"
         case recordsLine = "whatsNew.records.line"
         case recordsScene = "whatsNew.records.scene"
@@ -133,6 +162,7 @@ nonisolated enum WhatsNewPagesCopy {
 
     static func title(_ page: WhatsNewPage, for audience: WhatsNewAudience) -> String {
         switch page {
+        case .light: text(.lightTitle)
         case .records: text(.recordsTitle)
         case .dictionary: text(.dictionaryTitle)
         case .menu: text(.menuTitle)
@@ -144,6 +174,7 @@ nonisolated enum WhatsNewPagesCopy {
 
     static func line(_ page: WhatsNewPage, for audience: WhatsNewAudience) -> String {
         switch page {
+        case .light: lightLine(for: audience)
         case .records: text(.recordsLine)
         case .dictionary: text(.dictionaryLine)
         case .menu: text(.menuLine)
@@ -153,6 +184,17 @@ nonisolated enum WhatsNewPagesCopy {
         }
     }
 
+    /// Light's line: the size of the download, then what is known about
+    /// the language — for Russian that it writes as well as the model in
+    /// use, for the others only which language it will hear.
+    static func lightLine(for audience: WhatsNewAudience) -> String {
+        if audience.lightLanguage == "ru" {
+            return String(format: text(.lightLineRussian), audience.lightMegabytes)
+        }
+        let name = Locale.current.localizedString(forLanguageCode: audience.lightLanguage) ?? audience.lightLanguage
+        return String(format: text(.lightLine), audience.lightMegabytes, name)
+    }
+
     static func cloudLine(for audience: WhatsNewAudience) -> Key {
         if !audience.subscribed { return .cloudSubscriptionLine }
         return audience.cloudDictation ? .cloudLine : .cloudMeetingsLine
@@ -160,6 +202,7 @@ nonisolated enum WhatsNewPagesCopy {
 
     static func scene(_ page: WhatsNewPage) -> String {
         switch page {
+        case .light: text(.lightScene)
         case .records: text(.recordsScene)
         case .dictionary: text(.dictionaryScene)
         case .menu: text(.menuScene)
