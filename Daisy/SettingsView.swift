@@ -1114,13 +1114,6 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .settingsRow(.theme)
 
-                Toggle(isOn: $settings.compactMenuBarOnly) {
-                    Text("Compact menu bar")
-                    Text("Clicking the menu-bar icon opens a quick dropdown menu instead of the live transcription window. The Dock icon and app menus stay.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .settingsRow(.compactMenuBar)
                 Toggle("Floating widget", isOn: $settings.floatingWidgetEnabled)
                     .settingsRow(.floatingWidget)
                 Toggle("Show next meeting in the menu bar", isOn: $settings.menuBarShowsNextMeeting)

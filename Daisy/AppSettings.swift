@@ -939,25 +939,6 @@ final class AppSettings {
         }
     }
 
-    /// When ON, Daisy behaves as a focused menu-bar app (à la Wispr
-    /// Flow): the big main window does NOT auto-open at launch, and the
-    /// app runs with `.accessory` activation policy (no Dock icon, no
-    /// Cmd+Tab entry). Daisy lives entirely in the menu-bar popover +
-    /// the floating petal widget. The popover's "More" menu still offers
-    /// "Open Recordings…" / "Settings…" (which raise the main window) and
-    /// "Quit Daisy", so the user is never stranded — and clicking a Dock
-    /// re-add or any reopen flips the policy back to `.regular`.
-    ///
-    /// Default OFF — behaviour is then byte-for-byte the historical
-    /// regular-app experience (Dock icon, main window opens on launch and
-    /// on Dock click). The activation-policy swap is applied live on
-    /// toggle (no relaunch needed) via the MainView wiring modifier; the
-    /// launch-time decision lives in
-    /// `DaisyAppDelegate.applicationDidFinishLaunching`.
-    var compactMenuBarOnly: Bool {
-        didSet { defaults.set(compactMenuBarOnly, forKey: Self.k_compactMenuBarOnly) }
-    }
-
     /// When true, Daisy hides its in-app "the other side isn't being
     /// captured" warning (the system-audio status pill). The macOS
     /// permission prompt still fires when the user records a meeting —
@@ -1795,7 +1776,6 @@ final class AppSettings {
         // keys, so a fresh install gets the historical regular-app
         // behaviour (Dock icon + main window on launch). Only an explicit
         // user opt-in moves it to the menu-bar-only experience.
-        self.compactMenuBarOnly = defaults.bool(forKey: Self.k_compactMenuBarOnly)
         self.suppressMeetingPermissionReminders = defaults.bool(forKey: Self.k_suppressMeetingPermissionReminders)
         self.hasShownFirstRun = defaults.bool(forKey: Self.k_hasShownFirstRun)
         self.hasSeenAcousticLoopbackExplainer =
@@ -2121,7 +2101,6 @@ final class AppSettings {
     nonisolated private static let k_audioRetentionDays = "daisy.audioRetentionDays"
     private static let k_recordingSoundsEnabled = "daisy.recordingSoundsEnabled"
     private static let k_menuBarShowsNextMeeting = "daisy.menuBarShowsNextMeeting"
-    private static let k_compactMenuBarOnly = "daisy.compactMenuBarOnly"
     private static let k_suppressMeetingPermissionReminders = "daisy.suppressMeetingPermissionReminders"
     private static let k_hasShownFirstRun = ICloudSwitch.firstRunShownKey
     /// The first-run tour's place, read and written by `OnboardingTour`

@@ -11,8 +11,8 @@
 //  speech model loading, the other side of the call not being heard, a
 //  recording that failed.
 //
-//  Shown with «Compact menu bar» on; the window stays the default for one
-//  or two more releases.
+//  Since 01.01.2027 this menu is what a click on the icon opens for
+//  everyone: the window and the «Compact menu bar» setting are gone.
 //
 
 import EventKit

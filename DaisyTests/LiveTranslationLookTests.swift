@@ -28,8 +28,8 @@ struct LiveTranslationLookTests {
 
     private var language: String { Locale.current.language.languageCode?.identifier ?? "en" }
 
-    /// The transcript part of the popover, as `ContentView.transcriptList`
-    /// lays it out.
+    /// A transcript with its header, as the window under the icon laid it
+    /// out before it went (01.01.2027).
     private struct Transcript: View {
         let translation: LiveTranscriptTranslation
         let rows: [(TranscriptSegment, String?)]

@@ -178,7 +178,8 @@ struct WhatsNewTests {
                 let value = try #require((localizations[language]?["stringUnit"] as? [String: Any])?["value"] as? String,
                                          "\(key) in \(language)")
                 #expect(!value.isEmpty && !value.hasSuffix(".") && !value.hasSuffix("!"), "\(value)")
-                // The window under the icon still ships (ContentView).
+                // Written while the window under the icon still shipped; the
+                // pages tell what is new, not what went.
                 for gone in ["no longer", "gone", "removed", "больше нет", "убрали", "исчез"] {
                     #expect(!value.localizedCaseInsensitiveContains(gone), "\(value)")
                 }
@@ -191,8 +192,8 @@ struct WhatsNewTests {
         let light = try #require(strings["whatsNew.recording.lowMemory.title"]?["localizations"] as? [String: [String: Any]])
         let lightTitle = try #require((light["en"]?["stringUnit"] as? [String: Any])?["value"] as? String)
         #expect(!lightTitle.localizedCaseInsensitiveContains("live"))
-        // What it still stands on: the live page and the window both exist.
-        for file in ["Daisy/LiveRecordingView.swift", "Daisy/ContentView.swift"] {
+        // What it still stands on: the live page exists.
+        for file in ["Daisy/LiveRecordingView.swift"] {
             #expect(FileManager.default.fileExists(atPath: Self.repositoryRoot.appendingPathComponent(file).path), "\(file)")
         }
     }

@@ -29,7 +29,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case displayName = "general.displayName"
     case interfaceLanguage = "general.interfaceLanguage"
     case theme = "general.theme"
-    case compactMenuBar = "general.compactMenuBar"
     case floatingWidget = "general.floatingWidget"
     case menuBarNextMeeting = "general.menuBarNextMeeting"
     case notifications = "general.notifications"
@@ -141,7 +140,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
 
     nonisolated var tab: SettingsTab {
         switch self {
-        case .displayName, .interfaceLanguage, .theme, .compactMenuBar, .floatingWidget,
+        case .displayName, .interfaceLanguage, .theme, .floatingWidget,
              .menuBarNextMeeting, .notifications, .autoUpdate, .betaChannel, .whatsNew:
             .general
         case .recordHotkey, .dictationHotkey, .daisyKey, .markMomentHotkey, .repasteHotkey,
@@ -181,7 +180,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .displayName: "Your name"
         case .interfaceLanguage: "Interface language"
         case .theme: "Theme"
-        case .compactMenuBar: "Compact menu bar"
         case .floatingWidget: "Floating widget"
         case .menuBarNextMeeting: "Show next meeting in the menu bar"
         case .notifications: "Notifications"

@@ -10649,16 +10649,6 @@
         }
       }
     },
-    "Clicking the menu-bar icon opens a quick dropdown menu instead of the live transcription window. The Dock icon and app menus stay." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клик по значку в строке меню открывает быстрое меню вместо окна живой транскрипции. Значок в Dock и меню приложения остаются."
-          }
-        }
-      }
-    },
     "Clients must send this token with every request — without it, any app on this Mac could read your transcripts. Daisy adds the token to the Claude Desktop config automatically; copy it for other clients." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10839,16 +10829,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Частые причины: наушники, отсутствие звука во время встречи или отозванный доступ к записи экрана."
-          }
-        }
-      }
-    },
-    "Compact menu bar" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Компактная строка меню"
           }
         }
       }

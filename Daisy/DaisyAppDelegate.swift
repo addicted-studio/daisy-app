@@ -21,11 +21,8 @@ import UserNotifications
 final class DaisyAppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Daisy is always a regular app (Dock icon + app menus). The
-        // "Compact menu bar" setting (Settings → General → Appearance) no
-        // longer demotes to `.accessory` — it only swaps the menu-bar
-        // icon's click from the transcription popover to a dropdown menu
-        // (see DaisyApp's conditional MenuBarExtra). Dock icon + menus stay.
+        // Daisy is always a regular app (Dock icon + app menus); the
+        // menu-bar icon opens a dropdown menu (see DaisyApp's MenuBarExtra).
         NSApp.setActivationPolicy(.regular)
         // Backlog 24 М-10: «Insert at cursor» goes to the app used before Daisy.
         PreviousAppTracker.shared.start()
