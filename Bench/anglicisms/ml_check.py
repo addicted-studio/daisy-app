@@ -8,7 +8,7 @@ through Bloom's offers and a classifier. Every swap is a false one.
 DICT_DIR holds the app's bloom-dict-LANG.tsv (Daisy/Resources). The offers are scripts/bloom's
 candidates.py, the Python twin of the app's, which is close to it and not the same.
 """
-import json, os, re, sys
+import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "..", "scripts", "bloom"), HERE]   # HERE: a copy beside the scripts
 import torch
