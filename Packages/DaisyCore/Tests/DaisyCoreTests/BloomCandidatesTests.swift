@@ -49,6 +49,19 @@ struct BloomCandidatesTests {
         #expect(mismatches.isEmpty, "\(mismatches.count) differ:\n\(mismatches.prefix(5).joined(separator: "\n"))")
     }
 
+    @Test("«тудуист» is offered as Todoist, plain words near it aren't (Egor, 02.01)")
+    func todoistInRussian() throws {
+        let d = try Self.dictionary()
+        func terms(_ text: String) -> [String] { d.candidates(in: text).map(\.term) }
+        #expect(terms("Закинь это в тудуист на завтра.").contains("Todoist"))
+        #expect(terms("Проверь задачи в тудуисте.").contains("Todoist"))
+        for plain in ["Иди туда и посмотри.", "Он турист из Казани."] {
+            #expect(!terms(plain).contains("Todoist"), "\(plain)")
+        }
+        // «ту-ду лист» is offered too, as "to-do list" is in English: there the model decides by the phrase.
+        // Not yet run through the model in Russian (02.01).
+    }
+
     @Test("English: same offers as the Python, on the 152 phrases of the English bench")
     func matchesPythonEnglish() throws {
         let d = try Self.dictionary("bloom-dict-en.tsv")
