@@ -160,7 +160,7 @@ struct SettingsPlanTests {
     @Test func ownedRowsAreDistinctAndWhereThePlanSaysTheyAre() {
         let rows = Setting.allCases.map(\.row)
         #expect(Set(rows).count == rows.count)
-        #expect(rows.map(\.tab) == [.meetings, .meetings, .meetings, .ai, .meetings, .meetings])
+        #expect(rows.map(\.tab) == [.meetings, .meetings, .meetings, .meetings, .meetings, .meetings])
     }
 
     // MARK: - The views

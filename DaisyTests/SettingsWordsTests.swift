@@ -140,15 +140,15 @@ struct SettingsWordsTests {
     }
 
     @Test func aPathIsTheTabAndTheRow() {
-        #expect(SettingsRow.summaryProvider.path == "Settings → AI → Summaries, commands and fixes")
+        #expect(SettingsRow.summaryProvider.path == "Settings → Meetings → Summaries, commands and fixes")
         #expect(SettingsRow.audioStorage.path == "Settings → Recordings → Audio storage")
         #expect(SettingsRow.layoutFixer.path == "Settings → Keyboard layout → Layout fixer")
-        #expect(SettingsRow.meetingModel.path == "Settings → AI → Model: meetings")
+        #expect(SettingsRow.meetingModel.path == "Settings → Meetings → Model: meetings")
         #expect(SettingsTab.shortcuts.path == "Settings → Shortcuts")
     }
 
     @Test func providerErrorsNameTheNewPath() {
         let error = SummaryProviderError.missingAPIKey(provider: "Anthropic")
-        #expect(error.localizedDescription == "Anthropic: API key is missing. Open Settings → AI → Summaries, commands and fixes to add it.")
+        #expect(error.localizedDescription == "Anthropic: API key is missing. Open Settings → Meetings → Summaries, commands and fixes to add it.")
     }
 }

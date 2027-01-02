@@ -53,7 +53,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case macOutput = "meetings.macOutput"
     case processingPlan = "meetings.processingPlan"
     case processLaterOnCharger = "meetings.processLaterOnCharger"
-    case meetingModel = "ai.meetingModel"
+    case meetingModel = "meetings.meetingModel"
     case liveTranscript = "meetings.liveTranscript"
     case autoRecord = "meetings.autoRecord"
     case workingHours = "meetings.workingHours"
@@ -70,7 +70,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case summaryTiming = "meetings.summaryTiming"
 
     // Dictation
-    case dictationEngine = "ai.dictationEngine"
+    case dictationEngine = "dictation.engine"
     case fixProductNames = "dictation.fixProductNames"
     case removeFillerSounds = "dictation.removeFillerSounds"
     case fixDictationByContext = "dictation.fixByContext"
@@ -85,15 +85,15 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
 
     // AI
     case daisySubscription = "ai.daisySubscription"
-    case summaryProvider = "ai.summaryProvider"
+    case summaryProvider = "meetings.summaryProvider"
     case summaryLanguage = "meetings.summaryLanguage"
-    case protectSensitiveData = "ai.protectSensitiveData"
-    case secondPass = "ai.secondPass"
-    case followUpsInMyVoice = "ai.followUpsInMyVoice"
-    case morningBrief = "ai.morningBrief"
-    case preMeetingBrief = "ai.preMeetingBrief"
-    case researchAttendees = "ai.researchAttendees"
-    case myStyle = "ai.myStyle"
+    case protectSensitiveData = "meetings.protectSensitiveData"
+    case secondPass = "meetings.secondPass"
+    case followUpsInMyVoice = "meetings.followUpsInMyVoice"
+    case morningBrief = "meetings.morningBrief"
+    case preMeetingBrief = "meetings.preMeetingBrief"
+    case researchAttendees = "meetings.researchAttendees"
+    case myStyle = "meetings.myStyle"
 
     // Library
     case recordingsFolder = "library.recordingsFolder"
@@ -139,9 +139,16 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         "dictation.removeFillerNu": "dictation.removeFillerSounds",
         "shortcuts.cloudGrants": "privacy.cloudGrants",
         "ai.summaryLanguage": "meetings.summaryLanguage",
-        // The same day: the two speech models joined who writes, on AI.
-        "meetings.meetingModel": "ai.meetingModel",
-        "dictation.engine": "ai.dictationEngine",
+        // The same day: who writes and what it writes went to Meetings,
+        // and the AI tab became the subscription's.
+        "ai.summaryProvider": "meetings.summaryProvider",
+        "ai.protectSensitiveData": "meetings.protectSensitiveData",
+        "ai.secondPass": "meetings.secondPass",
+        "ai.followUpsInMyVoice": "meetings.followUpsInMyVoice",
+        "ai.morningBrief": "meetings.morningBrief",
+        "ai.preMeetingBrief": "meetings.preMeetingBrief",
+        "ai.researchAttendees": "meetings.researchAttendees",
+        "ai.myStyle": "meetings.myStyle",
     ]
 
     /// The current id, or one the row had before it moved.
@@ -160,18 +167,18 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
              .daisyKeyMeetingCommands, .sideNotesLeaveMeeting, .voiceNoteSummaries:
             .shortcuts
         case .microphone, .noiseReduction, .recordOtherSide, .macOutput, .processingPlan,
-             .processLaterOnCharger, .liveTranscript, .autoRecord, .workingHours,
+             .processLaterOnCharger, .meetingModel, .liveTranscript, .autoRecord, .workingHours,
              .showSessionAfterStop, .screenCapture, .screenshotInterval, .screenshotNotes, .askToStop,
              .speakersInTranscript, .nameKnownPeople, .splitMicVoices, .removeEcho, .knownSpeakers,
-             .summaryTiming, .summaryLanguage:
+             .summaryTiming, .summaryLanguage, .summaryProvider, .protectSensitiveData, .secondPass,
+             .followUpsInMyVoice, .morningBrief, .preMeetingBrief, .researchAttendees, .myStyle:
             .meetings
-        case .fixProductNames, .removeFillerSounds, .fixDictationByContext, .livePreview,
+        case .dictationEngine, .fixProductNames, .removeFillerSounds, .fixDictationByContext, .livePreview,
              .transcriptionLanguage:
             .dictation
         case .layoutFixer, .layoutFixAsYouType, .layoutFixSwitchesSource, .layoutFixHotkey:
             .layout
-        case .meetingModel, .dictationEngine, .daisySubscription, .summaryProvider, .protectSensitiveData, .secondPass,
-             .followUpsInMyVoice, .morningBrief, .preMeetingBrief, .researchAttendees, .myStyle:
+        case .daisySubscription:
             .ai
         case .recordingsFolder, .spaceUsed, .deleteAudioFiles, .deleteRecordings, .audioStorage,
              .defaultMeetingProject, .defaultNoteProject, .iCloudSync, .speechModels, .downloadModels:

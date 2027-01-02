@@ -132,14 +132,14 @@ enum SettingsTab: String, Hashable, Sendable, CaseIterable {
         case .meetings: String(localized: "settings.tab.meetings", defaultValue: "Meetings")
         case .dictation: String(localized: "settings.tab.dictation", defaultValue: "Dictation")
         case .layout: String(localized: "settings.tab.layout", defaultValue: "Keyboard layout")
-        case .ai: String(localized: "settings.tab.ai", defaultValue: "AI")
+        case .ai: String(localized: "settings.tab.subscription", defaultValue: "Subscription")
         case .library: String(localized: "settings.tab.library", defaultValue: "Recordings")
         case .connections: String(localized: "settings.tab.connections", defaultValue: "Connections")
         case .privacy: String(localized: "settings.tab.privacy", defaultValue: "Privacy")
         }
     }
 
-    /// «Settings → AI» — see `SettingsRow.path`, which messages use
+    /// «Settings → Meetings» — see `SettingsRow.path`, which messages use
     /// whenever the place has a row.
     nonisolated var path: String {
         String(localized: "Settings") + " → " + title
@@ -152,7 +152,7 @@ enum SettingsTab: String, Hashable, Sendable, CaseIterable {
         case .meetings: "person.2.wave.2"
         case .dictation: "mic"
         case .layout: "globe"
-        case .ai: "sparkles"
+        case .ai: "person.crop.circle"
         case .library: "books.vertical"
         case .connections: "link"
         case .privacy: "hand.raised"

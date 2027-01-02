@@ -101,9 +101,18 @@ struct DaisySubscriptionRows: View {
                         // Three dots and nothing else (Egor 02.01.2027):
                         // with the menu's own chevron beside them one
                         // menu read as two controls.
+                        // In the same circle a menu's arrows sit in, so
+                        // the two controls of the tab match.
                         Image(systemName: "ellipsis")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.primary)
+                            .frame(width: 20, height: 20)
+                            .background(Color.primary.opacity(0.1), in: Circle())
                     }
-                    .menuStyle(.borderlessButton)
+                    // A plain button keeps the label as drawn; the
+                    // borderless menu redraws it as a bare glyph.
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
                     .menuIndicator(.hidden)
                     .fixedSize()
                     .accessibilityLabel("Account actions")
@@ -578,7 +587,7 @@ enum SummaryWriterCopy {
     /// Under the choice, while one's own provider writes and the person has
     /// a subscription: it isn't what writes.
     static func subscriptionNotWriting(ownProvider: String) -> String {
-        String(localized: "The subscription is active, but summaries are written by \(ownProvider). Choose “Daisy Subscription” above to write them on the subscription")
+        String(localized: "The subscription is active, but summaries are written by \(ownProvider). Choose “Daisy Subscription” in Settings → Meetings to write them on the subscription")
     }
 }
 

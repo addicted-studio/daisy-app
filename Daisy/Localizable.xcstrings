@@ -21,22 +21,22 @@
         }
       }
     },
+    "Cloud" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облачная"
+          }
+        }
+      }
+    },
     "Cloud dictation" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Облачная диктовка"
-          }
-        }
-      }
-    },
-    "Cloud transcription" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Облачная расшифровка"
           }
         }
       }
@@ -51,12 +51,12 @@
         }
       }
     },
-    "Comes with the Daisy Subscription" : {
+    "Cloud, with the Daisy Subscription" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Входит в подписку Daisy"
+            "value" : "Облачная, по подписке Daisy"
           }
         }
       }
@@ -71,32 +71,22 @@
         }
       }
     },
-    "Dictation is transcribed by" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Диктовку расшифровывает"
-          }
-        }
-      }
-    },
-    "Meetings are transcribed by" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Встречи расшифровывает"
-          }
-        }
-      }
-    },
     "Rewrite the summary" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пересоздать саммари"
+          }
+        }
+      }
+    },
+    "settings.tab.subscription" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка"
           }
         }
       }
@@ -131,12 +121,12 @@
         }
       }
     },
-    "The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac" : {
+    "The cloud writes the final transcript after a meeting. The live transcript and the speakers stay on this Mac" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Облако делает чистовой транскрипт после встречи. Живой транскрипт и спикеры всегда остаются на этом Mac"
+            "value" : "Облако делает чистовой транскрипт после встречи. Живой транскрипт и спикеры остаются на этом Mac"
           }
         }
       }
@@ -26757,22 +26747,6 @@
         }
       }
     },
-    "settings.tab.ai" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ИИ"
-          }
-        }
-      }
-    },
     "settings.tab.library" : {
       "localizations" : {
         "en" : {
@@ -30352,12 +30326,12 @@
         }
       }
     },
-    "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” above to write them on the subscription" : {
+    "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” in Settings → Meetings to write them on the subscription" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подписка активна, но саммари пишет %@. Выбери «Подписка Daisy» выше, чтобы писать их по подписке"
+            "value" : "Подписка активна, но саммари пишет %@. Выбери «Подписка Daisy» в «Настройки → Встречи», чтобы писать их по подписке"
           }
         }
       }

@@ -183,3 +183,61 @@ struct CloudConsentSheet: View {
         .frame(width: 440)
     }
 }
+
+/// Turns CloudTranscription on from a menu's choice: the yes to the current
+/// policy is asked once and recorded on the server, and without an answer
+/// from the server nothing changes. No row of its own (Egor 02.01.2027:
+/// the cloud is a choice in the model's menu, not a switch beside it).
+struct CloudTranscriptionTurnOn: View {
+    @Binding var request: Bool
+    @Binding var error: String?
+    @State private var asking: Asking?
+
+    struct Asking: Identifiable {
+        let version: String
+        var id: String { version }
+    }
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .task { _ = await CloudTranscription.shared.refresh() }
+            .onChange(of: request) { _, wanted in
+                guard wanted else { return }
+                request = false
+                turnOn()
+            }
+            .sheet(item: $asking) { asking in
+                CloudConsentSheet(
+                    agree: {
+                        self.asking = nil
+                        Task {
+                            do {
+                                try await CloudTranscription.shared.agree(to: asking.version)
+                            } catch {
+                                self.error = CloudCopy.text("The server didn't answer. Try again")
+                            }
+                        }
+                    },
+                    decline: {
+                        self.asking = nil
+                        CloudTranscription.shared.dismissOffer()
+                    })
+            }
+    }
+
+    private func turnOn() {
+        error = nil
+        Task {
+            guard let consent = await CloudTranscription.shared.refresh() else {
+                error = CloudCopy.text("The server didn't answer. Try again")
+                return
+            }
+            if consent.current {
+                CloudTranscription.shared.isEnabled = true
+            } else {
+                asking = Asking(version: consent.version)
+            }
+        }
+    }
+}

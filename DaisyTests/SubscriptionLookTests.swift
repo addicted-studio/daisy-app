@@ -125,35 +125,28 @@ struct SubscriptionLookTests {
             ? String(localized: "On this Mac — nothing is sent anywhere.")
             : String(localized: "Transcripts are sent to Anthropic over HTTPS using your own API key. Create one at console.anthropic.com/settings/keys — it's stored in your macOS Keychain. Each summary costs roughly $0.01–0.05.")
         return Form {
-            // Stand-ins for the two speech blocks: the real rows read the
-            // engines and the server.
-            Section {
-                if subscriptionActive {
-                    Toggle("Cloud transcription", isOn: .constant(true))
-                } else {
-                    Toggle(isOn: .constant(false)) {
-                        Text("Cloud transcription")
-                        Text("Comes with the Daisy Subscription").font(.caption).foregroundStyle(.secondary)
+            // Stand-ins for the two model menus (Meetings, Dictation): the
+            // real rows read the engines and the server. The cloud is one
+            // of the menu's choices.
+            Section("Transcription") {
+                Picker("Model: meetings", selection: .constant(subscriptionActive ? "cloud" : "standard")) {
+                    Section("In the cloud") {
+                        Text(subscriptionActive ? "Cloud" : "Cloud, with the Daisy Subscription").tag("cloud")
                     }
-                    .disabled(true)
-                }
-                LabeledContent("Model: meetings") { Text(verbatim: "Standard · 626 MB") }
-            } header: {
-                SettingsBlockHeader("Meetings are transcribed by", info: "…")
-            }
-            Section {
-                if subscriptionActive {
-                    Toggle("Cloud dictation", isOn: .constant(false))
-                } else {
-                    Toggle(isOn: .constant(false)) {
-                        Text("Cloud dictation")
-                        Text("Comes with the Daisy Subscription").font(.caption).foregroundStyle(.secondary)
+                    Section("On this Mac") {
+                        Text(verbatim: "Standard · 626 MB").tag("standard")
                     }
-                    .disabled(true)
                 }
-                LabeledContent("Model: dictation") { Text(verbatim: "Faster") }
-            } header: {
-                SettingsBlockHeader("Dictation is transcribed by", info: "…")
+                .pickerStyle(.menu)
+                Picker("Model: dictation", selection: .constant("faster")) {
+                    Section("In the cloud") {
+                        Text(subscriptionActive ? "Cloud" : "Cloud, with the Daisy Subscription").tag("cloud")
+                    }
+                    Section("On this Mac") {
+                        Text(verbatim: "Faster").tag("faster")
+                    }
+                }
+                .pickerStyle(.menu)
             }
             Section {
                 SummaryWriterPicker(selection: .constant(subscriptionWrites ? .daisySubscription : own),
@@ -188,6 +181,7 @@ struct SubscriptionLookTests {
             } header: {
                 HStack(spacing: 8) {
                     SettingsBlockHeader("Daisy Subscription", info: "…")
+                    Spacer()
                     DaisySubscriptionBadge(store: store)
                 }
             }

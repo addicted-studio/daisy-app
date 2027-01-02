@@ -1321,6 +1321,7 @@ struct SettingsView: View {
             // The meeting half of the old "Transcription" block: the model
             // every recording runs on and how the live transcript keeps up.
             Section {
+                meetingModelRow
 
                 // Live-transcript tier — how the toolbar transcript updates
                 // during a meeting. Plain names: Default (was "Lite") is the
@@ -1709,6 +1710,8 @@ struct SettingsView: View {
                 Text("After the meeting")
             }
 
+            writerSections
+            writerOptionSections
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.meetings, settings: settings)
@@ -1785,6 +1788,7 @@ struct SettingsView: View {
             // picks its engine on row 2 (Default = Whisper, reusing that
             // model; Faster = on-device Parakeet, ~600 MB once).
             Section {
+                dictationModelRow
                 // Names, one row (02.01.2027, Egor: «исправлять названия
                 // продуктов и это звучит про одно и то же»): the built-in
                 // brand layer (2026-07-25, «фигма» → Figma on every
@@ -2594,12 +2598,28 @@ struct SettingsView: View {
 
     // MARK: - AI tab (24.10.2026: the Summary tab)
 
-    /// «Model: meetings» — the model every recording runs on. On the AI
-    /// tab since 02.01.2027 (Egor: one place for who does what), under
-    /// the cloud switch it backs up.
+    /// «Model: meetings»: one menu, the cloud or a model on this Mac
+    /// (Egor 02.01.2027: no switch beside a menu). With the cloud chosen
+    /// the model picked before it still runs the live transcript.
     @ViewBuilder
     private var meetingModelRow: some View {
-        Picker(selection: $whisper.modelID) {
+        Picker(selection: Binding(
+            get: { meetingsUseCloud ? Self.cloudTag : whisper.modelID },
+            set: { choice in
+                if choice == Self.cloudTag {
+                    if isSubscriber { wantsCloudMeetings = true } else { openSubscription() }
+                } else {
+                    CloudTranscription.shared.isEnabled = false
+                    whisper.modelID = choice
+                }
+            })) {
+            if showsCloudMeetings {
+                Section("In the cloud") {
+                    Text(isSubscriber ? String(localized: "Cloud") : String(localized: "Cloud, with the Daisy Subscription"))
+                        .tag(Self.cloudTag)
+                }
+            }
+            Section("On this Mac") {
             ForEach(WhisperEngine.offeredModels(), id: \.id) { model in
                 let size = model.sizeMB >= 1000
                     ? String(format: String(localized: "%.1f GB"), Double(model.sizeMB) / 1000.0)
@@ -2609,6 +2629,7 @@ struct SettingsView: View {
                     // "Standard" key is «Стандартный» for the engine.
                     ? String(localized: "model.standard", defaultValue: "Standard") : String(localized: "Most accurate")
                 Text("\(name) · \(size)").tag(model.id)
+            }
             }
         } label: {
             transcriptionRowLabel(
@@ -2620,19 +2641,63 @@ struct SettingsView: View {
         .pickerStyle(.menu)
         .disabled(modelPreparation.isRunning || RecordingSession.isCapturingOrTranscribing || SessionAudioProcessing.shared.isRunning)
         .settingsRow(.meetingModel)
+        .background(CloudTranscriptionTurnOn(request: $wantsCloudMeetings, error: $cloudMeetingsError))
+        if meetingsUseCloud {
+            Text("The cloud writes the final transcript after a meeting. The live transcript and the speakers stay on this Mac")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let cloudMeetingsError {
+            Text(cloudMeetingsError)
+                .font(.caption)
+                .foregroundStyle(Color.daisyWarning)
+        }
+    }
+
+    static let cloudTag = "cloud"
+
+    private var showsCloudMeetings: Bool { !isSubscriber || CloudTranscription.shared.isAvailable }
+    private var meetingsUseCloud: Bool {
+        isSubscriber && CloudTranscription.shared.isAvailable && CloudTranscription.shared.isEnabled
+    }
+    private var showsCloudDictation: Bool { !isSubscriber || CloudDictation.shared.isAvailable }
+    private var dictationUsesCloud: Bool {
+        isSubscriber && CloudDictation.shared.isAvailable && CloudDictation.shared.isEnabled
+    }
+
+    /// The cloud without a subscription leads to the subscription.
+    private func openSubscription() {
+        AppNavigation.shared.openInSettings(.ai, row: .daisySubscription)
     }
 
     /// «Model: dictation», with what Light is said where it is chosen.
     @ViewBuilder
     private var dictationModelRow: some View {
-        Picker(selection: $settings.dictationEngine) {
-            // Not on an Intel Mac: Whisper can't decode there
-            // (`WhisperEngine.runsOnThisMac`).
-            if WhisperEngine.runsOnThisMac {
-                Text(DictationEngine.whisper.displayName).tag(DictationEngine.whisper)
+        Picker(selection: Binding(
+            get: { dictationUsesCloud ? Self.cloudTag : settings.dictationEngine.rawValue },
+            set: { choice in
+                if choice == Self.cloudTag {
+                    if isSubscriber { wantsCloudDictation = true } else { openSubscription() }
+                } else if let engine = DictationEngine(rawValue: choice) {
+                    CloudDictation.shared.isEnabled = false
+                    settings.dictationEngine = engine
+                }
+            })) {
+            if showsCloudDictation {
+                Section("In the cloud") {
+                    Text(isSubscriber ? String(localized: "Cloud") : String(localized: "Cloud, with the Daisy Subscription"))
+                        .tag(Self.cloudTag)
+                }
             }
-            Text(DictationEngine.parakeet.displayName).tag(DictationEngine.parakeet)
-            Text(DictationEngine.tinyasr.displayName).tag(DictationEngine.tinyasr)
+            Section("On this Mac") {
+                // Not on an Intel Mac: Whisper can't decode there
+                // (`WhisperEngine.runsOnThisMac`).
+                if WhisperEngine.runsOnThisMac {
+                    Text(DictationEngine.whisper.displayName).tag(DictationEngine.whisper.rawValue)
+                }
+                Text(DictationEngine.parakeet.displayName).tag(DictationEngine.parakeet.rawValue)
+                Text(DictationEngine.tinyasr.displayName).tag(DictationEngine.tinyasr.rawValue)
+            }
         } label: {
             transcriptionRowLabel(
                 "Model: dictation",
@@ -2642,6 +2707,7 @@ struct SettingsView: View {
         }
         .pickerStyle(.menu)
         .settingsRow(.dictationEngine)
+        .background(CloudDictationTurnOn(request: $wantsCloudDictation, error: $cloudDictationError))
         // Selecting "Faster" (or reopening Settings while it's
         // already chosen) kicks the Parakeet download so its badge
         // shows progress — no separate button; the badge IS the
@@ -2679,7 +2745,7 @@ struct SettingsView: View {
         }
         // What Light is, said where it is chosen (31.12.2026):
         // the one thing it does worse, and the language it hears.
-        if settings.dictationEngine == .tinyasr {
+        if settings.dictationEngine == .tinyasr, !dictationUsesCloud {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Faster is more accurate for English with product names")
                 Text(lightLanguageCaption)
@@ -2687,142 +2753,247 @@ struct SettingsView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
         }
+        if dictationUsesCloud {
+            Text("When the network is slow, the model on this Mac takes over")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let cloudDictationError {
+            Text(cloudDictationError)
+                .font(.caption)
+                .foregroundStyle(Color.daisyWarning)
+        }
     }
+
+    @State private var wantsCloudMeetings = false
+    @State private var wantsCloudDictation = false
+    @State private var cloudMeetingsError: String?
+    @State private var cloudDictationError: String?
 
     private var isSubscriber: Bool {
         DaisyAccountStore.shared.isSignedIn && DaisyAccountStore.shared.subscription?.active == true
     }
 
-    /// The cloud switch's place for someone without the subscription: the
-    /// row says what it takes instead of being absent.
-    private func cloudNeedsSubscriptionRow(_ title: LocalizedStringKey) -> some View {
-        // The same switch a subscriber has, off and held (Egor
-        // 02.01.2027: a row that was a switch for one and a phrase for
-        // another read as two different things).
-        Toggle(isOn: .constant(false)) {
-            Text(title)
-            Text("Comes with the Daisy Subscription")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+    /// Who writes, right under the meetings' model (Egor 02.01.2027: «выбор
+    /// модели для расшифровки и для текстов идёт в раздел встреч»).
+    @ViewBuilder
+    private var writerSections: some View {
+        // Block one: who writes summaries, chosen in one place (Egor
+        // 02.01.2027). One menu, in the cloud or on this Mac, then
+        // what the chosen one needs: a key, an account, a model, and
+        // «Test summary». Before that the choice was split in two: a
+        // «subscription or your provider» switch in the subscription's
+        // block (30.11) and a «Provider» menu in a block below it,
+        // which named Daisy a second time.
+        Section {
+            SummaryWriterPicker(
+                selection: Binding(
+                    get: { summarizer.providerKind },
+                    set: { kind in
+                        if kind == .daisySubscription {
+                            summarizer.usesDaisySubscription = true
+                        } else {
+                            summarizer.chooseOwnProvider(kind)
+                            summarizer.usesDaisySubscription = false
+                        }
+                    }),
+                offered: availableSummaryProviders,
+                ollamaModel: summarizer.ollamaModel,
+                isOnThisMac: { summarizer.isEffectivelyLocal($0) })
+                .settingsRow(.summaryProvider)
+                .onAppear {
+                    // A selection the menu doesn't offer is moved onto
+                    // one it does, so it never renders an unreachable
+                    // value. (A stored Apple Intelligence, removed
+                    // 13.12.2026, already loads as the default.)
+                    if !availableSummaryProviders.contains(summarizer.ownProviderKind),
+                       let firstAvailable = availableSummaryProviders.first {
+                        summarizer.chooseOwnProvider(firstAvailable)
+                    }
+                }
+                // A test's result and preview stay while its provider
+                // is the one chosen; gone with another.
+                .onChange(of: summarizer.providerKind) { dropSummaryTestIfItsRowIsGone() }
+                .onChange(of: summarizer.ownProviderKind) { dropSummaryTestIfItsRowIsGone() }
+                // The subscription's test row comes and goes with the
+                // subscription (signing out, a payment): a result left
+                // from before would stand there without its row.
+                .onChange(of: subscriptionCanBeTested) {
+                    guard summaryTestKind == .daisySubscription else { return }
+                    resetSummaryTest()
+                }
+
+            if summarizer.usesDaisySubscription {
+                // Only for a subscriber (`subscriptionCanBeTested`):
+                // for a free account the button could only sit there
+                // greyed out. The account and the plan are the block
+                // below.
+                if subscriptionCanBeTested {
+                    summaryTestRow(for: .daisySubscription)
+                }
+            } else {
+                providerInlineRows
+
+                // Test row — final action in the block.
+                summaryTestRow(for: summarizer.ownProviderKind)
+            }
+        } header: {
+            // What was the footer (where the text goes with the one
+            // chosen) is behind the header's «i» (Egor 02.01.2027).
+            summaryProviderHeader("Text is written by", active: true,
+                                  info: summarizer.usesDaisySubscription
+                                      ? SummaryProviderKind.daisySubscription.privacyTag
+                                      : summarySectionFooter)
+        } footer: {
+            // Only the reason the provider can't run stays in sight.
+            if let reason = summarizer.availability.reason {
+                Text(reason)
+                    .font(.caption2)
+                    .foregroundStyle(Color.daisyWarning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .disabled(true)
+
+        // MCP-only extras stay separate — preset menu + raw
+        // JSON template are an engineering escape hatch most
+        // users never open.
+        if !summarizer.usesDaisySubscription, summarizer.ownProviderKind == .mcp {
+            mcpPresetSection
+            mcpAdvancedJSONSection
+        }
     }
 
-    private var aiTab: some View {
-        Form {
-            // Three blocks, one per job (Egor 02.01.2027: «сделать выбор
-            // там»): who turns a meeting's sound into text, who does it
-            // for dictation, who writes. Each shows the cloud and the
-            // model on this Mac, which the cloud never replaces: it
-            // keeps the live transcript and covers a slow network.
-            Section {
-                if isSubscriber {
-                    CloudTranscriptionRows(
-                        showsMinutesLeft: DaisyAccountStore.shared.subscription?.trial == nil
-                            && SubscriptionUsageStore.shared.shown(for: DaisyAccountStore.shared.account?.id)?.transcriptionMonth == nil)
-                } else {
-                    cloudNeedsSubscriptionRow("Cloud transcription")
-                }
-                meetingModelRow
-            } header: {
-                SettingsBlockHeader("Meetings are transcribed by", info: String(localized: "The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac"))
-            }
+    /// What the writer does beside summaries: the second pass, follow-ups,
+    /// briefs, the style. From the AI tab, at the end of Meetings.
+    @ViewBuilder
+    private var writerOptionSections: some View {
+        // Preview MD-document after a successful Test summary.
+        summaryTestPreviewSection
 
-            Section {
-                if isSubscriber {
-                    CloudDictationRows(store: .shared)
-                } else {
-                    cloudNeedsSubscriptionRow("Cloud dictation")
-                }
-                dictationModelRow
-            } header: {
-                SettingsBlockHeader("Dictation is transcribed by", info: String(localized: "When the network is slow, the model on this Mac takes over"))
+        Section {
+            Toggle(isOn: $settings.protectSensitiveDataBeforeCloudAI) {
+                Text("Protect sensitive data before cloud AI")
+                Text("When enabled, Daisy locally replaces detected people, companies, contacts, and links before a remote request, then restores them in the result. Passwords, API keys, and payment-card numbers stay redacted. Local providers are unchanged. This reduces disclosure risk but cannot guarantee anonymity.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .settingsRow(.protectSensitiveData)
 
-            // Block one: who writes summaries, chosen in one place (Egor
-            // 02.01.2027). One menu, in the cloud or on this Mac, then
-            // what the chosen one needs: a key, an account, a model, and
-            // «Test summary». Before that the choice was split in two: a
-            // «subscription or your provider» switch in the subscription's
-            // block (30.11) and a «Provider» menu in a block below it,
-            // which named Daisy a second time.
-            Section {
-                SummaryWriterPicker(
-                    selection: Binding(
-                        get: { summarizer.providerKind },
-                        set: { kind in
-                            if kind == .daisySubscription {
-                                summarizer.usesDaisySubscription = true
-                            } else {
-                                summarizer.chooseOwnProvider(kind)
-                                summarizer.usesDaisySubscription = false
-                            }
-                        }),
-                    offered: availableSummaryProviders,
-                    ollamaModel: summarizer.ollamaModel,
-                    isOnThisMac: { summarizer.isEffectivelyLocal($0) })
-                    .settingsRow(.summaryProvider)
-                    .onAppear {
-                        // A selection the menu doesn't offer is moved onto
-                        // one it does, so it never renders an unreachable
-                        // value. (A stored Apple Intelligence, removed
-                        // 13.12.2026, already loads as the default.)
-                        if !availableSummaryProviders.contains(summarizer.ownProviderKind),
-                           let firstAvailable = availableSummaryProviders.first {
-                            summarizer.chooseOwnProvider(firstAvailable)
+            // Transcript-quality pass, listed before the summary
+            // knobs because it runs before them and everything below
+            // reads its output. The caption states the privacy gate
+            // outright — "one extra request" is the cost users will
+            // ask about, and "only when it was going there anyway"
+            // is the answer to the question the word "cloud" raises.
+            Toggle(isOn: $settings.transcriptSecondPass) {
+                HStack(spacing: 6) {
+                    Text("Second pass over the transcript")
+                    PlanBadge(.secondPass, settings: settings)
+                }
+                Text("After a meeting, Daisy re-reads the transcript and fixes names, brands, and terms that transcription got wrong — using the calendar invite and your vocabulary. Wording is never changed, and the original is kept alongside it. Daisy also proposes who each speaker is, for you to confirm. Costs a couple of extra requests per meeting, and sends the invite’s attendee names along with the transcript; on a cloud provider it runs only when that meeting is being summarized there anyway.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .settingsRow(.secondPass)
+
+            // The follow-up is the one part of a summary that leaves
+            // the building with the user's name on it, so it is the
+            // one part worth spending a second pass on. Needs a Voice
+            // Profile to have anything to imitate — shown either way,
+            // with the reason, rather than hidden (a toggle that
+            // appears out of nowhere later is worse than one that
+            // explains itself now).
+            Toggle(isOn: $settings.followUpsInMyVoice) {
+                Text("Write follow-ups in my voice")
+                Text(voiceProfileExists
+                     ? "Rewrites just the follow-up draft using your style profile, after the summary is written. One extra request per meeting that has one."
+                     : "Needs a style profile first — open My style in the menu at the top. Rewrites just the follow-up draft, at the cost of one extra request per meeting that has one.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                // Backlog 35: the honest line about the template's call.
+                Text("A follow-up or notes template (My style) makes its own extra request for the meetings it applies to, even with this off.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .settingsRow(.followUpsInMyVoice)
+
+        } header: {
+            Text("How Daisy writes")
+        }
+
+        // The plan's «Брифы» («Брифинги», as the pre-meeting row says):
+        // one section of their own instead of the tail of «Summary
+        // output» (S4).
+        Section {
+            Toggle(isOn: $settings.morningBriefEnabled) {
+                Text("Morning brief")
+                Text("A card on Home each day: your meetings and open action items from recent sessions. When there are open items, your summary provider can add a short intro")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .settingsRow(.morningBrief)
+            .onChange(of: settings.morningBriefEnabled) { _, enabled in
+                if !enabled { MorningBriefStore.shared.stop() }
+                MorningBriefStore.rescheduleNotification(settings: settings)
+            }
+            if settings.morningBriefEnabled {
+                Toggle(isOn: $settings.morningBriefNotifyEnabled) {
+                    Text("Daily notification")
+                }
+                .onChange(of: settings.morningBriefNotifyEnabled) { _, _ in
+                    MorningBriefStore.rescheduleNotification(settings: settings)
+                }
+                if settings.morningBriefNotifyEnabled {
+                    Picker("At", selection: $settings.morningBriefNotifyMinutes) {
+                        ForEach([7 * 60, 8 * 60, 9 * 60, 10 * 60], id: \.self) { minutes in
+                            Text(String(format: "%02d:%02d", minutes / 60, minutes % 60)).tag(minutes)
                         }
                     }
-                    // A test's result and preview stay while its provider
-                    // is the one chosen; gone with another.
-                    .onChange(of: summarizer.providerKind) { dropSummaryTestIfItsRowIsGone() }
-                    .onChange(of: summarizer.ownProviderKind) { dropSummaryTestIfItsRowIsGone() }
-                    // The subscription's test row comes and goes with the
-                    // subscription (signing out, a payment): a result left
-                    // from before would stand there without its row.
-                    .onChange(of: subscriptionCanBeTested) {
-                        guard summaryTestKind == .daisySubscription else { return }
-                        resetSummaryTest()
+                    .pickerStyle(.menu)
+                    .onChange(of: settings.morningBriefNotifyMinutes) { _, _ in
+                        MorningBriefStore.rescheduleNotification(settings: settings)
                     }
-
-                if summarizer.usesDaisySubscription {
-                    // Only for a subscriber (`subscriptionCanBeTested`):
-                    // for a free account the button could only sit there
-                    // greyed out. The account and the plan are the block
-                    // below.
-                    if subscriptionCanBeTested {
-                        summaryTestRow(for: .daisySubscription)
-                    }
-                } else {
-                    providerInlineRows
-
-                    // Test row — final action in the block.
-                    summaryTestRow(for: summarizer.ownProviderKind)
-                }
-            } header: {
-                // What was the footer (where the text goes with the one
-                // chosen) is behind the header's «i» (Egor 02.01.2027).
-                summaryProviderHeader("Text is written by", active: true,
-                                      info: summarizer.usesDaisySubscription
-                                          ? SummaryProviderKind.daisySubscription.privacyTag
-                                          : summarySectionFooter)
-            } footer: {
-                // Only the reason the provider can't run stays in sight.
-                if let reason = summarizer.availability.reason {
-                    Text(reason)
-                        .font(.caption2)
-                        .foregroundStyle(Color.daisyWarning)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
-            // MCP-only extras stay separate — preset menu + raw
-            // JSON template are an engineering escape hatch most
-            // users never open.
-            if !summarizer.usesDaisySubscription, summarizer.ownProviderKind == .mcp {
-                mcpPresetSection
-                mcpAdvancedJSONSection
+            Toggle(isOn: $settings.preMeetingBriefEnabled) {
+                Text("Pre-meeting brief")
             }
+            .settingsRow(.preMeetingBrief)
+            Text("Before a calendar meeting, Home shows a short brief built from your past recordings with the same people. Runs on your chosen summary provider — fully local when that provider is local.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
+            Toggle(isOn: $settings.preMeetingBriefResearchOnline) {
+                Text("Research attendees online")
+            }
+            .disabled(!settings.preMeetingBriefEnabled || settings.anthropicAPIKey.isBlank)
+            .settingsRow(.researchAttendees)
+            if settings.anthropicAPIKey.isBlank {
+                Text("Needs an Anthropic API key — the brief uses Claude’s web search. Without a key the brief stays fully local.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Adds a short web-search pass about the attendees and their company. Leaves your Mac only when this is on.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } header: {
+            Text("Briefs")
+        }
+
+        myStyleSection
+    }
+
+    /// The tab that was «AI» is the subscription's (Egor 02.01.2027):
+    /// every choice of a model went to where it is used.
+    private var aiTab: some View {
+        Form {
             // Block two (Egor 27.11): the Daisy Subscription, always here
             // — the account, the plan and what it covers, whoever writes
             // summaries: cloud transcription and dictation are its too.
@@ -2839,131 +3010,10 @@ struct SettingsView: View {
             } header: {
                 HStack(spacing: 8) {
                     SettingsBlockHeader("Daisy Subscription", info: daisySubscriptionFooter)
+                    Spacer()
                     DaisySubscriptionBadge()
                 }
             }
-
-            // Preview MD-document after a successful Test summary.
-            summaryTestPreviewSection
-
-            Section {
-                Toggle(isOn: $settings.protectSensitiveDataBeforeCloudAI) {
-                    Text("Protect sensitive data before cloud AI")
-                    Text("When enabled, Daisy locally replaces detected people, companies, contacts, and links before a remote request, then restores them in the result. Passwords, API keys, and payment-card numbers stay redacted. Local providers are unchanged. This reduces disclosure risk but cannot guarantee anonymity.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .settingsRow(.protectSensitiveData)
-
-                // Transcript-quality pass, listed before the summary
-                // knobs because it runs before them and everything below
-                // reads its output. The caption states the privacy gate
-                // outright — "one extra request" is the cost users will
-                // ask about, and "only when it was going there anyway"
-                // is the answer to the question the word "cloud" raises.
-                Toggle(isOn: $settings.transcriptSecondPass) {
-                    HStack(spacing: 6) {
-                        Text("Second pass over the transcript")
-                        PlanBadge(.secondPass, settings: settings)
-                    }
-                    Text("After a meeting, Daisy re-reads the transcript and fixes names, brands, and terms that transcription got wrong — using the calendar invite and your vocabulary. Wording is never changed, and the original is kept alongside it. Daisy also proposes who each speaker is, for you to confirm. Costs a couple of extra requests per meeting, and sends the invite’s attendee names along with the transcript; on a cloud provider it runs only when that meeting is being summarized there anyway.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .settingsRow(.secondPass)
-
-                // The follow-up is the one part of a summary that leaves
-                // the building with the user's name on it, so it is the
-                // one part worth spending a second pass on. Needs a Voice
-                // Profile to have anything to imitate — shown either way,
-                // with the reason, rather than hidden (a toggle that
-                // appears out of nowhere later is worse than one that
-                // explains itself now).
-                Toggle(isOn: $settings.followUpsInMyVoice) {
-                    Text("Write follow-ups in my voice")
-                    Text(voiceProfileExists
-                         ? "Rewrites just the follow-up draft using your style profile, after the summary is written. One extra request per meeting that has one."
-                         : "Needs a style profile first — open My style in the menu at the top. Rewrites just the follow-up draft, at the cost of one extra request per meeting that has one.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    // Backlog 35: the honest line about the template's call.
-                    Text("A follow-up or notes template (My style) makes its own extra request for the meetings it applies to, even with this off.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .settingsRow(.followUpsInMyVoice)
-
-            } header: {
-                Text("How Daisy writes")
-            }
-
-            // The plan's «Брифы» («Брифинги», as the pre-meeting row says):
-            // one section of their own instead of the tail of «Summary
-            // output» (S4).
-            Section {
-                Toggle(isOn: $settings.morningBriefEnabled) {
-                    Text("Morning brief")
-                    Text("A card on Home each day: your meetings and open action items from recent sessions. When there are open items, your summary provider can add a short intro")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .settingsRow(.morningBrief)
-                .onChange(of: settings.morningBriefEnabled) { _, enabled in
-                    if !enabled { MorningBriefStore.shared.stop() }
-                    MorningBriefStore.rescheduleNotification(settings: settings)
-                }
-                if settings.morningBriefEnabled {
-                    Toggle(isOn: $settings.morningBriefNotifyEnabled) {
-                        Text("Daily notification")
-                    }
-                    .onChange(of: settings.morningBriefNotifyEnabled) { _, _ in
-                        MorningBriefStore.rescheduleNotification(settings: settings)
-                    }
-                    if settings.morningBriefNotifyEnabled {
-                        Picker("At", selection: $settings.morningBriefNotifyMinutes) {
-                            ForEach([7 * 60, 8 * 60, 9 * 60, 10 * 60], id: \.self) { minutes in
-                                Text(String(format: "%02d:%02d", minutes / 60, minutes % 60)).tag(minutes)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .onChange(of: settings.morningBriefNotifyMinutes) { _, _ in
-                            MorningBriefStore.rescheduleNotification(settings: settings)
-                        }
-                    }
-                }
-
-                Toggle(isOn: $settings.preMeetingBriefEnabled) {
-                    Text("Pre-meeting brief")
-                }
-                .settingsRow(.preMeetingBrief)
-                Text("Before a calendar meeting, Home shows a short brief built from your past recordings with the same people. Runs on your chosen summary provider — fully local when that provider is local.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Toggle(isOn: $settings.preMeetingBriefResearchOnline) {
-                    Text("Research attendees online")
-                }
-                .disabled(!settings.preMeetingBriefEnabled || settings.anthropicAPIKey.isBlank)
-                .settingsRow(.researchAttendees)
-                if settings.anthropicAPIKey.isBlank {
-                    Text("Needs an Anthropic API key — the brief uses Claude’s web search. Without a key the brief stays fully local.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("Adds a short web-search pass about the attendees and their company. Leaves your Mac only when this is on.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } header: {
-                Text("Briefs")
-            }
-
-            myStyleSection
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.ai, settings: settings)

@@ -171,7 +171,7 @@ nonisolated enum DictationCleanupBench {
         // address, and every request is held to it.
         guard let route = await summarizer.dictationCleanupRoute else {
             let chosen = await summarizer.interactiveProviderKind
-            say("\(chosen.rawValue) doesn't correct dictation: choose another provider in Settings → AI")
+            say("\(chosen.rawValue) doesn't correct dictation: choose another provider in Settings → Meetings")
             return 78
         }
         let kind = route.kind

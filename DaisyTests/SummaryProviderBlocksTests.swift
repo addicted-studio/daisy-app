@@ -58,8 +58,8 @@ struct SummaryProviderBlocksTests {
         for kind in SummaryProviderKind.allCases where kind != .daisySubscription {
             #expect(SettingsRow.summaryProvider(for: kind) == .summaryProvider)
         }
-        #expect(SettingsRow.daisySubscription.path == "Settings → AI → Daisy Subscription")
-        #expect(EndOfDaySummaries.failureText(meetingsFailed: true, row: .daisySubscription).hasSuffix("check Settings → AI → Daisy Subscription."))
+        #expect(SettingsRow.daisySubscription.path == "Settings → Subscription → Daisy Subscription")
+        #expect(EndOfDaySummaries.failureText(meetingsFailed: true, row: .daisySubscription).hasSuffix("check Settings → Subscription → Daisy Subscription."))
     }
 
     // MARK: Across launches (`SummaryProviderChoiceStore`, on defaults of the test's own)
@@ -241,7 +241,7 @@ struct SummaryProviderBlocksTests {
         let catalog = try Self.catalogRU()
         for key in [
             "Summaries, commands and fixes", "In the cloud", "On this Mac", "Daisy Subscription",
-            "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” above to write them on the subscription",
+            "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” in Settings → Meetings to write them on the subscription",
         ] {
             let ru = try #require(catalog[key], "\(key) is not in the catalog")
             #expect(!(ru ?? "").isEmpty, "\(key) has no Russian")

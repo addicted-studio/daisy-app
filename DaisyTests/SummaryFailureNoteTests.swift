@@ -30,7 +30,7 @@ struct SummaryFailureNoteTests {
     @Test func theProviderErrorCarriesTheCause() {
         let error = SummaryProviderError.unsupportedLanguage(provider: "Apple Intelligence", languageCode: "ru")
         #expect(error.localizedDescription
-                == "Apple Intelligence doesn't write in Russian yet. Choose another provider in Settings → AI → Summaries, commands and fixes.")
+                == "Apple Intelligence doesn't write in Russian yet. Choose another provider in Settings → Meetings → Summaries, commands and fixes.")
         #expect(SummaryFailureCause.of(error) == .unsupportedLanguage(languageCode: "ru"))
         #expect(SummaryFailureCause.of(SummaryProviderError.transcriptTooShort) == nil)
         #expect(SummaryFailureCause.of(CancellationError()) == nil)
