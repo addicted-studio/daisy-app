@@ -102,55 +102,42 @@ struct SubscriptionLookTests {
     }
 
     private func rows(_ store: DaisyAccountStore) -> some View {
-        // The block's «Summaries are written by», then the rows, at the
-        // width of the narrowest Settings (a main window at its 860 pt
-        // floor leaves the form 569). Not drawn: the header's status and
-        // Refresh, the footer, «Test summary»; and the subscription writes
-        // in every state.
+        // The subscription's rows, at the width of the narrowest Settings
+        // (a main window at its 860 pt floor leaves the form 569). Not
+        // drawn: the footer.
         Form {
             Section("Daisy Subscription") {
-                SummaryWriterPicker(usesDaisySubscription: .constant(true))
                 DaisySubscriptionRows(store: store) {}
             }
         }
         .formStyle(.grouped)
     }
 
-    /// Both blocks of Settings → AI as `aiTab` lays them out (Egor 30.11):
-    /// who writes, the subscription's rows, and the own provider's block
-    /// with its footer, there only while it writes (Egor 22.12). Not drawn: the headers' status and
-    /// Refresh, the subscription's footer.
+    /// Both blocks of Settings → AI as `aiTab` lays them out (Egor
+    /// 02.01.2027): one menu for who writes, with what the chosen one
+    /// needs under it, then the subscription's rows. Not drawn: the
+    /// header's status and Refresh, the subscription's footer.
     private func aiBlocks(_ store: DaisyAccountStore, subscriptionWrites: Bool, subscriptionActive: Bool,
                           own: SummaryProviderKind = .anthropic) -> some View {
-        let footer = own == .daisyLocal
+        let footer = subscriptionWrites
+            ? SummaryProviderKind.daisySubscription.privacyTag
+            : own == .daisyLocal
             ? String(localized: "On this Mac — nothing is sent anywhere.")
             : String(localized: "Transcripts are sent to Anthropic over HTTPS using your own API key. Create one at console.anthropic.com/settings/keys — it's stored in your macOS Keychain. Each summary costs roughly $0.01–0.05.")
         return Form {
-            Section("Daisy Subscription") {
-                SummaryWriterPicker(usesDaisySubscription: .constant(subscriptionWrites))
-                if !subscriptionWrites, subscriptionActive {
-                    Text(SummaryWriterCopy.subscriptionNotWriting(ownProvider: own.displayName(ollamaModel: nil)))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                DaisySubscriptionRows(store: store) {}
-            }
-            if !subscriptionWrites {
             Section {
-                Picker("Provider", selection: .constant(own)) {
-                    ForEach(Summarizer.offeredProviders(selected: own), id: \.self) { kind in
-                        Text(kind.displayName(ollamaModel: nil)).tag(kind)
-                    }
-                }
-                .pickerStyle(.menu)
-                if own == .anthropic {
+                SummaryWriterPicker(selection: .constant(subscriptionWrites ? .daisySubscription : own),
+                                    offered: Summarizer.offeredProviders(selected: own),
+                                    isOnThisMac: { $0.isLocal })
+                if !subscriptionWrites, own == .anthropic {
                     LabeledContent("API key") {
                         SecureField("", text: .constant("sk-ant-api03-look"), prompt: Text("sk-ant-…"))
                             .textFieldStyle(.roundedBorder)
                             .labelsHidden()
                             .frame(maxWidth: .infinity)
                     }
+                }
+                if !subscriptionWrites || subscriptionActive {
                     HStack {
                         Button("Test summary") {}
                             .buttonStyle(.daisyPrimary)
@@ -158,12 +145,20 @@ struct SubscriptionLookTests {
                     }
                 }
             } header: {
-                Text("Summary provider")
+                Text("Summary")
             } footer: {
                 Text(footer)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
+            Section("Daisy Subscription") {
+                if !subscriptionWrites, subscriptionActive {
+                    Text(SummaryWriterCopy.subscriptionNotWriting(ownProvider: own.displayName(ollamaModel: nil)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                DaisySubscriptionRows(store: store) {}
             }
         }
         .formStyle(.grouped)
@@ -180,6 +175,7 @@ struct SubscriptionLookTests {
             ("ai-2-own-writes", subscriber, false, true, .anthropic),
             ("ai-3-free-subscription-writes", trial, true, false, .anthropic),
             ("ai-4-subscription-writes-local", subscriber, true, true, .daisyLocal),
+            ("ai-5-own-writes-local", subscriber, false, true, .daisyLocal),
         ]
         for (name, store, writes, activeSub, own) in states {
             for scheme in [ColorScheme.light, .dark] {

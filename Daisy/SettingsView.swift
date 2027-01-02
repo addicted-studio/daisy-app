@@ -265,6 +265,7 @@ struct SettingsView: View {
             case .shortcuts:   shortcutsTab
             case .meetings:    meetingsTab
             case .dictation:   dictationTab
+            case .layout:      layoutTab
             case .ai:          aiTab
             case .library:     libraryTab
             case .connections: ConnectionsView(settings: settings)
@@ -1294,8 +1295,7 @@ struct SettingsView: View {
                 VoiceNoteSummaryRow(settings: settings, summarizer: summarizer)
                     .settingsRow(.voiceNoteSummaries)
                 // The yeses its commands were given to send to a cloud
-                // provider (S2, 24.10.2026: from the AI tab).
-                CloudPermissionRows(kind: .daisyKey)
+                // provider are on Privacy (02.01.2027).
             } header: {
                 Text("Daisy key")
             } footer: {
@@ -1678,6 +1678,17 @@ struct SettingsView: View {
                 Toggle("Open the session window when recording stops", isOn: $settings.showSessionAfterStop)
                     .settingsRow(.showSessionAfterStop)
 
+                // The summary's language sits with when it is written
+                // (02.01.2027, Egor: «язык саммари надо куда-то во
+                // встречу унести»; from the AI tab).
+                Picker("Summary language", selection: $settings.summaryLanguage) {
+                    ForEach(SummaryLanguage.allCases) { lang in
+                        Text(lang.displayName).tag(lang.id)
+                    }
+                }
+                .pickerStyle(.menu)
+                .settingsRow(.summaryLanguage)
+
                 Picker("Summarize", selection: $settings.summaryTiming) {
                     ForEach(SummaryTiming.allCases) { timing in
                         Text(timing.displayName).tag(timing)
@@ -1865,42 +1876,31 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 }
-                // Built-in brand layer (Egor 2026-07-25) — the only way
-                // the Faster engine (no vocabulary biasing) gets product
-                // names in Latin when you dictate in Russian & co.
-                Toggle(isOn: $settings.fixBrandNamesInDictation) {
-                    Text("Fix product names")
-                }
-                .settingsRow(.fixProductNames)
-                .help("Restores product names spoken in another script to their Latin spelling — «фигма» becomes Figma, «гитхаб» becomes GitHub. Applies to dictation and to recorded meetings, on every engine; your own Vocabulary rules always win.")
+                // Names, one row (02.01.2027, Egor: «исправлять названия
+                // продуктов и это звучит про одно и то же»): the built-in
+                // brand layer (2026-07-25, «фигма» → Figma on every
+                // engine) and Bloom, the classifier that puts back names
+                // and abbreviations heard wrong (13.12.2026, Apple
+                // silicon only). Both on this Mac.
+                DictationNamesRow(settings: settings)
+                    .settingsRow(.fixProductNames)
+                    .help("Restores product names spoken in another script to their Latin spelling — «фигма» becomes Figma, «гитхаб» becomes GitHub. Applies to dictation and to recorded meetings, on every engine; your own Vocabulary rules always win.")
 
-                // Hesitation sounds (20.12.2026): on by default, on this
-                // Mac, for every engine. Words are never touched.
+                // What only fills a pause, one row (02.01.2027, Egor:
+                // «давай одним пунктом» and «ещё сюда про троеточия»):
+                // the hesitation sounds (20.12.2026), the «ну» said to
+                // fill a pause (27.12.2026) and the ellipsis a recogniser
+                // leaves at the very end. On this Mac, for every engine.
                 Toggle(isOn: $settings.dictationRemovesFillerSounds) {
-                    Text("Remove “uh” and “um”")
+                    Text("Remove “uh”, a stray «ну» and the ellipsis at the end")
                 }
                 .settingsRow(.removeFillerSounds)
-                .help("Takes hesitation sounds out of dictated text: “uh”, “um”, «э-э», «м-м». Your words stay as you said them. Works on this Mac, with any engine.")
-
-                // «Ну» that fills a pause (27.12.2026): a word, so a
-                // switch of its own, off unless turned on.
-                Toggle(isOn: $settings.dictationRemovesFillerNu) {
-                    Text("Remove a stray «ну»")
-                }
-                .settingsRow(.removeFillerNu)
-                .help("Takes «ну» out of dictated Russian where a comma follows it: «Ну, давай» becomes «Давай». «Ну да» and «ну вот» stay. History keeps the text as you said it.")
+                .help("Takes out of dictated text what only fills a pause: “uh”, “um”, «э-э», «м-м», a «ну» with a comma after it («Ну, давай» becomes «Давай»; «ну да» and «ну вот» stay) and the ellipsis at the very end. History keeps the text as you said it. Works on this Mac, with any engine.")
 
                 // Off by default (28.11.2026): with a cloud provider it
                 // sends every dictation's text there. The caption says
                 // where the text goes; turning it on asks first.
                 DictationCleanupRow(settings: settings, summarizer: summarizer)
-
-                // Bloom (13.12.2026): the classifier, on by default on
-                // Apple silicon and fetched the first time it is needed
-                // (DictationBloom).
-                if DaisyLLMClient.runsOnThisMac {
-                    DictationBloomRow()
-                }
 
                 // Off by default (Egor 2026-09-18): dictation must never
                 // replace what the person has copied. Typed key events do
@@ -1958,6 +1958,16 @@ struct SettingsView: View {
                 Text("Speech recognition")
             }
 
+        }
+        .formStyle(.grouped)
+        .settingsScrollTarget(.dictation, settings: settings)
+    }
+
+    // MARK: - Keyboard layout tab (02.01.2027, Egor: «отдельный раздел,
+    // посвящённый исправлению раскладки»; from the Dictation tab)
+
+    private var layoutTab: some View {
+        Form {
             // ── Keyboard layout ───────────────────────────────
             // Typed-text sibling of "Fix product names" above: same job
             // (put the characters the user meant on screen), different
@@ -2060,15 +2070,13 @@ struct SettingsView: View {
                 }
                 .help("Undoing an automatic fix (press the shortcut right after) adds the word here so Daisy leaves it alone from then on.")
                 }
-            } header: {
-                Text("Keyboard layout")
             } footer: {
                 Text("The shortcut fixes the selection or, with nothing selected, the last word before the cursor; pressing it again right away puts that word back. Automatic fixing decides while you're still typing the word, using the spell-check dictionaries already on your Mac, so a word you finish with Return is corrected before it's sent. Nothing is stored or sent anywhere, and it stands down in password fields, terminals, IDEs, password managers and remote desktops. Needs Accessibility access.")
             }
 
         }
         .formStyle(.grouped)
-        .settingsScrollTarget(.dictation, settings: settings)
+        .settingsScrollTarget(.layout, settings: settings)
     }
 
     // MARK: - Library tab (24.10.2026: General's storage, audio retention,
@@ -2689,41 +2697,90 @@ struct SettingsView: View {
 
     private var aiTab: some View {
         Form {
-            // ONE-block summary section: Provider → credentials →
-            // Model → Status → Test. Eliminates the stack of 4–5
-            // small sections with redundant headers ("Summary
-            // provider", "Anthropic API key", "Model", "Provider
-            // status") that fragmented what is conceptually a
-            // single setup flow. Caption rolls into one footer
-            // explaining where transcripts go for the selected
-            // provider.
-            // Block one (Egor 27.11): the Daisy Subscription, always here —
-            // sign in and subscribe without first giving up the provider in
-            // use. Its first row says who writes summaries: the
-            // subscription or one's own provider, both in sight (Egor 30.11).
+            // Block one: who writes summaries, chosen in one place (Egor
+            // 02.01.2027). One menu, in the cloud or on this Mac, then
+            // what the chosen one needs: a key, an account, a model, and
+            // «Test summary». Before that the choice was split in two: a
+            // «subscription or your provider» switch in the subscription's
+            // block (30.11) and a «Provider» menu in a block below it,
+            // which named Daisy a second time.
             Section {
-                SummaryWriterPicker(usesDaisySubscription: Binding(
-                    get: { summarizer.usesDaisySubscription },
-                    set: { summarizer.usesDaisySubscription = $0 }))
-                    .settingsRow(.daisySubscription)
-                    // A test's result and preview stay while its provider's
-                    // row is there: the own provider tested while the
-                    // subscription wrote and then chosen keeps its answer.
-                    // Gone with another own provider, or with the
-                    // subscription's row. (A payment made from the rows
-                    // below picks the subscription: `DaisyAccountStore.onPaid`,
-                    // wired at launch.)
+                SummaryWriterPicker(
+                    selection: Binding(
+                        get: { summarizer.providerKind },
+                        set: { kind in
+                            if kind == .daisySubscription {
+                                summarizer.usesDaisySubscription = true
+                            } else {
+                                summarizer.chooseOwnProvider(kind)
+                                summarizer.usesDaisySubscription = false
+                            }
+                        }),
+                    offered: availableSummaryProviders,
+                    ollamaModel: summarizer.ollamaModel,
+                    isOnThisMac: { summarizer.isEffectivelyLocal($0) })
+                    .settingsRow(.summaryProvider)
+                    .onAppear {
+                        // A selection the menu doesn't offer is moved onto
+                        // one it does, so it never renders an unreachable
+                        // value. (A stored Apple Intelligence, removed
+                        // 13.12.2026, already loads as the default.)
+                        if !availableSummaryProviders.contains(summarizer.ownProviderKind),
+                           let firstAvailable = availableSummaryProviders.first {
+                            summarizer.chooseOwnProvider(firstAvailable)
+                        }
+                    }
+                    // A test's result and preview stay while its provider
+                    // is the one chosen; gone with another.
                     .onChange(of: summarizer.providerKind) { dropSummaryTestIfItsRowIsGone() }
                     .onChange(of: summarizer.ownProviderKind) { dropSummaryTestIfItsRowIsGone() }
-                    // The test row comes and goes with the subscription
-                    // (signing out, a payment): a result left from before
-                    // would stand there without its row. Only the
-                    // subscription's result: the own provider's row stays
-                    // put, and its test is its own.
+                    // The subscription's test row comes and goes with the
+                    // subscription (signing out, a payment): a result left
+                    // from before would stand there without its row.
                     .onChange(of: subscriptionCanBeTested) {
                         guard summaryTestKind == .daisySubscription else { return }
                         resetSummaryTest()
                     }
+
+                if summarizer.usesDaisySubscription {
+                    // Only for a subscriber (`subscriptionCanBeTested`):
+                    // for a free account the button could only sit there
+                    // greyed out. The account and the plan are the block
+                    // below.
+                    if subscriptionCanBeTested {
+                        summaryTestRow(for: .daisySubscription)
+                    }
+                } else {
+                    providerInlineRows
+
+                    // Test row — final action in the block.
+                    summaryTestRow(for: summarizer.ownProviderKind)
+                }
+            } header: {
+                summaryProviderHeader("Summary", active: true)
+            } footer: {
+                // Where the text goes with the one chosen.
+                summaryProviderFooter(
+                    summarizer.usesDaisySubscription
+                        ? SummaryProviderKind.daisySubscription.privacyTag
+                        : summarySectionFooter,
+                    active: true)
+            }
+
+            // MCP-only extras stay separate — preset menu + raw
+            // JSON template are an engineering escape hatch most
+            // users never open.
+            if !summarizer.usesDaisySubscription, summarizer.ownProviderKind == .mcp {
+                mcpPresetSection
+                mcpAdvancedJSONSection
+            }
+
+            // Block two (Egor 27.11): the Daisy Subscription, always here
+            // — the account, the plan and what it covers, whoever writes
+            // summaries: cloud transcription and dictation are its too.
+            // (A payment made from its rows picks the subscription as the
+            // writer: `DaisyAccountStore.onPaid`, wired at launch.)
+            Section {
                 if !summarizer.usesDaisySubscription, DaisyAccountStore.shared.subscription?.active == true {
                     Text(SummaryWriterCopy.subscriptionNotWriting(ownProvider: ownProviderName))
                         .font(.caption)
@@ -2731,80 +2788,16 @@ struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 DaisySubscriptionRows { await summarizer.refreshAvailability() }
-                // Only for a subscriber (`subscriptionCanBeTested`): for a
-                // free account the button could only sit there greyed out,
-                // under the plan and its own button.
-                if summarizer.usesDaisySubscription, subscriptionCanBeTested {
-                    summaryTestRow(for: .daisySubscription)
-                }
             } header: {
-                summaryProviderHeader("Daisy Subscription", active: summarizer.usesDaisySubscription)
+                Text("Daisy Subscription")
             } footer: {
-                summaryProviderFooter(daisySubscriptionFooter, active: summarizer.usesDaisySubscription)
-            }
-
-            // Block two: the person's own provider — a key, an account, a
-            // local model. There only while it writes (Egor 22.12: with
-            // the subscription chosen, a block naming a local model below
-            // it read as the local model being the one in use). «Your
-            // provider» in the choice above brings it back with what was
-            // set up in it.
-            if !summarizer.usesDaisySubscription {
-            Section {
-                Picker("Provider", selection: Binding(
-                    get: { summarizer.ownProviderKind },
-                    set: { summarizer.chooseOwnProvider($0) })) {
-                    ForEach(availableSummaryProviders, id: \.self) { kind in
-                        // Model-aware for Ollama: a `:cloud` model is not
-                        // local, so the row reads "Ollama (cloud model)".
-                        Text(kind.displayName(ollamaModel: kind == .ollama ? summarizer.ollamaModel : nil)).tag(kind)
-                    }
-                }
-                .pickerStyle(.menu)
-                .onAppear {
-                    // A selection the picker doesn't offer is moved onto
-                    // one it does, so it never renders an unreachable
-                    // value. (A stored Apple Intelligence, removed
-                    // 13.12.2026, already loads as the default.)
-                    if !availableSummaryProviders.contains(summarizer.ownProviderKind),
-                       let firstAvailable = availableSummaryProviders.first {
-                        summarizer.chooseOwnProvider(firstAvailable)
-                    }
-                }
-                .settingsRow(.summaryProvider)
-
-                providerInlineRows
-
-                // Test row — final action in the block.
-                summaryTestRow(for: summarizer.ownProviderKind)
-            } header: {
-                summaryProviderHeader("Summary provider", active: true)
-            } footer: {
-                // Where the text goes with this provider.
-                summaryProviderFooter(summarySectionFooter, active: true)
-            }
-
-            // MCP-only extras stay separate — preset menu + raw
-            // JSON template are an engineering escape hatch most
-            // users never open.
-            if summarizer.ownProviderKind == .mcp {
-                mcpPresetSection
-                mcpAdvancedJSONSection
-            }
+                summaryProviderFooter(daisySubscriptionFooter, active: false)
             }
 
             // Preview MD-document after a successful Test summary.
             summaryTestPreviewSection
 
             Section {
-                Picker("Summary language", selection: $settings.summaryLanguage) {
-                    ForEach(SummaryLanguage.allCases) { lang in
-                        Text(lang.displayName).tag(lang.id)
-                    }
-                }
-                .pickerStyle(.menu)
-                .settingsRow(.summaryLanguage)
-
                 Toggle(isOn: $settings.protectSensitiveDataBeforeCloudAI) {
                     Text("Protect sensitive data before cloud AI")
                     Text("When enabled, Daisy locally replaces detected people, companies, contacts, and links before a remote request, then restores them in the result. Passwords, API keys, and payment-card numbers stay redacted. Local providers are unchanged. This reduces disclosure risk but cannot guarantee anonymity.")
@@ -2853,9 +2846,6 @@ struct SettingsView: View {
                 }
                 .settingsRow(.followUpsInMyVoice)
 
-                // The Daisy key's grants moved to Shortcuts (S2); reading
-                // template examples is My style's, so it stays here.
-                CloudPermissionRows(kind: .templateReading)
             } header: {
                 Text("How Daisy writes")
             }
@@ -4709,106 +4699,6 @@ enum TestResult: Equatable {
 
 
 
-/// The cloud yeses given along the way — Daisy-key commands per provider,
-/// reading template examples — each with a way to take it back (backlog 34
-/// research: a consent that can't be withdrawn isn't one). Hidden while
-/// there is none. Since S2 each list sits with what asked for it: the
-/// commands' in Shortcuts → Daisy key, the templates' in AI.
-private struct CloudPermissionRows: View {
-    enum Kind { case daisyKey, templateReading, dictationCleanup }
-    let kind: Kind
-    /// Told of a revoke: the row that asked for the yes shows its own
-    /// state from the same defaults.
-    var onRevoke: () -> Void = {}
-    /// UserDefaults isn't observed: a revoke bumps this to redraw.
-    @State private var tick = 0
-
-    /// The dictation cleanup's yeses, every one stored: also one for a
-    /// provider that isn't chosen now, or for an address the provider
-    /// doesn't have now — it comes back into force when the setting does,
-    /// so it has to be seen, and revocable, before that.
-    private var dictationGrants: [SummaryProviderKind: DictationCleanupConsent.Grant] {
-        Dictionary(uniqueKeysWithValues: DictationCleanupConsent().grants().map { ($0.kind, $0) })
-    }
-
-    private var providers: [SummaryProviderKind] {
-        switch kind {
-        case .daisyKey: DaisyKeyController.cloudAllowedProviders
-        case .dictationCleanup: DictationCleanupConsent().grants().map(\.kind)
-        case .templateReading: []
-        }
-    }
-
-    var body: some View {
-        let _ = tick
-        let providers = self.providers
-        let reading = kind == .templateReading
-            && UserDefaults.standard.bool(forKey: MeetingTemplatePass.cloudReadingKey)
-        if !providers.isEmpty || reading {
-            // Anchored only where it is shown: an empty list leaves no
-            // row behind for a link to land on (its stand-in does).
-            if kind == .daisyKey {
-                list(providers: providers, reading: reading)
-                    .settingsRow(.daisyKeyCloudGrants)
-            } else {
-                list(providers: providers, reading: reading)
-            }
-        }
-    }
-
-    private func list(providers: [SummaryProviderKind], reading: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Allowed to send to the cloud")
-            ForEach(providers, id: \.self) { provider in
-                HStack {
-                    // A yes for dictation is for an address too, where
-                    // the provider has one of its own: named with it.
-                    Text(kind == .dictationCleanup
-                         ? String(localized: "Dictation fixes — \(dictationGrants[provider]?.displayName ?? provider.shortName)")
-                         : String(localized: "Daisy key commands — \(provider.shortName)"))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Revoke") {
-                        if kind == .dictationCleanup {
-                            DictationCleanupConsent().revoke(provider)
-                        } else {
-                            DaisyKeyController.revokeCloud(provider)
-                        }
-                        tick += 1
-                        onRevoke()
-                    }
-                    .controlSize(.small)
-                }
-            }
-            if reading {
-                HStack {
-                    Text("Reading template examples")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Revoke") {
-                        UserDefaults.standard.removeObject(forKey: MeetingTemplatePass.cloudReadingKey)
-                        tick += 1
-                    }
-                    .controlSize(.small)
-                }
-            }
-            // For dictation nothing is asked the next time: the text goes
-            // in as recognized, and the row above offers the yes again.
-            if kind == .dictationCleanup {
-                Text("After a revoke, dictation is inserted as recognized until you allow sending again")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            } else {
-                Text("Revoked, Daisy asks again the next time.")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
-        }
-    }
-}
-
 /// «Fix dictation by context» (28.11.2026, `DictationCleanup`): the
 /// switch, a line under it, and the yes. The line is the gate's own answer
 /// put into words (`DictationCleanupCaption`): where each dictation's text
@@ -4817,15 +4707,25 @@ private struct CloudPermissionRows: View {
 /// this Mac, turning the switch on asks first and names it, with its
 /// address where it has one; a provider chosen later has no yes of its
 /// own, so the row says nothing is sent and offers «Allow sending to …».
-/// The yeses given are listed under it, each with a way to take it back.
-private struct DictationBloomRow: View {
-    @AppStorage(DictationBloom.enabledKey) private var enabled = DictationBloom.enabledByDefault
+/// The yeses given are listed on Privacy, each with a way to take it back.
+/// «Fix names and abbreviations»: one switch over the built-in brand
+/// layer and, on Apple silicon, Bloom (02.01.2027). On while either is;
+/// turning it sets both.
+private struct DictationNamesRow: View {
+    @Bindable var settings: AppSettings
+    @AppStorage(DictationBloom.enabledKey) private var bloom = DictationBloom.enabledByDefault
+
+    private var hasBloom: Bool { DaisyLLMClient.runsOnThisMac }
 
     var body: some View {
-        Toggle(isOn: Binding(get: { enabled }, set: { on in
-            enabled = on
-            if on { DictationBloom.prepare() }
-        })) {
+        Toggle(isOn: Binding(
+            get: { settings.fixBrandNamesInDictation || (hasBloom && bloom) },
+            set: { on in
+                settings.fixBrandNamesInDictation = on
+                guard hasBloom else { return }
+                bloom = on
+                if on { DictationBloom.prepare() }
+            })) {
             Text("Fix names and abbreviations")
             Text("Puts back names and abbreviations heard wrong. On your device")
                 .font(.caption)
@@ -4891,7 +4791,6 @@ private struct DictationCleanupRow: View {
                 }
                 .controlSize(.small)
             }
-            CloudPermissionRows(kind: .dictationCleanup, onRevoke: { tick += 1 })
         }
     }
 

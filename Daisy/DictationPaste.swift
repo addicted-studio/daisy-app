@@ -141,12 +141,15 @@ final class DictationPaste {
         return spoken
     }
 
-    /// «Ну» that fills a pause taken out when Settings → Dictation asks
-    /// for it (27.12.2026, off unless turned on). Not part of `correct`:
-    /// the history and the voice profile get the text before this step,
-    /// and a command to Daisy is left alone.
+    /// What only fills a pause, taken out with the one switch of Settings
+    /// → Dictation that also takes out «э-э» (one row since 02.01.2027,
+    /// Egor: «давай одним пунктом»): the «ну» said to fill a pause and
+    /// the ellipsis a recogniser leaves at the very end. Not part of
+    /// `correct`: the history and the voice profile get the text before
+    /// this step, and a command to Daisy is left alone.
     static func withoutFillerWords(_ text: String) -> String {
-        DictationFillerNu.isOn() ? DictationFillerNu.withoutNu(text) : text
+        guard CloudTranscriptCleanup.removesDictationFillers() else { return text }
+        return DictationTrailingEllipsis.withoutEllipsis(DictationFillerNu.withoutNu(text))
     }
 
     /// The person's vocabulary, the built-in brand layer and the Russian

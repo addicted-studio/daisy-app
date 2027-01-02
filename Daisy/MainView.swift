@@ -79,7 +79,8 @@ enum MainSection: String, Hashable, CaseIterable, Identifiable, Sendable {
 /// Home hints, error toasts) can deep-link to a tab — and, with
 /// `AppNavigation.openInSettings(_:row:)`, to a row on it.
 ///
-/// Eight tabs since 24.10.2026, each answering one question rather
+/// Eight tabs since 24.10.2026 (nine since 02.01.2027: the layout
+/// fixer has its own, Egor), each answering one question rather
 /// than mirroring a layer of code (plan «Настройки Daisy — новая
 /// структура», 2026-10-23): General, Shortcuts, Meetings, Dictation,
 /// AI, Library, Connections, Privacy. The six before them —
@@ -91,6 +92,7 @@ enum SettingsTab: String, Hashable, Sendable, CaseIterable {
     case shortcuts
     case meetings
     case dictation
+    case layout
     case ai
     case library
     case connections
@@ -103,6 +105,7 @@ enum SettingsTab: String, Hashable, Sendable, CaseIterable {
         case "shortcuts": self = .shortcuts
         case "meetings", "recording": self = .meetings
         case "dictation", "transcription": self = .dictation
+        case "layout": self = .layout
         case "ai", "summary", "voice": self = .ai
         case "library": self = .library
         case "connections": self = .connections
@@ -128,6 +131,7 @@ enum SettingsTab: String, Hashable, Sendable, CaseIterable {
         case .shortcuts: String(localized: "settings.tab.shortcuts", defaultValue: "Shortcuts")
         case .meetings: String(localized: "settings.tab.meetings", defaultValue: "Meetings")
         case .dictation: String(localized: "settings.tab.dictation", defaultValue: "Dictation")
+        case .layout: String(localized: "settings.tab.layout", defaultValue: "Keyboard layout")
         case .ai: String(localized: "settings.tab.ai", defaultValue: "AI")
         case .library: String(localized: "settings.tab.library", defaultValue: "Recordings")
         case .connections: String(localized: "settings.tab.connections", defaultValue: "Connections")
@@ -147,6 +151,7 @@ enum SettingsTab: String, Hashable, Sendable, CaseIterable {
         case .shortcuts: "keyboard"
         case .meetings: "person.2.wave.2"
         case .dictation: "mic"
+        case .layout: "globe"
         case .ai: "sparkles"
         case .library: "books.vertical"
         case .connections: "link"

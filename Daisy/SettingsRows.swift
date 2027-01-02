@@ -45,7 +45,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case daisyKeyMeetingCommands = "shortcuts.meetingCommands"
     case sideNotesLeaveMeeting = "shortcuts.sideNotesLeaveMeeting"
     case voiceNoteSummaries = "shortcuts.voiceNoteSummaries"
-    case daisyKeyCloudGrants = "shortcuts.cloudGrants"
 
     // Meetings
     case microphone = "meetings.microphone"
@@ -74,15 +73,16 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case dictationEngine = "dictation.engine"
     case fixProductNames = "dictation.fixProductNames"
     case removeFillerSounds = "dictation.removeFillerSounds"
-    case removeFillerNu = "dictation.removeFillerNu"
     case fixDictationByContext = "dictation.fixByContext"
     case pasteViaClipboard = "dictation.pasteViaClipboard"
     case livePreview = "dictation.livePreview"
     case transcriptionLanguage = "dictation.transcriptionLanguage"
-    case layoutFixer = "dictation.layoutFixer"
-    case layoutFixAsYouType = "dictation.layoutFixAsYouType"
-    case layoutFixSwitchesSource = "dictation.layoutFixSwitchesSource"
-    case layoutFixHotkey = "dictation.layoutFixHotkey"
+
+    // Keyboard layout
+    case layoutFixer = "layout.layoutFixer"
+    case layoutFixAsYouType = "layout.layoutFixAsYouType"
+    case layoutFixSwitchesSource = "layout.layoutFixSwitchesSource"
+    case layoutFixHotkey = "layout.layoutFixHotkey"
 
     // AI
     case daisySubscription = "ai.daisySubscription"
@@ -121,6 +121,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case notificationPermission = "privacy.notifications"
     case improveDaisy = "privacy.improveDaisy"
     case crashReports = "privacy.crashReports"
+    case cloudGrants = "privacy.cloudGrants"
     case logReport = "privacy.logReport"
 
     /// Ids a row answered to before it moved, so a link or a saved
@@ -129,6 +130,16 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         "ai.summaryTiming": "meetings.summaryTiming",
         "privacy.calendarApple": "connections.calendarApple",
         "privacy.calendarGoogle": "connections.calendarGoogle",
+        // 02.01.2027: the layout fixer's tab, one row for what fills a
+        // pause, the cloud yeses on Privacy, the summary language with
+        // the meetings' summary.
+        "dictation.layoutFixer": "layout.layoutFixer",
+        "dictation.layoutFixAsYouType": "layout.layoutFixAsYouType",
+        "dictation.layoutFixSwitchesSource": "layout.layoutFixSwitchesSource",
+        "dictation.layoutFixHotkey": "layout.layoutFixHotkey",
+        "dictation.removeFillerNu": "dictation.removeFillerSounds",
+        "shortcuts.cloudGrants": "privacy.cloudGrants",
+        "ai.summaryLanguage": "meetings.summaryLanguage",
     ]
 
     /// The current id, or one the row had before it moved.
@@ -144,19 +155,20 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
              .menuBarNextMeeting, .notifications, .autoUpdate, .betaChannel, .whatsNew:
             .general
         case .recordHotkey, .dictationHotkey, .daisyKey, .markMomentHotkey, .repasteHotkey,
-             .daisyKeyMeetingCommands, .sideNotesLeaveMeeting, .voiceNoteSummaries, .daisyKeyCloudGrants:
+             .daisyKeyMeetingCommands, .sideNotesLeaveMeeting, .voiceNoteSummaries:
             .shortcuts
         case .microphone, .noiseReduction, .recordOtherSide, .macOutput, .processingPlan,
              .processLaterOnCharger, .meetingModel, .liveTranscript, .autoRecord, .workingHours,
              .showSessionAfterStop, .screenCapture, .screenshotInterval, .screenshotNotes, .askToStop,
              .speakersInTranscript, .nameKnownPeople, .splitMicVoices, .removeEcho, .knownSpeakers,
-             .summaryTiming:
+             .summaryTiming, .summaryLanguage:
             .meetings
-        case .dictationEngine, .fixProductNames, .removeFillerSounds, .removeFillerNu, .fixDictationByContext, .pasteViaClipboard, .livePreview,
-             .transcriptionLanguage, .layoutFixer, .layoutFixAsYouType, .layoutFixSwitchesSource,
-             .layoutFixHotkey:
+        case .dictationEngine, .fixProductNames, .removeFillerSounds, .fixDictationByContext, .pasteViaClipboard, .livePreview,
+             .transcriptionLanguage:
             .dictation
-        case .daisySubscription, .summaryProvider, .summaryLanguage, .protectSensitiveData, .secondPass,
+        case .layoutFixer, .layoutFixAsYouType, .layoutFixSwitchesSource, .layoutFixHotkey:
+            .layout
+        case .daisySubscription, .summaryProvider, .protectSensitiveData, .secondPass,
              .followUpsInMyVoice, .morningBrief, .preMeetingBrief, .researchAttendees, .myStyle:
             .ai
         case .recordingsFolder, .spaceUsed, .deleteAudioFiles, .deleteRecordings, .audioStorage,
@@ -165,7 +177,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .calendarApple, .calendarGoogle, .notion, .mcpServer:
             .connections
         case .microphoneAccess, .accessibility, .screenRecording, .notificationPermission,
-             .improveDaisy, .crashReports, .logReport:
+             .improveDaisy, .crashReports, .cloudGrants, .logReport:
             .privacy
         }
     }
@@ -196,7 +208,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         // The switch reads «… with <provider>» with a cloud provider; the
         // row's name is what both of its states start with.
         case .voiceNoteSummaries: "Summarize voice notes"
-        case .daisyKeyCloudGrants: "Allowed to send to the cloud"
         case .microphone: "Microphone"
         case .noiseReduction: "Reduce background noise"
         case .recordOtherSide: "Record the other side"
@@ -218,9 +229,8 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .removeEcho: "Remove echo from my mic"
         case .knownSpeakers: "Known speakers"
         case .dictationEngine: "Model: dictation"
-        case .fixProductNames: "Fix product names"
-        case .removeFillerSounds: "Remove “uh” and “um”"
-        case .removeFillerNu: "Remove a stray «ну»"
+        case .fixProductNames: "Fix names and abbreviations"
+        case .removeFillerSounds: "Remove “uh”, a stray «ну» and the ellipsis at the end"
         case .fixDictationByContext: "Fix dictation by context"
         case .pasteViaClipboard: "Paste through the clipboard"
         case .livePreview: "Live preview while dictating"
@@ -230,7 +240,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .layoutFixSwitchesSource: "Switch the input source after a fix"
         case .layoutFixHotkey: "Fix the keyboard layout"
         case .daisySubscription: "Daisy Subscription"
-        case .summaryProvider: "Summary provider"
+        case .summaryProvider: "Summaries are written by"
         case .summaryLanguage: "Summary language"
         case .summaryTiming: "Summarize"
         case .protectSensitiveData: "Protect sensitive data before cloud AI"
@@ -260,20 +270,22 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .notificationPermission: "Notifications"
         case .improveDaisy: "Help improve Daisy"
         case .crashReports: "Crash reports"
+        case .cloudGrants: "Allowed to send to the cloud"
         case .logReport: "Report a bug"
         }
     }
 
     nonisolated var title: String { String(localized: titleResource) }
 
-    /// Other names search finds the row by, beside its title. The Daisy
-    /// Subscription's row is the choice «Summaries are written by» (Egor
-    /// 30.11), but its title stays the block's name: «Settings → AI →
-    /// Daisy Subscription» is where the messages about signing in and
-    /// subscribing send the person, and the block is what they look for.
+    /// Other names search finds the row by, beside its title: the ones
+    /// a row had before it was renamed or merged with another.
     nonisolated var searchAliases: [LocalizedStringResource] {
         switch self {
-        case .daisySubscription: ["Summaries are written by"]
+        // «Summary provider» was the row's name until 02.01.2027.
+        case .summaryProvider: ["Summary provider"]
+        // The names the merged rows had until 02.01.2027.
+        case .fixProductNames: ["Fix product names"]
+        case .removeFillerSounds: ["Remove “uh” and “um”", "Remove a stray «ну»"]
         default: []
         }
     }
@@ -301,10 +313,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .layoutFixAsYouType, .layoutFixSwitchesSource, .layoutFixHotkey: .layoutFixer
         case .screenshotInterval: .screenCapture
-        // The grants list is there only once a command was allowed.
-        case .daisyKeyCloudGrants: .daisyKeyMeetingCommands
-        // The own provider's block is there only while it writes.
-        case .summaryProvider: .daisySubscription
         default: nil
         }
     }
@@ -314,15 +322,11 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     struct Switches: Equatable, Sendable {
         var layoutFixEnabled = true
         var screenshotsEnabled = true
-        var hasCloudGrants = true
-        var ownProviderWrites = true
 
         @MainActor
         static func current(_ settings: AppSettings) -> Switches {
             Switches(layoutFixEnabled: settings.layoutFixEnabled,
-                     screenshotsEnabled: settings.screenshotsEnabled,
-                     hasCloudGrants: !DaisyKeyController.cloudAllowedProviders.isEmpty,
-                     ownProviderWrites: !Summarizer.shared.usesDaisySubscription)
+                     screenshotsEnabled: settings.screenshotsEnabled)
         }
     }
 
@@ -331,8 +335,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .layoutFixAsYouType, .layoutFixSwitchesSource, .layoutFixHotkey: switches.layoutFixEnabled
         case .screenshotInterval: switches.screenshotsEnabled
-        case .daisyKeyCloudGrants: switches.hasCloudGrants
-        case .summaryProvider: switches.ownProviderWrites
         default: true
         }
     }

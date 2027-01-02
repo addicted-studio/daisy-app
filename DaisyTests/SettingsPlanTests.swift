@@ -189,19 +189,19 @@ struct SettingsPlanTests {
         #expect(SettingsRow.summaryTiming.tab == .meetings)
         #expect(SettingsRow.summaryTiming.rawValue == "meetings.summaryTiming")
         #expect(SettingsRow.showSessionAfterStop.tab == .meetings)
-        #expect(SettingsRow.daisyKeyCloudGrants.tab == .shortcuts)
+        #expect(SettingsRow.cloudGrants.tab == .privacy)
         #expect(SettingsRow.screenshotInterval.tab == .meetings)
     }
 
     @Test func hiddenS2RowsLandOnTheirStandIns() {
-        let off = SettingsRow.Switches(layoutFixEnabled: true, screenshotsEnabled: false, hasCloudGrants: false)
+        let off = SettingsRow.Switches(layoutFixEnabled: true, screenshotsEnabled: false)
         let on = SettingsRow.Switches()
         #expect(SettingsRow.screenshotInterval.target(off) == .screenCapture)
-        #expect(SettingsRow.daisyKeyCloudGrants.target(off) == .daisyKeyMeetingCommands)
         #expect(SettingsRow.screenshotInterval.target(on) == .screenshotInterval)
-        #expect(SettingsRow.daisyKeyCloudGrants.target(on) == .daisyKeyCloudGrants)
-        // The own provider's block is gone while the subscription writes.
-        #expect(SettingsRow.summaryProvider.target(SettingsRow.Switches(ownProviderWrites: false)) == .daisySubscription)
+        // The cloud yeses and the choice of who writes are always there
+        // (02.01.2027).
+        #expect(SettingsRow.cloudGrants.target(off) == .cloudGrants)
+        #expect(SettingsRow.summaryProvider.target(off) == .summaryProvider)
         #expect(SettingsRow.summaryProvider.target(on) == .summaryProvider)
     }
 }

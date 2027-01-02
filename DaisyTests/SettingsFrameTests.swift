@@ -17,8 +17,10 @@ import Testing
 struct SettingsFrameTests {
     // MARK: - Tabs
 
-    @Test func eightTabsInPlanOrder() {
-        #expect(SettingsTab.allCases == [.general, .shortcuts, .meetings, .dictation,
+    /// Eight since 24.10.2026; the layout fixer's tab is the ninth
+    /// (02.01.2027).
+    @Test func nineTabsInPlanOrder() {
+        #expect(SettingsTab.allCases == [.general, .shortcuts, .meetings, .dictation, .layout,
                                          .ai, .library, .connections, .privacy])
     }
 
@@ -47,7 +49,7 @@ struct SettingsFrameTests {
         let nav = AppNavigation.shared
 
         nav.openInSettings(.general, row: .layoutFixer)
-        #expect(nav.settingsTab == .dictation)
+        #expect(nav.settingsTab == .layout)
         #expect(nav.pendingSettingsRow == .layoutFixer)
         #expect(nav.panel == .settings)
         #expect(sandbox.opened == ["main"])
@@ -163,10 +165,27 @@ struct SettingsFrameTests {
     }
 
     @Test func theChoiceOfWhoWritesIsFoundByItsLabel() {
-        // The row is «Summaries are written by»; its title stays the
-        // block's name, which the sign-in and subscribe messages name.
-        #expect(SettingsSearch.results(for: "summaries are written", in: SettingsSearch.entries).first == .daisySubscription)
+        // One row chooses who writes (02.01.2027); the subscription's
+        // block keeps its name, which the sign-in and subscribe messages
+        // name.
+        #expect(SettingsSearch.results(for: "summaries are written", in: SettingsSearch.entries).first == .summaryProvider)
         #expect(SettingsSearch.results(for: "daisy subscription", in: SettingsSearch.entries).first == .daisySubscription)
         #expect(SettingsRow.daisySubscription.path.hasSuffix(SettingsRow.daisySubscription.title))
+    }
+
+    /// 02.01.2027: ids written before the layout fixer's tab, the one
+    /// row for what fills a pause, the cloud yeses on Privacy and the
+    /// summary language in Meetings still land.
+    @Test func idsFromBeforeTheSecondOfJanuaryStillLand() {
+        #expect(SettingsRow(rawValue: "dictation.layoutFixer") == .layoutFixer)
+        #expect(SettingsRow(rawValue: "dictation.layoutFixHotkey") == .layoutFixHotkey)
+        #expect(SettingsRow(rawValue: "dictation.removeFillerNu") == .removeFillerSounds)
+        #expect(SettingsRow(rawValue: "shortcuts.cloudGrants") == .cloudGrants)
+        #expect(SettingsRow(rawValue: "ai.summaryLanguage") == .summaryLanguage)
+        #expect(SettingsRow.cloudGrants.tab == .privacy)
+        #expect(SettingsRow.summaryLanguage.tab == .meetings)
+        // The rows that were merged are still found by their old names.
+        #expect(SettingsSearch.results(for: "fix product names", in: SettingsSearch.entries).first == .fixProductNames)
+        #expect(SettingsSearch.results(for: "remove a stray", in: SettingsSearch.entries).first == .removeFillerSounds)
     }
 }

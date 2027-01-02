@@ -5,8 +5,8 @@
 //  Daisy
 //
 //  The Privacy tab of Settings: the macOS permissions Daisy uses, then
-//  what leaves the Mac — the improvement counts and crash reports — and
-//  the logs (Settings restructure S3, Egor 24.10.2026: those three came
+//  what leaves the Mac — the improvement counts and crash reports — the
+//  cloud yeses given along the way (02.01.2027) and the logs (Settings restructure S3, Egor 24.10.2026: those three came
 //  from About; the calendar rows went to Connections). Granola / Wispr
 //  Flow / MacWhisper put their permission panes in Settings too; this
 //  matches macOS convention.
@@ -50,6 +50,7 @@ struct PermissionsView: View {
         Form {
             permissionsSection
             leavesTheMacSection
+            CloudPermissionsSection()
             logsSection
         }
         .formStyle(.grouped)

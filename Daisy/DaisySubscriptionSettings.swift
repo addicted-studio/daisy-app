@@ -530,21 +530,40 @@ struct DaisySignInSheet: View {
 
 // MARK: - Who writes summaries
 
-/// The first row of Settings → AI (Egor 30.11): summaries are written on
-/// the Daisy Subscription or by one's own provider — both choices in sight,
-/// so a subscriber sees that their own key or local model is theirs to use.
-/// The subscription stays active either way; only who writes changes. The
-/// own provider's block is below only while it writes (Egor 22.12).
+/// «Summaries are written by»: the one place where the writer is chosen
+/// (Egor 02.01.2027: «пусть будет одно место, где выбирается, кто пишет
+/// саммари. Единственное разделение: локальные и облачные модели»). One
+/// menu in two groups, in the cloud and on this Mac; the Daisy
+/// Subscription is the first of the cloud ones. Until then it was a
+/// choice of two (subscription or «Your provider», 30.11) and a second
+/// «Provider» menu in a block of its own.
 struct SummaryWriterPicker: View {
-    /// true — the Daisy Subscription writes (`Summarizer.usesDaisySubscription`).
-    @Binding var usesDaisySubscription: Bool
+    @Binding var selection: SummaryProviderKind
+    /// The own providers offered (`Summarizer.offeredProviders`).
+    let offered: [SummaryProviderKind]
+    /// An Ollama `:cloud` model is not on this Mac: named and grouped so.
+    var ollamaModel: String? = nil
+    let isOnThisMac: (SummaryProviderKind) -> Bool
 
     var body: some View {
-        Picker("Summaries are written by", selection: $usesDaisySubscription) {
-            Text("Daisy Subscription").tag(true)
-            Text("Your provider").tag(false)
+        Picker("Summaries are written by", selection: $selection) {
+            Section("In the cloud") {
+                Text(SummaryProviderKind.daisySubscription.displayName).tag(SummaryProviderKind.daisySubscription)
+                ForEach(offered.filter { !isOnThisMac($0) }, id: \.self) { kind in
+                    Text(name(kind)).tag(kind)
+                }
+            }
+            Section("On this Mac") {
+                ForEach(offered.filter(isOnThisMac), id: \.self) { kind in
+                    Text(name(kind)).tag(kind)
+                }
+            }
         }
-        .pickerStyle(.segmented)
+        .pickerStyle(.menu)
+    }
+
+    private func name(_ kind: SummaryProviderKind) -> String {
+        kind.displayName(ollamaModel: kind == .ollama ? ollamaModel : nil)
     }
 }
 

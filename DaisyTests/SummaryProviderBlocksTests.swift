@@ -240,7 +240,7 @@ struct SummaryProviderBlocksTests {
         // Every string of the choice is in the catalog, in Russian.
         let catalog = try Self.catalogRU()
         for key in [
-            "Summaries are written by", "Your provider", "Daisy Subscription",
+            "Summaries are written by", "In the cloud", "On this Mac", "Daisy Subscription",
             "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” above to write them on the subscription",
         ] {
             let ru = try #require(catalog[key], "\(key) is not in the catalog")
@@ -253,6 +253,8 @@ struct SummaryProviderBlocksTests {
         // Daisy's local model is not named for what it is underneath.
         #expect(!catalog.keys.contains { $0.contains("Daisy’s own model, %@") })
         #expect(TokenLedger.friendlyModelName("Qwen 3.5 4B", provider: .daisyLocal) == SummaryProviderKind.daisyLocal.shortName)
+        // One menu chooses who writes (02.01.2027): the choice of two is gone.
+        #expect(catalog["Your provider"] == nil)
         // The switch's strings are gone with it.
         #expect(catalog["Write summaries on the Daisy Subscription"] == nil)
     }

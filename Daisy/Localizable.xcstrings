@@ -69,22 +69,68 @@
         }
       }
     },
-    "Takes hesitation sounds out of dictated text: “uh”, “um”, «э-э», «м-м». Your words stay as you said them. Works on this Mac, with any engine." : {
+    "Remove “uh”, a stray «ну» and the ellipsis at the end" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Убирает из диктовки звуки-паузы: «э-э», «м-м», uh, um. Слова остаются как сказаны. Работает на этом Маке, на любом движке."
+            "value" : "Убирать «э-э», лишнее «ну» и многоточие в конце"
           }
         }
       }
     },
-    "Takes «ну» out of dictated Russian where a comma follows it: «Ну, давай» becomes «Давай». «Ну да» and «ну вот» stay. History keeps the text as you said it." : {
+    "Takes out of dictated text what only fills a pause: “uh”, “um”, «э-э», «м-м», a «ну» with a comma after it («Ну, давай» becomes «Давай»; «ну да» and «ну вот» stay) and the ellipsis at the very end. History keeps the text as you said it. Works on this Mac, with any engine." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Убирает «ну» там, где после него запятая: «Ну, давай» → «Давай». «Ну да» и «ну вот» остаются. В истории остаётся текст как сказано."
+            "value" : "Убирает из диктовки то, что только заполняет паузу: «э-э», «м-м», uh, um, «ну» перед запятой («Ну, давай» → «Давай»; «ну да» и «ну вот» остаются) и многоточие в самом конце. В истории остаётся текст как сказано. Работает на этом Маке, на любом движке."
+          }
+        }
+      }
+    },
+    "In the cloud" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В облаке"
+          }
+        }
+      }
+    },
+    "On this Mac" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Mac"
+          }
+        }
+      }
+    },
+    "settings.tab.layout" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard layout"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладка"
+          }
+        }
+      }
+    },
+    "Nothing yet. Daisy asks before the first send" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ничего. Daisy спросит перед первой отправкой"
           }
         }
       }
@@ -30164,16 +30210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Саммари пишет"
-          }
-        }
-      }
-    },
-    "Your provider" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Свой провайдер"
           }
         }
       }

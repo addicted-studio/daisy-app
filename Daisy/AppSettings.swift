@@ -351,18 +351,12 @@ final class AppSettings {
 
     /// Hesitation sounds («э-э», «м-м», "uh") taken out of dictated text
     /// (Egor 20.12.2026). Default ON: this Mac's engines write none, the
-    /// cloud one does. The key lives on `CloudTranscriptCleanup` because
+    /// cloud one does. Since 02.01.2027 the same switch takes out the
+    /// «ну» that fills a pause and the ellipsis at the end of the text
+    /// (`DictationPaste.withoutFillerWords`). The key lives on `CloudTranscriptCleanup` because
     /// DictationPaste reads it straight from UserDefaults.
     var dictationRemovesFillerSounds: Bool {
         didSet { defaults.set(dictationRemovesFillerSounds, forKey: CloudTranscriptCleanup.dictationDefaultsKey) }
-    }
-
-    /// The Russian «ну» that fills a pause taken out of dictated text
-    /// (Egor 27.12.2026). Default OFF: it is a word, and the switch above
-    /// promises that words stay. The key lives on `DictationFillerNu`
-    /// because DictationPaste reads it straight from UserDefaults.
-    var dictationRemovesFillerNu: Bool {
-        didSet { defaults.set(dictationRemovesFillerNu, forKey: DictationFillerNu.defaultsKey) }
     }
 
     /// Deliver dictation through the clipboard + ⌘V instead of typing it
@@ -1543,7 +1537,6 @@ final class AppSettings {
         defaults.removeObject(forKey: "daisy.polishDictationInMyVoice")
         self.fixBrandNamesInDictation = defaults.object(forKey: BrandCorrections.defaultsKey) as? Bool ?? true
         self.dictationRemovesFillerSounds = CloudTranscriptCleanup.removesDictationFillers(defaults)
-        self.dictationRemovesFillerNu = DictationFillerNu.isOn(defaults)
         self.dictationPastesViaClipboard = defaults.bool(forKey: Self.k_dictationPastesViaClipboard)
         self.fixesDictationByContext = defaults.bool(forKey: DictationCleanup.enabledKey)
         // Decode HotkeyChoice from UserDefaults JSON. Fall back to
