@@ -98,9 +98,13 @@ struct DaisySubscriptionRows: View {
                         }
                         Button("Delete account…", role: .destructive) { confirmDelete = true }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        // Three dots and nothing else (Egor 02.01.2027):
+                        // with the menu's own chevron beside them one
+                        // menu read as two controls.
+                        Image(systemName: "ellipsis")
                     }
                     .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
                     .fixedSize()
                     .accessibilityLabel("Account actions")
                 }
@@ -155,16 +159,13 @@ struct DaisySubscriptionRows: View {
                     SubscriptionUsageRows(store: store)
                 }
             } else {
-                LabeledContent("Subscription") {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("Not subscribed")
-                        Text(status.trialRemaining > 0
-                             ? String(localized: "Free summaries left: \(status.trialRemaining) of 3")
-                             : String(localized: "The free summaries are used"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                // «Not subscribed» is the badge beside the block's header
+                // (`DaisySubscriptionBadge`); the row keeps what is left
+                // without one.
+                Text(status.trialRemaining > 0
+                     ? String(localized: "Free summaries left: \(status.trialRemaining) of 3")
+                     : String(localized: "The free summaries are used"))
+                    .foregroundStyle(.secondary)
                 if store.awaitingPayment {
                     // Never a dead end: the browser tab can be closed before
                     // paying, so the page opens again from here and the wait
@@ -196,6 +197,16 @@ struct DaisySubscriptionRows: View {
                         }
                     }
                 } else if store.hasAcknowledgedCloudDisclosure {
+                    // What the money buys, said before the prices (Egor
+                    // 02.01.2027).
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("The subscription includes")
+                        ForEach(DaisySubscriptionCopy.included, id: \.self) { line in
+                            Text(verbatim: "•  " + line)
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                     // Not before the yes to sending text: one thing to
                     // decide at a time, and it comes first.
                     // «Plan» is keyed: a noun like the rows above it
@@ -216,7 +227,7 @@ struct DaisySubscriptionRows: View {
                             // «What's New» hands its choice over to this row.
                             Picker(String(localized: "daisySubscription.plan", defaultValue: "Plan"), selection: $store.chosenPlan) {
                                 Text(DaisyAccountStore.Plan.month.priceLine).tag(DaisyAccountStore.Plan.month)
-                                Text(DaisyAccountStore.Plan.year.priceLine).tag(DaisyAccountStore.Plan.year)
+                                Text(Self.yearLine).tag(DaisyAccountStore.Plan.year)
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
@@ -228,14 +239,6 @@ struct DaisySubscriptionRows: View {
                                     .font(.callout)
                             }
                             HStack(spacing: 10) {
-                                // One line: wrapped, it took the row's
-                                // width and pushed the button off the
-                                // trailing edge.
-                                Text("The payment page opens in your browser")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .fixedSize()
                                 Button(String(localized: "daisySubscription.subscribe", defaultValue: "Subscribe")) {
                                     // The plan as it stands at the click.
                                     let picked = store.chosenPlan
@@ -262,6 +265,15 @@ struct DaisySubscriptionRows: View {
         } else {
             LabeledContent("Subscription") { ProgressView().controlSize(.small) }
         }
+    }
+
+    /// The year's price with what it saves against twelve months.
+    static var yearLine: String {
+        let year = DaisyAccountStore.Plan.year
+        guard let percent = DaisyPlanMath.savingsPercent(monthly: DaisyAccountStore.Plan.month.price, yearly: year.price) else {
+            return year.priceLine
+        }
+        return String(localized: "\(year.priceLine), \(percent)% off")
     }
 
     static func activeLine(_ source: DaisySubscriptionStatus.Source) -> String {
@@ -567,5 +579,42 @@ enum SummaryWriterCopy {
     /// a subscription: it isn't what writes.
     static func subscriptionNotWriting(ownProvider: String) -> String {
         String(localized: "The subscription is active, but summaries are written by \(ownProvider). Choose “Daisy Subscription” above to write them on the subscription")
+    }
+}
+
+// MARK: - What the subscription is, in words
+
+nonisolated enum DaisySubscriptionCopy {
+    /// What a subscriber gets, one line each, for the block in Settings.
+    static var included: [String] {
+        [
+            String(localized: "Summaries, follow-ups and briefs with no API key of your own"),
+            String(localized: "Daisy key commands and rewriting in your voice"),
+            String(localized: "Cloud transcription of meetings"),
+            String(localized: "Cloud dictation"),
+        ]
+    }
+}
+
+/// The subscription's state as a word beside the block's header (Egor
+/// 02.01.2027), where «Not subscribed» used to be a row of its own.
+struct DaisySubscriptionBadge: View {
+    @Bindable var store: DaisyAccountStore
+
+    init(store: DaisyAccountStore = .shared) { self.store = store }
+
+    var body: some View {
+        if store.isSignedIn, let status = store.subscription {
+            let active = status.active
+            Text(active
+                 ? (status.trial != nil ? String(localized: "Trial") : String(localized: "Active"))
+                 : String(localized: "Not subscribed"))
+                .font(.caption.weight(.medium))
+                .textCase(nil)
+                .foregroundStyle(active ? Color.daisySuccess : Color.secondary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background((active ? Color.daisySuccess : Color.secondary).opacity(0.14), in: Capsule())
+        }
     }
 }

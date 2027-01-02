@@ -1923,7 +1923,7 @@ struct SessionDetailView: View {
                     AppNavigation.shared.section = .voice
                 }
             } label: {
-                Image(systemName: "ellipsis.circle")
+                Image(systemName: "ellipsis")
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)

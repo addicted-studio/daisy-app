@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@, %lld%% off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, выгода %2$lld%%"
+          }
+        }
+      }
+    },
+    "About this block" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Об этом блоке"
+          }
+        }
+      }
+    },
     "Cloud dictation" : {
       "localizations" : {
         "ru" : {
@@ -17,6 +37,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Облачная расшифровка"
+          }
+        }
+      }
+    },
+    "Cloud transcription of meetings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облачная расшифровка встреч"
+          }
+        }
+      }
+    },
+    "Comes with the Daisy Subscription" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входит в подписку Daisy"
+          }
+        }
+      }
+    },
+    "Daisy key commands and rewriting in your voice" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команды клавиши Daisy и переписывание в твоём стиле"
           }
         }
       }
@@ -41,12 +91,32 @@
         }
       }
     },
+    "Rewrite the summary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересоздать саммари"
+          }
+        }
+      }
+    },
     "Summaries, commands and fixes" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Саммари, команды и правка"
+          }
+        }
+      }
+    },
+    "Summaries, follow-ups and briefs with no API key of your own" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Саммари, фоллоу-апы и брифы без своего ключа API"
           }
         }
       }
@@ -67,6 +137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Облако делает чистовой транскрипт после встречи. Живой транскрипт и спикеры всегда остаются на этом Mac"
+          }
+        }
+      }
+    },
+    "The subscription includes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В подписку входит"
           }
         }
       }
@@ -321,6 +401,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Саммари голосовых заметок через %@"
+          }
+        }
+      }
+    },
+    "Trial" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробный период"
           }
         }
       }
@@ -595,12 +685,12 @@
         }
       }
     },
-    "With the Daisy Subscription" : {
+    "Write a summary" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "По подписке Daisy"
+            "value" : "Сделать саммари"
           }
         }
       }

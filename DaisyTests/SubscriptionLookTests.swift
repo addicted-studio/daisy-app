@@ -131,25 +131,29 @@ struct SubscriptionLookTests {
                 if subscriptionActive {
                     Toggle("Cloud transcription", isOn: .constant(true))
                 } else {
-                    LabeledContent("Cloud transcription") { Text("With the Daisy Subscription") }
+                    Toggle(isOn: .constant(false)) {
+                        Text("Cloud transcription")
+                        Text("Comes with the Daisy Subscription").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .disabled(true)
                 }
                 LabeledContent("Model: meetings") { Text(verbatim: "Standard · 626 MB") }
             } header: {
-                Text("Meetings are transcribed by")
-            } footer: {
-                Text("The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac")
+                SettingsBlockHeader("Meetings are transcribed by", info: "…")
             }
             Section {
                 if subscriptionActive {
                     Toggle("Cloud dictation", isOn: .constant(false))
                 } else {
-                    LabeledContent("Cloud dictation") { Text("With the Daisy Subscription") }
+                    Toggle(isOn: .constant(false)) {
+                        Text("Cloud dictation")
+                        Text("Comes with the Daisy Subscription").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .disabled(true)
                 }
                 LabeledContent("Model: dictation") { Text(verbatim: "Faster") }
             } header: {
-                Text("Dictation is transcribed by")
-            } footer: {
-                Text("When the network is slow, the model on this Mac takes over")
+                SettingsBlockHeader("Dictation is transcribed by", info: "…")
             }
             Section {
                 SummaryWriterPicker(selection: .constant(subscriptionWrites ? .daisySubscription : own),
@@ -171,13 +175,9 @@ struct SubscriptionLookTests {
                     }
                 }
             } header: {
-                Text("Text is written by")
-            } footer: {
-                Text(footer)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                SettingsBlockHeader("Text is written by", info: footer)
             }
-            Section("Daisy Subscription") {
+            Section {
                 if !subscriptionWrites, subscriptionActive {
                     Text(SummaryWriterCopy.subscriptionNotWriting(ownProvider: own.displayName(ollamaModel: nil)))
                         .font(.caption)
@@ -185,6 +185,11 @@ struct SubscriptionLookTests {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 DaisySubscriptionRows(store: store) {}
+            } header: {
+                HStack(spacing: 8) {
+                    SettingsBlockHeader("Daisy Subscription", info: "…")
+                    DaisySubscriptionBadge(store: store)
+                }
             }
         }
         .formStyle(.grouped)

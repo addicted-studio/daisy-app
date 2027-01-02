@@ -2696,12 +2696,16 @@ struct SettingsView: View {
     /// The cloud switch's place for someone without the subscription: the
     /// row says what it takes instead of being absent.
     private func cloudNeedsSubscriptionRow(_ title: LocalizedStringKey) -> some View {
-        LabeledContent {
-            Text("With the Daisy Subscription")
-                .foregroundStyle(.secondary)
-        } label: {
+        // The same switch a subscriber has, off and held (Egor
+        // 02.01.2027: a row that was a switch for one and a phrase for
+        // another read as two different things).
+        Toggle(isOn: .constant(false)) {
             Text(title)
+            Text("Comes with the Daisy Subscription")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
+        .disabled(true)
     }
 
     private var aiTab: some View {
@@ -2721,9 +2725,7 @@ struct SettingsView: View {
                 }
                 meetingModelRow
             } header: {
-                Text("Meetings are transcribed by")
-            } footer: {
-                Text("The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac")
+                SettingsBlockHeader("Meetings are transcribed by", info: String(localized: "The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac"))
             }
 
             Section {
@@ -2734,9 +2736,7 @@ struct SettingsView: View {
                 }
                 dictationModelRow
             } header: {
-                Text("Dictation is transcribed by")
-            } footer: {
-                Text("When the network is slow, the model on this Mac takes over")
+                SettingsBlockHeader("Dictation is transcribed by", info: String(localized: "When the network is slow, the model on this Mac takes over"))
             }
 
             // Block one: who writes summaries, chosen in one place (Egor
@@ -2799,14 +2799,20 @@ struct SettingsView: View {
                     summaryTestRow(for: summarizer.ownProviderKind)
                 }
             } header: {
-                summaryProviderHeader("Text is written by", active: true)
+                // What was the footer (where the text goes with the one
+                // chosen) is behind the header's «i» (Egor 02.01.2027).
+                summaryProviderHeader("Text is written by", active: true,
+                                      info: summarizer.usesDaisySubscription
+                                          ? SummaryProviderKind.daisySubscription.privacyTag
+                                          : summarySectionFooter)
             } footer: {
-                // Where the text goes with the one chosen.
-                summaryProviderFooter(
-                    summarizer.usesDaisySubscription
-                        ? SummaryProviderKind.daisySubscription.privacyTag
-                        : summarySectionFooter,
-                    active: true)
+                // Only the reason the provider can't run stays in sight.
+                if let reason = summarizer.availability.reason {
+                    Text(reason)
+                        .font(.caption2)
+                        .foregroundStyle(Color.daisyWarning)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             // MCP-only extras stay separate — preset menu + raw
@@ -2831,9 +2837,10 @@ struct SettingsView: View {
                 }
                 DaisySubscriptionRows { await summarizer.refreshAvailability() }
             } header: {
-                Text("Daisy Subscription")
-            } footer: {
-                summaryProviderFooter(daisySubscriptionFooter, active: false)
+                HStack(spacing: 8) {
+                    SettingsBlockHeader("Daisy Subscription", info: daisySubscriptionFooter)
+                    DaisySubscriptionBadge()
+                }
             }
 
             // Preview MD-document after a successful Test summary.
@@ -3078,9 +3085,9 @@ struct SettingsView: View {
 
     /// A block's header: its name, and on the block in use the status and
     /// its Refresh — same idea as the Transcription badges.
-    private func summaryProviderHeader(_ title: LocalizedStringKey, active: Bool) -> some View {
+    private func summaryProviderHeader(_ title: LocalizedStringKey, active: Bool, info: String? = nil) -> some View {
         HStack(spacing: 8) {
-            Text(title)
+            SettingsBlockHeader(title, info: info)
             Spacer()
             if active {
                 StatusBadge(state: summarizerBadgeState, message: summarizerStatusText)
@@ -3097,25 +3104,6 @@ struct SettingsView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .tint(Color.daisyTextPrimary)
-            }
-        }
-    }
-
-    /// A block's footer: where the text goes, and on the block in use why
-    /// it can't run, when it can't.
-    private func summaryProviderFooter(_ text: String, active: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(text)
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-            // When the provider can't run, surface the specific,
-            // actionable reason here (warning tint) instead of
-            // leaving the user with only the "Unavailable" badge.
-            if active, let reason = summarizer.availability.reason {
-                Text(reason)
-                    .font(.caption2)
-                    .foregroundStyle(Color.daisyWarning)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -4923,6 +4911,45 @@ private struct VoiceNoteSummaryRow: View {
                 Text("Voice notes you record while this is on go to \(provider) for a summary, when summaries run. Earlier ones go only if you ask for their summary")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// A block's header with what used to be its footer behind an «i»
+/// (Egor 02.01.2027): the explanation is one click away instead of a
+/// grey paragraph under every block.
+struct SettingsBlockHeader: View {
+    private let title: LocalizedStringKey
+    private let info: String?
+    @State private var showsInfo = false
+
+    init(_ title: LocalizedStringKey, info: String? = nil) {
+        self.title = title
+        self.info = info
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title)
+            if let info, !info.isEmpty {
+                Button {
+                    showsInfo.toggle()
+                } label: {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help(info)
+                .accessibilityLabel(Text("About this block"))
+                .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
+                    Text(info)
+                        .font(.callout)
+                        .textCase(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(width: 320, alignment: .leading)
+                        .padding(14)
+                }
             }
         }
     }
