@@ -240,7 +240,7 @@ struct SummaryProviderBlocksTests {
         // Every string of the choice is in the catalog, in Russian.
         let catalog = try Self.catalogRU()
         for key in [
-            "Summaries are written by", "In the cloud", "On this Mac", "Daisy Subscription",
+            "Summaries, commands and fixes", "In the cloud", "On this Mac", "Daisy Subscription",
             "The subscription is active, but summaries are written by %@. Choose “Daisy Subscription” above to write them on the subscription",
         ] {
             let ru = try #require(catalog[key], "\(key) is not in the catalog")

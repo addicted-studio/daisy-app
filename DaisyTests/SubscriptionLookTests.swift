@@ -125,6 +125,32 @@ struct SubscriptionLookTests {
             ? String(localized: "On this Mac — nothing is sent anywhere.")
             : String(localized: "Transcripts are sent to Anthropic over HTTPS using your own API key. Create one at console.anthropic.com/settings/keys — it's stored in your macOS Keychain. Each summary costs roughly $0.01–0.05.")
         return Form {
+            // Stand-ins for the two speech blocks: the real rows read the
+            // engines and the server.
+            Section {
+                if subscriptionActive {
+                    Toggle("Cloud transcription", isOn: .constant(true))
+                } else {
+                    LabeledContent("Cloud transcription") { Text("With the Daisy Subscription") }
+                }
+                LabeledContent("Model: meetings") { Text(verbatim: "Standard · 626 MB") }
+            } header: {
+                Text("Meetings are transcribed by")
+            } footer: {
+                Text("The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac")
+            }
+            Section {
+                if subscriptionActive {
+                    Toggle("Cloud dictation", isOn: .constant(false))
+                } else {
+                    LabeledContent("Cloud dictation") { Text("With the Daisy Subscription") }
+                }
+                LabeledContent("Model: dictation") { Text(verbatim: "Faster") }
+            } header: {
+                Text("Dictation is transcribed by")
+            } footer: {
+                Text("When the network is slow, the model on this Mac takes over")
+            }
             Section {
                 SummaryWriterPicker(selection: .constant(subscriptionWrites ? .daisySubscription : own),
                                     offered: Summarizer.offeredProviders(selected: own),
@@ -145,7 +171,7 @@ struct SubscriptionLookTests {
                     }
                 }
             } header: {
-                Text("Summary")
+                Text("Text is written by")
             } footer: {
                 Text(footer)
                     .font(.caption2)

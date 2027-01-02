@@ -1112,7 +1112,7 @@ struct SettingsView: View {
                     Text("Light").tag(AppearancePreference.light)
                     Text("Dark").tag(AppearancePreference.dark)
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 .settingsRow(.theme)
 
                 Toggle("Floating widget", isOn: $settings.floatingWidgetEnabled)
@@ -1245,23 +1245,9 @@ struct SettingsView: View {
                     slot: .markMoment
                 )
                 .settingsRow(.markMomentHotkey)
-            } header: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Shortcuts")
-                    Text("Any key or combination works, a modifier on its own too — a tap of it, or a hold for dictation and the Daisy key. Daisy warns when the key is already taken.")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .textCase(nil)
-                }
-            }
-
-            // ── More shortcuts ────────────────────────────────
-            // Not assigned on a fresh install; whatever someone already
-            // assigned stays (backlog 34 K-4).
-            // «Rewrite in my voice» and «Note only» left with 23.10 (the Daisy
-            // key does both); the layout fix keeps its key in Transcription →
-            // Keyboard layout, for anyone without the Daisy key.
-            Section("More shortcuts") {
+                // One block for every shortcut (Egor 02.01.2027). This one
+                // isn't assigned on a fresh install; whatever someone
+                // already assigned stays (backlog 34 K-4).
                 shortcutRow(
                     title: "Paste my last dictation",
                     caption: "Re-inserts your last dictation from the past hour at the cursor — for when it landed in the wrong window or nowhere at all",
@@ -1272,6 +1258,12 @@ struct SettingsView: View {
                     presets: HotkeyChoice.pastePresets
                 )
                 .settingsRow(.repasteHotkey)
+            } header: {
+                // No «Shortcuts» title: the tab already says it.
+                Text("Any key or combination works, a modifier on its own too — a tap of it, or a hold for dictation and the Daisy key. Daisy warns when the key is already taken.")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .textCase(nil)
             }
 
             // ── Daisy key: in a meeting (backlog 34 K-3), cloud grants ──
@@ -1329,27 +1321,6 @@ struct SettingsView: View {
             // The meeting half of the old "Transcription" block: the model
             // every recording runs on and how the live transcript keeps up.
             Section {
-                Picker(selection: $whisper.modelID) {
-                    ForEach(WhisperEngine.offeredModels(), id: \.id) { model in
-                        let size = model.sizeMB >= 1000
-                            ? String(format: String(localized: "%.1f GB"), Double(model.sizeMB) / 1000.0)
-                            : String(localized: "\(model.sizeMB) MB")
-                        let name = model.id == WhisperEngine.defaultModelID
-                            // Keyed: «Модель» is feminine, while the shared
-                            // "Standard" key is «Стандартный» for the engine.
-                            ? String(localized: "model.standard", defaultValue: "Standard") : String(localized: "Most accurate")
-                        Text("\(name) · \(size)").tag(model.id)
-                    }
-                } label: {
-                    transcriptionRowLabel(
-                        "Model: meetings",
-                        state: whisperBadgeState,
-                        message: whisperShortStatus
-                    )
-                }
-                .pickerStyle(.menu)
-                .disabled(modelPreparation.isRunning || RecordingSession.isCapturingOrTranscribing || SessionAudioProcessing.shared.isRunning)
-                .settingsRow(.meetingModel)
 
                 // Live-transcript tier — how the toolbar transcript updates
                 // during a meeting. Plain names: Default (was "Lite") is the
@@ -1814,68 +1785,6 @@ struct SettingsView: View {
             // picks its engine on row 2 (Default = Whisper, reusing that
             // model; Faster = on-device Parakeet, ~600 MB once).
             Section {
-                Picker(selection: $settings.dictationEngine) {
-                    // Not on an Intel Mac: Whisper can't decode there
-                    // (`WhisperEngine.runsOnThisMac`).
-                    if WhisperEngine.runsOnThisMac {
-                        Text(DictationEngine.whisper.displayName).tag(DictationEngine.whisper)
-                    }
-                    Text(DictationEngine.parakeet.displayName).tag(DictationEngine.parakeet)
-                    Text(DictationEngine.tinyasr.displayName).tag(DictationEngine.tinyasr)
-                } label: {
-                    transcriptionRowLabel(
-                        "Model: dictation",
-                        state: dictationBadgeState,
-                        message: dictationShortStatus
-                    )
-                }
-                .pickerStyle(.menu)
-                .settingsRow(.dictationEngine)
-                // Selecting "Faster" (or reopening Settings while it's
-                // already chosen) kicks the Parakeet download so its badge
-                // shows progress — no separate button; the badge IS the
-                // download indicator.
-                .onChange(of: settings.dictationEngine) { _, engine in
-                    if engine == .parakeet { Task { await ParakeetEngine.shared.ensureLoaded() } }
-                    if engine == .tinyasr { prepareLightDictation() }
-                    // Re-scan models on disk now so the "Models" row and
-                    // "Remove unused" reflect the new engine immediately.
-                    cacheRefreshTick &+= 1
-                    refreshStorageUsage()
-                }
-                .onChange(of: parakeet.isReady) { _, _ in
-                    // Parakeet finished downloading/loading → refresh the
-                    // models size + count without waiting for a reopen.
-                    cacheRefreshTick &+= 1
-                    refreshStorageUsage()
-                }
-                .onAppear {
-                    if settings.dictationEngine == .parakeet, !parakeet.isReady {
-                        Task { await ParakeetEngine.shared.ensureLoaded() }
-                    }
-                    if settings.dictationEngine == .tinyasr { prepareLightDictation() }
-                }
-                // Light hears one language: a new one is a new pack.
-                .onChange(of: settings.defaultTranscriptionLocale) { _, _ in
-                    if settings.dictationEngine == .tinyasr { prepareLightDictation() }
-                }
-                .onChange(of: settings.dictationLocale) { _, _ in
-                    if settings.dictationEngine == .tinyasr { prepareLightDictation() }
-                }
-                .onChange(of: light.diskRevision) { _, _ in
-                    cacheRefreshTick &+= 1
-                    refreshStorageUsage()
-                }
-                // What Light is, said where it is chosen (31.12.2026):
-                // the one thing it does worse, and the language it hears.
-                if settings.dictationEngine == .tinyasr {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Faster is more accurate for English with product names")
-                        Text(lightLanguageCaption)
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
                 // Names, one row (02.01.2027, Egor: «исправлять названия
                 // продуктов и это звучит про одно и то же»): the built-in
                 // brand layer (2026-07-25, «фигма» → Figma on every
@@ -2685,8 +2594,151 @@ struct SettingsView: View {
 
     // MARK: - AI tab (24.10.2026: the Summary tab)
 
+    /// «Model: meetings» — the model every recording runs on. On the AI
+    /// tab since 02.01.2027 (Egor: one place for who does what), under
+    /// the cloud switch it backs up.
+    @ViewBuilder
+    private var meetingModelRow: some View {
+        Picker(selection: $whisper.modelID) {
+            ForEach(WhisperEngine.offeredModels(), id: \.id) { model in
+                let size = model.sizeMB >= 1000
+                    ? String(format: String(localized: "%.1f GB"), Double(model.sizeMB) / 1000.0)
+                    : String(localized: "\(model.sizeMB) MB")
+                let name = model.id == WhisperEngine.defaultModelID
+                    // Keyed: «Модель» is feminine, while the shared
+                    // "Standard" key is «Стандартный» for the engine.
+                    ? String(localized: "model.standard", defaultValue: "Standard") : String(localized: "Most accurate")
+                Text("\(name) · \(size)").tag(model.id)
+            }
+        } label: {
+            transcriptionRowLabel(
+                "Model: meetings",
+                state: whisperBadgeState,
+                message: whisperShortStatus
+            )
+        }
+        .pickerStyle(.menu)
+        .disabled(modelPreparation.isRunning || RecordingSession.isCapturingOrTranscribing || SessionAudioProcessing.shared.isRunning)
+        .settingsRow(.meetingModel)
+    }
+
+    /// «Model: dictation», with what Light is said where it is chosen.
+    @ViewBuilder
+    private var dictationModelRow: some View {
+        Picker(selection: $settings.dictationEngine) {
+            // Not on an Intel Mac: Whisper can't decode there
+            // (`WhisperEngine.runsOnThisMac`).
+            if WhisperEngine.runsOnThisMac {
+                Text(DictationEngine.whisper.displayName).tag(DictationEngine.whisper)
+            }
+            Text(DictationEngine.parakeet.displayName).tag(DictationEngine.parakeet)
+            Text(DictationEngine.tinyasr.displayName).tag(DictationEngine.tinyasr)
+        } label: {
+            transcriptionRowLabel(
+                "Model: dictation",
+                state: dictationBadgeState,
+                message: dictationShortStatus
+            )
+        }
+        .pickerStyle(.menu)
+        .settingsRow(.dictationEngine)
+        // Selecting "Faster" (or reopening Settings while it's
+        // already chosen) kicks the Parakeet download so its badge
+        // shows progress — no separate button; the badge IS the
+        // download indicator.
+        .onChange(of: settings.dictationEngine) { _, engine in
+            if engine == .parakeet { Task { await ParakeetEngine.shared.ensureLoaded() } }
+            if engine == .tinyasr { prepareLightDictation() }
+            // Re-scan models on disk now so the "Models" row and
+            // "Remove unused" reflect the new engine immediately.
+            cacheRefreshTick &+= 1
+            refreshStorageUsage()
+        }
+        .onChange(of: parakeet.isReady) { _, _ in
+            // Parakeet finished downloading/loading → refresh the
+            // models size + count without waiting for a reopen.
+            cacheRefreshTick &+= 1
+            refreshStorageUsage()
+        }
+        .onAppear {
+            if settings.dictationEngine == .parakeet, !parakeet.isReady {
+                Task { await ParakeetEngine.shared.ensureLoaded() }
+            }
+            if settings.dictationEngine == .tinyasr { prepareLightDictation() }
+        }
+        // Light hears one language: a new one is a new pack.
+        .onChange(of: settings.defaultTranscriptionLocale) { _, _ in
+            if settings.dictationEngine == .tinyasr { prepareLightDictation() }
+        }
+        .onChange(of: settings.dictationLocale) { _, _ in
+            if settings.dictationEngine == .tinyasr { prepareLightDictation() }
+        }
+        .onChange(of: light.diskRevision) { _, _ in
+            cacheRefreshTick &+= 1
+            refreshStorageUsage()
+        }
+        // What Light is, said where it is chosen (31.12.2026):
+        // the one thing it does worse, and the language it hears.
+        if settings.dictationEngine == .tinyasr {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Faster is more accurate for English with product names")
+                Text(lightLanguageCaption)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private var isSubscriber: Bool {
+        DaisyAccountStore.shared.isSignedIn && DaisyAccountStore.shared.subscription?.active == true
+    }
+
+    /// The cloud switch's place for someone without the subscription: the
+    /// row says what it takes instead of being absent.
+    private func cloudNeedsSubscriptionRow(_ title: LocalizedStringKey) -> some View {
+        LabeledContent {
+            Text("With the Daisy Subscription")
+                .foregroundStyle(.secondary)
+        } label: {
+            Text(title)
+        }
+    }
+
     private var aiTab: some View {
         Form {
+            // Three blocks, one per job (Egor 02.01.2027: «сделать выбор
+            // там»): who turns a meeting's sound into text, who does it
+            // for dictation, who writes. Each shows the cloud and the
+            // model on this Mac, which the cloud never replaces: it
+            // keeps the live transcript and covers a slow network.
+            Section {
+                if isSubscriber {
+                    CloudTranscriptionRows(
+                        showsMinutesLeft: DaisyAccountStore.shared.subscription?.trial == nil
+                            && SubscriptionUsageStore.shared.shown(for: DaisyAccountStore.shared.account?.id)?.transcriptionMonth == nil)
+                } else {
+                    cloudNeedsSubscriptionRow("Cloud transcription")
+                }
+                meetingModelRow
+            } header: {
+                Text("Meetings are transcribed by")
+            } footer: {
+                Text("The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac")
+            }
+
+            Section {
+                if isSubscriber {
+                    CloudDictationRows(store: .shared)
+                } else {
+                    cloudNeedsSubscriptionRow("Cloud dictation")
+                }
+                dictationModelRow
+            } header: {
+                Text("Dictation is transcribed by")
+            } footer: {
+                Text("When the network is slow, the model on this Mac takes over")
+            }
+
             // Block one: who writes summaries, chosen in one place (Egor
             // 02.01.2027). One menu, in the cloud or on this Mac, then
             // what the chosen one needs: a key, an account, a model, and
@@ -2747,7 +2799,7 @@ struct SettingsView: View {
                     summaryTestRow(for: summarizer.ownProviderKind)
                 }
             } header: {
-                summaryProviderHeader("Summary", active: true)
+                summaryProviderHeader("Text is written by", active: true)
             } footer: {
                 // Where the text goes with the one chosen.
                 summaryProviderFooter(

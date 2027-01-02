@@ -1,6 +1,76 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Cloud dictation" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облачная диктовка"
+          }
+        }
+      }
+    },
+    "Cloud transcription" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облачная расшифровка"
+          }
+        }
+      }
+    },
+    "Dictation is transcribed by" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диктовку расшифровывает"
+          }
+        }
+      }
+    },
+    "Meetings are transcribed by" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встречи расшифровывает"
+          }
+        }
+      }
+    },
+    "Summaries, commands and fixes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Саммари, команды и правка"
+          }
+        }
+      }
+    },
+    "Text is written by" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тексты пишет"
+          }
+        }
+      }
+    },
+    "The cloud writes the final transcript after a meeting. The live transcript and the speakers always stay on this Mac" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Облако делает чистовой транскрипт после встречи. Живой транскрипт и спикеры всегда остаются на этом Mac"
+          }
+        }
+      }
+    },
     "topbar.stop" : {
       "comment" : "Top bar, while a recording runs: the capsule that stops and saves it. One short word.",
       "extractionState" : "manual",
@@ -511,6 +581,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "перевод на этом Mac"
+          }
+        }
+      }
+    },
+    "When the network is slow, the model on this Mac takes over" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда сеть медленная, диктовку подхватывает модель на этом Mac"
+          }
+        }
+      }
+    },
+    "With the Daisy Subscription" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По подписке Daisy"
           }
         }
       }
@@ -3013,16 +3103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Момент %@ отмечен вместе с твоими словами"
-          }
-        }
-      }
-    },
-    "More shortcuts" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Другие сочетания"
           }
         }
       }
@@ -30178,16 +30258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Идёт импорт. Открытые файлы можно будет импортировать, когда он закончится"
-          }
-        }
-      }
-    },
-    "Summaries are written by" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Саммари пишет"
           }
         }
       }

@@ -598,7 +598,11 @@ struct SessionDetailView: View {
         Group {
             tagToolbarButton
         }
-        Group {
+        // The pill is for a meeting that has no summary yet, and the
+        // loader while one is written. With a summary the action is in ⋯:
+        // a pill reading «Summary» beside a tab of that name said the
+        // same word twice (Egor 02.01.2027).
+        if session.summary == nil || isSummarizingNow {
             Button {
                 attemptReSummarize()
             } label: {
@@ -615,7 +619,7 @@ struct SessionDetailView: View {
                     }
                     .padding(.horizontal, 4)
                 } else {
-                    Text("Summarize")
+                    Text("Write a summary")
                         .padding(.horizontal, 4)
                 }
             }
@@ -631,6 +635,15 @@ struct SessionDetailView: View {
         // single-flavour copies live in this ⋯ menu.
         Group {
             Menu {
+                if session.summary != nil {
+                    Button {
+                        attemptReSummarize()
+                    } label: {
+                        Label("Rewrite the summary", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(isRunningAction || session.transcriptURL == nil || summarizeBlockedReason != nil)
+                    Divider()
+                }
                 Menu {
                     ForEach(FolderStore.shared.allFolders) { f in
                         Button {
@@ -882,19 +895,15 @@ struct SessionDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // The title with the session's actions at its right; in a
-            // pane too narrow for both, the actions go under the title.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
-                    titleField
-                        .frame(minWidth: 200)
-                    Spacer(minLength: 0)
-                    detailActions
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    titleField
-                    detailActions
-                }
+            // The title with the session's actions at its right, always
+            // (Egor 02.01.2027: the actions jumped under a long title).
+            // The title gives way instead: it is one line and cuts.
+            HStack(alignment: .center, spacing: 12) {
+                titleField
+                    .frame(minWidth: 80)
+                Spacer(minLength: 0)
+                detailActions
+                    .layoutPriority(1)
             }
             metadataRow
         }

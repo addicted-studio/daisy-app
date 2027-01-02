@@ -145,16 +145,8 @@ struct DaisySubscriptionRows: View {
                             .buttonStyle(.bordered)
                     }
                 }
-                // Cloud transcription of meetings (19.12): for subscribers,
-                // in builds that have it. Draws nothing otherwise.
-                // The minutes left are in the block below once the server
-                // tells the usage; one number for one thing.
-                CloudTranscriptionRows(
-                    store: store,
-                    showsMinutesLeft: status.trial == nil
-                        && SubscriptionUsageStore.shared.shown(for: store.account?.id)?.transcriptionMonth == nil)
-                // Cloud dictation (19.12): its own switch and consent.
-                CloudDictationRows(store: store)
+                // The cloud switches for meetings and dictation are the AI
+                // tab's first two blocks since 02.01.2027.
                 // What is used of the subscription and the limits (20.12);
                 // on a trial, of the trial's own (21.12).
                 if let trial = status.trial {
@@ -547,7 +539,7 @@ struct SummaryWriterPicker: View {
     let isOnThisMac: (SummaryProviderKind) -> Bool
 
     var body: some View {
-        Picker("Summaries are written by", selection: $selection) {
+        Picker("Summaries, commands and fixes", selection: $selection) {
             Section("In the cloud") {
                 Text(SummaryProviderKind.daisySubscription.displayName).tag(SummaryProviderKind.daisySubscription)
                 ForEach(offered.filter { !isOnThisMac($0) }, id: \.self) { kind in

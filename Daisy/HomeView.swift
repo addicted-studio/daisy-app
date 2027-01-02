@@ -600,15 +600,20 @@ struct HomeView: View {
     /// one thing on Home that is about the next few minutes.
     @ViewBuilder
     private var dayColumn: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        // The next meeting sits outside the spaced stack and brings its
+        // own gap, so an empty one leaves the column's top where the
+        // stats column's is.
+        VStack(alignment: .leading, spacing: 0) {
             NextMeetingBlock(session: session, settings: settings) { meeting in
                 selectedMeeting = meeting
             }
-            if shouldShowOnboarding {
-                onboardingChecklist
+            VStack(alignment: .leading, spacing: 16) {
+                if shouldShowOnboarding {
+                    onboardingChecklist
+                }
+                dayCard
+                recentSessionsSection
             }
-            dayCard
-            recentSessionsSection
         }
     }
 

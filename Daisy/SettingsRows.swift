@@ -53,7 +53,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case macOutput = "meetings.macOutput"
     case processingPlan = "meetings.processingPlan"
     case processLaterOnCharger = "meetings.processLaterOnCharger"
-    case meetingModel = "meetings.meetingModel"
+    case meetingModel = "ai.meetingModel"
     case liveTranscript = "meetings.liveTranscript"
     case autoRecord = "meetings.autoRecord"
     case workingHours = "meetings.workingHours"
@@ -70,7 +70,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case summaryTiming = "meetings.summaryTiming"
 
     // Dictation
-    case dictationEngine = "dictation.engine"
+    case dictationEngine = "ai.dictationEngine"
     case fixProductNames = "dictation.fixProductNames"
     case removeFillerSounds = "dictation.removeFillerSounds"
     case fixDictationByContext = "dictation.fixByContext"
@@ -139,6 +139,9 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         "dictation.removeFillerNu": "dictation.removeFillerSounds",
         "shortcuts.cloudGrants": "privacy.cloudGrants",
         "ai.summaryLanguage": "meetings.summaryLanguage",
+        // The same day: the two speech models joined who writes, on AI.
+        "meetings.meetingModel": "ai.meetingModel",
+        "dictation.engine": "ai.dictationEngine",
     ]
 
     /// The current id, or one the row had before it moved.
@@ -157,17 +160,17 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
              .daisyKeyMeetingCommands, .sideNotesLeaveMeeting, .voiceNoteSummaries:
             .shortcuts
         case .microphone, .noiseReduction, .recordOtherSide, .macOutput, .processingPlan,
-             .processLaterOnCharger, .meetingModel, .liveTranscript, .autoRecord, .workingHours,
+             .processLaterOnCharger, .liveTranscript, .autoRecord, .workingHours,
              .showSessionAfterStop, .screenCapture, .screenshotInterval, .screenshotNotes, .askToStop,
              .speakersInTranscript, .nameKnownPeople, .splitMicVoices, .removeEcho, .knownSpeakers,
              .summaryTiming, .summaryLanguage:
             .meetings
-        case .dictationEngine, .fixProductNames, .removeFillerSounds, .fixDictationByContext, .livePreview,
+        case .fixProductNames, .removeFillerSounds, .fixDictationByContext, .livePreview,
              .transcriptionLanguage:
             .dictation
         case .layoutFixer, .layoutFixAsYouType, .layoutFixSwitchesSource, .layoutFixHotkey:
             .layout
-        case .daisySubscription, .summaryProvider, .protectSensitiveData, .secondPass,
+        case .meetingModel, .dictationEngine, .daisySubscription, .summaryProvider, .protectSensitiveData, .secondPass,
              .followUpsInMyVoice, .morningBrief, .preMeetingBrief, .researchAttendees, .myStyle:
             .ai
         case .recordingsFolder, .spaceUsed, .deleteAudioFiles, .deleteRecordings, .audioStorage,
@@ -238,7 +241,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .layoutFixSwitchesSource: "Switch the input source after a fix"
         case .layoutFixHotkey: "Fix the keyboard layout"
         case .daisySubscription: "Daisy Subscription"
-        case .summaryProvider: "Summaries are written by"
+        case .summaryProvider: "Summaries, commands and fixes"
         case .summaryLanguage: "Summary language"
         case .summaryTiming: "Summarize"
         case .protectSensitiveData: "Protect sensitive data before cloud AI"
@@ -280,7 +283,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     nonisolated var searchAliases: [LocalizedStringResource] {
         switch self {
         // «Summary provider» was the row's name until 02.01.2027.
-        case .summaryProvider: ["Summary provider"]
+        case .summaryProvider: ["Summary provider", "Summaries are written by"]
         // The names the merged rows had until 02.01.2027.
         case .fixProductNames: ["Fix product names"]
         case .removeFillerSounds: ["Remove “uh” and “um”", "Remove a stray «ну»"]
@@ -293,17 +296,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     /// Settings names the place through this, so a renamed tab or row
     /// can't leave an old path behind in an error (S4).
     nonisolated var path: String {
-        [tab.path, pathTitle].joined(separator: " → ")
-    }
-
-    /// The row's name inside a path. The writer's menu reads as a phrase
-    /// («Summaries are written by»), which doesn't end a path, so a path
-    /// names its block by the block's header instead.
-    private nonisolated var pathTitle: String {
-        switch self {
-        case .summaryProvider: String(localized: "Summary")
-        default: title
-        }
+        [tab.path, title].joined(separator: " → ")
     }
 
     /// Where «the summary provider» is for the provider that writes now:

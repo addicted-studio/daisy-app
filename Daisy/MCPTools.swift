@@ -606,7 +606,7 @@ enum MCPTools {
             // generic failure after a long wait.
             let reason: String
             if let r = Summarizer.shared.availability.reason { reason = r }
-            else { reason = "The summary provider isn't ready. Check Daisy → Settings → AI → Summary." }
+            else { reason = "The summary provider isn't ready. Check Daisy → Settings → AI → Summaries, commands and fixes." }
             return .error("Can't summarize: \(reason)")
         }
 

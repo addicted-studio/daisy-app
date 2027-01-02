@@ -37,7 +37,12 @@ struct NextMeetingBlock: View {
                 recording: recordingMeeting,
                 recorded: wasRecorded
             ) {
+                // The gap under the card is the card's own: with no
+                // meeting the block is empty, and a stack's spacing around
+                // an empty child pushed Home's left column 16 pt below the
+                // right one (Egor 02.01.2027).
                 content(choice, now: context.date)
+                    .padding(.bottom, HomeView.columnGap)
             }
         }
     }
