@@ -19979,17 +19979,6 @@
         }
       }
     },
-    "Paste through the clipboard" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вставлять через буфер обмена"
-          }
-        }
-      }
-    },
     "Paste your Notion integration secret." : {
       "localizations" : {
         "ru" : {
@@ -25741,17 +25730,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда встреча в календаре включает один из этих адресов, Daisy распознаёт этого человека — даже если в этот день его голос звучит иначе (новый микрофон, простуда, громкая связь)."
-          }
-        }
-      }
-    },
-    "When a field won't take a direct insert, Daisy types your dictation as keystrokes so your clipboard is never touched. Turn this on for apps that autocomplete or auto-format as you type — the text is pasted whole instead, and what you had copied comes back a few seconds later." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Если поле не принимает прямую вставку, Daisy набирает диктовку как нажатия клавиш — буфер обмена не трогается. Включи для приложений, которые автодополняют или форматируют текст по мере ввода: тогда текст вставится целиком, а скопированное вернётся в буфер через несколько секунд."
           }
         }
       }

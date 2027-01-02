@@ -359,16 +359,6 @@ final class AppSettings {
         didSet { defaults.set(dictationRemovesFillerSounds, forKey: CloudTranscriptCleanup.dictationDefaultsKey) }
     }
 
-    /// Deliver dictation through the clipboard + ⌘V instead of typing it
-    /// as key events when a field refuses a direct Accessibility insert
-    /// (web views, Electron). Default OFF: typed text never touches what
-    /// the person has copied (Egor 2026-09-18). ON is for apps that
-    /// autocomplete or auto-format as you type — an IDE, Notion — where a
-    /// paste lands whole and typed text can be mangled. The prior
-    /// clipboard still comes back after a few seconds on that route.
-    var dictationPastesViaClipboard: Bool {
-        didSet { defaults.set(dictationPastesViaClipboard, forKey: Self.k_dictationPastesViaClipboard) }
-    }
 
     /// «Fix dictation by context» (28.11.2026): a dictation's text goes
     /// through the summary provider before it is inserted, to replace the
@@ -1537,7 +1527,6 @@ final class AppSettings {
         defaults.removeObject(forKey: "daisy.polishDictationInMyVoice")
         self.fixBrandNamesInDictation = defaults.object(forKey: BrandCorrections.defaultsKey) as? Bool ?? true
         self.dictationRemovesFillerSounds = CloudTranscriptCleanup.removesDictationFillers(defaults)
-        self.dictationPastesViaClipboard = defaults.bool(forKey: Self.k_dictationPastesViaClipboard)
         self.fixesDictationByContext = defaults.bool(forKey: DictationCleanup.enabledKey)
         // Decode HotkeyChoice from UserDefaults JSON. Fall back to
         // ⌃⌥⌘R default if missing/corrupt. (Old enum-based string
@@ -2068,6 +2057,9 @@ final class AppSettings {
     private static let k_noteOnlyHotkey = "daisy.noteOnlyHotkey"
     /// Read straight from UserDefaults by `DictationPaste`, which holds no
     /// AppSettings reference — same arrangement as `BrandCorrections.defaultsKey`.
+    /// The «Paste through the clipboard» switch, removed 02.01.2027: nobody
+    /// asked for it, and the clipboard is still the route when typing can't
+    /// be used. The key stays so the stored value can be cleared.
     static let k_dictationPastesViaClipboard = "daisy.dictationPastesViaClipboard"
     private static let k_screenshotNotesEnabled = "daisy.screenshotNotesEnabled"
     private static let k_layoutFixAuto = "daisy.layoutFixAuto"

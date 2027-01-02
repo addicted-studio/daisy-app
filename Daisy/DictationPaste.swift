@@ -650,13 +650,15 @@ final class DictationPaste {
         //     reason to skip. Typing into a true void is as harmless as
         //     the ⌘V into a void was — and the "landed nowhere" bubble
         //     below still fires for that case.
-        let clipboardRoute = UserDefaults.standard.bool(forKey: AppSettings.k_dictationPastesViaClipboard)
+        // The switch that forced the clipboard route is gone (Egor,
+        // 02.01.2027); the clipboard is what's left when typing can't be used.
+        UserDefaults.standard.removeObject(forKey: AppSettings.k_dictationPastesViaClipboard)
 
         // A true void — desktop, Daisy itself, nothing in front — gets
         // neither typed into (Finder would take the letters as
         // type-to-select) nor written to the clipboard. The bubble names
         // the re-paste hotkey; the text is in the history either way.
-        if !clipboardRoute, axOutcome == .noFocusedField, Self.frontmostIsVoid() {
+        if axOutcome == .noFocusedField, Self.frontmostIsVoid() {
             if context != .freshDictation {
                 ToastCenter.shared.show(
                     String(localized: "Click into a field first"),
@@ -672,8 +674,7 @@ final class DictationPaste {
         // are single-key shortcuts — Gmail archives on `e`, YouTube
         // seeks — whereas a ⌘V with nothing focused does nothing. So
         // `.noFocusedField` keeps the clipboard route, restore and all.
-        if !clipboardRoute,
-           !focusMoved,
+        if !focusMoved,
            axOutcome == .refused,
            AXIsProcessTrusted(),
            attemptTypeInsert(transcript) {

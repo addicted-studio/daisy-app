@@ -1902,16 +1902,6 @@ struct SettingsView: View {
                 // where the text goes; turning it on asks first.
                 DictationCleanupRow(settings: settings, summarizer: summarizer)
 
-                // Off by default (Egor 2026-09-18): dictation must never
-                // replace what the person has copied. Typed key events do
-                // that; the clipboard route is kept for apps whose
-                // as-you-type autocomplete mangles typed text.
-                Toggle(isOn: $settings.dictationPastesViaClipboard) {
-                    Text("Paste through the clipboard")
-                }
-                .settingsRow(.pasteViaClipboard)
-                .help("When a field won't take a direct insert, Daisy types your dictation as keystrokes so your clipboard is never touched. Turn this on for apps that autocomplete or auto-format as you type — the text is pasted whole instead, and what you had copied comes back a few seconds later.")
-
                 // Streaming live preview for dictation (Nemotron 3.5,
                 // on-device). The badge doubles as the model-download
                 // indicator — same pattern as the Faster engine in

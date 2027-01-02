@@ -74,7 +74,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     case fixProductNames = "dictation.fixProductNames"
     case removeFillerSounds = "dictation.removeFillerSounds"
     case fixDictationByContext = "dictation.fixByContext"
-    case pasteViaClipboard = "dictation.pasteViaClipboard"
     case livePreview = "dictation.livePreview"
     case transcriptionLanguage = "dictation.transcriptionLanguage"
 
@@ -163,7 +162,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
              .speakersInTranscript, .nameKnownPeople, .splitMicVoices, .removeEcho, .knownSpeakers,
              .summaryTiming, .summaryLanguage:
             .meetings
-        case .dictationEngine, .fixProductNames, .removeFillerSounds, .fixDictationByContext, .pasteViaClipboard, .livePreview,
+        case .dictationEngine, .fixProductNames, .removeFillerSounds, .fixDictationByContext, .livePreview,
              .transcriptionLanguage:
             .dictation
         case .layoutFixer, .layoutFixAsYouType, .layoutFixSwitchesSource, .layoutFixHotkey:
@@ -232,7 +231,6 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
         case .fixProductNames: "Fix names and abbreviations"
         case .removeFillerSounds: "Remove “uh”, a stray «ну» and the ellipsis at the end"
         case .fixDictationByContext: "Fix dictation by context"
-        case .pasteViaClipboard: "Paste through the clipboard"
         case .livePreview: "Live preview while dictating"
         case .transcriptionLanguage: "Transcription language"
         case .layoutFixer: "Layout fixer"
