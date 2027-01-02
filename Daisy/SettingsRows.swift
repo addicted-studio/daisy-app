@@ -87,7 +87,7 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     // AI
     case daisySubscription = "ai.daisySubscription"
     case summaryProvider = "ai.summaryProvider"
-    case summaryLanguage = "ai.summaryLanguage"
+    case summaryLanguage = "meetings.summaryLanguage"
     case protectSensitiveData = "ai.protectSensitiveData"
     case secondPass = "ai.secondPass"
     case followUpsInMyVoice = "ai.followUpsInMyVoice"
@@ -295,7 +295,17 @@ enum SettingsRow: String, CaseIterable, Hashable, Sendable {
     /// Settings names the place through this, so a renamed tab or row
     /// can't leave an old path behind in an error (S4).
     nonisolated var path: String {
-        [tab.path, title].joined(separator: " → ")
+        [tab.path, pathTitle].joined(separator: " → ")
+    }
+
+    /// The row's name inside a path. The writer's menu reads as a phrase
+    /// («Summaries are written by»), which doesn't end a path, so a path
+    /// names its block by the block's header instead.
+    private nonisolated var pathTitle: String {
+        switch self {
+        case .summaryProvider: String(localized: "Summary")
+        default: title
+        }
     }
 
     /// Where «the summary provider» is for the provider that writes now:

@@ -38,6 +38,7 @@ struct DaisySubscriptionRows: View {
         // The sheet, the alerts and the refresh hang on one row: on a
         // Group they would be applied to every row of it.
         accountRow
+            .settingsRow(.daisySubscription)
             .sheet(isPresented: $showSignIn) {
                 DaisySignInSheet(store: store) {
                     showSignIn = false

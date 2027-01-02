@@ -53,8 +53,8 @@ struct SettingsPanelTests {
     // MARK: - The sidebar
 
     /// Settings' sidebar: the eight tabs, About not among them.
-    @Test func settingsListTheEightTabs() {
-        #expect(SettingsTab.allCases.count == 8)
+    @Test func settingsListTheNineTabs() {
+        #expect(SettingsTab.allCases.count == 9)
         #expect(SettingsPanel.sidebarWidth > 0)
     }
 
